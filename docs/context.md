@@ -1,0 +1,47 @@
+# Showtime — Project Context
+
+Living reference for the Showtime project. Update as decisions get made — this file (and its siblings in this folder) is meant to be the source of truth across sessions, not a one-time brain dump.
+
+## Concept
+
+A two-sided marketplace connecting small/medium **venues** with **artists** for live bookings.
+
+- **Venues** post availabilities on a calendar: date/time, kind of concert/act wanted, and what it pays. Venue profile shows their equipment inventory and photos of the space.
+- **Artists** have a profile with photos, embedded music (Spotify/SoundCloud/Bandcamp embeds), their style/genre, and their equipment needs/rider.
+- The core loop: venue posts a slot → artists discover/apply (or venue browses artist profiles and invites) → both sides confirm → booking is locked in on the calendar.
+
+This is structurally similar to gig-marketplace products (GigSalad, Sonicbids) but centered on a **venue calendar of open slots** as the primary discovery surface, rather than just artist listings.
+
+## Team & working style
+
+- Building solo-led with **one junior developer**.
+- Plan: define architecture, data model, and scoped tickets; junior dev implements against them. Keep tickets small and concrete — junior devs move faster with tight scope than with open-ended features.
+- Design tooling: **Wonder** (canvas AI design tool, generates code from design) for front-end screens/components. Figma available as a fallback/complement for design-system work if needed.
+- Platform: web first (browser app). Mobile/native not in scope yet — revisit once the web MVP validates the core loop.
+
+## Key decisions log
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-08-24 | Web-first, not native mobile | Faster to ship an MVP with one junior dev; marketplace needs liquidity before it needs a native app |
+| 2026-08-24 | Recommended stack: Next.js + Supabase | See `roadmap.md` — minimizes backend work so a junior dev can be productive on day one |
+| 2026-08-24 | Showtime is designed dark-mode-first | Design decision — the token set in Wonder's "Component Preview" file was switched from the light values to dark; see updated hex values in the "Design Tokens" artboard |
+| 2026-08-24 | A Call can be filled by multiple artists (a lineup), not just one | A venue's Availability may need several acts (e.g. 2 openers + headliner) — this is why `Booking` had to become its own entity in `data-model.md` rather than just "the accepted Application" |
+| 2026-08-24 | Booking is one shared object per Call, not one per artist | Artists sharing a bill need to see each other's set/soundcheck times (the lineup) — that only works as a shared object. Messaging stays private per artist by scoping the `Message` table on `artist_id`, not by splitting Booking itself. See `data-model.md` |
+| 2026-08-24 | Messaging is in scope, resolving a prior open question | Confirmed: messaging exists, scoped to a confirmed Booking (venue &lt;-&gt; each individual artist) |
+| 2026-08-24 | Applications get a `retained` (shortlist) stage before acceptance | Resolves the pre-acceptance-messaging question: venue and artist can message and both explicitly confirm during `retained`, before it flips to `accepted`. This is also why `Message` is scoped to `application_id` rather than `booking_id` in `data-model.md` — the thread has to exist before the Booking does |
+| 2026-08-24 | A Call's desired artist count can be edited after it's partly filled | An already-`filled` Availability can reopen (status → `partially_filled`) if the venue wants to add another slot; its existing Booking/lineup stays attached so new applicants see who's already confirmed before applying |
+| 2026-08-24 | Artists can follow other artists, separate from following venues | Motivated by artists recommending each other for open slots on a bill they're already on. New `ArtistFollow` entity, distinct from artist→venue `Follow` |
+| 2026-08-24 | Resolved: a recommendation is triaged by the venue before it's artist-facing | The recommended artist is never notified until the venue approves. If approved and they hadn't already applied, it becomes a venue-initiated proposal they can accept/decline; if they'd already applied, their existing Application just continues normally, credited to the recommender. New `Recommendation` entity in `data-model.md` |
+| 2026-08-25 | A Candidature declares who's actually performing, separate from the profile | Same ArtistProfile can apply solo to one Call and as the full band to another. `Application.performing_as` / `Application.lineup` override `ArtistProfile.lineup` per-application; `BookingArtist` reads the override, not the profile default |
+
+## Open questions (revisit with user)
+
+- Does Showtime handle **payments** directly (escrow/Stripe Connect) or is pay just informational, settled offline between venue and artist? This materially changes MVP scope.
+- Single geography to start, or multi-city/location-aware from day one?
+- Any existing brand/visual identity, or is that being defined in Wonder from scratch?
+
+## Related files in this folder
+
+- [data-model.md](data-model.md) — core entities and schema sketch
+- [roadmap.md](roadmap.md) — recommended stack, architecture, and phased build plan

@@ -1,0 +1,106 @@
+# Showtime — Architecture & Build Roadmap
+
+## Recommended stack
+
+The main constraint shaping this: **you're leading, a junior dev is implementing, and you want to drive front-end work through Wonder.** That points toward a stack that (a) has a huge amount of tutorial/reference material a junior dev can lean on, (b) minimizes hand-rolled backend plumbing, and (c) pairs well with AI-generated React components.
+
+- **Frontend**: Next.js (React) + TypeScript + Tailwind CSS
+  - Wonder generates React/Tailwind-shaped components cleanly into this kind of project.
+  - Next.js gives you file-based routing and API routes in one place — less for a junior dev to configure.
+- **Backend/data**: Supabase (Postgres + Auth + Storage + Row-Level Security)
+  - Auth (venue/artist signup, sessions) comes for free.
+  - Storage handles venue/artist photos directly.
+  - Postgres maps cleanly onto `data-model.md` — real relations, not a NoSQL reshuffle.
+  - Row-Level Security lets you enforce "a venue can only edit its own Availability rows" at the database level, which is one less thing the junior dev can get wrong in application code.
+  - Generous free tier for an MVP with no revenue yet.
+- **Hosting**: Vercel (pairs natively with Next.js, trivial deploy-on-push).
+- **Music embeds**: no upload/hosting needed — store a URL and embed via Spotify/SoundCloud's official embed widgets.
+
+This is a deliberately boring, well-documented stack. The goal is to keep the junior dev unblocked without you in the loop on every backend question.
+
+## Suggested repo structure
+
+```
+/app                 → Next.js routes (venue dashboard, artist dashboard, calendar, profile pages)
+/components           → shared UI components (source of truth once Wonder output is wired in)
+/lib                  → Supabase client, auth helpers, shared types
+/lib/queries          → typed data-access functions (keeps Supabase calls out of components)
+/supabase/migrations  → schema as code, reviewed like any other PR
+```
+
+Keeping DB schema in versioned migrations (not hand-edited in the Supabase dashboard) matters once two people are touching the same database.
+
+## Component libraries — don't hand-roll these
+
+Most screens are fine as custom components (via Wonder or hand-built). Two areas are worth a real library instead, because the edge cases are well-known failure points:
+
+- **Calendar / availability scheduling** — timezones, overlapping slots, and recurring-date logic are where hand-rolled scheduling UI breaks. Use [FullCalendar (React)](https://fullcalendar.io/docs/react) for the calendar view itself, or look at [Cal.com Atoms](https://cal.com/atoms) — Cal.com's product is structurally the same problem (host posts availability → guest books a slot) and its embeddable components may cover more of this than building it fresh.
+- **Equipment/genre tag pickers** — these are curated taxonomies, not free text (see `data-model.md`), so they're a multi-select combobox. Use [react-select](https://react-select.com/) rather than a hand-built one — accessible multi-select (keyboard nav, screen readers) is easy to get subtly wrong.
+
+Foundationally, build shared UI (dialogs, forms, dropdowns) on [shadcn/ui](https://ui.shadcn.com/) rather than one-offs — it's Tailwind-native, ships as code you own rather than a black-box dependency, and Wonder-generated markup tends to slot into it cleanly.
+
+## How to split the work
+
+- **You**: architecture calls, data model changes, screen designs in Wonder, PR review, anything touching auth/RLS policies (security-sensitive, worth keeping in senior hands early on).
+- **Junior dev**: wiring Wonder-generated components to real data, CRUD screens (profile edit, availability post form), calendar UI, list/filter views.
+- Keep tickets scoped to one screen or one flow each — e.g. "Venue can post a new availability" is a good ticket size; "build the marketplace" is not.
+
+## Phased build plan
+
+**Phase 0 — Foundation**
+- Finalize data model (see `data-model.md`, resolve open questions in `context.md`)
+- Set up Next.js + Supabase project, deploy a blank "hello world" to Vercel so the pipeline works end to end on day one
+- Auth: signup/login, role selection (venue vs artist)
+
+**Phase 1 — Profiles**
+- Venue profile: create/edit, photo upload, equipment tag picker
+- Artist profile: create/edit, photo upload, music embed input, genre + equipment-needs tag picker
+- Public profile view pages
+
+**Phase 2 — Calendar & discovery**
+- Venue: post an Availability (date, genre wanted, pay, notes) on a calendar view
+- Artist-facing: browse/filter open Availabilities (by genre, location, date, pay)
+- Artist can follow a venue; a feed surfaces Availabilities from followed venues, or filtered by city/style — plus a calendar view as the alternative to the feed
+- Venue-facing: browse/filter Artist profiles
+
+**Phase 3 — The booking loop**
+- Artist applies to an Availability
+- Venue can shortlist an applicant into `retained` — unlocks messaging between that venue and artist so either side can ask questions before committing; moving to `accepted` requires both sides to confirm, not just the venue
+- The first Application to reach `accepted` creates a `Booking` (the gig page); a Call needing several acts accepts more Applications onto that same Booking over time
+- Gig page shows the shared schedule (soundcheck/set time per artist) and the full lineup, including placeholder slots for artists not yet confirmed if the venue wanted more than are booked so far
+- Venue can raise the desired artist count on an already-filled Call — it reopens for applications, still attached to its existing gig page, so a new applicant can see who they'd be sharing the bill with before applying
+- An artist already on a Booking can recommend another artist for one of its open slots (via `ArtistFollow`) — the venue triages it as a candidate first; only on approval does it become something the recommended artist actually sees (a proposal, if they hadn't already applied)
+- Both sides get a dashboard as their home base, not just the one-shot post/apply screens: Venue (tabs — Availabilities / Bookings / Profile), Artist (tabs — Applications / Bookings / Profile)
+
+**Phase 4 — Polish & validate**
+- Notifications (email at minimum: new application, accepted/declined)
+- Search/filter refinement
+- Get a handful of real venues + artists using it before building anything past this point
+
+**Deferred until validated** (see open questions in `context.md`): payments/escrow, ratings/reviews, multi-city support. Messaging is now in scope for Phase 3 (see above) — only pre-acceptance/applicant-stage messaging is still undecided.
+
+## Working with Wonder
+
+- Design screen-by-screen in Wonder against the flows above (start with: venue signup → post availability, artist signup → browse & apply).
+- Export/generate the React components, then have the junior dev wire them to `/lib/queries` functions rather than hardcoded data — that's the natural handoff point between design output and real functionality.
+- Keep a running design-system reference (colors, spacing, component variants) once the first few screens stabilize, so later screens stay consistent without you re-deciding style choices each time.
+
+## Importing shadcn components into Wonder
+
+Wonder can turn a real codebase's components into reusable artboards (`import-component-library` workflow) instead of you rebuilding each shadcn component by hand in every screen. It reads actual code, not shadcn's site, so the order matters — but only one step actually depends on tokens being locked:
+
+1. **Dev scaffolds the Next.js repo and installs components** — `npx shadcn init` + adding Button, Card, Dialog, Combobox, Calendar, etc. This can start immediately on shadcn's default token values; the CSS-variable structure exists regardless of what the values end up being. Doesn't need to wait on Design.
+2. **Design locks the token set in parallel** — palette, radius, type (checklist item 01 in the Patch Sheet). Runs alongside step 1, not before it.
+3. **Once both are done, import the repo into Wonder** — either connect the GitHub repo to the file (lighter: in-app assistant reads it directly, pulls in the token foundation), or run the full import via an external agent against the local checkout (heavier: one artboard per component per variant, 20–30+ min, gives a complete mirrored library). This is the step that actually needs real token values — importing on defaults means redoing it or hand-editing after.
+4. **Design screens by assembling from those artboards** (`assemble-screen-from-components` workflow), rather than generating each primitive from scratch per screen.
+
+Worth doing once, right after Phase 0's scaffold lands and before Phase 1 screen design starts.
+
+## Designing against shadcn/ui
+
+shadcn/ui isn't a design tool — it's code the dev themes, so the leverage is in designing with its vocabulary rather than translating after the fact:
+
+- Browse [the component list](https://ui.shadcn.com/docs/components) before designing a screen — if a piece of UI maps to an existing primitive (Combobox, Dialog, Sheet, Popover…), the dev themes it; if it's invented from scratch, they build new interaction logic. Know which one you're asking for.
+- Set Showtime's palette/radius/type once as CSS variables in `globals.css` (shadcn's theming mechanism) rather than per-screen overrides — see [ui.shadcn.com/themes](https://ui.shadcn.com/themes) for previewing token combinations.
+- Hand off the states that matter (empty, error, long content, hover/focus) rather than a single static frame — the interactive mechanics already exist in the primitive.
+- Name the shadcn component a screen element maps to when handing it off ("this is a Dialog," "this is a multi-select Combobox") — turns a rebuild into a wiring job.

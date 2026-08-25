@@ -1,0 +1,119 @@
+# Showtime — Data Model Sketch
+
+Rough entity sketch to align on before building. Field lists are starting points, not final schema — expect to adjust once real screens exist.
+
+## Core entities
+
+### User
+- id, email, auth fields (handled by auth provider)
+- role: `venue` | `artist` (could be both, but MVP: pick one at signup)
+- created_at
+
+### VenueProfile
+- user_id (fk)
+- name, description
+- address / location (lat/lng for map + distance search later)
+- photos: [image_url]
+- social_links: [{platform, url}]
+- equipment: [equipment_tag] (PA system, mics, monitors, lighting, backline, etc.) — the deeper backline dataset, to be defined in detail later
+- capacity (optional, for artist filtering)
+
+### ArtistProfile
+- user_id (fk)
+- artist/band name, bio
+- photos: [image_url]
+- music_embeds: [{provider: spotify|soundcloud|bandcamp, url}]
+- styles/genres: [genre_tag]
+- lineup: [{instrument, count}] — e.g. 2 guitars, 1 vocals, 1 bass
+- backline_requirements: [equipment_tag] — strict must-haves, quick-scan tags (e.g. "needs a PA", "needs a bass amp")
+- technical_rider: file/document — the fuller stage plot & requirements doc; distinct from the quick tags above
+- previous_gigs: [string] — self-reported, e.g. "Supersonic", "Les Disquaires" (not derived from real Bookings yet, since there's no booking history at launch)
+- social_links: [{platform, url}]
+- home_base location (for distance/travel filtering)
+
+### Availability (the venue's calendar post)
+- id, venue_id (fk)
+- date, start_time, end_time
+- genre(s) wanted: [genre_tag]
+- pay_amount, pay_type (flat fee / door split / etc.)
+- perks: [string] — non-cash extras, e.g. drink tickets, catering
+- desired_artist_count (e.g. "looking for 3 acts") — editable by the venue at any time, even after some slots are filled
+- status: `open` (0 confirmed) | `partially_filled` (some confirmed, still accepting more) | `filled` (desired_artist_count reached) | `cancelled`
+- description/notes
+- **Reopening**: if a venue raises `desired_artist_count` on an already-`filled` Availability, status drops back to `partially_filled` and it becomes visible in feeds/calendar again — same row, not a new one. Its existing Booking (see below) stays attached, so an artist applying to the reopened slot can already see the confirmed lineup before applying.
+
+### Application
+- id, availability_id (fk), artist_id (fk)
+- status: `pending` | `retained` | `accepted` | `declined` | `withdrawn`
+- initiated_by: `artist` | `venue` — an artist applying starts at `pending`; a venue-approved Recommendation (see below) starts straight at `retained` with `venue_confirmed` already true, since the venue proposing it *is* their confirmation
+- venue_confirmed, artist_confirmed (booleans) — `retained` is a shortlist state where both sides can message and review each other before commiting; status only flips to `accepted` once **both** are true
+- referred_by_artist_id (fk, nullable) — set when another artist recommended this applicant (directly, or via an approved Recommendation)
+- performing_as: `full_band` | `individual` | `partial` — who's actually showing up for *this* Candidature, not a description of the act in general
+- lineup: [{instrument, count}], nullable — overrides `ArtistProfile.lineup` for this Candidature only; null means "the profile's default lineup applies". This is what lets the same ArtistProfile apply solo to one Call and as the full band to another — the profile itself doesn't change, just what's declared per application
+- created_at, decided_at
+
+### Booking (the confirmed gig — shared across everyone playing it)
+- id, availability_id (fk), created_at
+- Created once the *first* Application against an Availability reaches `accepted` (both sides confirmed). A Call for "2 opening acts" produces **one** Booking, not one per artist — see rationale below.
+- **Placeholder slots**: the gig page derives open slots as `Availability.desired_artist_count − count(BookingArtist rows)` — no extra field needed. A Booking with 1 of 3 confirmed shows 2 placeholder cards until more Applications reach `accepted`.
+
+### BookingArtist (one row per confirmed artist on that Booking — the lineup)
+- id, booking_id (fk), artist_id (fk), application_id (fk — the Application this came from)
+- set_time, soundcheck_time, set_order
+- Every artist on a Booking can see every other `BookingArtist` row on it — that's the "who else is on this bill" view.
+- The performing configuration shown (full band vs. individual) reads from `Application.performing_as` / `Application.lineup` via `application_id` — not `ArtistProfile.lineup` — so "who else is on this bill" reflects who's actually playing that gig, not each artist's general profile.
+
+### Message (private per artist, scoped to an Application)
+- id, application_id (fk), sender (`venue` | `artist`), body, created_at
+- Scoped by `application_id`, not `booking_id` — this is what lets a thread start during the `retained` stage, *before* a Booking even exists, and keep going uninterrupted once that Application is accepted (the Application row doesn't change, `BookingArtist.application_id` just starts pointing at it too). Each artist's thread with the venue stays private; Artist A can't see the venue's messages with Artist B even once both are on the same Booking.
+
+### ArtistFollow (artist-to-artist)
+- id, follower_artist_id (fk), followee_artist_id (fk), created_at
+- Separate from `Follow` (artist → venue) below — different relationship, different purpose. This is what an artist recommends *from* — see `Recommendation` for what happens when they act on it.
+
+### Recommendation (a candidate, not yet an Application)
+- id, availability_id (fk), recommended_artist_id (fk), recommended_by_artist_id (fk — must already be on that Booking), status: `pending_review` | `approved` | `dismissed`, created_at
+- Surfaces to the venue as a candidate for an open slot — nothing artist-facing happens until the venue reviews it. The recommended artist is *not* notified at this stage.
+- **On venue approval**, one of two things happens:
+  - No existing Application from `recommended_artist_id` on this Availability &#8594; a new Application is created: `initiated_by: venue`, `venue_confirmed: true`, status `retained`, `referred_by_artist_id` set. This is the "proposal" the recommended artist sees and can accept or decline &#8212; they may never have applied at all.
+  - An Application already exists (they'd applied on their own) &#8594; no new Application; the existing one just gets `referred_by_artist_id` attached and continues through the normal `pending` &#8594; `retained` &#8594; `accepted` flow untouched.
+- **On dismissal**: status `dismissed`, nothing further happens.
+
+### Follow (artist → venue)
+- id, artist_id (fk), venue_id (fk), created_at
+- Powers the artist's feed — Availabilities from followed venues, filterable by city or style. See `roadmap.md` Phase 2.
+
+### Gig page (a composed view, not a new table)
+- Assembled from `Availability` + `Booking` + `BookingArtist` (real rows + derived placeholders) + `VenueProfile` + `ArtistProfile`.
+- Shows both sides' info side by side and flags any field either party hasn't filled in yet (e.g. rider not uploaded, soundcheck time not set).
+- Visible in two contexts: to everyone already confirmed on it (full detail), and as a preview to an artist considering applying to a reopened slot (who else is already on the bill).
+
+**Why Booking is shared, not one row per artist:** the schedule (soundcheck times, set order, who's on the bill) is information every confirmed artist needs to see about *each other* — that only works as one shared object. Splitting it per artist would mean re-deriving the shared lineup view from scattered rows every time. Messaging stays private per artist by scoping `Message` on `application_id` (one per artist by construction), not by splitting the Booking itself.
+
+### EquipmentTag / GenreTag
+- Shared, curated taxonomies (not free text) so filtering/search works cleanly.
+- id, label, category (equipment) — keeps venue equipment and artist equipment_needs on the same vocabulary so a future "does this venue meet this artist's rider?" check is just a set comparison.
+
+## Relationships
+
+```
+User 1—1 VenueProfile        User 1—1 ArtistProfile
+VenueProfile 1—N Availability
+Availability 1—N Application
+Availability 1—1 Booking          (created once the first Application is mutually accepted)
+Application 1—1 Message thread    (starts at `retained`, survives into the Booking)
+Booking 1—N BookingArtist         (one row per confirmed artist — the lineup)
+ArtistProfile 1—N Application
+ArtistProfile 1—N BookingArtist
+ArtistProfile 1—N Follow          (artist follows a venue)
+VenueProfile 1—N Follow
+ArtistProfile 1—N ArtistFollow    (artist follows another artist, either direction)
+Availability 1—N Recommendation
+ArtistProfile 1—N Recommendation  (both as the recommender and the recommended)
+Recommendation 0—1 Application    (created only if venue approves and none existed yet)
+```
+
+## Notes for later phases (not MVP)
+
+- **Payments**: if in scope, needs a Payment/Payout entity tied to Booking, plus Stripe Connect account fields on VenueProfile/ArtistProfile. Significant scope add — confirm before building.
+- **Reviews/ratings**: natural post-MVP addition once there's booking history to review against.
