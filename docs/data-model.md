@@ -15,7 +15,7 @@ Rough entity sketch to align on before building. Field lists are starting points
 - address / location (lat/lng for map + distance search later)
 - photos: [image_url]
 - social_links: [{platform, url}]
-- equipment: [equipment_tag] (PA system, mics, monitors, lighting, backline, etc.) — the deeper backline dataset, to be defined in detail later
+- equipment: [equipment_tag] — see `EquipmentTag`'s seed list below for the full taxonomy
 - capacity (optional, for artist filtering)
 
 ### ArtistProfile
@@ -93,6 +93,23 @@ Rough entity sketch to align on before building. Field lists are starting points
 ### EquipmentTag / GenreTag
 - Shared, curated taxonomies (not free text) so filtering/search works cleanly.
 - id, label, category (equipment) — keeps venue equipment and artist equipment_needs on the same vocabulary so a future "does this venue meet this artist's rider?" check is just a set comparison.
+
+**EquipmentTag seed list** (10 categories, 44 tags — mirrors the "Backline Equipment - All Categories" reference frame built in the Obra kit Figma file, on the Showtime canvas):
+
+- **PA / Front of House**: Main PA speakers (tops), Subwoofers, Mixing console, Power amplifiers
+- **Microphones**: Vocal mic - dynamic, Vocal mic - condenser, Instrument mic - dynamic, Drum mic kit, Wireless mic system
+- **DI & Cabling**: DI box - passive, DI box - active, XLR cables, 1/4" instrument cables, Snake / multicore
+- **Monitors**: Wedge monitors, In-ear monitor (IEM) system, Side / drum-fill monitor, Separate monitor mix
+- **Backline - Amps**: Guitar combo amp, Guitar half/full stack, Bass combo amp, Bass head + cabinet, Keyboard amp
+- **Backline - Drums**: Full drum kit, Snare only, Cymbals, Hardware (stands/pedals), Drum throne
+- **Backline - Keys**: Keyboard / synth, Digital piano, Keyboard stand, Keyboard bench
+- **Stands & Hardware**: Mic stands (boom/straight), Guitar stands, Music stands, Amp stands
+- **Stage & Lighting**: Stage risers, Wash / spot lighting, Moving-head lighting, Lighting control (DMX), Haze / fog machine
+- **Power & Playback**: Power distribution, Extension cords / power strips, Playback input (aux/CDJ/laptop)
+
+`category` on each row is the bolded group above (e.g. "Microphones") — kept flat rather than a separate lookup table, since 10 categories is small enough to hardcode as an enum alongside the tag list itself.
+
+`GenreTag`'s seed list is still open — revisit separately.
 
 ## Relationships
 
