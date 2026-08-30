@@ -34,6 +34,7 @@ This is structurally similar to gig-marketplace products (GigSalad, Sonicbids) b
 | 2026-08-24 | Artists can follow other artists, separate from following venues | Motivated by artists recommending each other for open slots on a bill they're already on. New `ArtistFollow` entity, distinct from artist→venue `Follow` |
 | 2026-08-24 | Resolved: a recommendation is triaged by the venue before it's artist-facing | The recommended artist is never notified until the venue approves. If approved and they hadn't already applied, it becomes a venue-initiated proposal they can accept/decline; if they'd already applied, their existing Application just continues normally, credited to the recommender. New `Recommendation` entity in `data-model.md` |
 | 2026-08-25 | A Candidature declares who's actually performing, separate from the profile | Same ArtistProfile can apply solo to one Call and as the full band to another. `Application.performing_as` / `Application.lineup` override `ArtistProfile.lineup` per-application; `BookingArtist` reads the override, not the profile default |
+| 2026-08-30 | Venue address shown as a static map thumbnail that opens the device's native Maps app on tap, not an embedded interactive map | Simpler for the common case (the user's goal is directions, not panning around a map); avoids a map SDK dependency on the venue profile/gig page. See `roadmap.md`'s Component libraries section for the library pick (Leaflet + OpenStreetMap) for the rare screen that does need an embedded map |
 
 ## Open questions (revisit with user)
 
