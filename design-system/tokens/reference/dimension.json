@@ -1,0 +1,18 @@
+{
+  "$description": "Reference dimensions and fonts (layer 1: options). Radius uses an ordinal scale starting at none (playbook Step 4.3). Spacing and type sizes are added in Step 4.",
+  "radius": {
+    "none": { "$type": "dimension", "$value": { "value": 0, "unit": "px" } },
+    "sm": { "$type": "dimension", "$value": { "value": 6, "unit": "px" }, "$description": "Was radius/control." },
+    "lg": { "$type": "dimension", "$value": { "value": 10, "unit": "px" }, "$description": "Was radius/card. Also shadcn's --radius base: shadcn derives sm = lg - 4px = 6px, which matches radius.sm." },
+    "full": { "$type": "dimension", "$value": { "value": 9999, "unit": "px" } }
+  },
+  "font": {
+    "family": {
+      "instrument-sans": {
+        "$type": "fontFamily",
+        "$value": ["Instrument Sans", "system-ui", "sans-serif"],
+        "$description": "The only typeface (ADR 0003)."
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+# 0004 — Status vocabulary follows the data model
+
+- Status: Accepted (labels and colours reviewed 19 Oct 2026)
+- Date: 2026-10-19
+- Decided by: Mía Chávez Ruz
+
+## Context
+
+The Wonder board used two statuses (Open, Filled). `docs/data-model.md` already defines two separate status sets, on two different objects:
+
+| Object | Statuses in data-model.md | What it describes |
+| --- | --- | --- |
+| Availability (the venue's Call / slot) | open, partially_filled, filled, cancelled | how full the slot is |
+| Application (an artist's candidature) | pending, retained, accepted, declined, withdrawn | where one artist's application stands |
+
+A single merged list (Open / Pending / Confirmed / Declined) was considered and rejected: it mixed the two objects, used a word that is not in the data model ("Confirmed" for `accepted`) and could not show partially filled slots or retained applications.
+
+## Decision
+
+1. **Two groups.** Status tokens and `StatusBadge` variants use exactly the data-model values:
+   - `status.slot.open | partially-filled | filled | cancelled`
+   - `status.application.pending | retained | accepted | declined | withdrawn`
+2. **Interface labels** can differ from stored values, but each label maps to exactly one value. "Retained" stays as the label (French: "Retenu").
+3. **Three colour families**, each value keeping its own semantic token:
+   - amber: still open or waiting
+   - violet: moving forward or confirmed
+   - grey (ink-dim): closed with no booking
+
+Filled vs outline style separates values that share a colour. Every badge shows its text label (and an icon); colour is never the only signal (WCAG 1.4.1).
+
+## Labels and colours
+
+| Group | Value | Label (EN) | Label (FR) | Colour | Style |
+| --- | --- | --- | --- | --- | --- |
+| slot | open | Open | Ouvert | amber | filled |
+| slot | partially_filled | Open | Ouvert | amber | filled (same badge as open) |
+| slot | filled | Lineup complete | Programmation complète | violet | filled |
+| slot | cancelled | Cancelled | Annulé | grey | outline |
+| application | pending | Pending | En attente | amber | outline |
+| application | retained | Retained | Retenu | violet | outline |
+| application | accepted | Confirmed | Confirmé | violet | filled |
+| application | declined | Not selected | Non retenu | grey | filled |
+| application | withdrawn | Withdrawn | Retiré | grey | outline |
+
+Notes:
+
+- Badges show the status only, never a count. There is no limit on how many artists can apply; `desired_artist_count` is how many acts the venue wants to confirm. A counter in the badge ("1/3", "Full") read as a cap on applications, so it was removed (19 Oct 2026).
+- `partially_filled` uses the same badge as `open`: for an artist, the question is "can I still apply?". The count is written out on the gig card, next to the badge: "Looking for 3 acts" / "Cherche 3 groupes" when none is confirmed, "1 of 3 acts confirmed" / "1 groupe sur 3 confirmé" after.
+- `filled` reads "Lineup complete / Programmation complète": every place on the bill is taken, which doesn't suggest anyone was turned away.
+- `declined` is shown as "Not selected / Non retenu" rather than "Declined / Refusé": gentler for the artist, and it pairs with "Retenu".
+- French plural agreements in the count line (groupe / groupes, confirmé / confirmés) are to check with real copy.
+
+## Contrast (dark surfaces, as text on #17141c / #211c29 / #2b2434)
+
+- amber #e8a33d: 8.4 / 7.7 / 6.9 : 1
+- violet #9484f0: 5.9 / 5.4 / 4.9 : 1
+- grey #a89c87: 6.7 / 6.2 / 5.5 : 1
+
+All pass WCAG AA (4.5:1) for badge text. Filled badges use a tinted background: the colour at 16% over the surface colour (CSS `color-mix(in srgb, <colour> 16%, <surface>)`), as drawn on the Wonder board. Colours reviewed and accepted 19 Oct 2026.
+
+## Consequences
+
+- 9 status tokens, sharing 3 colours. A colour can change for one value later without touching the others.
+- An agent maps a database value straight to a `StatusBadge` variant, with no translation table.
+- The StatusBadge doc page (playbook Step 9) carries this table.

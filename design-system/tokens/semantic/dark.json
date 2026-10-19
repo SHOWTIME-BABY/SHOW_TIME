@@ -1,0 +1,48 @@
+{
+  "$description": "Semantic tokens (layer 2: decisions), dark mode. Showtime is dark-only for now (ADR 0002): a light mode adds semantic/light.json with the same names. Every value is an alias to a reference token. Status names follow docs/data-model.md exactly (ADR 0004).",
+  "color": {
+    "bg": {
+      "page": { "$type": "color", "$value": "{color.plum.950}", "$description": "Page background, behind everything." },
+      "surface": { "$type": "color", "$value": "{color.plum.900}", "$description": "Cards, sheets, popovers, outline badges. The default surface content sits on." },
+      "subtle": { "$type": "color", "$value": "{color.plum.850}", "$description": "Tag and pill fills, hover rows, inputs. One step above surface." }
+    },
+    "border": {
+      "default": { "$type": "color", "$value": "{color.plum.800}", "$description": "Dividers, card and input borders. Decorative: not used to carry meaning." }
+    },
+    "text": {
+      "default": { "$type": "color", "$value": "{color.sand.50}", "$description": "Primary text on page, surface and subtle backgrounds." },
+      "muted": { "$type": "color", "$value": "{color.sand.400}", "$description": "Secondary text: dates, metadata, captions. 5.5:1 or more on all three backgrounds." },
+      "on-action": { "$type": "color", "$value": "{color.plum.950}", "$description": "Text and icons on a filled primary action (violet). Off-white on violet is 2.7:1 and fails WCAG AA; this is 5.9:1 (ADR 0001)." }
+    },
+    "action": {
+      "primary": { "$type": "color", "$value": "{color.violet.400}", "$description": "The one primary action per screen (Apply now, Publish slot) and the active tab. Not for statuses: use color.status.*." }
+    },
+    "focus": {
+      "ring": { "$type": "color", "$value": "{color.violet.400}", "$description": "Keyboard focus outline on every interactive element." }
+    },
+    "status": {
+      "slot": {
+        "open": { "$type": "color", "$value": "{color.amber.400}", "$description": "Availability.status = open. Badge label: Open / Ouvert. Filled style." },
+        "partially-filled": { "$type": "color", "$value": "{color.amber.400}", "$description": "Availability.status = partially_filled. Same badge as open (Open / Ouvert); the count is written on the gig card, never in the badge." },
+        "filled": { "$type": "color", "$value": "{color.violet.400}", "$description": "Availability.status = filled. Badge label: Lineup complete / Programmation complète. Filled style." },
+        "cancelled": { "$type": "color", "$value": "{color.sand.400}", "$description": "Availability.status = cancelled. Badge label: Cancelled / Annulé. Outline style." }
+      },
+      "application": {
+        "pending": { "$type": "color", "$value": "{color.amber.400}", "$description": "Application.status = pending. Badge label: Pending / En attente. Outline style." },
+        "retained": { "$type": "color", "$value": "{color.violet.400}", "$description": "Application.status = retained. Badge label: Retained / Retenu. Outline style." },
+        "accepted": { "$type": "color", "$value": "{color.violet.400}", "$description": "Application.status = accepted. Badge label: Confirmed / Confirmé. Filled style." },
+        "declined": { "$type": "color", "$value": "{color.sand.400}", "$description": "Application.status = declined. Badge label: Not selected / Non retenu. Filled style." },
+        "withdrawn": { "$type": "color", "$value": "{color.sand.400}", "$description": "Application.status = withdrawn. Badge label: Withdrawn / Retiré. Outline style." }
+      }
+    }
+  },
+  "radius": {
+    "control": { "$type": "dimension", "$value": "{radius.sm}", "$description": "Buttons, inputs, badges, calendar cells." },
+    "card": { "$type": "dimension", "$value": "{radius.lg}", "$description": "Cards and photos." }
+  },
+  "font": {
+    "family": {
+      "sans": { "$type": "fontFamily", "$value": "{font.family.instrument-sans}", "$description": "All text. Use tabular figures (font-variant-numeric: tabular-nums) for fees, dates, times and counts." }
+    }
+  }
+}

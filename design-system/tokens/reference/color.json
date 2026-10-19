@@ -1,0 +1,21 @@
+{
+  "$description": "Reference colours (layer 1: options, no meaning). Never used directly in UI: screens and components use semantic tokens. Values are the 8 colours from the Wonder board (legacy.json). Step numbers place each colour on a 50-950 lightness scale so full ramps can be filled in later (playbook Step 4.1) without renaming.",
+  "color": {
+    "plum": {
+      "800": { "$type": "color", "$value": "#3b3346", "$description": "Was color/line." },
+      "850": { "$type": "color", "$value": "#2b2434", "$description": "Was color/surface-2." },
+      "900": { "$type": "color", "$value": "#211c29", "$description": "Was color/surface." },
+      "950": { "$type": "color", "$value": "#17141c", "$description": "Was color/ground. Darkest step." }
+    },
+    "sand": {
+      "50": { "$type": "color", "$value": "#f3eee1", "$description": "Was color/ink. Lightest step." },
+      "400": { "$type": "color", "$value": "#a89c87", "$description": "Was color/ink-dim." }
+    },
+    "violet": {
+      "400": { "$type": "color", "$value": "#9484f0", "$description": "Was color/accent-violet." }
+    },
+    "amber": {
+      "400": { "$type": "color", "$value": "#e8a33d", "$description": "Was color/accent-amber." }
+    }
+  }
+}

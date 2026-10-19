@@ -1,0 +1,73 @@
+{
+  "$description": "Showtime tokens v0. The 13 tokens from the Wonder board's Design Tokens frame (19 Oct 2026), updated with the decisions in design-system/adr/0001-0003. One flat layer with raw values: Step 3 of the playbook splits these into reference and semantic tokens. Dark mode only (ADR 0002).",
+  "color": {
+    "ground": {
+      "$type": "color",
+      "$value": "#17141c",
+      "$description": "Page background."
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "#211c29",
+      "$description": "Card and pill background."
+    },
+    "surface-2": {
+      "$type": "color",
+      "$value": "#2b2434",
+      "$description": "Tag fill, subtle surfaces."
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "#f3eee1",
+      "$description": "Primary text."
+    },
+    "ink-dim": {
+      "$type": "color",
+      "$value": "#a89c87",
+      "$description": "Secondary text, metadata."
+    },
+    "line": {
+      "$type": "color",
+      "$value": "#3b3346",
+      "$description": "Borders and dividers."
+    },
+    "accent-violet": {
+      "$type": "color",
+      "$value": "#9484f0",
+      "$description": "Primary actions (Apply now, active tabs) per ADR 0001. Also currently marks the confirmed/filled state; Step 3 splits the two into separate semantic tokens."
+    },
+    "accent-amber": {
+      "$type": "color",
+      "$value": "#e8a33d",
+      "$description": "Open status only (a slot accepting applications). No longer used for primary actions (ADR 0001)."
+    }
+  },
+  "radius": {
+    "control": {
+      "$type": "dimension",
+      "$value": { "value": 6, "unit": "px" },
+      "$description": "Buttons, inputs, calendar cells."
+    },
+    "card": {
+      "$type": "dimension",
+      "$value": { "value": 10, "unit": "px" },
+      "$description": "Cards and photos."
+    }
+  },
+  "font": {
+    "family": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": ["Instrument Sans", "system-ui", "sans-serif"],
+        "$description": "The only typeface (ADR 0003). Replaces Fraunces (display), Work Sans (body) and IBM Plex Mono (badges, labels, calendar). Hierarchy comes from size and weight; numbers and dates use tabular figures."
+      }
+    },
+    "feature": {
+      "tabular": {
+        "$type": "string",
+        "$value": "tnum",
+        "$description": "OpenType feature for fees, dates, times and calendar numbers so columns align. CSS: font-variant-numeric: tabular-nums."
+      }
+    }
+  }
+}
