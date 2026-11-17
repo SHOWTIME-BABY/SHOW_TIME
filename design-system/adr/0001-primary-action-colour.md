@@ -21,3 +21,7 @@ Violet is the primary action colour. Amber is kept for the Open status only (a s
 - `color/accent-violet` now carries primary actions; `color/accent-amber` loses them.
 - Violet still also marks the confirmed/filled state. Step 3 of the playbook splits this into separate semantic tokens (`color.action.primary`, `color.status.*`) so a status colour can change without changing every button.
 - Contrast checked (19 Oct): off-white text (#f3eee1) on violet is 2.7:1 and fails WCAG AA. Violet buttons use dark text (#17141c), which gives 5.9:1.
+
+## Amended by ADR 0009 (17 Nov 2026)
+
+Violet is now Tailwind violet-400 `#a78bfa` with near-black text (`#09090b`, 7.3:1). The decision itself (violet = primary action, dark text on it) stands.

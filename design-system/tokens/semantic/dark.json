@@ -2,94 +2,313 @@
   "$description": "Semantic tokens (layer 2: decisions), dark mode. Showtime is dark-only for now (ADR 0002): a light mode adds semantic/light.json with the same names. Every value is an alias to a reference token. Names read 'what is styled -> which one -> state' (ADR 0005). Status names follow docs/data-model.md exactly, with _ written as - (ADR 0004, 0005).",
   "color": {
     "bg": {
-      "page": { "$type": "color", "$value": "{color.plum.950}", "$description": "Page background, behind everything." },
-      "surface": { "$type": "color", "$value": "{color.plum.900}", "$description": "Cards, sheets, popovers, outline badges. The default surface content sits on." },
-      "subtle": { "$type": "color", "$value": "{color.plum.850}", "$description": "Tag and pill fills, hover rows, inputs. One step above surface." }
+      "page": {
+        "$type": "color",
+        "$value": "{color.zinc.950}",
+        "$description": "Page background, behind everything."
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{color.zinc.900}",
+        "$description": "Cards, sheets, popovers, outline badges. The default surface content sits on."
+      },
+      "subtle": {
+        "$type": "color",
+        "$value": "{color.zinc.800}",
+        "$description": "Chips, tags, inputs, hover rows. One step above surface."
+      }
     },
     "border": {
-      "default": { "$type": "color", "$value": "{color.plum.800}", "$description": "Dividers, card and input borders. Decorative: not used to carry meaning." },
-      "error": { "$type": "color", "$value": "{color.red.400}", "$description": "Border of a field with an error. Always paired with an error message in color.text.error: never colour alone." }
+      "default": {
+        "$type": "color",
+        "$value": "{color.zinc.700}",
+        "$description": "Dividers, card and input borders. Decorative: not used to carry meaning."
+      },
+      "error": {
+        "$type": "color",
+        "$value": "{color.red.400}",
+        "$description": "Border of a field with an error. Always paired with an error message in color.text.error: never colour alone."
+      }
     },
     "text": {
-      "default": { "$type": "color", "$value": "{color.sand.50}", "$description": "Primary text on page, surface and subtle backgrounds." },
-      "muted": { "$type": "color", "$value": "{color.sand.400}", "$description": "Secondary text: dates, metadata, captions. 5.5:1 or more on all three backgrounds." },
-      "disabled": { "$type": "color", "$value": "{color.plum.600}", "$description": "Text and icons of disabled controls. Below 4.5:1 on purpose (WCAG exempts disabled controls); never use for text people need to read." },
-      "on-action": { "$type": "color", "$value": "{color.plum.950}", "$description": "Text and icons on a filled action (primary or destructive). Off-white on violet is 2.7:1 and fails WCAG AA; this is 5.9:1 (ADR 0001)." },
-      "error": { "$type": "color", "$value": "{color.red.400}", "$description": "Error messages: form validation, failed actions. Shown with an icon." },
-      "success": { "$type": "color", "$value": "{color.green.400}", "$description": "Success messages: saved, sent, published. Shown with an icon." },
-      "warning": { "$type": "color", "$value": "{color.amber.400}", "$description": "Warnings that need attention but block nothing. Shares amber with the open status: always shown with a warning icon, so the two never rely on colour alone." }
+      "default": {
+        "$type": "color",
+        "$value": "{color.zinc.200}",
+        "$description": "Primary text on page, surface and subtle backgrounds."
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "{color.zinc.400}",
+        "$description": "Secondary text: dates, metadata, captions, section labels. AA on all three backgrounds (checked by the build)."
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.zinc.500}",
+        "$description": "Text and icons of disabled controls. Below 4.5:1 on purpose (WCAG exempts disabled controls); never use for text people need to read."
+      },
+      "on-action": {
+        "$type": "color",
+        "$value": "{color.zinc.950}",
+        "$description": "Text and icons on a filled action (primary or destructive): near-black on violet or red, as in Mía's screens (ADR 0001, 0009)."
+      },
+      "error": {
+        "$type": "color",
+        "$value": "{color.red.400}",
+        "$description": "Error messages: form validation, failed actions. Shown with an icon."
+      },
+      "success": {
+        "$type": "color",
+        "$value": "{color.green.400}",
+        "$description": "Success messages: saved, sent, published. Shown with an icon."
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "{color.amber.400}",
+        "$description": "Warnings that need attention but block nothing. Shares amber with the open status: always shown with a warning icon, so the two never rely on colour alone."
+      }
     },
     "action": {
       "primary": {
-        "default": { "$type": "color", "$value": "{color.violet.400}", "$description": "The one primary action per screen (Apply now, Publish Call) and the active tab. Not for statuses: use color.status.*." },
-        "hover": { "$type": "color", "$value": "{color.violet.300}", "$description": "Primary action under the pointer. Pressed uses color.overlay.pressed on top of default." }
+        "default": {
+          "$type": "color",
+          "$value": "{color.violet.400}",
+          "$description": "The one primary action per screen (Apply now, Publish Call) and the active tab. Not for statuses: use color.status.*."
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.violet.300}",
+          "$description": "Primary action under the pointer. Pressed uses color.overlay.pressed on top of default."
+        }
       },
       "destructive": {
-        "default": { "$type": "color", "$value": "{color.red.400}", "$description": "Fill of actions that delete or cancel something for good (Cancel Call, Withdraw application). Text on it: color.text.on-action. Use a confirmation step." }
+        "default": {
+          "$type": "color",
+          "$value": "{color.red.400}",
+          "$description": "Fill of actions that delete or cancel something for good (Cancel Call, Withdraw application). Text on it: color.text.on-action. Use a confirmation step."
+        }
       }
     },
     "overlay": {
-      "hover": { "$type": "color", "$value": "{color.sand-alpha.6}", "$description": "State layer drawn on top of any surface or row under the pointer, so selected + hover needs no extra colour." },
-      "pressed": { "$type": "color", "$value": "{color.sand-alpha.12}", "$description": "State layer while a control is pressed." }
+      "hover": {
+        "$type": "color",
+        "$value": "{color.white-alpha.6}",
+        "$description": "State layer drawn on top of any surface or row under the pointer, so selected + hover needs no extra colour."
+      },
+      "pressed": {
+        "$type": "color",
+        "$value": "{color.white-alpha.12}",
+        "$description": "State layer while a control is pressed."
+      }
     },
     "focus": {
-      "ring": { "$type": "color", "$value": "{color.violet.400}", "$description": "Keyboard focus outline on every interactive element." }
+      "ring": {
+        "$type": "color",
+        "$value": "{color.violet.400}",
+        "$description": "Keyboard focus outline on every interactive element."
+      }
     },
     "status": {
       "availability": {
-        "open": { "$type": "color", "$value": "{color.amber.400}", "$description": "Availability.status = open. Badge label: Open / Ouverte. Filled style." },
-        "partially-filled": { "$type": "color", "$value": "{color.amber.400}", "$description": "Availability.status = partially_filled. Same badge as open (Open / Ouverte); the count is written on the Call card, never in the badge." },
-        "filled": { "$type": "color", "$value": "{color.violet.400}", "$description": "Availability.status = filled. Badge label: Lineup complete / Programmation complète. Filled style." },
-        "cancelled": { "$type": "color", "$value": "{color.sand.400}", "$description": "Availability.status = cancelled. Badge label: Cancelled / Annulée. Outline style." }
+        "open": {
+          "$type": "color",
+          "$value": "{color.amber.400}",
+          "$description": "Availability.status = open. Badge label: Open / Ouverte. Filled style."
+        },
+        "partially-filled": {
+          "$type": "color",
+          "$value": "{color.amber.400}",
+          "$description": "Availability.status = partially_filled. Same badge as open (Open / Ouverte); the count is written on the Call card, never in the badge."
+        },
+        "filled": {
+          "$type": "color",
+          "$value": "{color.violet.400}",
+          "$description": "Availability.status = filled. Badge label: Lineup complete / Programmation complète. Filled style."
+        },
+        "cancelled": {
+          "$type": "color",
+          "$value": "{color.zinc.400}",
+          "$description": "Availability.status = cancelled. Badge label: Cancelled / Annulée. Outline style."
+        }
       },
       "application": {
-        "pending": { "$type": "color", "$value": "{color.amber.400}", "$description": "Application.status = pending. Badge label: Pending / En attente. Outline style." },
-        "retained": { "$type": "color", "$value": "{color.violet.400}", "$description": "Application.status = retained. Badge label: Retained / Retenue. Outline style." },
-        "accepted": { "$type": "color", "$value": "{color.violet.400}", "$description": "Application.status = accepted. Badge label: Confirmed / Confirmée. Filled style." },
-        "declined": { "$type": "color", "$value": "{color.sand.400}", "$description": "Application.status = declined. Badge label: Not selected / Non retenue. Filled style." },
-        "withdrawn": { "$type": "color", "$value": "{color.sand.400}", "$description": "Application.status = withdrawn. Badge label: Withdrawn / Retirée. Outline style." }
+        "pending": {
+          "$type": "color",
+          "$value": "{color.amber.400}",
+          "$description": "Application.status = pending. Badge label: Pending / En attente. Outline style."
+        },
+        "retained": {
+          "$type": "color",
+          "$value": "{color.violet.400}",
+          "$description": "Application.status = retained. Badge label: Retained / Retenue. Outline style."
+        },
+        "accepted": {
+          "$type": "color",
+          "$value": "{color.violet.400}",
+          "$description": "Application.status = accepted. Badge label: Confirmed / Confirmée. Filled style."
+        },
+        "declined": {
+          "$type": "color",
+          "$value": "{color.zinc.400}",
+          "$description": "Application.status = declined. Badge label: Not selected / Non retenue. Filled style."
+        },
+        "withdrawn": {
+          "$type": "color",
+          "$value": "{color.zinc.400}",
+          "$description": "Application.status = withdrawn. Badge label: Withdrawn / Retirée. Outline style."
+        }
       }
     }
   },
   "space": {
     "inset": {
-      "sm": { "$type": "dimension", "$value": "{space.2}", "$description": "Padding inside small controls: badges, tags, compact buttons." },
-      "md": { "$type": "dimension", "$value": "{space.4}", "$description": "Padding inside cards, inputs, list rows." },
-      "lg": { "$type": "dimension", "$value": "{space.6}", "$description": "Padding inside sheets, dialogs, page sections on mobile." }
+      "sm": {
+        "$type": "dimension",
+        "$value": "{space.2}",
+        "$description": "Padding inside small controls: badges, tags, compact buttons."
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{space.4}",
+        "$description": "Padding inside cards, inputs, list rows."
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{space.6}",
+        "$description": "Padding inside sheets, dialogs, page sections on mobile."
+      }
     },
     "gap": {
-      "xs": { "$type": "dimension", "$value": "{space.1}", "$description": "Icon to its label, badge to badge." },
-      "sm": { "$type": "dimension", "$value": "{space.2}", "$description": "Items inside a group: tags in a row, label to field." },
-      "md": { "$type": "dimension", "$value": "{space.4}", "$description": "Between fields in a form, cards in a list." },
-      "lg": { "$type": "dimension", "$value": "{space.8}", "$description": "Between sections of a screen." },
-      "xl": { "$type": "dimension", "$value": "{space.16}", "$description": "Between sections of the landing page." }
+      "xs": {
+        "$type": "dimension",
+        "$value": "{space.1}",
+        "$description": "Icon to its label, badge to badge."
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": "{space.2}",
+        "$description": "Items inside a group: tags in a row, label to field."
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{space.4}",
+        "$description": "Between fields in a form, cards in a list."
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{space.8}",
+        "$description": "Between sections of a screen."
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": "{space.16}",
+        "$description": "Between sections of the landing page."
+      }
     }
   },
   "radius": {
-    "control": { "$type": "dimension", "$value": "{radius.6}", "$description": "Buttons, inputs, badges, calendar cells." },
-    "card": { "$type": "dimension", "$value": "{radius.10}", "$description": "Cards and photos." }
+    "control": {
+      "$type": "dimension",
+      "$value": "{radius.6}",
+      "$description": "Buttons, inputs, badges, calendar cells."
+    },
+    "card": {
+      "$type": "dimension",
+      "$value": "{radius.10}",
+      "$description": "Cards and photos."
+    }
   },
   "font": {
     "family": {
-      "sans": { "$type": "fontFamily", "$value": "{font.family.instrument-sans}", "$description": "All text. Use tabular figures (font-variant-numeric: tabular-nums) for fees, dates, times and counts." }
+      "sans": {
+        "$type": "fontFamily",
+        "$value": "{font.family.instrument-sans}",
+        "$description": "All text except tags. Use tabular figures (font-variant-numeric: tabular-nums) for fees, dates, times and counts."
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": "{font.family.geist-mono}",
+        "$description": "Tags only: compensation type (Fixed rate, Door split) and similar short labels, at font.size.caption. Never for running text, titles or buttons (ADR 0009)."
+      }
     },
     "size": {
-      "caption": { "$type": "dimension", "$value": "{font.size.100}", "$description": "Metadata, helper text, badge labels. 12px: the smallest size in the product." },
-      "label": { "$type": "dimension", "$value": "{font.size.200}", "$description": "Form labels, buttons, tabs, table text." },
-      "body": { "$type": "dimension", "$value": "{font.size.300}", "$description": "Running text, descriptions, inputs. 16px also stops iOS zooming into inputs." },
-      "title": { "$type": "dimension", "$value": "{font.size.400}", "$description": "Card titles: venue name, artist name, Call date." },
-      "heading": { "$type": "dimension", "$value": "{font.size.600}", "$description": "Screen titles." },
-      "display": { "$type": "dimension", "$value": "{font.size.800}", "$description": "Landing page hero only." }
+      "caption": {
+        "$type": "dimension",
+        "$value": "{font.size.100}",
+        "$description": "Tags, badges, metadata, helper text. 12px: the smallest size in the product."
+      },
+      "label": {
+        "$type": "dimension",
+        "$value": "{font.size.200}",
+        "$description": "Buttons, chips, tabs, form labels."
+      },
+      "body": {
+        "$type": "dimension",
+        "$value": "{font.size.300}",
+        "$description": "Running text, descriptions, inputs. 16px also stops iOS zooming into inputs."
+      },
+      "title": {
+        "sm": {
+          "$type": "dimension",
+          "$value": "{font.size.400}",
+          "$description": "Section labels (Looking for, Compensation), dates, prices, the bottom bar (10 days left)."
+        },
+        "md": {
+          "$type": "dimension",
+          "$value": "{font.size.600}",
+          "$description": "Card titles: venue name on a Call card."
+        },
+        "lg": {
+          "$type": "dimension",
+          "$value": "{font.size.700}",
+          "$description": "Screen titles: the venue name at the top of a Call page."
+        }
+      },
+      "display": {
+        "sm": {
+          "$type": "dimension",
+          "$value": "{font.size.800}",
+          "$description": "Landing page section headings."
+        },
+        "lg": {
+          "$type": "dimension",
+          "$value": "{font.size.1000}",
+          "$description": "Landing page hero only."
+        }
+      }
     },
     "weight": {
-      "regular": { "$type": "fontWeight", "$value": "{font.weight.400}", "$description": "Body and caption text." },
-      "strong": { "$type": "fontWeight", "$value": "{font.weight.600}", "$description": "Labels, buttons, emphasis inside body text, titles." },
-      "heading": { "$type": "fontWeight", "$value": "{font.weight.700}", "$description": "Headings and display text: matches the wordmark's Instrument Sans Bold." }
+      "regular": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.400}",
+        "$description": "Body, captions, section labels."
+      },
+      "title": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.500}",
+        "$description": "Titles, buttons, chips, tags: Medium, as in Mía's screens (ADR 0009)."
+      },
+      "strong": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.600}",
+        "$description": "Emphasis inside body text, the active tab, counts."
+      }
     },
     "line-height": {
-      "heading": { "$type": "number", "$value": "{font.line-height.tight}", "$description": "Heading and display." },
-      "title": { "$type": "number", "$value": "{font.line-height.snug}", "$description": "Title, label, caption." },
-      "body": { "$type": "number", "$value": "{font.line-height.normal}", "$description": "Body text." }
+      "body": {
+        "$type": "number",
+        "$value": "{font.line-height.normal}",
+        "$description": "Body text."
+      },
+      "title": {
+        "$type": "number",
+        "$value": "{font.line-height.snug}",
+        "$description": "Captions, labels and titles."
+      },
+      "display": {
+        "$type": "number",
+        "$value": "{font.line-height.tight}",
+        "$description": "Display text on the landing page."
+      }
     }
   }
 }

@@ -8,7 +8,7 @@ The source of truth for Showtime's design decisions. The repo wins every disagre
 design-system/
   tokens/
     legacy.json          v0: the 13 tokens from the Wonder board, kept for history
-    reference/           layer 1, options: raw values with no meaning (plum.950, radius.6, space.4)
+    reference/           layer 1, options: raw values with no meaning (zinc.950, radius.6, space.4)
     semantic/dark.json   layer 2, decisions: what each value is for (bg.surface, status.availability.open)
   scripts/build-tokens.mjs
   build/globals.css      GENERATED, never edited by hand
@@ -62,6 +62,6 @@ When a screen adopts a pattern from it, record the decision in the repo (ADR or 
 
 - Reference colours have single steps (e.g. `violet.400`), not full ramps yet.
 - No shadow, motion or z-index tokens yet.
-- The type scale (ADR 0007) is untested on real screens.
+- The type scale (ADR 0009) comes from Mía's screens; check it on the landing page once one exists.
 - The Wonder board's tokens match the repo (synced 17 Nov 2026, `/` in place of `.`: `color/bg/page`). It still holds three unused font tokens from its template (`font/body` Work Sans, `font/display` Fraunces, `font/mono` IBM Plex Mono) that contradict ADR 0003, plus Wonder's built-in `tw-raw/*`, `alpha/*` and `shadcn colors/*` sets.
 - `magenta.500` (the logo's accent) has no UI role yet.

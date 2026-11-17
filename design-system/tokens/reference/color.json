@@ -1,36 +1,101 @@
 {
-  "$description": "Reference colours (layer 1: options, no meaning). Never used directly in UI: screens and components use semantic tokens. Plum, sand, violet and amber come from the Wonder board (legacy.json); red, green, magenta and the alpha steps were added for feedback, states and the logo (ADR 0006). Step numbers place each colour on a 50-950 lightness scale so full ramps can be filled in later without renaming.",
+  "$description": "Reference colours (layer 1: options, no meaning). Never used directly in UI: screens and components use semantic tokens. The neutrals and violet are Tailwind's zinc and violet steps, taken from Mía's Figma screens (ADR 0009); amber, red and green carry statuses and feedback (ADR 0004, 0006); sand and magenta are brand colours for the logo. Step numbers follow Tailwind's 50-950 lightness scale, so missing steps can be added later without renaming.",
   "color": {
-    "plum": {
-      "600": { "$type": "color", "$value": "#6e6478", "$description": "Added for disabled text (ADR 0006). 3.3:1 on plum.950: deliberately below AA, which WCAG allows for disabled controls." },
-      "800": { "$type": "color", "$value": "#3b3346", "$description": "Was color/line." },
-      "850": { "$type": "color", "$value": "#2b2434", "$description": "Was color/surface-2." },
-      "900": { "$type": "color", "$value": "#211c29", "$description": "Was color/surface." },
-      "950": { "$type": "color", "$value": "#17141c", "$description": "Was color/ground. Darkest step." }
+    "zinc": {
+      "200": {
+        "$type": "color",
+        "$value": "#e4e4e7",
+        "$description": "Tailwind zinc-200. The one text colour (ADR 0009)."
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#a1a1aa",
+        "$description": "Tailwind zinc-400. Secondary text."
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#71717a",
+        "$description": "Tailwind zinc-500. Disabled text: below AA on purpose (ADR 0006)."
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#3f3f46",
+        "$description": "Tailwind zinc-700. Borders."
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#27272a",
+        "$description": "Tailwind zinc-800. Raised fills: chips, inputs."
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#18181b",
+        "$description": "Tailwind zinc-900. Cards."
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#09090b",
+        "$description": "Tailwind zinc-950. Page background, darkest step."
+      }
     },
-    "sand": {
-      "50": { "$type": "color", "$value": "#f3eee1", "$description": "Was color/ink. Lightest step." },
-      "400": { "$type": "color", "$value": "#a89c87", "$description": "Was color/ink-dim." }
-    },
-    "sand-alpha": {
-      "6": { "$type": "color", "$value": "#f3eee10f", "$description": "sand.50 at 6% opacity. Hover state layer (ADR 0006)." },
-      "12": { "$type": "color", "$value": "#f3eee11f", "$description": "sand.50 at 12% opacity. Pressed state layer (ADR 0006)." }
+    "white-alpha": {
+      "6": {
+        "$type": "color",
+        "$value": "#ffffff0f",
+        "$description": "White at 6% opacity. Hover state layer (ADR 0006)."
+      },
+      "12": {
+        "$type": "color",
+        "$value": "#ffffff1f",
+        "$description": "White at 12% opacity. Pressed state layer (ADR 0006)."
+      }
     },
     "violet": {
-      "300": { "$type": "color", "$value": "#ab9ef4", "$description": "Added: one step lighter than violet.400, for the primary action's hover (ADR 0006)." },
-      "400": { "$type": "color", "$value": "#9484f0", "$description": "Was color/accent-violet." }
+      "300": {
+        "$type": "color",
+        "$value": "#c4b5fd",
+        "$description": "Tailwind violet-300. Primary action hover."
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#a78bfa",
+        "$description": "Tailwind violet-400. The primary action colour of Mía's screens (ADR 0009)."
+      }
     },
     "amber": {
-      "400": { "$type": "color", "$value": "#e8a33d", "$description": "Was color/accent-amber." }
+      "400": {
+        "$type": "color",
+        "$value": "#e8a33d",
+        "$description": "Open and pending statuses, warnings."
+      }
     },
     "red": {
-      "400": { "$type": "color", "$value": "#ff6b78", "$description": "Added for errors and destructive actions (ADR 0006). 6.6:1 on plum.950." }
+      "400": {
+        "$type": "color",
+        "$value": "#ff6b78",
+        "$description": "Errors and destructive actions (ADR 0006)."
+      }
     },
     "green": {
-      "400": { "$type": "color", "$value": "#4cc38a", "$description": "Added for success messages (ADR 0006). 8.2:1 on plum.950." }
+      "400": {
+        "$type": "color",
+        "$value": "#4cc38a",
+        "$description": "Success messages (ADR 0006)."
+      }
+    },
+    "sand": {
+      "50": {
+        "$type": "color",
+        "$value": "#f3eee1",
+        "$description": "The logo's cream. Brand only since ADR 0009: no semantic token uses it."
+      }
     },
     "magenta": {
-      "500": { "$type": "color", "$value": "#ff2fb3", "$description": "The logo's stage-light accent (hair tie, app icon spotlight). Brand only for now: no semantic token uses it yet." }
+      "500": {
+        "$type": "color",
+        "$value": "#ff2fb3",
+        "$description": "The logo's stage-light accent (hair tie, app icon spotlight). Brand only: no semantic token uses it yet."
+      }
     }
   }
 }

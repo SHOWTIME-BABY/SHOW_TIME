@@ -21,3 +21,7 @@ Instrument Sans is the only typeface. It replaces all three.
 - One `font.family.sans` token instead of three.
 - Hierarchy comes from size and weight (Step 4.4 type scale), not from switching families.
 - Fees, dates, times and calendar numbers use tabular figures (`font-variant-numeric: tabular-nums`). To verify when the font is installed: that Instrument Sans's figures actually align in a column at the sizes used.
+
+## Amended by ADR 0009 (17 Nov 2026)
+
+Instrument Sans stays the typeface for everything except short tags (compensation type and similar), which use Geist Mono (`font.family.mono`) at 12px. Tabular figures still apply to numbers.

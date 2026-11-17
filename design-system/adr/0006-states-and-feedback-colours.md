@@ -22,3 +22,7 @@ The first screens (signup, posting a Call, applying) need things the token set d
 - Every new text colour is checked against the three backgrounds by the build (error 5.4–6.6:1, success 6.8–8.2:1, warning 6.9–8.4:1).
 - shadcn's destructive Button writes white text, which would be 2.6:1 on this red. Showtime's Button uses `text-destructive-foreground` instead (ADR 0008).
 - `magenta.500` (#ff2fb3, the logo's accent) is added as a reference colour, unused by the UI until a decision gives it a role.
+
+## Amended by ADR 0009 (17 Nov 2026)
+
+State layers are white at 6% / 12% (`white-alpha.6/12`), disabled text is zinc-500 `#71717a`, the primary hover is violet-300 `#c4b5fd`. The rules above are unchanged.

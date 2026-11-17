@@ -28,3 +28,7 @@ There were no spacing or type-size tokens, so every screen would pick its own va
 - Tailwind utilities: `p-inset-md`, `gap-md`, `text-body`, `font-strong` (ADR 0008). `gap-*` tokens are meant for gaps between items, not for padding.
 - Sizes 24 and 40 have no semantic role yet; they are kept for screens that need an in-between step, and get a role when one does.
 - The type scale should be checked on real screens in Wonder and adjusted before the components are built.
+
+## Amended by ADR 0009 (17 Nov 2026)
+
+The type part is replaced: Major Second (×1.125) on 16px, reference sizes 12–56 (`font.size.100–1000`), ordinal roles caption, label, body, `title.sm|md|lg`, `display.sm|lg`, weights regular 400 / title 500 / strong 600. Spacing is unchanged.

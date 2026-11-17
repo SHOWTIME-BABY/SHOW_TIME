@@ -64,3 +64,7 @@ All pass WCAG AA (4.5:1) for badge text. Filled badges use a tinted background: 
 - 9 status tokens, sharing 3 colours. A colour can change for one value later without touching the others.
 - An agent maps a database value straight to a `StatusBadge` variant, with no translation table.
 - The StatusBadge doc page (playbook Step 9) carries this table.
+
+## Amended by ADR 0009 (17 Nov 2026)
+
+The contrast values above were measured on the plum surfaces. On zinc (ADR 0009) the build reports every status colour at 6.5:1 or more on page and surface.

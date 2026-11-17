@@ -167,18 +167,23 @@ for (const [v, name] of Object.entries(showtimeTheme)) lines.push(`  ${v}: var($
 for (const name of Object.keys(semantic).filter((n) => n.startsWith("space."))) {
   lines.push(`  --spacing-${name.split(".").slice(1).join("-").replace(/^gap-/, "")}: var(${cssName(name)});`);
 }
-for (const role of ["caption", "label", "body", "title", "heading", "display"]) {
-  const lh = { caption: "title", label: "title", body: "body", title: "title", heading: "heading", display: "heading" }[role];
-  lines.push(`  --text-${role}: var(${cssName("font.size." + role)});`);
-  lines.push(`  --text-${role}--line-height: var(${cssName("font.line-height." + lh)});`);
+// Type roles (ADR 0009): font.size.title.sm -> text-title-sm, with its line height.
+const lineHeightFor = (role) => (role === "body" ? "body" : role.startsWith("display") ? "display" : "title");
+for (const name of Object.keys(semantic).filter((n) => n.startsWith("font.size."))) {
+  const role = name.slice("font.size.".length).replace(/\./g, "-");
+  lines.push(`  --text-${role}: var(${cssName(name)});`);
+  lines.push(`  --text-${role}--line-height: var(${cssName("font.line-height." + lineHeightFor(role))});`);
 }
-for (const w of ["regular", "strong", "heading"]) lines.push(`  --font-weight-${w}: var(${cssName("font.weight." + w)});`);
+for (const name of Object.keys(semantic).filter((n) => n.startsWith("font.weight."))) {
+  lines.push(`  --font-weight-${name.split(".").at(-1)}: var(${cssName(name)});`);
+}
 lines.push("  --radius-control: var(--st-radius-control);");
 lines.push("  --radius-card: var(--st-radius-card);");
 lines.push("  --radius-sm: calc(var(--radius) - 4px);");
 lines.push("  --radius-md: calc(var(--radius) - 2px);");
 lines.push("  --radius-lg: var(--radius);");
 lines.push("  --font-sans: var(--st-font-family-sans);");
+lines.push("  --font-mono: var(--st-font-family-mono);");
 lines.push("}", "");
 
 mkdirSync(dirname(OUT), { recursive: true });
