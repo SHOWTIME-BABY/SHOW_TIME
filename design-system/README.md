@@ -48,6 +48,16 @@ When the Next.js app is scaffolded (Phase 0), point the script's output at `app/
 | Who consumes them? | shadcn/ui components, the developer, coding agents, the Wonder board |
 | When does JSON become platform-specific? | Only at build time |
 
+## Screen references (outside the repo)
+
+The Mobbin benchmark (Nov 2026) is a reference library, not source code, so it lives outside git to keep the repo light: `~/Documents/Showtime-references/mobbin-benchmark-2026-11/`. Open it when designing a screen:
+
+- `artists.md` (artist side, landing page, empty states) and `venues.md` (venue side), each ending with a top 10 of design decisions
+- `annotations.md`: 351 numbered notes on the screenshots (violet = UI element, amber = UX interaction); annotated copies in `annotated/`
+- `log.tsv`: every reference with its Mobbin id
+
+When a screen adopts a pattern from it, record the decision in the repo (ADR or `docs/`), not just in the benchmark.
+
 ## Known gaps
 
 - Reference colours have single steps (e.g. `violet.400`), not full ramps yet.
