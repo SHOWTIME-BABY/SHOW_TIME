@@ -78,7 +78,7 @@ const shadcn = {
   "card-foreground": "color.text.default",
   popover: "color.bg.surface",
   "popover-foreground": "color.text.default",
-  primary: "color.action.primary",
+  primary: "color.action.primary.default",
   "primary-foreground": "color.text.on-action",
   secondary: "color.bg.subtle",
   "secondary-foreground": "color.text.default",
@@ -89,8 +89,23 @@ const shadcn = {
   border: "color.border.default",
   input: "color.border.default",
   ring: "color.focus.ring",
+  destructive: "color.action.destructive.default",
+  // shadcn's destructive Button writes white text on --destructive (2.6:1 on Showtime's red, fails AA).
+  // Showtime's Button uses text-destructive-foreground instead (ADR 0008).
+  "destructive-foreground": "color.text.on-action",
   radius: "radius.card",
-  // --destructive is not mapped yet: Showtime has no error colour (playbook Step 4.1).
+};
+
+// Showtime-only utilities (ADR 0008): what shadcn has no name for. Left: Tailwind theme variable.
+const showtimeTheme = {
+  "--color-primary-hover": "color.action.primary.hover",
+  "--color-error": "color.text.error",
+  "--color-success": "color.text.success",
+  "--color-warning": "color.text.warning",
+  "--color-disabled": "color.text.disabled",
+  "--color-border-error": "color.border.error",
+  "--color-overlay-hover": "color.overlay.hover",
+  "--color-overlay-pressed": "color.overlay.pressed",
 };
 
 // ---------- contrast check ----------
@@ -101,7 +116,11 @@ const pairs = [
   ["color.text.muted", "color.bg.page"],
   ["color.text.muted", "color.bg.surface"],
   ["color.text.muted", "color.bg.subtle"],
-  ["color.text.on-action", "color.action.primary"],
+  ["color.text.on-action", "color.action.primary.default"],
+  ["color.text.on-action", "color.action.primary.hover"],
+  ["color.text.on-action", "color.action.destructive.default"],
+  ...["error", "success", "warning"].flatMap((k) =>
+    ["page", "surface", "subtle"].map((b) => [`color.text.${k}`, `color.bg.${b}`])),
   ...Object.keys(semantic)
     .filter((n) => n.startsWith("color.status."))
     .flatMap((n) => [[n, "color.bg.page"], [n, "color.bg.surface"]]),
@@ -137,12 +156,23 @@ for (const name of Object.keys(semantic)) lines.push(`  ${cssName(name)}: ${toCs
 lines.push("", "  /* shadcn/ui variables, mapped onto the semantic tokens */");
 for (const [v, name] of Object.entries(shadcn)) lines.push(`  --${v}: var(${cssName(name)});`);
 lines.push("}", "");
-lines.push("/* Tailwind v4: expose the tokens as utilities (bg-background, text-status-slot-open, rounded-control, ...) */");
+lines.push("/* Tailwind v4: expose the tokens as utilities (bg-background, text-status-availability-open, p-inset-md, text-body, ...) */");
 lines.push("@theme inline {");
 for (const v of Object.keys(shadcn).filter((v) => v !== "radius")) lines.push(`  --color-${v}: var(--${v});`);
 for (const name of Object.keys(semantic).filter((n) => n.startsWith("color.status."))) {
   lines.push(`  --color-${name.slice("color.".length).replace(/\./g, "-")}: var(${cssName(name)});`);
 }
+for (const [v, name] of Object.entries(showtimeTheme)) lines.push(`  ${v}: var(${cssName(name)});`);
+// Tailwind's default spacing unit is 4px, the same as space.N, so p-4 = space.4. Semantic spacing adds p-inset-md, gap-md, ...
+for (const name of Object.keys(semantic).filter((n) => n.startsWith("space."))) {
+  lines.push(`  --spacing-${name.split(".").slice(1).join("-").replace(/^gap-/, "")}: var(${cssName(name)});`);
+}
+for (const role of ["caption", "label", "body", "title", "heading", "display"]) {
+  const lh = { caption: "title", label: "title", body: "body", title: "title", heading: "heading", display: "heading" }[role];
+  lines.push(`  --text-${role}: var(${cssName("font.size." + role)});`);
+  lines.push(`  --text-${role}--line-height: var(${cssName("font.line-height." + lh)});`);
+}
+for (const w of ["regular", "strong", "heading"]) lines.push(`  --font-weight-${w}: var(${cssName("font.weight." + w)});`);
 lines.push("  --radius-control: var(--st-radius-control);");
 lines.push("  --radius-card: var(--st-radius-card);");
 lines.push("  --radius-sm: calc(var(--radius) - 4px);");

@@ -1,6 +1,6 @@
 # 0004 — Status vocabulary follows the data model
 
-- Status: Accepted (labels and colours reviewed 19 Oct 2026)
+- Status: Accepted (labels and colours reviewed 19 Oct 2026). Amended by ADR 0005: the `slot` group is now `availability`.
 - Date: 2026-10-19
 - Decided by: Mía Chávez Ruz
 
@@ -10,7 +10,7 @@ The Wonder board used two statuses (Open, Filled). `docs/data-model.md` already 
 
 | Object | Statuses in data-model.md | What it describes |
 | --- | --- | --- |
-| Availability (the venue's Call / slot) | open, partially_filled, filled, cancelled | how full the slot is |
+| Availability (the venue's Call) | open, partially_filled, filled, cancelled | how full the slot is |
 | Application (an artist's candidature) | pending, retained, accepted, declined, withdrawn | where one artist's application stands |
 
 A single merged list (Open / Pending / Confirmed / Declined) was considered and rejected: it mixed the two objects, used a word that is not in the data model ("Confirmed" for `accepted`) and could not show partially filled slots or retained applications.
@@ -18,9 +18,9 @@ A single merged list (Open / Pending / Confirmed / Declined) was considered and 
 ## Decision
 
 1. **Two groups.** Status tokens and `StatusBadge` variants use exactly the data-model values:
-   - `status.slot.open | partially-filled | filled | cancelled`
+   - `status.availability.open | partially-filled | filled | cancelled`
    - `status.application.pending | retained | accepted | declined | withdrawn`
-2. **Interface labels** can differ from stored values, but each label maps to exactly one value. "Retained" stays as the label (French: "Retenu").
+2. **Interface labels** can differ from stored values, but each label maps to exactly one value. "Retained" stays as the label (French: "Retenue", agreeing with *une candidature*).
 3. **Three colour families**, each value keeping its own semantic token:
    - amber: still open or waiting
    - violet: moving forward or confirmed
@@ -32,22 +32,23 @@ Filled vs outline style separates values that share a colour. Every badge shows 
 
 | Group | Value | Label (EN) | Label (FR) | Colour | Style |
 | --- | --- | --- | --- | --- | --- |
-| slot | open | Open | Ouvert | amber | filled |
-| slot | partially_filled | Open | Ouvert | amber | filled (same badge as open) |
-| slot | filled | Lineup complete | Programmation complète | violet | filled |
-| slot | cancelled | Cancelled | Annulé | grey | outline |
+| availability | open | Open | Ouverte | amber | filled |
+| availability | partially_filled | Open | Ouverte | amber | filled (same badge as open) |
+| availability | filled | Lineup complete | Programmation complète | violet | filled |
+| availability | cancelled | Cancelled | Annulée | grey | outline |
 | application | pending | Pending | En attente | amber | outline |
-| application | retained | Retained | Retenu | violet | outline |
-| application | accepted | Confirmed | Confirmé | violet | filled |
-| application | declined | Not selected | Non retenu | grey | filled |
-| application | withdrawn | Withdrawn | Retiré | grey | outline |
+| application | retained | Retained | Retenue | violet | outline |
+| application | accepted | Confirmed | Confirmée | violet | filled |
+| application | declined | Not selected | Non retenue | grey | filled |
+| application | withdrawn | Withdrawn | Retirée | grey | outline |
 
 Notes:
 
 - Badges show the status only, never a count. There is no limit on how many artists can apply; `desired_artist_count` is how many acts the venue wants to confirm. A counter in the badge ("1/3", "Full") read as a cap on applications, so it was removed (19 Oct 2026).
 - `partially_filled` uses the same badge as `open`: for an artist, the question is "can I still apply?". The count is written out on the gig card, next to the badge: "Looking for 3 acts" / "Cherche 3 groupes" when none is confirmed, "1 of 3 acts confirmed" / "1 groupe sur 3 confirmé" after.
 - `filled` reads "Lineup complete / Programmation complète": every place on the bill is taken, which doesn't suggest anyone was turned away.
-- `declined` is shown as "Not selected / Non retenu" rather than "Declined / Refusé": gentler for the artist, and it pairs with "Retenu".
+- `declined` is shown as "Not selected / Non retenue" rather than "Declined / Refusé": gentler for the artist, and it pairs with "Retenue".
+- French labels agree with feminine nouns: a Call is *une Date* and an application *une Candidature* (glossary, 17 Nov 2026).
 - French plural agreements in the count line (groupe / groupes, confirmé / confirmés) are to check with real copy.
 
 ## Contrast (dark surfaces, as text on #17141c / #211c29 / #2b2434)

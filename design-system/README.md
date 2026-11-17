@@ -8,8 +8,8 @@ The source of truth for Showtime's design decisions. The repo wins every disagre
 design-system/
   tokens/
     legacy.json          v0: the 13 tokens from the Wonder board, kept for history
-    reference/           layer 1, options: raw values with no meaning (plum.950, radius.sm)
-    semantic/dark.json   layer 2, decisions: what each value is for (bg.surface, status.slot.open)
+    reference/           layer 1, options: raw values with no meaning (plum.950, radius.6, space.4)
+    semantic/dark.json   layer 2, decisions: what each value is for (bg.surface, status.availability.open)
   scripts/build-tokens.mjs
   build/globals.css      GENERATED, never edited by hand
   adr/                   decision records (why each choice was made)
@@ -23,7 +23,10 @@ Component tokens (layer 3) are added only when a component needs to differ from 
 - Every semantic token aliases a reference token and has a `$description`. The build refuses anything else.
 - Names describe function, never appearance: `action.primary`, not `violet`.
 - No mode in a name (`dark`, `light`): Showtime is dark-only for now (ADR 0002), and a light mode will add `semantic/light.json` with the same names.
-- Status names match `docs/data-model.md` exactly (ADR 0004).
+- Status names match `docs/data-model.md` exactly, with `_` written as `-` (ADR 0004, 0005).
+- One name per thing: code and tokens use the data-model names in `docs/glossary.md` (ADR 0005).
+- Names read "what is styled → which one → state" (`color.action.primary.hover`). Reference tokens are named by value (`space.4`, `radius.6`, `font.size.300`).
+- Components use Tailwind utilities only: shadcn's names for shadcn primitives, Showtime's (`text-error`, `p-inset-md`, `text-body`) for the rest. Never `var(--st-*)` or raw values (ADR 0008).
 
 ## Build
 
@@ -47,6 +50,8 @@ When the Next.js app is scaffolded (Phase 0), point the script's output at `app/
 
 ## Known gaps
 
-- No error, success or warning colours yet, so shadcn's `--destructive` is not mapped.
-- No spacing, type-size, shadow or motion tokens yet (playbook Step 4).
 - Reference colours have single steps (e.g. `violet.400`), not full ramps yet.
+- No shadow, motion or z-index tokens yet.
+- The type scale (ADR 0007) is untested on real screens.
+- The Wonder board's tokens match the repo (synced 17 Nov 2026, `/` in place of `.`: `color/bg/page`). It still holds three unused font tokens from its template (`font/body` Work Sans, `font/display` Fraunces, `font/mono` IBM Plex Mono) that contradict ADR 0003, plus Wonder's built-in `tw-raw/*`, `alpha/*` and `shadcn colors/*` sets.
+- `magenta.500` (the logo's accent) has no UI role yet.
