@@ -36,12 +36,18 @@ This is structurally similar to gig-marketplace products (GigSalad, Sonicbids) b
 | 2026-08-25 | A Candidature declares who's actually performing, separate from the profile | Same ArtistProfile can apply solo to one Call and as the full band to another. `Application.performing_as` / `Application.lineup` override `ArtistProfile.lineup` per-application; `BookingArtist` reads the override, not the profile default |
 | 2026-08-30 | Venue address shown as a static map thumbnail that opens the device's native Maps app on tap, not an embedded interactive map | Simpler for the common case (the user's goal is directions, not panning around a map); avoids a map SDK dependency on the venue profile/gig page. See `roadmap.md`'s Component libraries section for the library pick (Leaflet + OpenStreetMap) for the rare screen that does need an embedded map |
 | 2026-08-30 | Defined the `EquipmentTag` seed list (10 categories, 44 tags) | Resolves the "to be defined in detail later" placeholder on `VenueProfile.equipment`. See `data-model.md`'s `EquipmentTag` section; also built as a reusable auto-layout reference frame in the Obra kit Figma file (Showtime canvas) so individual tags can be hidden per venue |
+| 2026-11-17 | The artist calendar is another view of the feed, not new data | Same open Calls and filters as the feed, laid out by date; a Calendar / Feed button switches between them. Days with open Calls are bold and bright, other days dimmed; a small hollow violet dot under the date = the artist applied that day, a filled violet dot = confirmed (same outline/filled rule as ADR 0004's badges). No per-day counts (they compete with the date), no legend, no "today" marker (a dot only ever means an application). The venue side keeps its own month calendar with lineup counts and statuses |
+| 2026-11-17 | Artist search sits above the feed/calendar header and finds venues and artists across the app | Search is not a filter on the current list, so it comes before the city, the view switch (a quiet "View calendar" / "View feed" link, since artists will mostly stick to one view) and the filter chips. The venue side gets no search for now |
 
 ## Open questions (revisit with user)
 
 - Does Showtime handle **payments** directly (escrow/Stripe Connect) or is pay just informational, settled offline between venue and artist? This materially changes MVP scope.
 - Single geography to start, or multi-city/location-aware from day one?
 - Any existing brand/visual identity, or is that being defined in Wonder from scratch?
+
+## Later ideas (not in the MVP)
+
+- **Tour planning for artists**, probably under Applications: an artist enters a run of tour dates with a city per date, and sees which dates are booked, applied to or still empty, with the open Calls in each city. Raised 17 Nov 2026 while designing the artist calendar. Needs new data (the artist's tour dates and cities), so wait until artists ask for it.
 
 ## Related files in this folder
 
