@@ -49,7 +49,7 @@
       "on-action": {
         "$type": "color",
         "$value": "{color.zinc.950}",
-        "$description": "Text and icons on a filled action (primary or destructive): near-black on violet or red, as in Mía's screens (ADR 0001, 0009)."
+        "$description": "Text and icons on a filled action (primary or destructive): near-black on pink or red (ADR 0001, 0009, 0010)."
       },
       "error": {
         "$type": "color",
@@ -71,12 +71,12 @@
       "primary": {
         "default": {
           "$type": "color",
-          "$value": "{color.violet.400}",
+          "$value": "{color.pink.400}",
           "$description": "The one primary action per screen (Apply now, Publish Call) and the active tab. Not for statuses: use color.status.*."
         },
         "hover": {
           "$type": "color",
-          "$value": "{color.violet.300}",
+          "$value": "{color.pink.300}",
           "$description": "Primary action under the pointer. Pressed uses color.overlay.pressed on top of default."
         }
       },
@@ -103,7 +103,7 @@
     "focus": {
       "ring": {
         "$type": "color",
-        "$value": "{color.violet.400}",
+        "$value": "{color.pink.400}",
         "$description": "Keyboard focus outline on every interactive element."
       }
     },
@@ -121,7 +121,7 @@
         },
         "filled": {
           "$type": "color",
-          "$value": "{color.violet.400}",
+          "$value": "{color.pink.400}",
           "$description": "Availability.status = filled. Badge label: Lineup complete / Programmation complète. Filled style."
         },
         "cancelled": {
@@ -138,12 +138,12 @@
         },
         "retained": {
           "$type": "color",
-          "$value": "{color.violet.400}",
+          "$value": "{color.pink.400}",
           "$description": "Application.status = retained. Badge label: Retained / Retenue. Outline style."
         },
         "accepted": {
           "$type": "color",
-          "$value": "{color.violet.400}",
+          "$value": "{color.pink.400}",
           "$description": "Application.status = accepted. Badge label: Confirmed / Confirmée. Filled style."
         },
         "declined": {

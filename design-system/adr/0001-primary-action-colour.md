@@ -25,3 +25,7 @@ Violet is the primary action colour. Amber is kept for the Open status only (a s
 ## Amended by ADR 0009 (17 Nov 2026)
 
 Violet is now Tailwind violet-400 `#a78bfa` with near-black text (`#09090b`, 7.3:1). The decision itself (violet = primary action, dark text on it) stands.
+
+## Amended by ADR 0010 (18 Nov 2026)
+
+The primary action is now the brand pink `#e682b8` (hover `#eea8cd`), with the same near-black text (7.8:1). The rule stands: one accent for the primary action, dark text on it.

@@ -68,3 +68,7 @@ All pass WCAG AA (4.5:1) for badge text. Filled badges use a tinted background: 
 ## Amended by ADR 0009 (17 Nov 2026)
 
 The contrast values above were measured on the plum surfaces. On zinc (ADR 0009) the build reports every status colour at 6.5:1 or more on page and surface.
+
+## Amended by ADR 0010 (18 Nov 2026)
+
+The "moving forward or confirmed" family (filled, retained, accepted) is now the brand pink `#e682b8` instead of violet: 7.8:1 on the page, 7.0:1 on surfaces. Families, labels and styles are unchanged.

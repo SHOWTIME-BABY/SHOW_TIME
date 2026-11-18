@@ -31,3 +31,7 @@ The tokens kept the warm plum and cream of the first Wonder board. Mía's Figma 
 - Tailwind utilities renamed: `text-title` → `text-title-sm|md|lg`, `text-heading` → `text-title-lg`, `text-display` → `text-display-sm|lg`, `font-heading` → `font-title`. Nothing used them yet.
 - The Figma Foundations page, the Figma variables and the Wonder board tokens are updated to match.
 - Mía's screens use 18px Regular for section labels and 26px Medium for screen titles; they now map one to one onto `title.sm` and `title.lg`.
+
+## Amended by ADR 0010 (18 Nov 2026)
+
+Point 3: the primary action is the brand pink `#e682b8`, hover `#eea8cd` (7.8:1 and 10.5:1 with near-black text). Point 7: cream and magenta are removed; the brand colours are now pink and ink `#2b2929`, and ink is brand-only.

@@ -26,3 +26,7 @@ The first screens (signup, posting a Call, applying) need things the token set d
 ## Amended by ADR 0009 (17 Nov 2026)
 
 State layers are white at 6% / 12% (`white-alpha.6/12`), disabled text is zinc-500 `#71717a`, the primary hover is violet-300 `#c4b5fd`. The rules above are unchanged.
+
+## Amended by ADR 0010 (18 Nov 2026)
+
+The primary hover is pink-300 `#eea8cd`. `magenta.500` and `sand.50` are removed: the fan logo they belonged to was replaced by the spotlights identity.

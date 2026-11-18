@@ -60,8 +60,8 @@ When a screen adopts a pattern from it, record the decision in the repo (ADR or 
 
 ## Known gaps
 
-- Reference colours have single steps (e.g. `violet.400`), not full ramps yet.
+- Reference colours have single steps (e.g. `pink.400`), not full ramps yet.
 - No shadow, motion or z-index tokens yet.
 - The type scale (ADR 0009) comes from Mía's screens; check it on the landing page once one exists.
 - The Wonder board's tokens match the repo (synced 17 Nov 2026, `/` in place of `.`: `color/bg/page`). It still holds three unused font tokens from its template (`font/body` Work Sans, `font/display` Fraunces, `font/mono` IBM Plex Mono) that contradict ADR 0003, plus Wonder's built-in `tw-raw/*`, `alpha/*` and `shadcn colors/*` sets.
-- `magenta.500` (the logo's accent) has no UI role yet.
+- `ink.900` (the brand's print black) is brand-only: no UI role (ADR 0010).

@@ -1,5 +1,5 @@
 {
-  "$description": "Reference colours (layer 1: options, no meaning). Never used directly in UI: screens and components use semantic tokens. The neutrals and violet are Tailwind's zinc and violet steps, taken from Mía's Figma screens (ADR 0009); amber, red and green carry statuses and feedback (ADR 0004, 0006); sand and magenta are brand colours for the logo. Step numbers follow Tailwind's 50-950 lightness scale, so missing steps can be added later without renaming.",
+  "$description": "Reference colours (layer 1: options, no meaning). Never used directly in UI: screens and components use semantic tokens. The neutrals are Tailwind's zinc steps, taken from Mía's Figma screens (ADR 0009); pink is the brand's print colour and carries the primary action (ADR 0010); amber, red and green carry statuses and feedback (ADR 0004, 0006); ink is the brand's print black, for the logo only. Step numbers follow Tailwind's 50-950 lightness scale, so missing steps can be added later without renaming.",
   "color": {
     "zinc": {
       "200": {
@@ -50,16 +50,16 @@
         "$description": "White at 12% opacity. Pressed state layer (ADR 0006)."
       }
     },
-    "violet": {
+    "pink": {
       "300": {
         "$type": "color",
-        "$value": "#c4b5fd",
-        "$description": "Tailwind violet-300. Primary action hover."
+        "$value": "#eea8cd",
+        "$description": "Showtime pink mixed 30% toward white. Primary action hover (ADR 0010)."
       },
       "400": {
         "$type": "color",
-        "$value": "#a78bfa",
-        "$description": "Tailwind violet-400. The primary action colour of Mía's screens (ADR 0009)."
+        "$value": "#e682b8",
+        "$description": "Showtime pink, the brand's print colour. Primary action, focus ring and the 'moving forward' statuses (ADR 0010)."
       }
     },
     "amber": {
@@ -83,18 +83,11 @@
         "$description": "Success messages (ADR 0006)."
       }
     },
-    "sand": {
-      "50": {
+    "ink": {
+      "900": {
         "$type": "color",
-        "$value": "#f3eee1",
-        "$description": "The logo's cream. Brand only since ADR 0009: no semantic token uses it."
-      }
-    },
-    "magenta": {
-      "500": {
-        "$type": "color",
-        "$value": "#ff2fb3",
-        "$description": "The logo's stage-light accent (hair tie, app icon spotlight). Brand only: no semantic token uses it yet."
+        "$value": "#2b2929",
+        "$description": "The brand's ink: the print's black (logo, posters, app icon). Brand only: no semantic token uses it (ADR 0010)."
       }
     }
   }
