@@ -1,0 +1,69 @@
+# Website handover (showtime.baby)
+
+Status on 18 Nov 2026: the pre-launch waitlist site is **live at https://showtime.baby**. It was built and deployed while the repo owner was away, so a few things were set up differently from the normal flow. This file says what exists, where, and what to do next. Read it with `CLAUDE.md` (commands and code map) and `AGENTS.md` (this Next.js version has breaking changes).
+
+## What was built
+
+- Branch **`website`** (pushed to `Basurita-Bebe/SHOW_TIME`, not merged into `main`). It contains:
+  - Next.js 16 app at the repo root (Phase 0 of `docs/roadmap.md` has started). Tailwind v4, tokens imported from `design-system/build/globals.css`; brand tokens `color.brand.paper / paper-soft / ink` were added for marketing pages.
+  - Three pages in French (default, at `/`) and English (under `/en`): home, artists (`/artistes`, `/en/artists`), venues (`/lieux`, `/en/venues`), plus confirm, unsubscribe, privacy (`/confidentialite`) and legal notice (`/mentions-legales`). Routing: `src/proxy.ts`. Copy: `src/i18n/dictionaries/{fr,en}.json`, source of truth `docs/website-copy.md`.
+  - Waitlist: `src/app/actions/waitlist.ts` (server action) → Supabase table `waitlist_signups` → double opt-in email through Resend (`src/lib/confirmation-email.ts`). Unsubscribe deletes the row after a button click (link scanners can't trigger it).
+  - Schema: `supabase/migrations/20261118170000_waitlist_signups.sql`.
+- Design source: Wonder file "Showtime", page **Website**. Art direction notes in the commit history; venue app screens are on Page 2.
+
+## Where things live (accounts are Mía's)
+
+| Service | What | Notes |
+| --- | --- | --- |
+| **Vercel** | Team `showtime` (slug `showtime5`), project **`showtime`** | Production domains: `showtime.baby`, `www.showtime.baby`, `showtime-vert.vercel.app`. **Not connected to Git yet**: deployed with the Vercel CLI from Mía's machine (`npx vercel deploy --prod`). |
+| **Supabase** | Org `showtime`, project ref **`ptpbsbxdthmvyzhxopvg`**, region Paris (eu-west-3) | Project settings: Data API on, *automatic grants to new tables OFF*, *automatic RLS ON*. The migration was applied **by hand in the SQL editor**, not with the Supabase CLI. |
+| **Resend** | Domain **`mail.showtime.baby`**, region Ireland (eu-west-1), verified | One API key `showtime-website`: sending access only, limited to `mail.showtime.baby`. Click/open tracking off. |
+| **Namecheap** | Domain `showtime.baby`, nameservers **Namecheap BasicDNS** | Email forwarding: `hello@showtime.baby` → Mía's Gmail. |
+
+### Environment variables (Vercel, Production)
+
+Names only; values are in Vercel, never in the repo. Local dev uses `.env.local` (git-ignored); template in `.env.example`.
+
+- `SUPABASE_URL`: project URL
+- `SUPABASE_SECRET_KEY`: Supabase **secret** key (`sb_secret_…`), server only, bypasses RLS
+- `RESEND_API_KEY`: the sending-only key above
+- `EMAIL_FROM`: `Showtime <bonjour@mail.showtime.baby>`
+- `NEXT_PUBLIC_SITE_URL`: `https://showtime.baby` (used in email links)
+
+### DNS records at Namecheap (Advanced DNS)
+
+| Type | Host | Value | For |
+| --- | --- | --- | --- |
+| A | `@` | `216.198.79.1` | Vercel |
+| CNAME | `www` | `eae89de1561b3682.vercel-dns-017.com.` | Vercel |
+| TXT | `resend._domainkey.mail` | DKIM key from Resend | Resend |
+| CNAME | `rsend.mail` | `rsend-euw1.forge.rmta.net.` | Resend (SPF) |
+| CNAME | `send.mail` | `send.forge.rmta.net.` | Resend (bounces) |
+| TXT | `_dmarc` | `v=DMARC1; p=none;` | Email deliverability |
+| (auto) | `@` | MX + SPF from Namecheap email forwarding | `hello@` forward |
+
+### Database security model
+
+`waitlist_signups` has RLS on, **no policies**, and **no grants to `anon` / `authenticated`**, so the browser can't read or write it even with the publishable key. Only `service_role` (the secret key, used server-side) has `select, insert, update, delete`. That grant is needed because the project doesn't auto-grant new tables; it's in the migration.
+
+## To do, in order
+
+1. **Review and merge** `website` into `main` (open a PR from `website`). Nothing on `main` was changed.
+2. **Connect Vercel to GitHub** so pushes deploy automatically: Vercel → project `showtime` → Settings → Git → connect `Basurita-Bebe/SHOW_TIME`. The Vercel GitHub app must be installed on the **`Basurita-Bebe`** account (it owns the repo), with access to `SHOW_TIME` only. Set the production branch to `main`. After that, stop deploying from the CLI.
+3. **Bring the Supabase migration under the CLI**, if you use it: `supabase link --project-ref ptpbsbxdthmvyzhxopvg`, then mark the existing migration as already applied (`supabase migration repair --status applied 20261118170000`) so it isn't run twice.
+4. **Check the Resend key**: during setup a key was briefly exposed and should have been replaced. Confirm in Resend → API keys that only one `showtime-website` key exists, created after 18 Nov 2026 17:00 UTC; if in doubt, rotate it and update `RESEND_API_KEY` in Vercel (then redeploy).
+5. **Turn on 2FA** on the Vercel account (it holds the production secrets).
+
+## How to check it works
+
+- `npm run dev` with a filled `.env.local`, or use production.
+- Sign up on `/artistes` with `delivered@resend.dev` (Resend's test inbox): the page shows "Lien de confirmation envoyé", a row appears in `waitlist_signups` (role `artist`, locale `fr`), Resend → Emails shows "Delivered". Delete the test row afterwards.
+- An English browser opening `/` is redirected to `/en`; the FR/EN switch sets a cookie and stops the redirect.
+- `npm run lint` and `npm run build` must pass. Don't run `build` while `dev` is running (both write to `.next/`).
+
+## Decisions and constraints worth knowing
+
+- French copy: *vous* on home and venues pages, *tu* on the artists page; general mentions say "salles et bars", short labels say "Salles", never "petits lieux". See `docs/website-copy.md`.
+- Legal pages name Mía Chávez Ruz as a private, non-professional publisher (address withheld under LCEN art. 6-III-2). **If Showtime becomes a business**, update `src/app/[lang]/legal/page.tsx` and the controller in `privacy/page.tsx` with the company's details.
+- Photos: `public/photos/at-the-mic.jpg` (credit Safe and Sound, used with permission) and `public/photos/bass-in-the-haze.jpg` (Pexels licence). Credits are in the footer and legal notice.
+- Analytics: Vercel Analytics, cookieless, so there's no cookie banner. Adding any cookie-based tool would need a consent banner.
