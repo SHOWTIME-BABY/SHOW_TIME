@@ -2,6 +2,19 @@
 
 Status on 18 Nov 2026: the pre-launch waitlist site is **live at https://showtime.baby**. It was built and deployed while the repo owner was away, so a few things were set up differently from the normal flow. This file says what exists, where, and what to do next. Read it with `CLAUDE.md` (commands and code map) and `AGENTS.md` (this Next.js version has breaking changes).
 
+## Context: what happened while you were away
+
+Everything below was done with Mía in one working session (17–18 Nov 2026), with a coding agent (Claude Code) doing the hands-on work. In order:
+
+1. **Brand.** The identity moved from the fan silhouette to the **spotlights print**: two stage lights crossing on a black square, pink `#E682B8` on ink `#2B2929`, with a stacked "show / time" lockup. Files: `design-system/brand/poster-showtime/` (print PNG + editable SVG + generator script), `design-system/brand/app-icon/`. The Figma Brand page has a new "Brand · spotlights" guidelines frame.
+2. **Primary colour.** Because of the new brand, the app's primary colour changed from violet to the brand pink (**ADR 0010**, accepted). Repo tokens, the generated CSS, Figma variables and Wonder tokens were all updated. Ink stays brand-only in the app.
+3. **Venue screens (Wonder, Page 2).** Venue side is designed **desktop-first** (artists stay mobile-first): calendar home, list view, applicant review and Post a Call, reviewed against the Mobbin benchmark. Decisions are in `docs/context.md`.
+4. **Data model.** A Call (`Availability`) gained an optional `title`, and its times became `load_in_time`, `doors_time`, `set_length_minutes` (+ optional `end_time`). See `docs/data-model.md`.
+5. **Website.** A pre-launch waitlist site was designed (Wonder, page "Website") and built in this repo, then put live on showtime.baby because Mía wanted it up while you were off. **Why it's deployed the unusual way:** the repo is owned by the `Basurita-Bebe` GitHub account, so Vercel's GitHub app (installed from Mía's account) couldn't see it. Instead of waiting, the site was deployed straight from Mía's machine with the Vercel CLI. Connecting Git is the first thing to fix (see "To do").
+6. **Email and domain.** Resend set up on `mail.showtime.baby`, `hello@showtime.baby` forwarding, nameservers switched from Namecheap Web Hosting DNS to BasicDNS (there was no hosting in use), Vercel records added.
+
+Commits are on `main` up to "Add the spotlights poster…" (brand, ADR 0010), and everything website-related is on the **`website`** branch.
+
 ## What was built
 
 - Branch **`website`** (pushed to `Basurita-Bebe/SHOW_TIME`, not merged into `main`). It contains:
