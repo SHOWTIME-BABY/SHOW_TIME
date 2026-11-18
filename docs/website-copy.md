@@ -6,7 +6,7 @@ The waitlist site's text in English and French, section by section, matching the
 
 - **French by default** at `showtime.baby`, English at `showtime.baby/en`.
 - **Tu and vous (decided 18 Nov 2026):** *vous* on Home and Venues (venue owners are a business audience), *tu* on Artists (how musicians talk to each other). The app follows the same rule: *tu* on artist screens, *vous* on venue screens.
-- **French site wording (decided 18 Nov 2026):** general mentions say “les salles et bars”; short labels (nav, closing line) say “Venues”, the lamp label next to the form says “salles”; the form says “Je gère une salle ou un bar”; sentences about one venue keep “le lieu”. The live copy is in `src/i18n/dictionaries/fr.json`.
+- **French site wording (decided 18 Nov 2026):** general mentions say “les salles et bars”; short labels say “Salles” (nav, lamp label “salles”, closing line “ou salle ?”); the form says “Je gère une salle ou un bar”; sentences about one venue keep “le lieu”. The live copy is in `src/i18n/dictionaries/fr.json`.
 - **No “small”:** the site says “venues” in English and “les salles et bars” in French, never “small venues” / “petits lieux” (decided 18 Nov 2026).
 - **Product words follow the [glossary](glossary.md):** a Call is *une Date* (capital D, feminine, so *Ouverte*, *Retenue*, *Confirmée*), a venue is *un lieu* (never *salle*), a gig is *un concert*, an application is *une candidature*, the lineup is *la programmation* / *l'affiche*. "Date" never means a calendar day in French copy: days are written *sam. 10 oct.*
 - **Length:** French runs 15–20% longer. Lines marked ⚠︎ are longer than their English and need their box widened or a check at that size.

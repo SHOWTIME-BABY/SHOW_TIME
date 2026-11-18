@@ -9,7 +9,7 @@
   },
   "nav": {
     "artists": "Artistes",
-    "venues": "Venues",
+    "venues": "Salles",
     "questions": "Questions",
     "home": "Showtime",
     "switchLabel": "English version",
@@ -287,7 +287,7 @@
   },
   "closing": {
     "homeOne": "artiste",
-    "homeTwo": "ou venue ?",
+    "homeTwo": "ou salle ?",
     "homeArtist": "Je joue",
     "homeVenue": "Je programme",
     "homeNote": "Dans les deux cas : un seul e-mail, et votre place gardée pour l’ouverture.",
