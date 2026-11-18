@@ -1,7 +1,7 @@
-// Placeholder photographs (Unsplash licence), credited in the footer.
-// Replace with Showtime's own photos before launch.
+// Website photos, credited in the footer.
 export const photos = {
-  crowd: "https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?w=2400&h=1500&fit=crop&q=70",
+  // Pexels licence (free): bassist and crowd in red haze, pexels.com/photo/37937566.
+  crowd: "/photos/bass-in-the-haze.jpg",
   // Showtime's own photo (artists page hero). Kept in colour: its pink light matches the brand.
   band: "/photos/at-the-mic.jpg",
 };
