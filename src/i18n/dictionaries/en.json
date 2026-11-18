@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Showtime · Venues post dates, artists play them",
-    "homeDescription": "Small venues post the dates they need filled. Artists apply to play them. Starting in Paris: join the waitlist.",
+    "homeDescription": "Venues post the dates they need filled. Artists apply to play them. Starting in Paris: join the waitlist.",
     "artistsTitle": "Showtime for artists · Find nights to play in Paris",
     "artistsDescription": "See the pay before you apply, and who's already on the bill. Join the artist waitlist.",
     "venuesTitle": "Showtime for venues · Fill your free dates",
@@ -16,7 +16,7 @@
     "switchShort": "FR"
   },
   "home": {
-    "sentence": "Small venues post the dates they need filled. Artists apply to play them. Starting in Paris.",
+    "sentence": "Venues post the dates they need filled. Artists apply to play them. Starting in Paris.",
     "cta": "Join the waitlist",
     "city": "Paris first · venues and artists"
   },

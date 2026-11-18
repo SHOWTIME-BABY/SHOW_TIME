@@ -6,6 +6,7 @@ The waitlist site's text in English and French, section by section, matching the
 
 - **French by default** at `showtime.baby`, English at `showtime.baby/en`.
 - **Tu and vous (decided 18 Nov 2026):** *vous* on Home and Venues (venue owners are a business audience), *tu* on Artists (how musicians talk to each other). The app follows the same rule: *tu* on artist screens, *vous* on venue screens.
+- **No “small”:** the site says “venues” in English and “les salles et bars” in French, never “small venues” / “petits lieux” (decided 18 Nov 2026).
 - **Product words follow the [glossary](glossary.md):** a Call is *une Date* (capital D, feminine, so *Ouverte*, *Retenue*, *Confirmée*), a venue is *un lieu* (never *salle*), a gig is *un concert*, an application is *une candidature*, the lineup is *la programmation* / *l'affiche*. "Date" never means a calendar day in French copy: days are written *sam. 10 oct.*
 - **Length:** French runs 15–20% longer. Lines marked ⚠︎ are longer than their English and need their box widened or a check at that size.
 - **Promises to confirm before launch:** "free during early access" and "your email stays in Europe" (the Supabase project must be in the EU).
@@ -20,7 +21,7 @@ The waitlist site's text in English and French, section by section, matching the
 | Where | English | Français |
 | --- | --- | --- |
 | Name (h1) | showtime | showtime |
-| Sentence | Small venues post the dates they need filled. Artists apply to play them. Starting in Paris. | Les petits lieux publient les soirées qu’ils veulent remplir. Les artistes postulent pour y jouer. On commence par Paris. |
+| Sentence | Venues post the dates they need filled. Artists apply to play them. Starting in Paris. | Les salles et bars publient les soirées qu’ils veulent remplir. Les artistes postulent pour y jouer. On commence par Paris. |
 | Button | Join the waitlist | Réserver ma place |
 | Nav | For artists · For venues · Questions | Artistes · Lieux · Questions |
 | Bottom left | Paris first · venues and artists | Paris d’abord · lieux et artistes |

@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Showtime · Les lieux publient des soirées, les artistes les jouent",
-    "homeDescription": "Les petits lieux publient les soirées qu’ils veulent remplir. Les artistes postulent pour y jouer. On commence par Paris : rejoignez la liste d’attente.",
+    "homeDescription": "Les salles et bars publient les soirées qu’ils veulent remplir. Les artistes postulent pour y jouer. On commence par Paris : rejoignez la liste d’attente.",
     "artistsTitle": "Showtime pour les artistes · Trouve des soirées où jouer à Paris",
     "artistsDescription": "Vois le cachet avant de postuler, et qui est déjà à l’affiche. Inscris-toi sur la liste des artistes.",
     "venuesTitle": "Showtime pour les lieux · Remplissez vos soirées libres",
@@ -16,7 +16,7 @@
     "switchShort": "EN"
   },
   "home": {
-    "sentence": "Les petits lieux publient les soirées qu’ils veulent remplir. Les artistes postulent pour y jouer. On commence par Paris.",
+    "sentence": "Les salles et bars publient les soirées qu’ils veulent remplir. Les artistes postulent pour y jouer. On commence par Paris.",
     "cta": "Réserver ma place",
     "city": "Paris d’abord · lieux et artistes"
   },
