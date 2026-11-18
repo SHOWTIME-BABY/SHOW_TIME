@@ -33,7 +33,9 @@ Rough entity sketch to align on before building. Field lists are starting points
 
 ### Availability (the venue's calendar post)
 - id, venue_id (fk)
-- date, start_time, end_time
+- title: short name for the night (e.g. "Indie night"), shown on the venue's Calendar, List and Applicants screens and on the artist's Call card. Optional: when empty, screens fall back to the genres wanted ("Rock, Indie")
+- date, load_in_time, doors_time, set_length_minutes — how venues actually plan a night (when the bands arrive, when the public comes in, how long each act plays). Replaces start_time / end_time. `doors_time` is the time shown on cards and calendar chips
+- end_time (nullable): curfew, when it matters
 - genre(s) wanted: [genre_tag]
 - pay_amount, pay_type (flat fee / door split / etc.)
 - perks: [string] — non-cash extras, e.g. drink tickets, catering
