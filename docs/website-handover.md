@@ -13,7 +13,7 @@ Everything below was done with Mía in one working session (17–18 Nov 2026), w
 5. **Website.** A pre-launch waitlist site was designed (Wonder, page "Website") and built in this repo, then put live on showtime.baby because Mía wanted it up while you were off. **Why it's deployed the unusual way:** the repo is owned by the `Basurita-Bebe` GitHub account, so Vercel's GitHub app (installed from Mía's account) couldn't see it. Instead of waiting, the site was deployed straight from Mía's machine with the Vercel CLI. Connecting Git is the first thing to fix (see "To do").
 6. **Email and domain.** Resend set up on `mail.showtime.baby`, `hello@showtime.baby` forwarding, nameservers switched from Namecheap Web Hosting DNS to BasicDNS (there was no hosting in use), Vercel records added.
 
-Commits are on `main` up to "Add the spotlights poster…" (brand, ADR 0010), and everything website-related is on the **`website`** branch.
+Points 1–2 are already on `main` (up to the commit "Add the spotlights poster…"). Points 3–6, including the `docs/context.md` and `docs/data-model.md` updates, are on the **`website`** branch.
 
 ## What was built
 
