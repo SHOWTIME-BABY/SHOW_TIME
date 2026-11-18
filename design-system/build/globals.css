@@ -30,6 +30,9 @@
   --st-color-status-application-accepted: #e682b8;
   --st-color-status-application-declined: #a1a1aa;
   --st-color-status-application-withdrawn: #a1a1aa;
+  --st-color-brand-paper: #e682b8;
+  --st-color-brand-paper-soft: #eea8cd;
+  --st-color-brand-ink: #2b2929;
   --st-space-inset-sm: 8px;
   --st-space-inset-md: 16px;
   --st-space-inset-lg: 24px;
@@ -118,6 +121,9 @@
   --color-border-error: var(--st-color-border-error);
   --color-overlay-hover: var(--st-color-overlay-hover);
   --color-overlay-pressed: var(--st-color-overlay-pressed);
+  --color-brand-paper: var(--st-color-brand-paper);
+  --color-brand-paper-soft: var(--st-color-brand-paper-soft);
+  --color-brand-ink: var(--st-color-brand-ink);
   --spacing-inset-sm: var(--st-space-inset-sm);
   --spacing-inset-md: var(--st-space-inset-md);
   --spacing-inset-lg: var(--st-space-inset-lg);

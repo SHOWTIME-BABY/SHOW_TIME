@@ -106,10 +106,18 @@ const showtimeTheme = {
   "--color-border-error": "color.border.error",
   "--color-overlay-hover": "color.overlay.hover",
   "--color-overlay-pressed": "color.overlay.pressed",
+  // Brand surfaces (website, posters): bg-brand-paper, text-brand-ink, ...
+  "--color-brand-paper": "color.brand.paper",
+  "--color-brand-paper-soft": "color.brand.paper-soft",
+  "--color-brand-ink": "color.brand.ink",
 };
 
 // ---------- contrast check ----------
 const pairs = [
+  ["color.brand.ink", "color.brand.paper"],
+  ["color.brand.ink", "color.brand.paper-soft"],
+  ["color.brand.paper", "color.brand.ink"],
+  ["color.brand.paper-soft", "color.brand.ink"],
   ["color.text.default", "color.bg.page"],
   ["color.text.default", "color.bg.surface"],
   ["color.text.default", "color.bg.subtle"],

@@ -157,6 +157,23 @@
           "$description": "Application.status = withdrawn. Badge label: Withdrawn / Retirée. Outline style."
         }
       }
+    },
+    "brand": {
+      "paper": {
+        "$type": "color",
+        "$value": "{color.pink.400}",
+        "$description": "Brand surfaces only (website, posters, share images): the print's pink ground. Never in app screens; there pink is color.action.primary (ADR 0010)."
+      },
+      "paper-soft": {
+        "$type": "color",
+        "$value": "{color.pink.300}",
+        "$description": "Brand surfaces only: the lighter pink, for alternating bands and secondary buttons on the website."
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "{color.ink.900}",
+        "$description": "Brand surfaces only: the print's ink, for type and dark fields on the website. Never in app screens (ADR 0010)."
+      }
     }
   },
   "space": {

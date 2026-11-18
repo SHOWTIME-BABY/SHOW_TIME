@@ -1,0 +1,334 @@
+{
+  "meta": {
+    "homeTitle": "Showtime · Venues post dates, artists play them",
+    "homeDescription": "Small venues post the dates they need filled. Artists apply to play them. Starting in Paris: join the waitlist.",
+    "artistsTitle": "Showtime for artists · Find nights to play in Paris",
+    "artistsDescription": "See the pay before you apply, and who's already on the bill. Join the artist waitlist.",
+    "venuesTitle": "Showtime for venues · Fill your free dates",
+    "venuesDescription": "Post the dates you need filled and meet the artists who apply, one by one. Join the venue waitlist."
+  },
+  "nav": {
+    "artists": "For artists",
+    "venues": "For venues",
+    "questions": "Questions",
+    "home": "Showtime",
+    "switchLabel": "Version française",
+    "switchShort": "FR"
+  },
+  "home": {
+    "sentence": "Small venues post the dates they need filled. Artists apply to play them. Starting in Paris.",
+    "cta": "Join the waitlist",
+    "city": "Paris first · venues and artists"
+  },
+  "artistsPage": {
+    "sentence": "Find nights to play in Paris. See the pay before you apply, and who’s already on the bill.",
+    "cta": "Save my spot",
+    "photoCaption": "Sat 10 Oct · 3 acts wanted · €100 each",
+    "photoAlt": "A band on stage, seen from the crowd",
+    "waitlistHeading": "Get on the list before the first Call",
+    "waitlistParagraph": "Venues post their dates the week we open. Artists on the list hear first."
+  },
+  "venuesPage": {
+    "sentence": "Post the dates you need filled. Meet the artists who apply, one by one. Fill the bill. Starting in Paris.",
+    "cta": "Join as a venue",
+    "city": "Paris first · for venues",
+    "lampParagraph": "You know the feeling: a free Saturday, a dozen emails, three bands who never answer. Post the date once, let the right artists come to you, and keep the whole lineup in one place."
+  },
+  "lamp": {
+    "headingOne": "Two lights.",
+    "headingTwo": "One stage.",
+    "paragraph": "On one side, a venue with a free Saturday. On the other, a band with a set ready. Showtime is where the two beams cross. Pick your side and we’ll keep you a spot.",
+    "venueTitle": "venues",
+    "venueSub": "post the date",
+    "artistTitle": "artists",
+    "artistSub": "play the night",
+    "caption": "where the beams cross: the gig",
+    "printAlt": "Two stage lights crossing their beams on a black square"
+  },
+  "form": {
+    "sideLabel": "I’m signing up as",
+    "artist": "I’m an artist",
+    "venue": "I run a venue",
+    "emailLabel": "Email",
+    "emailPlaceholder": "your@email.com",
+    "venueEmailPlaceholder": "you@yourvenue.fr",
+    "genreLabel": "What do you play? (optional)",
+    "venueNameLabel": "Venue name (optional)",
+    "submit": "Save my spot",
+    "submitVenue": "Save our spot",
+    "submitting": "Saving…",
+    "note": "One email when Showtime opens in Paris, then only what you ask for. No spam, unsubscribe in one click.",
+    "noteShort": "One email when we open in Paris. Unsubscribe in one click.",
+    "privacyLink": "How we use your email",
+    "success": "Check your inbox: we sent you a link to confirm your spot.",
+    "already": "You’re already on the list. We sent the confirmation link again, just in case.",
+    "errorEmail": "That email doesn’t look right. Check it and try again.",
+    "errorServer": "Something went wrong on our side. Try again in a minute.",
+    "emailPlaceholderTu": "your@email.com",
+    "privacyLinkTu": "How we use your email"
+  },
+  "how": {
+    "heading": "Free date to full bill",
+    "paragraph": "A venue posts a Call for a date it needs to fill. Artists who play that kind of night apply. The venue shortlists, both sides talk, and the lineup locks in, one act at a time.",
+    "stages": [
+      {
+        "title": "Post a date",
+        "text": "Pick the nights you need filled, say what you’re looking for and what it pays. Fixed fee, door split, or just drinks: artists see it before they apply."
+      },
+      {
+        "title": "Artists apply",
+        "text": "Artists who play that kind of night apply in a tap, with their music, who’s coming and what they need on stage."
+      },
+      {
+        "title": "Shortlist and talk",
+        "text": "The venue shortlists the acts it likes. Both sides can ask questions before anyone commits."
+      },
+      {
+        "title": "Lineup complete",
+        "text": "Each act is confirmed by both sides. When every spot is filled, the night is on the calendar, with the whole bill."
+      }
+    ],
+    "example": {
+      "date": "Sat 10 Oct · doors 20:00",
+      "title": "Indie weekend",
+      "meta": "Rock, Indie · €100 per act · looking for 3 acts"
+    }
+  },
+  "artistsHow": {
+    "heading": "How you get a gig",
+    "stages": [
+      {
+        "title": "Find a night",
+        "text": "Browse Calls by date, style and pay, or follow the venues you love and see their dates first. Every Call says how many acts it needs."
+      },
+      {
+        "title": "Apply in a tap",
+        "text": "Send your music and say how you’ll play: full band, solo or a smaller lineup."
+      },
+      {
+        "title": "Talk with the venue",
+        "text": "If they shortlist you, you can talk before anyone commits: set length, soundcheck, backline."
+      },
+      {
+        "title": "Play the night",
+        "text": "Once you both confirm, the gig is yours, with the rest of the bill on one page."
+      }
+    ]
+  },
+  "showcase": {
+    "heading": "Every night starts as a Call",
+    "paragraph": "A date, a style, what it pays, how many acts. Artists flip through them like flyers on a wall and apply to the ones that fit.",
+    "artistsHeading": "Calls look like this",
+    "artistsParagraph": "The date, the style, the pay and how many acts. No guessing, no cold emails.",
+    "photoAlt": "A crowd in front of a stage lit by spotlights",
+    "slips": [
+      {
+        "venue": "La Boîte Bleue · 11e",
+        "date": "Sat 12 Sept · doors 20:30",
+        "title": "Garage night",
+        "genres": "Garage, Punk",
+        "pay": "Door split 70/30",
+        "count": "looking for 2 acts"
+      },
+      {
+        "venue": "Le Hangar · Pantin",
+        "date": "Fri 18 Sept · doors 21:00",
+        "title": "Post-punk double bill",
+        "genres": "Post-punk",
+        "pay": "€150 per act",
+        "count": "looking for 2 acts"
+      },
+      {
+        "venue": "Chez Mireille · 20e",
+        "date": "Sun 20 Sept · doors 18:00",
+        "title": "Folk on Sunday",
+        "genres": "Folk, Acoustic",
+        "pay": "€80 per act + dinner",
+        "count": "looking for 1 act"
+      },
+      {
+        "venue": "La Cave · 18e",
+        "date": "Thu 24 Sept · doors 20:00",
+        "title": "Jazz jam",
+        "genres": "Jazz",
+        "pay": "Door split 60/40",
+        "count": "looking for 3 acts"
+      },
+      {
+        "venue": "Le Quai · 13e",
+        "date": "Sat 3 Oct · doors 21:00",
+        "title": "Rock night",
+        "genres": "Rock, Metal",
+        "pay": "€100 per act",
+        "count": "looking for 3 acts"
+      },
+      {
+        "venue": "Studio Ménil · 20e",
+        "date": "Sat 10 Oct · doors 20:00",
+        "title": "Indie weekend",
+        "genres": "Rock, Indie",
+        "pay": "€100 per act",
+        "count": "looking for 3 acts"
+      }
+    ],
+    "venuesHeading": "Applicants, one at a time",
+    "venuesParagraph": "Every artist arrives with their music, who’s coming and what they need on stage. Shortlist, talk, confirm. Your calendar fills itself in.",
+    "applicants": [
+      {
+        "venue": "Kiko & the Tides",
+        "date": "Surf rock · 3 people",
+        "title": "Full band",
+        "genres": "Uses your PA and drums",
+        "pay": "24 gigs played",
+        "count": "applied 2 h ago"
+      },
+      {
+        "venue": "The Low End",
+        "date": "Indie rock · 4 people",
+        "title": "Full band, 45 min",
+        "genres": "Brings their own bass amp",
+        "pay": "38 gigs played",
+        "count": "applied 2 days ago"
+      },
+      {
+        "venue": "Mira Sol",
+        "date": "Indie folk · solo",
+        "title": "Solo, acoustic",
+        "genres": "Needs one mic",
+        "pay": "Recommended by Les Marées",
+        "count": "applied 3 days ago"
+      },
+      {
+        "venue": "Rue Oberkampf",
+        "date": "Post-punk · 4 people",
+        "title": "Full band",
+        "genres": "Uses your backline",
+        "pay": "12 gigs played",
+        "count": "applied yesterday"
+      },
+      {
+        "venue": "Velours",
+        "date": "Garage rock · 3 people",
+        "title": "Shortlisted",
+        "genres": "Talking about soundcheck",
+        "pay": "51 gigs played",
+        "count": "waiting on them"
+      },
+      {
+        "venue": "Les Marées",
+        "date": "Dream pop · 5 people",
+        "title": "Confirmed",
+        "genres": "Headlining, 60 min",
+        "pay": "On the bill",
+        "count": "1 of 3 acts confirmed"
+      }
+    ]
+  },
+  "faq": {
+    "heading": "Fair questions",
+    "home": [
+      {
+        "q": "Is it free?",
+        "a": "Joining the waitlist is free, and so is applying and posting Calls when we open. If we ever charge for something, we’ll say so before you use it."
+      },
+      {
+        "q": "Who sets the pay?",
+        "a": "The venue, on every Call: a fixed fee per act, a door split, or unpaid with perks like drinks and dinner. Artists see it before they apply, never after."
+      },
+      {
+        "q": "Why Paris first?",
+        "a": "A marketplace only works when there are enough dates and enough bands in the same city. We’d rather fill Paris properly than spread thin. Other cities follow."
+      },
+      {
+        "q": "Can a band and a solo set apply to the same night?",
+        "a": "Yes. You choose how you play each time: full band, solo, or a smaller lineup. The venue sees exactly who is coming and what they need on stage."
+      },
+      {
+        "q": "What happens to my email?",
+        "a": "We use it to tell you when Showtime opens, and for nothing else unless you ask. It stays in Europe, and one click removes it."
+      }
+    ],
+    "artists": [
+      {
+        "q": "Do I pay to apply?",
+        "a": "No. Applying is free, and so is your profile."
+      },
+      {
+        "q": "Who sets the pay?",
+        "a": "The venue, on every Call: a fee per act, a door split, or unpaid with perks. You see it before you apply."
+      },
+      {
+        "q": "Solo or full band?",
+        "a": "You choose each time. The venue sees who’s coming and what you need on stage."
+      }
+    ],
+    "venues": [
+      {
+        "q": "Is it free for venues?",
+        "a": "Yes while we’re in early access: posting Calls, reviewing applicants and messaging are free. If that ever changes, you’ll hear it from us first, not from an invoice."
+      },
+      {
+        "q": "Do we have to take anyone?",
+        "a": "No. You choose every act. “Not selected” is one click, can be undone, and artists never see a reason."
+      },
+      {
+        "q": "Why Paris first?",
+        "a": "A marketplace only works when there are enough dates and enough bands in the same city. We’d rather fill Paris properly than spread thin. Other cities follow."
+      },
+      {
+        "q": "What if an act drops out?",
+        "a": "Raise the number of acts back up and the Call reopens, with the rest of the lineup still on it. New applicants see who’s already confirmed."
+      },
+      {
+        "q": "What happens to my email?",
+        "a": "We use it to tell you when Showtime opens, and for nothing else unless you ask. It stays in Europe, and one click removes it."
+      }
+    ]
+  },
+  "closing": {
+    "homeOne": "artist",
+    "homeTwo": "or venue?",
+    "homeArtist": "I play",
+    "homeVenue": "I book",
+    "homeNote": "Either way: one email, your spot saved for opening night.",
+    "venuesOne": "Got a free",
+    "venuesTwo": "Saturday?",
+    "venuesPrimary": "Join as a venue",
+    "venuesSecondary": "I’m an artist",
+    "venuesNote": "One email when we open in Paris, and your venue page ready to fill.",
+    "or": "or"
+  },
+  "footer": {
+    "instagram": "Instagram",
+    "privacy": "Privacy",
+    "legal": "Legal notice",
+    "madeIn": "Made in Paris",
+    "credit": "Photos: Unsplash",
+    "cta": "Join the waitlist",
+    "lockupAlt": "Showtime: the words show time above two crossing stage lights"
+  },
+  "confirm": {
+    "title": "You’re on the list",
+    "body": "Thanks for confirming. We’ll write once, when Showtime opens in Paris.",
+    "invalidTitle": "This link doesn’t work anymore",
+    "invalidBody": "It may have been used already, or it’s incomplete. Sign up again and we’ll send a fresh one.",
+    "back": "Back to Showtime"
+  },
+  "unsubscribe": {
+    "title": "You’re off the list",
+    "body": "Your email has been deleted. If you change your mind, you can sign up again any time.",
+    "invalidTitle": "Nothing to remove",
+    "invalidBody": "This link was already used, or the email isn’t on our list.",
+    "back": "Back to Showtime",
+    "askTitle": "Remove your email?",
+    "askBody": "One click and your address is deleted from the Showtime waitlist.",
+    "button": "Remove my email"
+  },
+  "email": {
+    "subject": "Confirm your spot on Showtime",
+    "body": "One click and you’re on the list. We’ll write once, when Showtime opens in Paris.",
+    "button": "Confirm my email",
+    "footer": "You got this because someone signed up with this address on showtime.baby. If it wasn’t you, ignore it and nothing happens.",
+    "unsubscribe": "Remove my email"
+  }
+}

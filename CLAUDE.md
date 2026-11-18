@@ -2,9 +2,18 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Project status: pre-code
+## Project status
 
-This repo currently holds only planning docs — no application code exists yet. There are no build, lint, or test commands because there's nothing to build yet. Phase 0 in `docs/roadmap.md` (scaffolding the Next.js app) hasn't happened. Once it has, update this file with real dev/build/test commands — don't invent them before then.
+Phase 0 has started: the Next.js app lives at the repo root and currently serves the pre-launch website (showtime.baby: home, artists and venues pages in French and English, plus the waitlist). The marketplace app itself (Phase 1 onward in `docs/roadmap.md`) is not built yet.
+
+Commands (Node 22+, npm):
+
+- `npm run dev`: local dev server on http://localhost:3000 (French at `/`, English at `/en`). Don't run `npm run build` while the dev server is running: both write to `.next/`.
+- `npm run build`: production build. `npm run lint`: ESLint.
+- `node design-system/scripts/build-tokens.mjs`: regenerate `design-system/build/globals.css` from the token JSON (also checks contrast). `src/app/globals.css` imports that file.
+- Environment variables: see `.env.example`. Secrets live in `.env.local` (git-ignored) and in Vercel, never in the repo.
+
+Website code map: `src/i18n/` (languages, public URLs, FR/EN dictionaries; the copy source is `docs/website-copy.md`), `src/proxy.ts` (French at the root, English under `/en`), `src/app/[lang]/` (pages), `src/components/site/` (sections), `src/app/actions/waitlist.ts` (signup), `supabase/migrations/` (database schema). This Next.js version has breaking changes: read `node_modules/next/dist/docs/` before writing Next code (see `AGENTS.md`).
 
 ## Source of truth
 

@@ -1,0 +1,334 @@
+{
+  "meta": {
+    "homeTitle": "Showtime · Les lieux publient des soirées, les artistes les jouent",
+    "homeDescription": "Les petits lieux publient les soirées qu’ils veulent remplir. Les artistes postulent pour y jouer. On commence par Paris : rejoignez la liste d’attente.",
+    "artistsTitle": "Showtime pour les artistes · Trouve des soirées où jouer à Paris",
+    "artistsDescription": "Vois le cachet avant de postuler, et qui est déjà à l’affiche. Inscris-toi sur la liste des artistes.",
+    "venuesTitle": "Showtime pour les lieux · Remplissez vos soirées libres",
+    "venuesDescription": "Publiez les soirées à remplir et découvrez les artistes qui postulent, un par un. Inscrivez votre lieu sur la liste d’attente."
+  },
+  "nav": {
+    "artists": "Artistes",
+    "venues": "Lieux",
+    "questions": "Questions",
+    "home": "Showtime",
+    "switchLabel": "English version",
+    "switchShort": "EN"
+  },
+  "home": {
+    "sentence": "Les petits lieux publient les soirées qu’ils veulent remplir. Les artistes postulent pour y jouer. On commence par Paris.",
+    "cta": "Réserver ma place",
+    "city": "Paris d’abord · lieux et artistes"
+  },
+  "artistsPage": {
+    "sentence": "Trouve des soirées où jouer à Paris. Vois le cachet avant de postuler, et qui est déjà à l’affiche.",
+    "cta": "Garder ma place",
+    "photoCaption": "sam. 10 oct. · 3 groupes · 100 € chacun",
+    "photoAlt": "Un groupe sur scène, vu depuis le public",
+    "waitlistHeading": "Sois sur la liste avant la première Date",
+    "waitlistParagraph": "Les lieux publient leurs Dates dès la semaine d’ouverture. Les artistes inscrits sont prévenus en premier."
+  },
+  "venuesPage": {
+    "sentence": "Publiez les soirées à remplir. Découvrez les artistes qui postulent, un par un. Complétez l’affiche. On commence par Paris.",
+    "cta": "Inscrire mon lieu",
+    "city": "Paris d’abord · pour les lieux",
+    "lampParagraph": "Vous connaissez la scène : un samedi libre, une dizaine de mails, trois groupes qui ne répondent jamais. Publiez la soirée une fois, laissez venir les bons artistes, et gardez toute la programmation au même endroit."
+  },
+  "lamp": {
+    "headingOne": "Deux lumières.",
+    "headingTwo": "Une scène.",
+    "paragraph": "D’un côté, un lieu avec un samedi libre. De l’autre, un groupe avec un set prêt. Showtime, c’est là où les deux faisceaux se croisent. Choisissez votre côté, on vous garde une place.",
+    "venueTitle": "lieux",
+    "venueSub": "publient la soirée",
+    "artistTitle": "artistes",
+    "artistSub": "jouent le concert",
+    "caption": "là où les faisceaux se croisent : le concert",
+    "printAlt": "Deux projecteurs de scène qui croisent leurs faisceaux sur un carré noir"
+  },
+  "form": {
+    "sideLabel": "Je m’inscris en tant que",
+    "artist": "Je suis artiste",
+    "venue": "Je gère un lieu",
+    "emailLabel": "E-mail",
+    "emailPlaceholder": "votre@email.com",
+    "venueEmailPlaceholder": "vous@votrelieu.fr",
+    "genreLabel": "Tu joues quoi ? (facultatif)",
+    "venueNameLabel": "Nom du lieu (facultatif)",
+    "submit": "Garder ma place",
+    "submitVenue": "Garder notre place",
+    "submitting": "Envoi…",
+    "note": "Un seul e-mail à l’ouverture de Showtime à Paris, puis seulement ce que vous demandez. Pas de spam, désinscription en un clic.",
+    "noteShort": "Un seul e-mail à l’ouverture à Paris. Désinscription en un clic.",
+    "privacyLink": "Ce qu’on fait de votre e-mail",
+    "success": "Lien de confirmation envoyé : il ne reste qu’un clic dans l’e-mail.",
+    "already": "Cette adresse est déjà sur la liste. Le lien de confirmation vient d’être renvoyé, au cas où.",
+    "errorEmail": "Cette adresse e-mail semble incorrecte. Merci de vérifier.",
+    "errorServer": "Un souci de notre côté. Merci de réessayer dans une minute.",
+    "emailPlaceholderTu": "ton@email.com",
+    "privacyLinkTu": "Ce qu’on fait de ton e-mail"
+  },
+  "how": {
+    "heading": "Du samedi libre à l’affiche pleine",
+    "paragraph": "Un lieu publie une Date pour une soirée à remplir. Les artistes qui jouent ce style postulent. Le lieu présélectionne, chacun pose ses questions, et l’affiche se complète, un groupe après l’autre.",
+    "stages": [
+      {
+        "title": "Publier une Date",
+        "text": "Choisissez les soirées à remplir, dites ce que vous cherchez et ce que ça paie. Cachet fixe, partage de la billetterie ou juste les boissons : les artistes le voient avant de postuler."
+      },
+      {
+        "title": "Les artistes postulent",
+        "text": "Les artistes qui jouent ce style postulent en un geste, avec leur musique, qui vient et ce dont ils ont besoin sur scène."
+      },
+      {
+        "title": "Présélection et échanges",
+        "text": "Le lieu retient les groupes qui lui plaisent. Chacun peut poser ses questions avant de s’engager."
+      },
+      {
+        "title": "Programmation complète",
+        "text": "Chaque groupe est confirmé des deux côtés. Quand toutes les places sont prises, la soirée est au calendrier, avec toute l’affiche."
+      }
+    ],
+    "example": {
+      "date": "sam. 10 oct. · ouverture 20h",
+      "title": "Week-end indé",
+      "meta": "Rock, indé · 100 € par groupe · 3 groupes recherchés"
+    }
+  },
+  "artistsHow": {
+    "heading": "Comment décrocher un concert",
+    "stages": [
+      {
+        "title": "Trouver une soirée",
+        "text": "Parcours les Dates par jour, style et cachet, ou suis tes lieux préférés pour voir leurs Dates en premier. Chaque Date dit combien de groupes elle cherche."
+      },
+      {
+        "title": "Postuler en un geste",
+        "text": "Envoie ta musique et dis comment tu joues : en groupe, en solo ou en formation réduite."
+      },
+      {
+        "title": "Échanger avec le lieu",
+        "text": "Si le lieu te retient, vous pouvez en parler avant de vous engager : durée du set, balance, backline."
+      },
+      {
+        "title": "Jouer le concert",
+        "text": "Une fois confirmé des deux côtés, le concert est à toi, avec le reste de l’affiche sur une seule page."
+      }
+    ]
+  },
+  "showcase": {
+    "heading": "Chaque soirée commence par une Date",
+    "paragraph": "Un soir, un style, un cachet, un nombre de groupes. Les artistes les parcourent comme des affiches sur un mur et postulent à celles qui leur vont.",
+    "artistsHeading": "À quoi ressemble une Date",
+    "artistsParagraph": "Le jour, le style, le cachet et le nombre de groupes. Pas de devinettes, pas de mails dans le vide.",
+    "photoAlt": "Un public devant une scène éclairée par des projecteurs",
+    "slips": [
+      {
+        "venue": "La Boîte Bleue · 11e",
+        "date": "sam. 12 sept. · ouverture 20h30",
+        "title": "Soirée garage",
+        "genres": "Garage, punk",
+        "pay": "Billetterie 70/30",
+        "count": "2 groupes recherchés"
+      },
+      {
+        "venue": "Le Hangar · Pantin",
+        "date": "ven. 18 sept. · ouverture 21h",
+        "title": "Double plateau post-punk",
+        "genres": "Post-punk",
+        "pay": "150 € par groupe",
+        "count": "2 groupes recherchés"
+      },
+      {
+        "venue": "Chez Mireille · 20e",
+        "date": "dim. 20 sept. · ouverture 18h",
+        "title": "Folk du dimanche",
+        "genres": "Folk, acoustique",
+        "pay": "80 € par groupe + dîner",
+        "count": "1 groupe recherché"
+      },
+      {
+        "venue": "La Cave · 18e",
+        "date": "jeu. 24 sept. · ouverture 20h",
+        "title": "Jam jazz",
+        "genres": "Jazz",
+        "pay": "Billetterie 60/40",
+        "count": "3 groupes recherchés"
+      },
+      {
+        "venue": "Le Quai · 13e",
+        "date": "sam. 3 oct. · ouverture 21h",
+        "title": "Soirée rock",
+        "genres": "Rock, métal",
+        "pay": "100 € par groupe",
+        "count": "3 groupes recherchés"
+      },
+      {
+        "venue": "Studio Ménil · 20e",
+        "date": "sam. 10 oct. · ouverture 20h",
+        "title": "Week-end indé",
+        "genres": "Rock, indé",
+        "pay": "100 € par groupe",
+        "count": "3 groupes recherchés"
+      }
+    ],
+    "venuesHeading": "Les candidatures, une par une",
+    "venuesParagraph": "Chaque artiste arrive avec sa musique, qui vient et ce qu’il lui faut sur scène. Présélectionnez, échangez, confirmez. Votre calendrier se remplit tout seul.",
+    "applicants": [
+      {
+        "venue": "Kiko & the Tides",
+        "date": "Surf rock · 3 personnes",
+        "title": "En groupe",
+        "genres": "Utilise votre sono et batterie",
+        "pay": "24 concerts joués",
+        "count": "candidature il y a 2 h"
+      },
+      {
+        "venue": "The Low End",
+        "date": "Rock indé · 4 personnes",
+        "title": "En groupe, 45 min",
+        "genres": "Apporte son ampli basse",
+        "pay": "38 concerts joués",
+        "count": "candidature il y a 2 jours"
+      },
+      {
+        "venue": "Mira Sol",
+        "date": "Folk indé · solo",
+        "title": "Solo, acoustique",
+        "genres": "Un micro suffit",
+        "pay": "Recommandée par Les Marées",
+        "count": "candidature il y a 3 jours"
+      },
+      {
+        "venue": "Rue Oberkampf",
+        "date": "Post-punk · 4 personnes",
+        "title": "En groupe",
+        "genres": "Utilise votre backline",
+        "pay": "12 concerts joués",
+        "count": "candidature hier"
+      },
+      {
+        "venue": "Velours",
+        "date": "Rock garage · 3 personnes",
+        "title": "Retenue",
+        "genres": "Échange sur la balance",
+        "pay": "51 concerts joués",
+        "count": "en attente de leur réponse"
+      },
+      {
+        "venue": "Les Marées",
+        "date": "Dream pop · 5 personnes",
+        "title": "Confirmée",
+        "genres": "Tête d’affiche, 60 min",
+        "pay": "À l’affiche",
+        "count": "1 groupe sur 3 confirmé"
+      }
+    ]
+  },
+  "faq": {
+    "heading": "Bonnes questions",
+    "home": [
+      {
+        "q": "C’est gratuit ?",
+        "a": "La liste d’attente est gratuite, tout comme postuler et publier des Dates à l’ouverture. Si quelque chose devient payant un jour, on vous le dira avant que vous l’utilisiez."
+      },
+      {
+        "q": "Qui fixe le cachet ?",
+        "a": "Le lieu, sur chaque Date : un cachet fixe par groupe, un partage de la billetterie, ou non rémunéré avec boissons et repas. Les artistes le voient avant de postuler, jamais après."
+      },
+      {
+        "q": "Pourquoi Paris d’abord ?",
+        "a": "Une plateforme ne marche que s’il y a assez de soirées et assez de groupes dans la même ville. On préfère bien remplir Paris que s’éparpiller. Les autres villes suivront."
+      },
+      {
+        "q": "En groupe ou en solo ?",
+        "a": "Vous choisissez à chaque candidature : en groupe, en solo ou en formation réduite. Le lieu voit exactement qui vient et ce dont vous avez besoin sur scène."
+      },
+      {
+        "q": "Que devient mon e-mail ?",
+        "a": "Il sert à vous prévenir de l’ouverture de Showtime, et à rien d’autre sauf si vous le demandez. Il reste en Europe, et un clic suffit pour le supprimer."
+      }
+    ],
+    "artists": [
+      {
+        "q": "Postuler, c’est payant ?",
+        "a": "Non. Postuler est gratuit, ton profil aussi."
+      },
+      {
+        "q": "Qui fixe le cachet ?",
+        "a": "Le lieu, sur chaque Date : un cachet par groupe, un partage de billetterie, ou non rémunéré avec avantages. Tu le vois avant de postuler."
+      },
+      {
+        "q": "En solo ou en groupe ?",
+        "a": "Tu choisis à chaque fois. Le lieu voit qui vient et ce dont tu as besoin sur scène."
+      }
+    ],
+    "venues": [
+      {
+        "q": "C’est gratuit pour les lieux ?",
+        "a": "Oui, pendant l’accès anticipé : publier des Dates, voir les candidatures et échanger avec les artistes est gratuit. Si ça change un jour, vous l’apprendrez par nous, pas par une facture."
+      },
+      {
+        "q": "Doit-on accepter tout le monde ?",
+        "a": "Non. Vous choisissez chaque groupe. « Non retenue » se fait en un clic, peut être annulé, et l’artiste ne voit jamais de motif."
+      },
+      {
+        "q": "Pourquoi Paris d’abord ?",
+        "a": "Une plateforme ne marche que s’il y a assez de soirées et assez de groupes dans la même ville. On préfère bien remplir Paris que s’éparpiller. Les autres villes suivront."
+      },
+      {
+        "q": "Et si un groupe se désiste ?",
+        "a": "Remontez le nombre de groupes recherchés : la Date rouvre, avec le reste de la programmation déjà dessus. Les nouveaux candidats voient qui est confirmé."
+      },
+      {
+        "q": "Que devient mon e-mail ?",
+        "a": "Il sert à vous prévenir de l’ouverture de Showtime, et à rien d’autre sauf si vous le demandez. Il reste en Europe, et un clic suffit pour le supprimer."
+      }
+    ]
+  },
+  "closing": {
+    "homeOne": "artiste",
+    "homeTwo": "ou lieu ?",
+    "homeArtist": "Je joue",
+    "homeVenue": "Je programme",
+    "homeNote": "Dans les deux cas : un seul e-mail, et votre place gardée pour l’ouverture.",
+    "venuesOne": "Un samedi",
+    "venuesTwo": "de libre ?",
+    "venuesPrimary": "Inscrire mon lieu",
+    "venuesSecondary": "Je suis artiste",
+    "venuesNote": "Un seul e-mail à l’ouverture à Paris, et votre page lieu prête à remplir.",
+    "or": "ou"
+  },
+  "footer": {
+    "instagram": "Instagram",
+    "privacy": "Confidentialité",
+    "legal": "Mentions légales",
+    "madeIn": "Fait à Paris",
+    "credit": "Photos : Unsplash",
+    "cta": "Réserver ma place",
+    "lockupAlt": "Showtime : les mots show time au-dessus de deux projecteurs qui se croisent"
+  },
+  "confirm": {
+    "title": "Vous êtes sur la liste",
+    "body": "Merci d’avoir confirmé. On vous écrit une seule fois, à l’ouverture de Showtime à Paris.",
+    "invalidTitle": "Ce lien ne fonctionne plus",
+    "invalidBody": "Il a peut-être déjà servi, ou il est incomplet. Inscrivez-vous à nouveau et on vous en enverra un nouveau.",
+    "back": "Retour à Showtime"
+  },
+  "unsubscribe": {
+    "title": "Vous n’êtes plus sur la liste",
+    "body": "Votre e-mail a été supprimé. Si vous changez d’avis, vous pouvez vous réinscrire à tout moment.",
+    "invalidTitle": "Rien à supprimer",
+    "invalidBody": "Ce lien a déjà servi, ou cette adresse n’est pas sur notre liste.",
+    "back": "Retour à Showtime",
+    "askTitle": "Supprimer votre e-mail ?",
+    "askBody": "Un clic et votre adresse est supprimée de la liste d’attente Showtime.",
+    "button": "Supprimer mon e-mail"
+  },
+  "email": {
+    "subject": "Confirmez votre place sur Showtime",
+    "body": "Un clic et vous êtes sur la liste. On vous écrit une seule fois, à l’ouverture de Showtime à Paris.",
+    "button": "Confirmer mon e-mail",
+    "footer": "Vous recevez ce message parce que cette adresse a été inscrite sur showtime.baby. Si ce n’était pas vous, ignorez-le : il ne se passera rien.",
+    "unsubscribe": "Supprimer mon e-mail"
+  }
+}

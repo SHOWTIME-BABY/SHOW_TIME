@@ -1,0 +1,88 @@
+import Image from "next/image";
+import Link from "next/link";
+import { href, type Locale, type PageName } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
+import { LanguageSwitch } from "./language-switch";
+
+type HeroProps = {
+  dict: Dictionary;
+  lang: Locale;
+  page: PageName;
+  sentence: string;
+  cta: string;
+  city: string;
+  picture?: { src: string; alt: string; caption: string };
+};
+
+// "Name across the middle": the name spans the width, everything else sits in the corners.
+export function Hero({ dict, lang, page, sentence, cta, city, picture }: HeroProps) {
+  return (
+    <header className="relative flex min-h-dvh flex-col bg-brand-paper px-4 pt-4 pb-6 text-brand-ink md:h-dvh md:min-h-[720px] md:justify-between md:px-6 md:py-6">
+      <div className="flex items-start justify-between gap-6">
+        <div className="hidden w-[420px] flex-col gap-4 md:flex">
+          <p className="text-[20px] leading-[1.4] font-medium">{sentence}</p>
+          <PrimaryLink href="#waitlist">{cta}</PrimaryLink>
+        </div>
+        <nav aria-label="Showtime" className="flex w-full items-center justify-between gap-6 md:w-auto md:justify-end md:gap-8 md:pt-1">
+          <NavLink href={href("artists", lang)} current={page === "artists"}>{dict.nav.artists}</NavLink>
+          <NavLink href={href("venues", lang)} current={page === "venues"}>{dict.nav.venues}</NavLink>
+          <NavLink href="#questions">{dict.nav.questions}</NavLink>
+          <LanguageSwitch lang={lang} page={page} label={dict.nav.switchLabel} short={dict.nav.switchShort} />
+        </nav>
+      </div>
+
+      <h1 className="hero-name mt-14 text-[calc((100vw-32px)*0.232)] leading-[0.8] font-bold tracking-[-0.045em] whitespace-nowrap md:mt-0 md:text-center md:text-[calc((100vw-48px)*0.2235)]">
+        {page === "home" ? "showtime" : <Link href={href("home", lang)}>showtime</Link>}
+      </h1>
+
+      <div className="mt-6 flex flex-col gap-5 md:hidden">
+        <p className="text-[19px] leading-[1.4] font-medium">{sentence}</p>
+        <PrimaryLink href="#waitlist" full>{cta}</PrimaryLink>
+      </div>
+
+      {picture ? (
+        <figure className="relative mt-6 min-h-[340px] flex-1 overflow-hidden md:hidden">
+          <Image src={picture.src} alt={picture.alt} fill sizes="100vw" className="object-cover grayscale" priority />
+          <figcaption className="absolute bottom-0 left-0 bg-brand-paper px-3 py-2 text-[15px] font-semibold">{picture.caption}</figcaption>
+        </figure>
+      ) : null}
+
+      <div className="hidden items-end justify-between md:flex">
+        <span className="text-[16px] font-semibold">{city}</span>
+        <div className="flex gap-8 text-[16px] font-semibold">
+          <a href="https://instagram.com/" className="hover:underline">{dict.footer.instagram}</a>
+          <a href="mailto:hello@showtime.baby" className="hover:underline">hello@showtime.baby</a>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function NavLink({ href, current, children }: { href: string; current?: boolean; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      aria-current={current ? "page" : undefined}
+      className="text-[15px] font-semibold underline-offset-4 hover:underline aria-[current=page]:underline md:text-[16px]"
+    >
+      {children}
+    </Link>
+  );
+}
+
+export function PrimaryLink({ href, children, full, tone = "ink" }: { href: string; children: React.ReactNode; full?: boolean; tone?: "ink" | "paper" | "soft" }) {
+  const colours =
+    tone === "ink"
+      ? "bg-brand-ink text-brand-paper"
+      : tone === "paper"
+        ? "bg-brand-paper text-brand-ink"
+        : "bg-brand-paper-soft text-brand-ink";
+  return (
+    <a
+      href={href}
+      className={`inline-flex h-14 items-center justify-center px-7 text-[18px] font-bold transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0 ${colours} ${full ? "w-full" : "w-fit"}`}
+    >
+      {children}
+    </a>
+  );
+}
