@@ -1,15 +1,15 @@
 {
   "meta": {
-    "homeTitle": "Showtime · Les lieux publient des soirées, les artistes les jouent",
+    "homeTitle": "Showtime · Les salles et bars publient des soirées, les artistes les jouent",
     "homeDescription": "Les salles et bars publient les soirées qu’ils veulent remplir. Les artistes postulent pour y jouer. On commence par Paris : rejoignez la liste d’attente.",
     "artistsTitle": "Showtime pour les artistes · Trouve des soirées où jouer à Paris",
     "artistsDescription": "Vois le cachet avant de postuler, et qui est déjà à l’affiche. Inscris-toi sur la liste des artistes.",
-    "venuesTitle": "Showtime pour les lieux · Remplissez vos soirées libres",
+    "venuesTitle": "Showtime pour les salles et bars · Remplissez vos soirées libres",
     "venuesDescription": "Publiez les soirées à remplir et découvrez les artistes qui postulent, un par un. Inscrivez votre lieu sur la liste d’attente."
   },
   "nav": {
     "artists": "Artistes",
-    "venues": "Lieux",
+    "venues": "Venues",
     "questions": "Questions",
     "home": "Showtime",
     "switchLabel": "English version",
@@ -18,7 +18,7 @@
   "home": {
     "sentence": "Les salles et bars publient les soirées qu’ils veulent remplir. Les artistes postulent pour y jouer. On commence par Paris.",
     "cta": "Réserver ma place",
-    "city": "Paris d’abord · lieux et artistes"
+    "city": "Paris d’abord · salles, bars et artistes"
   },
   "artistsPage": {
     "sentence": "Trouve des soirées où jouer à Paris. Vois le cachet avant de postuler, et qui est déjà à l’affiche.",
@@ -26,19 +26,19 @@
     "photoCaption": "sam. 10 oct. · 3 groupes · 100 € chacun",
     "photoAlt": "Un groupe sur scène, vu depuis le public",
     "waitlistHeading": "Sois sur la liste avant la première Date",
-    "waitlistParagraph": "Les lieux publient leurs Dates dès la semaine d’ouverture. Les artistes inscrits sont prévenus en premier."
+    "waitlistParagraph": "Les salles et bars publient leurs Dates dès la semaine d’ouverture. Les artistes inscrits sont prévenus en premier."
   },
   "venuesPage": {
     "sentence": "Publiez les soirées à remplir. Découvrez les artistes qui postulent, un par un. Complétez l’affiche. On commence par Paris.",
     "cta": "Inscrire mon lieu",
-    "city": "Paris d’abord · pour les lieux",
+    "city": "Paris d’abord · pour les salles et bars",
     "lampParagraph": "Vous connaissez la scène : un samedi libre, une dizaine de mails, trois groupes qui ne répondent jamais. Publiez la soirée une fois, laissez venir les bons artistes, et gardez toute la programmation au même endroit."
   },
   "lamp": {
     "headingOne": "Deux lumières.",
     "headingTwo": "Une scène.",
     "paragraph": "D’un côté, un lieu avec un samedi libre. De l’autre, un groupe avec un set prêt. Showtime, c’est là où les deux faisceaux se croisent. Choisissez votre côté, on vous garde une place.",
-    "venueTitle": "lieux",
+    "venueTitle": "venues",
     "venueSub": "publient la soirée",
     "artistTitle": "artistes",
     "artistSub": "jouent le concert",
@@ -48,7 +48,7 @@
   "form": {
     "sideLabel": "Je m’inscris en tant que",
     "artist": "Je suis artiste",
-    "venue": "Je gère un lieu",
+    "venue": "Je gère une salle ou un bar",
     "emailLabel": "E-mail",
     "emailPlaceholder": "votre@email.com",
     "venueEmailPlaceholder": "vous@votrelieu.fr",
@@ -99,7 +99,7 @@
     "stages": [
       {
         "title": "Trouver une soirée",
-        "text": "Parcours les Dates par jour, style et cachet, ou suis tes lieux préférés pour voir leurs Dates en premier. Chaque Date dit combien de groupes elle cherche."
+        "text": "Parcours les Dates par jour, style et cachet, ou suis tes salles et bars préférés pour voir leurs Dates en premier. Chaque Date dit combien de groupes elle cherche."
       },
       {
         "title": "Postuler en un geste",
@@ -264,7 +264,7 @@
     ],
     "venues": [
       {
-        "q": "C’est gratuit pour les lieux ?",
+        "q": "C’est gratuit pour les salles et bars ?",
         "a": "Oui, pendant l’accès anticipé : publier des Dates, voir les candidatures et échanger avec les artistes est gratuit. Si ça change un jour, vous l’apprendrez par nous, pas par une facture."
       },
       {
@@ -287,7 +287,7 @@
   },
   "closing": {
     "homeOne": "artiste",
-    "homeTwo": "ou lieu ?",
+    "homeTwo": "ou venue ?",
     "homeArtist": "Je joue",
     "homeVenue": "Je programme",
     "homeNote": "Dans les deux cas : un seul e-mail, et votre place gardée pour l’ouverture.",
