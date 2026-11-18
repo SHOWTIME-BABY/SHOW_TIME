@@ -50,7 +50,7 @@ export function Hero({ dict, lang, page, sentence, cta, city, picture }: HeroPro
       <div className="hidden items-end justify-between md:flex">
         <span className="text-[16px] font-semibold">{city}</span>
         <div className="flex gap-8 text-[16px] font-semibold">
-          <a href="https://instagram.com/" className="hover:underline">{dict.footer.instagram}</a>
+          <a href="https://www.instagram.com/itsshowtime.baby/" className="hover:underline">{dict.footer.instagram}</a>
           <a href="mailto:hello@showtime.baby" className="hover:underline">hello@showtime.baby</a>
         </div>
       </div>

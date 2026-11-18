@@ -31,7 +31,7 @@ export function Footer({ dict, lang, tone = "paper" }: { dict: Dictionary; lang:
             <a href="#questions" className="hover:underline">{dict.nav.questions}</a>
           </div>
           <div className="flex flex-col gap-2">
-            <a href="https://instagram.com/" className="hover:underline">{dict.footer.instagram}</a>
+            <a href="https://www.instagram.com/itsshowtime.baby/" className="hover:underline">{dict.footer.instagram}</a>
             <Link href={href("privacy", lang)} className="hover:underline">{dict.footer.privacy}</Link>
             <Link href={href("legal", lang)} className="hover:underline">{dict.footer.legal}</Link>
           </div>
