@@ -42,7 +42,9 @@ export function Hero({ dict, lang, page, sentence, cta, city, picture }: HeroPro
 
       {picture ? (
         <figure className="relative mt-6 min-h-[340px] flex-1 overflow-hidden md:hidden">
-          <Image src={picture.src} alt={picture.alt} fill sizes="100vw" className="object-cover object-[50%_35%]" priority />
+          <Image src={picture.src} alt={picture.alt} fill sizes="100vw" className="object-cover object-[50%_35%] saturate-[0.55]" priority />
+          {/* Ink veil so the photo sits in the pink-and-ink palette. */}
+          <div aria-hidden className="absolute inset-0 bg-brand-ink/40" />
           <figcaption className="absolute bottom-0 left-0 bg-brand-paper px-3 py-2 text-[15px] font-semibold">{picture.caption}</figcaption>
         </figure>
       ) : null}
