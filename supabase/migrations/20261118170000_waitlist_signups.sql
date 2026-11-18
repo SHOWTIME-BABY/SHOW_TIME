@@ -24,3 +24,6 @@ create unique index waitlist_signups_token_hash_key on public.waitlist_signups (
 
 alter table public.waitlist_signups enable row level security;
 revoke all on public.waitlist_signups from anon, authenticated;
+-- The project does not grant new tables to API roles automatically, so the
+-- server role (secret key) gets exactly what the website needs.
+grant select, insert, update, delete on public.waitlist_signups to service_role;

@@ -40,7 +40,7 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
     .eq("email", email)
     .maybeSingle();
   if (readError) {
-    console.error("[waitlist] read failed", readError.code);
+    console.error("[waitlist] read failed", readError.code, readError.message, readError.hint);
     return { status: "error-server" };
   }
 
@@ -51,7 +51,7 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
       .update({ role, detail, locale: lang, token_hash: tokenHash })
       .eq("id", existing.id);
     if (error) {
-      console.error("[waitlist] update failed", error.code);
+      console.error("[waitlist] update failed", error.code, error.message);
       return { status: "error-server" };
     }
   } else {
@@ -59,7 +59,7 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
       .from("waitlist_signups")
       .insert({ email, role, detail, locale: lang, source, token_hash: tokenHash });
     if (error) {
-      console.error("[waitlist] insert failed", error.code);
+      console.error("[waitlist] insert failed", error.code, error.message);
       return { status: "error-server" };
     }
   }
