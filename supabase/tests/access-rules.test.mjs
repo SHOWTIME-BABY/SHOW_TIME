@@ -56,6 +56,22 @@ await db.exec(`
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema auth to anon, authenticated;
   grant execute on function auth.uid() to anon, authenticated;
+
+  -- The parts of Supabase Storage the migrations touch.
+  create schema storage;
+  create table storage.buckets (
+    id text primary key, name text not null, public boolean default false,
+    file_size_limit bigint, allowed_mime_types text[]
+  );
+  create table storage.objects (
+    id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets (id),
+    name text not null, owner uuid default auth.uid(), created_at timestamptz default now(),
+    unique (bucket_id, name)
+  );
+  alter table storage.objects enable row level security;
+  grant usage on schema storage to anon, authenticated;
+  grant select, insert, update, delete on storage.objects to anon, authenticated;
+  grant select on storage.buckets to anon, authenticated;
 `);
 
 for (const file of migrations) {
@@ -65,13 +81,13 @@ for (const file of migrations) {
 
 // --- People -----------------------------------------------------------------
 const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
-const VENUE = id(1), A = id(2), B = id(3), C = id(4), D = id(5), NOROLE = id(6);
+const VENUE = id(1), A = id(2), B = id(3), C = id(4), D = id(5), NOROLE = id(6), VENUE2 = id(7);
 await db.exec(`
   insert into auth.users (id, raw_user_meta_data) values
     ('${VENUE}', '{"role":"venue","locale":"fr"}'),
     ('${A}', '{"role":"artist"}'), ('${B}', '{"role":"artist"}'),
     ('${C}', '{"role":"artist"}'), ('${D}', '{"role":"artist","locale":"en"}'),
-    ('${NOROLE}', '{}');
+    ('${NOROLE}', '{}'), ('${VENUE2}', '{"role":"venue"}');
 `);
 
 console.log('\nSign-up and profiles');
@@ -172,6 +188,27 @@ await expectRows('venue approves it', VENUE, `select review_recommendation($1, t
 await expectRows('D now has a shortlisted application, venue already confirmed', D, `select status, initiated_by, venue_confirmed, referred_by_artist_id = $2 as referred from applications where availability_id = $1`, [call3, art[A]], (r) => r[0].status === 'retained' && r[0].initiated_by === 'venue' && r[0].venue_confirmed && r[0].referred);
 const [{ id: d3 }] = await as(D, () => q(`select id from applications where availability_id = $1`, [call3]));
 await expectRows('D confirms → confirmed act, Call filled', D, `select confirm_application($1) as s`, [d3], (r) => r[0].s === 'accepted');
+
+console.log('\nStorage: photos and riders');
+await as(VENUE2, () => q(`insert into venue_profiles (user_id, name) values ($1, 'Le Truskel')`, [VENUE2]));
+const put = (bucket, path) => [`insert into storage.objects (bucket_id, name) values ($1, $2) returning id`, [bucket, path]];
+await expectRows('three buckets exist, only venue photos are public', A, `select id, public from storage.buckets order by id`, [], (r) => r.length === 3 && r.find((b) => b.id === 'venue-photos').public && !r.find((b) => b.id === 'riders').public);
+await expectRows('venue uploads a photo to its folder', VENUE, ...put('venue-photos', `${venueId}/stage.jpg`), (r) => r.length === 1);
+await expectError('venue cannot upload into another venue\'s folder', VENUE2, ...put('venue-photos', `${venueId}/fake.jpg`), 'row-level security');
+await expectError('an artist cannot upload venue photos', A, ...put('venue-photos', `${venueId}/a.jpg`), 'row-level security');
+await expectRows('visitors can see venue photos', 'anon', `select name from storage.objects where bucket_id = 'venue-photos'`, [], (r) => r.length === 1);
+await expectRows('artist A uploads a photo', A, ...put('artist-photos', `${art[A]}/live.jpg`), (r) => r.length === 1);
+await expectError('artist B cannot upload into A\'s folder', B, ...put('artist-photos', `${art[A]}/x.jpg`), 'row-level security');
+await expectRows('visitors cannot see artist photos', 'anon', `select name from storage.objects where bucket_id = 'artist-photos'`, [], (r) => r.length === 0);
+await expectRows('logged-in users can see artist photos', VENUE2, `select name from storage.objects where bucket_id = 'artist-photos'`, [], (r) => r.length === 1);
+await expectRows('artist A uploads a rider', A, ...put('riders', `${art[A]}/rider.pdf`), (r) => r.length === 1);
+await expectRows('artist B cannot read A\'s rider', B, `select name from storage.objects where bucket_id = 'riders'`, [], (r) => r.length === 0);
+await expectRows('the venue A applied to can read A\'s rider', VENUE, `select name from storage.objects where bucket_id = 'riders'`, [], (r) => r.length === 1);
+await expectRows('a venue A never applied to cannot', VENUE2, `select name from storage.objects where bucket_id = 'riders'`, [], (r) => r.length === 0);
+await expectRows('visitors cannot read riders', 'anon', `select name from storage.objects where bucket_id = 'riders'`, [], (r) => r.length === 0);
+await expectRows('an odd path does not break the rider query', A, ...put('riders', `${art[A]}/old/rider-v1.pdf`), (r) => r.length === 1);
+await expectRows('artist B cannot delete A\'s photo', B, `delete from storage.objects where bucket_id = 'artist-photos' returning id`, [], (r) => r.length === 0);
+await expectRows('artist A deletes their own photo', A, `delete from storage.objects where bucket_id = 'artist-photos' returning id`, [], (r) => r.length === 1);
 
 console.log('\nCancelling');
 await expectRows('venue cancels the first Call', VENUE, `update availabilities set status = 'cancelled' where id = $1 returning status, cancelled_at is not null as stamped`, [call], (r) => r[0].status === 'cancelled' && r[0].stamped);

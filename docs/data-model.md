@@ -147,9 +147,11 @@ The tables above are written as migrations in `supabase/migrations/` (`…_core_
 - **Who sees what**: profiles and listed Calls are visible to every logged-in user; a cancelled Call only to its venue and the artists who applied; an application only to its artist and the Call's venue; the lineup to the venue, the confirmed acts and anyone looking at a Call that still has open slots; messages only to the two sides of that application. Logged-out visitors can browse open Calls (with their genres) and venue profiles, to encourage signing up; they see nothing about artists, applications, lineups or messages.
 - **Messages** follow the rule above: the venue can write unless the artist withdrew; the artist can write once shortlisted or confirmed, or reply while pending if the venue wrote first. `read_at` is set by `mark_thread_read()`.
 
-Tested with `npm run test:db`: it runs every migration in PGlite (Postgres in Node) with stubs for Supabase's roles and `auth.uid()`, then checks 76 rules as real users would hit them (who can see, write, shortlist, confirm, message). PGlite isn't Supabase, so a final check on a Supabase test project is still worth doing before going live.
+Tested with `npm run test:db`: it runs every migration in PGlite (Postgres in Node) with stubs for Supabase's roles and `auth.uid()`, then checks 93 rules as real users would hit them (who can see, write, shortlist, confirm, message, upload and read files). PGlite isn't Supabase, so a final check on a Supabase test project is still worth doing before going live.
 
-Still to do: storage buckets (`venue-photos`, `artist-photos`, `riders`) and their rules, notifications, and the application deadline if it's decided (see the artist screens review).
+- **Files** (`…_storage.sql`): three Supabase Storage buckets, each file stored under its owner's profile id (`<profile id>/<file name>`). `venue-photos` is public (visitors can browse venues), 10 MB images. `artist-photos` is for logged-in users only, 10 MB images. `riders` is private, 20 MB PDFs: readable by the artist and by any venue the artist applied to (and hasn't withdrawn from). Only the owner uploads, replaces or deletes. The paths are what `photos` and `technical_rider_path` store.
+
+Still to do: notifications, and the application deadline if it's decided (see the artist screens review).
 
 ## Notes for later phases (not MVP)
 
