@@ -330,5 +330,8 @@
     "button": "Confirmer mon e-mail",
     "footer": "Vous recevez ce message parce que cette adresse a été inscrite sur showtime.baby. Si ce n’était pas vous, ignorez-le : il ne se passera rien.",
     "unsubscribe": "Supprimer mon e-mail"
+  },
+  "intro": {
+    "skip": "Passer l’intro"
   }
 }

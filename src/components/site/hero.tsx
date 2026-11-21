@@ -3,6 +3,11 @@ import Link from "next/link";
 import { href, type Locale, type PageName } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { LanguageSwitch } from "./language-switch";
+import { Intro } from "./intro";
+
+// Runs before the intro is painted: a repeat visit in this tab skips it.
+// Keep the key in sync with INTRO_SEEN_KEY in intro.tsx.
+const introSeenScript = `try{if(sessionStorage.getItem("st-intro-seen"))document.documentElement.setAttribute("data-intro-seen","")}catch(e){}`;
 
 type HeroProps = {
   dict: Dictionary;
@@ -18,6 +23,8 @@ type HeroProps = {
 export function Hero({ dict, lang, page, sentence, cta, city, picture }: HeroProps) {
   return (
     <header className="relative flex min-h-dvh flex-col bg-brand-paper px-4 pt-4 pb-6 text-brand-ink md:h-dvh md:min-h-[720px] md:justify-between md:px-6 md:py-6">
+      <script dangerouslySetInnerHTML={{ __html: introSeenScript }} />
+      <Intro skipLabel={dict.intro.skip} />
       <div className="flex items-start justify-between gap-6">
         <div className="hidden w-[420px] flex-col gap-4 md:flex">
           <p className="text-[20px] leading-[1.4] font-medium">{sentence}</p>

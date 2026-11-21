@@ -330,5 +330,8 @@
     "button": "Confirm my email",
     "footer": "You got this because someone signed up with this address on showtime.baby. If it wasn’t you, ignore it and nothing happens.",
     "unsubscribe": "Remove my email"
+  },
+  "intro": {
+    "skip": "Skip intro"
   }
 }

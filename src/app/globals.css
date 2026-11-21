@@ -70,6 +70,132 @@ body {
   to { transform: scale(1.1) translateX(1%); }
 }
 
+/* ---------- Arrival intro (src/components/site/intro.tsx) ----------
+   Desktop only, once per visit, never with reduced motion. Hidden unless all
+   three hold, so phones and repeat visits never see a flash.
+   Timeline: 0–0.6s lamps appear pointing down · 0.6–1.7s they swing to cross
+   · 1.7–2.6s flicker on · 2.35–3.05s stage turns pink · 2.9–3.75s "show /
+   time" rises · 4.3–4.9s fades into the page. */
+.intro {
+  --w: min(600px, 58vh);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--st-color-brand-ink);
+  color: var(--st-color-brand-ink);
+  cursor: pointer;
+  animation:
+    intro-stage 700ms ease-in-out 2.35s forwards,
+    intro-out 600ms ease-in 4.3s forwards;
+}
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  html:not([data-intro-seen]) .intro { display: flex; }
+}
+html.intro-playing { overflow: hidden; }
+
+.intro.is-skipping {
+  animation:
+    intro-stage 1ms linear forwards,
+    intro-out 350ms ease-in forwards;
+}
+
+.intro-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.intro-words {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: calc(var(--w) * 0.22);
+  line-height: 0.81;
+  font-weight: 700;
+}
+.intro-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+.intro-word {
+  display: block;
+  transform: translateY(110%);
+  animation: intro-rise 750ms cubic-bezier(0.2, 0.8, 0.2, 1) 2.9s both;
+}
+.intro-word-2 { animation-delay: 3.05s; }
+.intro-lamps {
+  width: var(--w);
+  margin-top: calc(var(--w) * -0.16);
+  overflow: visible;
+  animation: intro-fade-in 600ms ease-out both;
+}
+.intro-lamp {
+  transform-box: view-box;
+  animation-duration: 1.1s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.25, 1.12);
+  animation-delay: 0.6s;
+  animation-fill-mode: both;
+}
+.intro-lamp-left {
+  transform-origin: 104.8px 149.2px;
+  animation-name: intro-swing-left;
+}
+.intro-lamp-right {
+  transform-origin: 781.2px 149.2px;
+  animation-name: intro-swing-right;
+}
+.intro-light {
+  opacity: 0;
+  animation: intro-flicker 900ms linear 1.7s forwards;
+}
+.intro-lens {
+  fill: var(--st-color-brand-ink);
+  animation: intro-lens 900ms linear 1.7s forwards;
+}
+.intro-skip {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  padding: 8px 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--st-color-brand-paper);
+  animation: intro-skip-ink 700ms ease-in-out 2.35s forwards;
+}
+.intro-skip:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@keyframes intro-fade-in { from { opacity: 0; } }
+@keyframes intro-swing-left { from { transform: rotate(35deg); } to { transform: rotate(0deg); } }
+@keyframes intro-swing-right { from { transform: rotate(-35deg); } to { transform: rotate(0deg); } }
+/* A tube warming up: two false starts, a dip, then on. */
+@keyframes intro-flicker {
+  0% { opacity: 0; }
+  8% { opacity: 0.85; }
+  14% { opacity: 0.05; }
+  30% { opacity: 0.7; }
+  36% { opacity: 0.1; }
+  58% { opacity: 1; }
+  66% { opacity: 0.45; }
+  80%, 100% { opacity: 1; }
+}
+@keyframes intro-lens {
+  0% { fill: var(--st-color-brand-ink); }
+  8% { fill: var(--st-color-brand-paper); }
+  14% { fill: var(--st-color-brand-ink); }
+  30% { fill: var(--st-color-brand-paper); }
+  36% { fill: var(--st-color-brand-ink); }
+  58%, 100% { fill: var(--st-color-brand-paper); }
+}
+@keyframes intro-stage { to { background-color: var(--st-color-brand-paper); } }
+@keyframes intro-skip-ink { to { color: var(--st-color-brand-ink); } }
+@keyframes intro-rise { to { transform: translateY(0); } }
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+
 @media (prefers-reduced-motion: reduce) {
   .js [data-reveal] > * { opacity: 1; transform: none; transition: none; }
   .hero-name, .drift { animation: none; }
