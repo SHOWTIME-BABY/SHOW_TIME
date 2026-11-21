@@ -121,7 +121,7 @@ User 1—1 VenueProfile        User 1—1 ArtistProfile
 VenueProfile 1—N Availability
 Availability 1—N Application
 Availability 1—1 Booking          (created once the first Application is mutually accepted)
-Application 1—1 Message thread    (starts at `retained`, survives into the Booking)
+Application 1—1 Message thread    (venue can start it any time, artist once shortlisted; survives into the Booking)
 Booking 1—N BookingArtist         (one row per confirmed artist — the lineup)
 ArtistProfile 1—N Application
 ArtistProfile 1—N BookingArtist
@@ -132,6 +132,22 @@ Availability 1—N Recommendation
 ArtistProfile 1—N Recommendation  (both as the recommender and the recommended)
 Recommendation 0—1 Application    (created only if venue approves and none existed yet)
 ```
+
+## Schema as built (Phase 0, 21 Nov 2026)
+
+The tables above are written as migrations in `supabase/migrations/` (`…_core_schema.sql`, `…_access_rules.sql`) on the `app` branch. Not applied to the live project yet. Choices made while writing them, beyond the sketch above:
+
+- **Role is chosen once.** `profiles.role` comes from the sign-up form (user metadata) or, for providers that can't pass it, from `choose_role()` on first login. It can't change afterwards.
+- **Tags are join tables** (`venue_equipment`, `artist_genres`, `artist_backline_requirements`, `availability_genres`) with foreign keys to `equipment_tags` / `genre_tags`, instead of arrays. Tag labels: `label_en` for equipment, `label_en` + `label_fr` for genres. The 44 equipment tags are seeded; `genre_tags` stays empty until its seed list is decided.
+- **Pay** is `pay_type` (`fixed_rate` | `door_split` | `other`) plus `pay_amount` (fixed rate per act, euros) or `door_split_artist_percent` (70 for "70 / 30"). The database requires the field that matches the type.
+- **Application note**: the optional "Message to the venue" in the Apply sheet is `applications.note` (500 characters), not a `Message`, because artists can't start a thread while pending.
+- **Call status is kept by the database**: it counts the lineup and sets `open` / `partially_filled` / `filled`, including on reopening. The app only ever sets `cancelled`, which can't be undone. Lowering `desired_artist_count` below the number of confirmed acts is refused.
+- **Application status only changes through functions**: `apply_to_call`, `withdraw_application`, `shortlist_application`, `decline_application`, `undo_decline` (the Undo toast), `confirm_application`, `review_recommendation`. Each checks who is calling. `confirm_application` sets the caller's side; when both sides have confirmed it creates the booking if needed, adds the act to the lineup (next in the running order) and refuses with `lineup_full` if no slot is left.
+- **Withdrawing** is possible while pending or shortlisted. Leaving a confirmed gig is a cancellation flow that isn't designed yet. Re-applying after withdrawing reopens the same application.
+- **Who sees what**: profiles and listed Calls are visible to every logged-in user; a cancelled Call only to its venue and the artists who applied; an application only to its artist and the Call's venue; the lineup to the venue, the confirmed acts and anyone looking at a Call that still has open slots; messages only to the two sides of that application. Nothing is visible to logged-out visitors.
+- **Messages** follow the rule above: the venue can write unless the artist withdrew; the artist can write once shortlisted or confirmed, or reply while pending if the venue wrote first. `read_at` is set by `mark_thread_read()`.
+
+Still to do: storage buckets (`venue-photos`, `artist-photos`, `riders`) and their rules, notifications, and the application deadline if it's decided (see the artist screens review).
 
 ## Notes for later phases (not MVP)
 
