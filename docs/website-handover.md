@@ -15,6 +15,8 @@ Everything below was done with Mía in one working session (17–18 Nov 2026), w
 
 Points 1–2 are already on `main` (up to the commit "Add the spotlights poster…"). Points 3–6, including the `docs/context.md` and `docs/data-model.md` updates, are on the **`website`** branch.
 
+**The `website` branch also carries app design decisions, not only the site.** The commit "Venue screens: shortlist and messaging rules, Call page, notifications" (21 Nov) only changes docs: shortlisting tells the artist and opens messaging both ways, the venue can message any applicant, each side confirms in either order, plus the venue desktop layout decisions (Calls rail, Call page tabs, "Waiting on you" in the sidebar). When reviewing the PR, read those as product decisions, separate from the website code. Future app-design work will go on its own branch.
+
 ## What was built
 
 - Branch **`website`** (pushed to `Basurita-Bebe/SHOW_TIME`, not merged into `main`). It contains:
