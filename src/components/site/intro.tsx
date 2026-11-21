@@ -81,79 +81,29 @@ export function Intro({ skipLabel }: { skipLabel: string }) {
   );
 }
 
-// The spotlights print (design-system/brand/poster-showtime/spotlights.svg),
-// with each lamp's body split from its yoke so it can swing on the pivot.
+// The spotlights print, as layers rendered by
+// design-system/brand/poster-showtime/make_intro_layers.py: the lit box, each
+// can (lens off and lit) and each yoke, all through the same print grain, so
+// the last frame is exactly the logo. Every layer shares the print's canvas,
+// so they stack with plain absolute positioning.
 function Spotlights() {
+  const src = (name: string) => `/brand/intro/${name}.png`;
   return (
-    <svg className="intro-lamps" viewBox="0 0 881 900" role="presentation">
-      <defs>
-        <filter id="intro-grain" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} seed={4} result="noise" />
-          <feColorMatrix in="noise" type="luminanceToAlpha" result="na" />
-          <feComposite in="SourceAlpha" in2="na" operator="arithmetic" k1={0} k2={1} k3={0.9} k4={-0.66} result="sum" />
-          <feComponentTransfer in="sum" result="th">
-            <feFuncA type="discrete" tableValues="0 1" />
-          </feComponentTransfer>
-          <feFlood floodColor="#e682b8" />
-          <feComposite in2="th" operator="in" />
-        </filter>
-        <clipPath id="intro-box-clip">
-          <rect x="78" y="160" width="730" height="730" />
-        </clipPath>
-        <linearGradient id="intro-cone-0" gradientUnits="userSpaceOnUse" x1="143.4" y1="490.6" x2="414.7" y2="297.4">
-          <stop offset="0" stopColor="#e682b8" stopOpacity="0.12" />
-          <stop offset="0.7" stopColor="#e682b8" stopOpacity="0.3" />
-          <stop offset="1" stopColor="#e682b8" stopOpacity="0.7" />
-        </linearGradient>
-        <linearGradient id="intro-cone-1" gradientUnits="userSpaceOnUse" x1="742.6" y1="490.6" x2="471.3" y2="297.4">
-          <stop offset="0" stopColor="#e682b8" stopOpacity="0.12" />
-          <stop offset="0.7" stopColor="#e682b8" stopOpacity="0.3" />
-          <stop offset="1" stopColor="#e682b8" stopOpacity="0.7" />
-        </linearGradient>
-      </defs>
-
-      <rect x="78" y="160" width="730" height="730" fill="#2b2929" />
-
-      <g className="intro-light" clipPath="url(#intro-box-clip)">
-        <g filter="url(#intro-grain)">
-          <path d="M204.0,162.9 L878.3,593.4 L271.2,1025.5 L85.2,247.4 Z" fill="url(#intro-cone-0)" />
-          <path d="M682.0,162.9 L7.7,593.4 L614.8,1025.5 L800.8,247.4 Z" fill="url(#intro-cone-1)" />
-        </g>
-      </g>
-
-      {/* Left lamp: swings around its yoke pivot (104.8, 149.2). */}
-      <g className="intro-lamp intro-lamp-left">
-        <path d="M126.7,47.7 L209.6,158.9 A26.1,79.8 54.6 0 1 79.6,251.4 L1.7,136.7 Z" fill="#2b2929" />
-        <path d="M108.0,61.0 L190.1,172.8 L170.6,186.6 L89.2,74.4 Z" fill="#e682b8" opacity="0.35" />
-        <path d="M126.7,47.7 L209.6,158.9 M1.7,136.7 L79.6,251.4" stroke="#e682b8" strokeWidth="1.5" fill="none" />
-        <path d="M142.2,69.4 L17.2,158.4 M152.8,84.3 L27.8,173.3 M163.5,99.3 L38.4,188.3 M132.5,55.8 L7.5,144.8" stroke="#e682b8" strokeWidth="2" fill="none" />
-        <ellipse className="intro-lens" cx="144.6" cy="205.1" rx="26.1" ry="79.8" transform="rotate(54.6 144.6 205.1)" stroke="#2b2929" strokeWidth="4" />
-        <ellipse cx="144.6" cy="205.1" rx="26.1" ry="79.8" transform="rotate(54.6 144.6 205.1)" fill="none" stroke="#e682b8" strokeWidth="1.5" />
-      </g>
-      <g>
-        <rect x="98.3" y="14.0" width="13.0" height="135.2" fill="#2b2929" />
-        <rect x="98.3" y="14.0" width="2" height="135.2" fill="#e682b8" />
-        <rect x="74.8" y="8.0" width="60" height="20" fill="#2b2929" />
-        <circle cx="104.8" cy="149.2" r="15" fill="#2b2929" stroke="#e682b8" strokeWidth="4" />
-        <circle cx="104.8" cy="149.2" r="5" fill="#e682b8" />
-      </g>
-
-      {/* Right lamp: the mirror image, pivot (781.2, 149.2). */}
-      <g className="intro-lamp intro-lamp-right">
-        <path d="M759.3,47.7 L676.4,158.9 A26.1,79.8 125.4 0 1 806.4,251.4 L884.3,136.7 Z" fill="#2b2929" />
-        <path d="M778.0,61.0 L695.9,172.8 L715.4,186.6 L796.8,74.4 Z" fill="#e682b8" opacity="0.35" />
-        <path d="M759.3,47.7 L676.4,158.9 M884.3,136.7 L806.4,251.4" stroke="#e682b8" strokeWidth="1.5" fill="none" />
-        <path d="M743.8,69.4 L868.8,158.4 M733.2,84.3 L858.2,173.3 M722.5,99.3 L847.6,188.3 M753.5,55.8 L878.5,144.8" stroke="#e682b8" strokeWidth="2" fill="none" />
-        <ellipse className="intro-lens" cx="741.4" cy="205.1" rx="26.1" ry="79.8" transform="rotate(125.4 741.4 205.1)" stroke="#2b2929" strokeWidth="4" />
-        <ellipse cx="741.4" cy="205.1" rx="26.1" ry="79.8" transform="rotate(125.4 741.4 205.1)" fill="none" stroke="#e682b8" strokeWidth="1.5" />
-      </g>
-      <g>
-        <rect x="774.7" y="14.0" width="13.0" height="135.2" fill="#2b2929" />
-        <rect x="774.7" y="14.0" width="2" height="135.2" fill="#e682b8" />
-        <rect x="751.2" y="8.0" width="60" height="20" fill="#2b2929" />
-        <circle cx="781.2" cy="149.2" r="15" fill="#2b2929" stroke="#e682b8" strokeWidth="4" />
-        <circle cx="781.2" cy="149.2" r="5" fill="#e682b8" />
-      </g>
-    </svg>
+    <div className="intro-lamps">
+      {/* eslint-disable-next-line @next/next/no-img-element -- small decorative layers, animated with CSS */}
+      <img className="intro-layer intro-light" src={src("stage")} alt="" />
+      {(["left", "right"] as const).map((side) => (
+        <div key={side} className={`intro-layer intro-lamp intro-lamp-${side}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="intro-layer" src={src(`can-${side}-off`)} alt="" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="intro-layer intro-lens" src={src(`can-${side}-on`)} alt="" />
+        </div>
+      ))}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="intro-layer" src={src("yoke-left")} alt="" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="intro-layer" src={src("yoke-right")} alt="" />
+    </div>
   );
 }
