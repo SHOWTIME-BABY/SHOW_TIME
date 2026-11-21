@@ -66,7 +66,7 @@ Foundationally, build shared UI (dialogs, forms, dropdowns) on [shadcn/ui](https
 
 **Phase 3 — The booking loop**
 - Artist applies to an Availability
-- Venue can shortlist an applicant into `retained` — unlocks messaging between that venue and artist so either side can ask questions before committing; moving to `accepted` requires both sides to confirm, not just the venue
+- Venue can shortlist an applicant into `retained` (the artist is told they're shortlisted) — opens messaging both ways so either side can ask questions (the venue can already message pending applicants); moving to `accepted` requires both sides to confirm, in either order
 - The first Application to reach `accepted` creates a `Booking` (the gig page); a Call needing several acts accepts more Applications onto that same Booking over time
 - Gig page shows the shared schedule (soundcheck/set time per artist) and the full lineup, including placeholder slots for artists not yet confirmed if the venue wanted more than are booked so far
 - Venue can raise the desired artist count on an already-filled Call — it reopens for applications, still attached to its existing gig page, so a new applicant can see who they'd be sharing the bill with before applying
@@ -78,7 +78,7 @@ Foundationally, build shared UI (dialogs, forms, dropdowns) on [shadcn/ui](https
 - Search/filter refinement
 - Get a handful of real venues + artists using it before building anything past this point
 
-**Deferred until validated** (see open questions in `context.md`): payments/escrow, ratings/reviews, multi-city support. Messaging is now in scope for Phase 3 (see above) — only pre-acceptance/applicant-stage messaging is still undecided.
+**Deferred until validated** (see open questions in `context.md`): payments/escrow, ratings/reviews, multi-city support. Messaging is in scope for Phase 3 (see above): the venue can message any applicant; the artist can start a thread once shortlisted.
 
 ## Working with Wonder
 

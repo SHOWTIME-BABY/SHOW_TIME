@@ -48,7 +48,7 @@ Rough entity sketch to align on before building. Field lists are starting points
 - id, availability_id (fk), artist_id (fk)
 - status: `pending` | `retained` | `accepted` | `declined` | `withdrawn`
 - initiated_by: `artist` | `venue` — an artist applying starts at `pending`; a venue-approved Recommendation (see below) starts straight at `retained` with `venue_confirmed` already true, since the venue proposing it *is* their confirmation
-- venue_confirmed, artist_confirmed (booleans) — `retained` is a shortlist state where both sides can message and review each other before commiting; status only flips to `accepted` once **both** are true
+- venue_confirmed, artist_confirmed (booleans) — `retained` is the shortlist (shown as "Shortlisted" in the app). A venue can shortlist more acts than it has slots: it commits to nothing. The artist is told ("Le Truskel shortlisted you for Indie night on 15/09. They might reach out with questions.") and from now on either side can write. Each side confirms on its own, in either order (the venue by offering the slot, the artist by saying yes); status only flips to `accepted` once **both** are true
 - referred_by_artist_id (fk, nullable) — set when another artist recommended this applicant (directly, or via an approved Recommendation)
 - performing_as: `full_band` | `individual` | `partial` — who's actually showing up for *this* Candidature, not a description of the act in general
 - lineup: [{instrument, count}], nullable — overrides `ArtistProfile.lineup` for this Candidature only; null means "the profile's default lineup applies". This is what lets the same ArtistProfile apply solo to one Call and as the full band to another — the profile itself doesn't change, just what's declared per application
@@ -67,7 +67,8 @@ Rough entity sketch to align on before building. Field lists are starting points
 
 ### Message (private per artist, scoped to an Application)
 - id, application_id (fk), sender (`venue` | `artist`), body, created_at
-- Scoped by `application_id`, not `booking_id` — this is what lets a thread start during the `retained` stage, *before* a Booking even exists, and keep going uninterrupted once that Application is accepted (the Application row doesn't change, `BookingArtist.application_id` just starts pointing at it too). Each artist's thread with the venue stays private; Artist A can't see the venue's messages with Artist B even once both are on the same Booking.
+- **Who can write first**: the **venue** can message an applicant at any stage, including `pending` (e.g. a quick question before deciding); the artist can reply to that thread. The artist can only *start* a conversation once the Application is `retained`: shortlisting opens the thread both ways. (A venue-initiated Application, from a Recommendation, starts at `retained`, so the same rule applies.)
+- Scoped by `application_id`, not `booking_id` — this is what lets a thread start while the Application is `pending` or `retained`, *before* a Booking even exists, and keep going uninterrupted once that Application is accepted (the Application row doesn't change, `BookingArtist.application_id` just starts pointing at it too). Each artist's thread with the venue stays private; Artist A can't see the venue's messages with Artist B even once both are on the same Booking.
 
 ### ArtistFollow (artist-to-artist)
 - id, follower_artist_id (fk), followee_artist_id (fk), created_at
