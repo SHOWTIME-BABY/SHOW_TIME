@@ -7,7 +7,8 @@ import { Intro } from "./intro";
 
 // Runs before the intro is painted: a repeat visit in this tab skips it.
 // Keep the key in sync with INTRO_SEEN_KEY in intro.tsx.
-const introSeenScript = `try{if(sessionStorage.getItem("st-intro-seen"))document.documentElement.setAttribute("data-intro-seen","")}catch(e){}`;
+// Adding ?intro to the URL replays it (handy for previewing).
+const introSeenScript = `try{if(location.search.indexOf("intro")>-1)sessionStorage.removeItem("st-intro-seen");else if(sessionStorage.getItem("st-intro-seen"))document.documentElement.setAttribute("data-intro-seen","")}catch(e){}`;
 
 type HeroProps = {
   dict: Dictionary;
