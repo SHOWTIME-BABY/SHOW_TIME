@@ -69,6 +69,18 @@ Names only; values are in Vercel, never in the repo. Local dev uses `.env.local`
 4. **Check the Resend key**: during setup a key was briefly exposed and should have been replaced. Confirm in Resend → API keys that only one `showtime-website` key exists, created after 18 Nov 2026 17:00 UTC; if in doubt, rotate it and update `RESEND_API_KEY` in Vercel (then redeploy).
 5. **Turn on 2FA** on the Vercel account (it holds the production secrets).
 
+## Backend started on the `app` branch (21 Nov 2026)
+
+Because your time is short, the Phase 0 database was written with Mía on a separate branch, **`app`**, started from `website` (it needs the Next.js setup that's only there). **Nothing is applied to the live Supabase project.** Please review it after `website`:
+
+- `supabase/migrations/20261121120000_core_schema.sql`: every table from `docs/data-model.md`, 44 equipment tags seeded (genres empty until the list is decided).
+- `supabase/migrations/20261121120100_access_rules.sql`: RLS on every table, and the booking loop as `SECURITY DEFINER` functions (apply, shortlist, decline/undo, confirm by both sides, withdraw, recommendations). Application status never changes through direct updates. Logged-out visitors can browse open Calls and venues only.
+- `supabase/migrations/20261121120200_storage.sql`: buckets `venue-photos` (public), `artist-photos` (logged-in), `riders` (artist + venues they applied to), owner writes by folder.
+- `supabase/tests/access-rules.test.mjs`, run with `npm run test:db`: applies every migration in PGlite with stubs for Supabase roles, `auth.uid()` and storage, and checks 93 rules. All pass. Please also run the migrations once on a Supabase **test** project before production.
+- The choices made are listed in `docs/data-model.md` → "Schema as built". The parts most worth a second pair of eyes: the RLS policies and the `SECURITY DEFINER` functions (search_path, caller checks), and the grants (this project doesn't auto-grant).
+
+Merge order: `website` into `main` first, then open the PR for `app` against `main`.
+
 ## How to check it works
 
 - `npm run dev` with a filled `.env.local`, or use production.
