@@ -3,8 +3,8 @@
 -- 2026-11-21 entries in docs/context.md.
 --
 -- How access works
--- - The browser talks to Supabase as `authenticated` (logged in) or `anon`.
---   `anon` gets nothing from this file.
+-- - The browser talks to Supabase as `authenticated` (logged in) or `anon`
+--   (logged out). `anon` can only browse open Calls and venues.
 -- - Reads and simple owner edits go through RLS policies.
 -- - Anything that changes an application's status (apply, shortlist, confirm,
 --   decline, withdraw) or creates a booking goes through the functions below,
@@ -587,11 +587,33 @@ create policy "recommender and venue" on public.recommendations
   for select to authenticated
   using (recommended_by_artist_id = public.my_artist_id() or public.owns_availability(availability_id));
 
+-- Logged-out visitors can browse open Calls and the venues behind them, to
+-- encourage signing up (decided 21 Nov 2026). They see nothing about artists,
+-- applications, lineups or messages. These policies use plain conditions, no
+-- helper functions, so `anon` needs no execute rights.
+create policy "visitors see open calls" on public.availabilities
+  for select to anon
+  using (status in ('open', 'partially_filled') and date >= current_date);
+create policy "visitors see the genres wanted" on public.availability_genres
+  for select to anon
+  using (exists (
+    select 1 from public.availabilities a
+    where a.id = availability_id and a.status in ('open', 'partially_filled') and a.date >= current_date
+  ));
+create policy "visitors see venues" on public.venue_profiles for select to anon using (true);
+create policy "visitors see venue equipment" on public.venue_equipment for select to anon using (true);
+create policy "visitors see tags" on public.genre_tags for select to anon using (true);
+create policy "visitors see tags" on public.equipment_tags for select to anon using (true);
+
 -- ---------------------------------------------------------------------------
 -- Grants (this project doesn't grant new tables to API roles automatically)
 -- ---------------------------------------------------------------------------
 
 revoke all on all tables in schema public from anon;
+grant select on
+  public.availabilities, public.availability_genres, public.venue_profiles,
+  public.venue_equipment, public.genre_tags, public.equipment_tags
+to anon;
 
 grant select on
   public.profiles, public.venue_profiles, public.artist_profiles,

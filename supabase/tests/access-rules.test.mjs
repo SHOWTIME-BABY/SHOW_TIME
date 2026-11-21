@@ -1,0 +1,184 @@
+// Runs the Showtime migrations in PGlite (Postgres in WASM) with small stubs
+// for the Supabase pieces (roles, auth.users, auth.uid()), then checks the
+// access rules and the booking loop as real users would hit them.
+// Usage: npm run test:db   (runs every file in supabase/migrations, in order)
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+const dir = new URL('../migrations/', import.meta.url).pathname;
+const migrations = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().map((f) => join(dir, f));
+const { PGlite } = await import('@electric-sql/pglite');
+const db = new PGlite();
+
+let passed = 0;
+const failures = [];
+const ok = (name) => { passed++; console.log(`  ok  ${name}`); };
+const fail = (name, why) => { failures.push(name); console.log(`  FAIL ${name}\n       ${why}`); };
+
+async function q(sql, params) { return (await db.query(sql, params)).rows; }
+
+async function as(userId, fn) {
+  if (userId === 'anon') {
+    await db.exec(`set role anon; select set_config('request.jwt.claim.sub', '', false);`);
+  } else {
+    await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${userId}', false);`);
+  }
+  try { return await fn(); } finally { await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false);`); }
+}
+
+async function expectRows(name, userId, sql, params, check) {
+  try {
+    const rows = await as(userId, () => q(sql, params));
+    const res = check(rows);
+    if (res === true) ok(name);
+    else fail(name, `unexpected result: ${JSON.stringify(rows)}`);
+    return rows;
+  } catch (e) { fail(name, `error: ${e.message}`); }
+}
+
+async function expectError(name, userId, sql, params, needle) {
+  try {
+    await as(userId, () => q(sql, params));
+    fail(name, `expected an error containing "${needle}", got none`);
+  } catch (e) {
+    if (e.message.includes(needle)) ok(name);
+    else fail(name, `expected "${needle}", got: ${e.message}`);
+  }
+}
+
+// --- Supabase stubs --------------------------------------------------------
+await db.exec(`
+  create role anon nologin; create role authenticated nologin; create role service_role nologin;
+  grant usage on schema public to anon, authenticated, service_role;
+  create schema auth;
+  create table auth.users (id uuid primary key, raw_user_meta_data jsonb not null default '{}');
+  create function auth.uid() returns uuid language sql stable as
+    $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  grant usage on schema auth to anon, authenticated;
+  grant execute on function auth.uid() to anon, authenticated;
+`);
+
+for (const file of migrations) {
+  try { await db.exec(readFileSync(file, 'utf8')); console.log(`migrated ${file.split('/').pop()}`); }
+  catch (e) { console.log(`MIGRATION FAILED ${file}: ${e.message}`); process.exit(1); }
+}
+
+// --- People -----------------------------------------------------------------
+const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const VENUE = id(1), A = id(2), B = id(3), C = id(4), D = id(5), NOROLE = id(6);
+await db.exec(`
+  insert into auth.users (id, raw_user_meta_data) values
+    ('${VENUE}', '{"role":"venue","locale":"fr"}'),
+    ('${A}', '{"role":"artist"}'), ('${B}', '{"role":"artist"}'),
+    ('${C}', '{"role":"artist"}'), ('${D}', '{"role":"artist","locale":"en"}'),
+    ('${NOROLE}', '{}');
+`);
+
+console.log('\nSign-up and profiles');
+await expectRows('profile created with role from sign-up', VENUE, `select role, locale from profiles`, [], (r) => r.length === 1 && r[0].role === 'venue' && r[0].locale === 'fr');
+await expectRows('you only see your own profile row', A, `select id from profiles`, [], (r) => r.length === 1 && r[0].id === A);
+await expectRows('venue creates its venue profile', VENUE, `insert into venue_profiles (user_id, name, city, capacity) values ($1, 'Supersonic', 'Paris', 250) returning id`, [VENUE], (r) => r.length === 1);
+await expectError('an artist cannot create a venue profile', A, `insert into venue_profiles (user_id, name) values ($1, 'Fake venue')`, [A], 'row-level security');
+await expectError('nobody can create a profile for someone else', VENUE, `insert into venue_profiles (user_id, name) values ($1, 'Squat')`, [A], 'row-level security');
+for (const [u, name] of [[A, 'The Low End'], [B, 'Rue Oberkampf'], [C, 'Mira Sol'], [D, 'Les Marées']]) {
+  await expectRows(`artist creates profile (${name})`, u, `insert into artist_profiles (user_id, name) values ($1, $2) returning id`, [u, name], (r) => r.length === 1);
+}
+await expectRows('choose_role sets a missing role once', NOROLE, `select choose_role('artist')`, [], () => true);
+await expectError('choose_role cannot change it afterwards', NOROLE, `select choose_role('venue')`, [], 'role_already_set');
+await expectRows('equipment tags are seeded (44)', A, `select count(*)::int as n from equipment_tags`, [], (r) => r[0].n === 44);
+
+const [{ id: venueId }] = await q(`select id from venue_profiles`);
+const art = Object.fromEntries((await q(`select user_id, id from artist_profiles`)).map((r) => [r.user_id, r.id]));
+
+console.log('\nPosting a Call');
+await expectError('fixed rate needs an amount', VENUE, `insert into availabilities (venue_id, date, doors_time, pay_type, desired_artist_count) values ($1, current_date + 20, '20:00', 'fixed_rate', 2)`, [venueId], 'availabilities_pay_fields');
+const [{ id: call }] = await expectRows('venue posts a Call for 2 acts', VENUE, `insert into availabilities (venue_id, title, date, doors_time, pay_type, pay_amount, desired_artist_count, status) values ($1, 'Indie night', current_date + 20, '20:00', 'fixed_rate', 100, 2, 'filled') returning id, status`, [venueId], (r) => r[0].status === 'open') ?? [{}];
+await expectError('another user cannot post a Call for this venue', A, `insert into availabilities (venue_id, date, doors_time, pay_type, pay_amount) values ($1, current_date + 5, '20:00', 'fixed_rate', 50)`, [venueId], 'row-level security');
+
+console.log('\nLogged-out visitors');
+await expectRows('visitors see the open Call', 'anon', `select id from availabilities`, [], (r) => r.length === 1);
+await expectRows('visitors see the venue', 'anon', `select name from venue_profiles`, [], (r) => r.length === 1);
+await expectError('visitors cannot see artists', 'anon', `select * from artist_profiles`, [], 'permission denied');
+await expectError('visitors cannot see applications', 'anon', `select * from applications`, [], 'permission denied');
+await expectError('visitors cannot apply', 'anon', `select apply_to_call($1)`, [call], 'permission denied');
+
+console.log('\nApplying');
+const appId = {};
+for (const [u, label] of [[A, 'A'], [B, 'B'], [C, 'C']]) {
+  const r = await expectRows(`artist ${label} applies`, u, `select apply_to_call($1, 'full_band', null, 'Happy to open the night') as id`, [call], (r) => !!r[0].id);
+  appId[u] = r?.[0]?.id;
+}
+await expectError('applying twice is refused', A, `select apply_to_call($1)`, [call], 'already_applied');
+await expectError('a venue cannot apply', VENUE, `select apply_to_call($1)`, [call], 'not_an_artist');
+await expectRows('artist B cannot see artist A\'s application', B, `select id from applications where id = $1`, [appId[A]], (r) => r.length === 0);
+await expectRows('the venue sees all 3 applications', VENUE, `select id from applications where availability_id = $1`, [call], (r) => r.length === 3);
+await expectError('the app cannot update an application directly', VENUE, `update applications set status = 'accepted' where id = $1`, [appId[A]], 'permission denied');
+
+console.log('\nMessaging rules');
+const msg = (app, sender, u) => [`insert into messages (application_id, sender, sender_user_id, body) values ($1, $2, $3, 'hello') returning id`, [app, sender, u]];
+await expectError('a pending artist cannot start a thread', A, ...msg(appId[A], 'artist', A), 'row-level security');
+await expectRows('the venue can message a pending applicant', VENUE, ...msg(appId[A], 'venue', VENUE), (r) => r.length === 1);
+await expectRows('the pending artist can reply once the venue wrote', A, ...msg(appId[A], 'artist', A), (r) => r.length === 1);
+await expectError('an artist cannot post as the venue', A, ...msg(appId[A], 'venue', A), 'row-level security');
+await expectError('artist B cannot write in A\'s thread', B, ...msg(appId[A], 'artist', B), 'row-level security');
+await expectRows('artist B cannot read A\'s thread', B, `select id from messages where application_id = $1`, [appId[A]], (r) => r.length === 0);
+await expectRows('mark_thread_read marks the other side\'s messages', VENUE, `select mark_thread_read($1)`, [appId[A]], () => true);
+await expectRows('…so A\'s reply is read, the venue\'s own message is not', A, `select sender, read_at is not null as read from messages where application_id = $1 order by sender`, [appId[A]], (r) => r.find((m) => m.sender === 'artist').read && !r.find((m) => m.sender === 'venue').read);
+
+console.log('\nShortlist and confirm');
+await expectError('an artist cannot shortlist', A, `select shortlist_application($1)`, [appId[A]], 'not_your_call');
+await expectError('confirming before shortlisting is refused', A, `select confirm_application($1)`, [appId[A]], 'not_shortlisted');
+for (const u of [A, B, C]) await expectRows('venue shortlists', VENUE, `select shortlist_application($1)`, [appId[u]], () => true);
+await expectRows('a shortlisted artist can start a thread', B, ...msg(appId[B], 'artist', B), (r) => r.length === 1);
+await expectRows('artist A confirms first → still shortlisted', A, `select confirm_application($1) as s`, [appId[A]], (r) => r[0].s === 'retained');
+await expectRows('venue confirms A → confirmed act', VENUE, `select confirm_application($1) as s`, [appId[A]], (r) => r[0].s === 'accepted');
+await expectRows('the Call is now partially filled', VENUE, `select status from availabilities where id = $1`, [call], (r) => r[0].status === 'partially_filled');
+await expectRows('a booking with A in the lineup exists', VENUE, `select ba.set_order from bookings b join booking_artists ba on ba.booking_id = b.id where b.availability_id = $1`, [call], (r) => r.length === 1 && r[0].set_order === 1);
+await expectRows('an artist who did not apply sees the lineup of an open Call', D, `select ba.id from booking_artists ba`, [], (r) => r.length === 1);
+await expectRows('venue confirms B first → waits for B', VENUE, `select confirm_application($1) as s`, [appId[B]], (r) => r[0].s === 'retained');
+await expectRows('B confirms → confirmed act', B, `select confirm_application($1) as s`, [appId[B]], (r) => r[0].s === 'accepted');
+await expectRows('the Call is now filled', VENUE, `select status from availabilities where id = $1`, [call], (r) => r[0].status === 'filled');
+await expectRows('the lineup of a filled Call is hidden from outsiders', D, `select ba.id from booking_artists ba`, [], (r) => r.length === 0);
+await expectRows('C confirms on their side', C, `select confirm_application($1) as s`, [appId[C]], (r) => r[0].s === 'retained');
+await expectError('venue confirming C into a full lineup is refused', VENUE, `select confirm_application($1)`, [appId[C]], 'lineup_full');
+await expectRows('venue raises acts wanted to 3 → partially filled again', VENUE, `update availabilities set desired_artist_count = 3 where id = $1 returning status`, [call], (r) => r[0].status === 'partially_filled');
+await expectRows('now confirming C works', VENUE, `select confirm_application($1) as s`, [appId[C]], (r) => r[0].s === 'accepted');
+await expectError('lowering acts wanted below the confirmed acts is refused', VENUE, `update availabilities set desired_artist_count = 2 where id = $1`, [call], 'desired_below_confirmed');
+await expectError('a confirmed act cannot withdraw (cancellation not designed yet)', C, `select withdraw_application($1)`, [appId[C]], 'cannot_withdraw');
+
+console.log('\nRunning order');
+await expectRows('venue sets a set time', VENUE, `update booking_artists set set_time = '21:30' where application_id = $1 returning id`, [appId[A]], (r) => r.length === 1);
+await expectRows('an artist cannot change the running order', A, `update booking_artists set set_order = 9 where application_id = $1 returning id`, [appId[A]], (r) => r.length === 0);
+await expectError('the venue cannot move an act to another booking', VENUE, `update booking_artists set booking_id = booking_id where application_id = $1`, [appId[A]], 'permission denied');
+
+console.log('\nNot selected, Undo and withdrawing');
+const [{ id: call2 }] = await as(VENUE, () => q(`insert into availabilities (venue_id, date, doors_time, pay_type, door_split_artist_percent, desired_artist_count) values ($1, current_date + 30, '21:00', 'door_split', 70, 2) returning id`, [venueId]));
+const [{ id: d2 }] = await as(D, () => q(`select apply_to_call($1) as id`, [call2]));
+await expectRows('venue moves D to Not selected', VENUE, `select decline_application($1)`, [d2], () => true);
+await expectRows('Undo puts D back to pending', VENUE, `select undo_decline($1)`, [d2], () => true);
+await expectRows('D withdraws', D, `select withdraw_application($1)`, [d2], () => true);
+await expectError('the venue cannot message after the artist withdrew', VENUE, ...msg(d2, 'venue', VENUE), 'row-level security');
+await expectRows('D can re-apply after withdrawing', D, `select apply_to_call($1) as id`, [call2], (r) => r[0].id === d2);
+
+console.log('\nRecommendations');
+const [{ id: call3 }] = await as(VENUE, () => q(`insert into availabilities (venue_id, date, doors_time, pay_type, desired_artist_count) values ($1, current_date + 40, '20:30', 'other', 2) returning id`, [venueId]));
+const [{ id: a3 }] = await as(A, () => q(`select apply_to_call($1) as id`, [call3]));
+await as(VENUE, () => q(`select shortlist_application($1), confirm_application($1)`, [a3]));
+await as(A, () => q(`select confirm_application($1)`, [a3]));
+await expectError('an artist not on the bill cannot recommend', B, `select recommend_artist($1, $2)`, [call3, art[D]], 'not_on_this_bill');
+const [{ id: rec } = {}] = await expectRows('A (on the bill) recommends D', A, `select recommend_artist($1, $2) as id`, [call3, art[D]], (r) => !!r[0].id) ?? [];
+await expectRows('D does not see the recommendation', D, `select id from recommendations`, [], (r) => r.length === 0);
+await expectRows('venue approves it', VENUE, `select review_recommendation($1, true)`, [rec], () => true);
+await expectRows('D now has a shortlisted application, venue already confirmed', D, `select status, initiated_by, venue_confirmed, referred_by_artist_id = $2 as referred from applications where availability_id = $1`, [call3, art[A]], (r) => r[0].status === 'retained' && r[0].initiated_by === 'venue' && r[0].venue_confirmed && r[0].referred);
+const [{ id: d3 }] = await as(D, () => q(`select id from applications where availability_id = $1`, [call3]));
+await expectRows('D confirms → confirmed act, Call filled', D, `select confirm_application($1) as s`, [d3], (r) => r[0].s === 'accepted');
+
+console.log('\nCancelling');
+await expectRows('venue cancels the first Call', VENUE, `update availabilities set status = 'cancelled' where id = $1 returning status, cancelled_at is not null as stamped`, [call], (r) => r[0].status === 'cancelled' && r[0].stamped);
+await expectRows('a cancelled Call cannot be reopened', VENUE, `update availabilities set status = 'open' where id = $1 returning status`, [call], (r) => r[0].status === 'cancelled');
+await expectRows('artists who applied still see it (cancelled banner)', A, `select id from availabilities where id = $1`, [call], (r) => r.length === 1);
+await expectRows('others no longer see it', D, `select id from availabilities where id = $1`, [call], (r) => r.length === 0);
+await expectRows('visitors only see the still-open Call', 'anon', `select id from availabilities`, [], (r) => r.length === 1 && r[0].id === call2);
+
+console.log(`\n${passed} passed, ${failures.length} failed`);
+process.exit(failures.length ? 1 : 0);
