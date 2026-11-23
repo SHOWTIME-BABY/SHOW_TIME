@@ -12,11 +12,21 @@ Rough entity sketch to align on before building. Field lists are starting points
 ### VenueProfile
 - user_id (fk)
 - name, description
+- venue_type (optional): `bar` | `cafe_concert` | `club` | `concert_hall` | `arts_venue` (tiers-lieu, arts centre, MJC) | `restaurant` | `other` — shown under the name ("Bar · Paris 12e · 250 capacity") and usable later as an artist filter
 - address / location (lat/lng for map + distance search later)
 - photos: [image_url]
 - social_links: [{platform, url}]
 - equipment: [equipment_tag] — see `EquipmentTag`'s seed list below for the full taxonomy
 - capacity (optional, for artist filtering)
+
+### GearModel (Showtime's own gear list)
+- id, equipment_tag_id (fk), brand, model, product_url (maker's page, optional), status: `listed` | `suggested`, suggested_by (fk venue, nullable)
+- Autocomplete for venue gear ("Twin" → "Fender Twin Reverb ('65 Reissue)"). Seeded with ~300 models common in small venues. A model a venue types that isn't listed is saved as `suggested`; the team checks it and marks it `listed`. Unique per tag on brand + model, ignoring case.
+- Why our own list: no open gear database fits. Reverb's API is built for selling, its catalog endpoint isn't documented and its data-storage terms aren't published (checked 23 Nov 2026).
+
+### VenueGear (optional details under a ticked equipment tag)
+- id, venue_id + equipment_tag_id (fk to the venue's tick in `venue_equipment`, cascade), gear_model_id (fk, nullable), quantity (1–50), notes (≤300, "Reverb tank a bit noisy"), photo_path (venue-photos bucket), position
+- Encouraged, never mandatory: ticking "Guitar combo amp" is enough; the exact model helps artists know what they'll play and how it's set up. Unticking a tag removes its details.
 
 ### ArtistProfile
 - user_id (fk)
@@ -47,7 +57,8 @@ Rough entity sketch to align on before building. Field lists are starting points
 
 ### Application
 - id, availability_id (fk), artist_id (fk)
-- status: `pending` | `retained` | `accepted` | `declined` | `withdrawn`
+- status: `pending` | `retained` | `accepted` | `declined` | `withdrawn` | `dropped_out` (a confirmed act left the gig; see the drop-out rules below)
+- dropped_out_at, drop_out_reason (`illness` | `member_unavailable` | `double_booked` | `other`): set when a confirmed act drops out; only the venue sees them
 - initiated_by: `artist` | `venue` — an artist applying starts at `pending`; a venue-approved Recommendation (see below) starts straight at `retained` with `venue_confirmed` already true, since the venue proposing it *is* their confirmation
 - venue_confirmed, artist_confirmed (booleans) — `retained` is the shortlist (shown as "Shortlisted" in the app). A venue can shortlist more acts than it has slots: it commits to nothing. The artist is told ("Le Truskel shortlisted you for Indie night on 15/09. They might reach out with questions.") and from now on either side can write. Each side confirms on its own, in either order (the venue by offering the slot, the artist by saying yes); status only flips to `accepted` once **both** are true
 - referred_by_artist_id (fk, nullable) — set when another artist recommended this applicant (directly, or via an approved Recommendation)
@@ -144,7 +155,8 @@ The tables above are written as migrations in `supabase/migrations/` (`…_core_
 - **Application note**: the optional "Message to the venue" in the Apply sheet is `applications.note` (500 characters), not a `Message`, because artists can't start a thread while pending.
 - **Call status is kept by the database**: it counts the lineup and sets `open` / `partially_filled` / `filled`, including on reopening. The app only ever sets `cancelled`, which can't be undone. Lowering `desired_artist_count` below the number of confirmed acts is refused.
 - **Application status only changes through functions**: `apply_to_call`, `withdraw_application`, `shortlist_application`, `decline_application`, `undo_decline` (the Undo toast), `confirm_application`, `review_recommendation`. Each checks who is calling. `confirm_application` sets the caller's side; when both sides have confirmed it creates the booking if needed, adds the act to the lineup (next in the running order) and refuses with `lineup_full` if no slot is left.
-- **Withdrawing** is possible while pending or shortlisted. Leaving a confirmed gig is a cancellation flow that isn't designed yet. Re-applying after withdrawing reopens the same application.
+- **Withdrawing** is possible while pending or shortlisted. Re-applying after withdrawing reopens the same application.
+- **Dropping out** (`drop_out_of_gig`, decided 23 Nov 2026) is how a confirmed act leaves a gig, any time before its date. A reason and a message are required; the message goes to the venue in that application's thread, and only the venue sees the reason. The act leaves the lineup, so the Call goes back to needing acts and shows in feeds again; the venue sees it in "Waiting on you", the other acts only see an open slot. The application becomes `dropped_out` (kept apart from `withdrawn` in the history), can't be reopened by applying again, and the artist can still reply in that thread. No penalty or public mark on the profile for now.
 - **Who sees what**: profiles and listed Calls are visible to every logged-in user; a cancelled Call only to its venue and the artists who applied; an application only to its artist and the Call's venue; the lineup to the venue, the confirmed acts and anyone looking at a Call that still has open slots; messages only to the two sides of that application. Logged-out visitors can browse open Calls (with their genres) and venue profiles, to encourage signing up; they see nothing about artists, applications, lineups or messages.
 - **Messages** follow the rule above: the venue can write unless the artist withdrew; the artist can write once shortlisted or confirmed, or reply while pending if the venue wrote first. `read_at` is set by `mark_thread_read()`.
 

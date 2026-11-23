@@ -167,7 +167,24 @@ await expectError('venue confirming C into a full lineup is refused', VENUE, `se
 await expectRows('venue raises acts wanted to 3 → partially filled again', VENUE, `update availabilities set desired_artist_count = 3 where id = $1 returning status`, [call], (r) => r[0].status === 'partially_filled');
 await expectRows('now confirming C works', VENUE, `select confirm_application($1) as s`, [appId[C]], (r) => r[0].s === 'accepted');
 await expectError('lowering acts wanted below the confirmed acts is refused', VENUE, `update availabilities set desired_artist_count = 2 where id = $1`, [call], 'desired_below_confirmed');
-await expectError('a confirmed act cannot withdraw (cancellation not designed yet)', C, `select withdraw_application($1)`, [appId[C]], 'cannot_withdraw');
+await expectError('a confirmed act cannot withdraw (they drop out instead)', C, `select withdraw_application($1)`, [appId[C]], 'cannot_withdraw');
+
+console.log('\nDropping out of a confirmed gig');
+const drop = (app, reason, message) => [`select drop_out_of_gig($1, $2, $3)`, [app, reason, message]];
+await expectError('another artist cannot drop C out', B, ...drop(appId[C], 'illness', 'x'), 'not_your_application');
+await expectError('the venue cannot drop an act out this way', VENUE, ...drop(appId[C], 'illness', 'x'), 'not_your_application');
+await expectError('a reason from the list is required', C, ...drop(appId[C], 'bored', 'Sorry'), 'invalid_reason');
+await expectError('a message is required', C, ...drop(appId[C], 'illness', '   '), 'message_required');
+await expectRows('C drops out', C, ...drop(appId[C], 'illness', 'Our drummer broke his wrist. Really sorry.'), () => true);
+await expectRows('C is marked dropped_out, with the reason', C, `select status, drop_out_reason, dropped_out_at is not null as stamped from applications where id = $1`, [appId[C]], (r) => r[0].status === 'dropped_out' && r[0].drop_out_reason === 'illness' && r[0].stamped);
+await expectRows('C is off the lineup', VENUE, `select ba.application_id from booking_artists ba join bookings b on b.id = ba.booking_id where b.availability_id = $1`, [call], (r) => r.length === 2 && !r.some((x) => x.application_id === appId[C]));
+await expectRows('the Call needs an act again', VENUE, `select status from availabilities where id = $1`, [call], (r) => r[0].status === 'partially_filled');
+await expectRows('the venue gets C\'s message in their thread', VENUE, `select body from messages where application_id = $1 and sender = 'artist' order by created_at desc limit 1`, [appId[C]], (r) => r[0].body.startsWith('Our drummer'));
+await expectRows('the venue can reply', VENUE, ...msg(appId[C], 'venue', VENUE), (r) => r.length === 1);
+await expectRows('C can still answer in that thread', C, ...msg(appId[C], 'artist', C), (r) => r.length === 1);
+await expectError('dropping out twice is refused', C, ...drop(appId[C], 'illness', 'again'), 'not_confirmed');
+await expectError('C cannot re-apply to the same Call', C, `select apply_to_call($1)`, [call], 'already_applied');
+await expectError('a pending artist cannot use drop out', D, ...drop(appId[D] ?? '00000000-0000-4000-8000-000000000000', 'other', 'x'), 'not_your_application');
 
 console.log('\nRunning order');
 await expectRows('venue sets a set time', VENUE, `update booking_artists set set_time = '21:30' where application_id = $1 returning id`, [appId[A]], (r) => r.length === 1);
@@ -223,6 +240,25 @@ await expectRows('a cancelled Call cannot be reopened', VENUE, `update availabil
 await expectRows('artists who applied still see it (cancelled banner)', A, `select id from availabilities where id = $1`, [call], (r) => r.length === 1);
 await expectRows('others no longer see it', D, `select id from availabilities where id = $1`, [call], (r) => r.length === 0);
 await expectRows('visitors see open Calls but not the cancelled one', 'anon', `select id from availabilities`, [], (r) => r.some((c) => c.id === call2) && !r.some((c) => c.id === call));
+
+console.log('\nVenue type and gear');
+await expectRows('venue sets its venue type', VENUE, `update venue_profiles set venue_type = 'bar' where id = $1 returning venue_type`, [venueId], (r) => r[0].venue_type === 'bar');
+await expectRows('the gear list is seeded', A, `select count(*)::int as n from gear_models where status = 'listed'`, [], (r) => r[0].n > 250);
+await expectRows('visitors can read the gear list', 'anon', `select brand from gear_models where model = 'SM58'`, [], (r) => r.length === 1);
+const [{ id: comboTag }] = await q(`select id from equipment_tags where slug = 'guitar-combo-amp'`);
+const [{ id: twin }] = await q(`select id from gear_models where model like 'Twin Reverb%'`);
+await expectError('gear needs the tag ticked first', VENUE, `insert into venue_gear (venue_id, equipment_tag_id, gear_model_id) values ($1, $2, $3)`, [venueId, comboTag, twin], 'foreign key');
+await as(VENUE, () => q(`insert into venue_equipment (venue_id, equipment_tag_id) values ($1, $2)`, [venueId, comboTag]));
+await expectRows('venue adds its exact amp', VENUE, `insert into venue_gear (venue_id, equipment_tag_id, gear_model_id, quantity, notes) values ($1, $2, $3, 2, 'Reverb tank a bit noisy') returning id`, [venueId, comboTag, twin], (r) => r.length === 1);
+await expectError('another venue cannot add gear to it', VENUE2, `insert into venue_gear (venue_id, equipment_tag_id, gear_model_id) values ($1, $2, $3)`, [venueId, comboTag, twin], 'row-level security');
+await expectRows('artists and visitors see the venue gear', 'anon', `select g.quantity, m.brand from venue_gear g join gear_models m on m.id = g.gear_model_id`, [], (r) => r.length === 1 && r[0].brand === 'Fender');
+const [{ id: venue2Id }] = await q(`select id from venue_profiles where user_id = $1`, [VENUE2]);
+await expectRows('a venue suggests a missing model', VENUE, `insert into gear_models (equipment_tag_id, brand, model, status, suggested_by) values ($1, 'Supro', 'Delta King 12', 'suggested', $2) returning id`, [comboTag, venueId], (r) => r.length === 1);
+await expectError('a venue cannot add a model as listed', VENUE, `insert into gear_models (equipment_tag_id, brand, model, status, suggested_by) values ($1, 'Fake', 'Amp', 'listed', $2)`, [comboTag, venueId], 'row-level security');
+await expectError('a venue cannot suggest in another venue\'s name', VENUE, `insert into gear_models (equipment_tag_id, brand, model, status, suggested_by) values ($1, 'Fake', 'Amp 2', 'suggested', $2)`, [comboTag, venue2Id], 'row-level security');
+await expectError('the same model cannot be listed twice', VENUE, `insert into gear_models (equipment_tag_id, brand, model, status, suggested_by) values ($1, 'fender', 'twin reverb (''65 reissue)', 'suggested', $2)`, [comboTag, venueId], 'duplicate key');
+await expectRows('unticking the amp removes its details', VENUE, `delete from venue_equipment where venue_id = $1 and equipment_tag_id = $2 returning 1`, [venueId, comboTag], (r) => r.length === 1);
+await expectRows('the details are gone', VENUE, `select id from venue_gear`, [], (r) => r.length === 0);
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 process.exit(failures.length ? 1 : 0);
