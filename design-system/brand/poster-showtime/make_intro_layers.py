@@ -4,7 +4,9 @@ The first part is make_spotlights.py up to the light (same geometry and beams); 
 rest draws each can (lens lit or off), each yoke and the lit box as separate layers,
 each through the print grain, so the animation ends exactly on the logo print.
 
-Usage: python3 make_intro_layers.py _ _ ../../../public/brand/intro
+Usage: python3 make_intro_layers.py _ _ <full-canvas layers dir> [<cropped pieces dir>]
+The site uses the cropped pieces (intro-pieces/, copied to public/brand/intro/):
+each can (lens off/lit), each yoke, each beam, and the plain box.
 """
 import math, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
@@ -298,3 +300,29 @@ for i, ((g, lens_c, rp), side) in enumerate(zip(fixtures, ("left", "right"))):
     a = math.degrees(math.atan2(g["u"][1], g["u"][0]))
     meta[side] = {"pivot_pct": [g["pivot"][0] / W * 100, g["pivot"][1] / H * 100], "aim_deg": a}
 print(json.dumps(meta))
+
+# --- each beam alone (pink grain on transparent, not clipped to the box) and the plain box
+PIECES = sys.argv[4] if len(sys.argv) > 4 else OUTDIR
+
+def save_piece(name, rgba):
+    size = (OUT_W, round(H * OUT_W / W))
+    rgba = rgba.resize(size, Image.LANCZOS)
+    a = rgba.getchannel("A").point(lambda v: 255 if v >= 128 else 0)
+    rgb = Image.new("RGB", size, PINK if name.startswith("beam") else INK)
+    rgb.putalpha(a)
+    b = a.getbbox()
+    rgb.crop(b).save(f"{PIECES}/{name}.png", optimize=True)
+    print(name, "x", b[0] / 2, "y", b[1] / 2, "w", (b[2] - b[0]) / 2, "h", (b[3] - b[1]) / 2)
+
+for name, c in (("beam-left", c1), ("beam-right", c2)):
+    lt = c.filter(ImageFilter.GaussianBlur(1.6))
+    mixed = ImageChops.add(lt, random_noise, scale=1.0, offset=-128)
+    pink = mixed.point(lambda v: 0 if v <= 88 else 255).filter(ImageFilter.MedianFilter(3))
+    inside = c.point(lambda v: 255 if v > 0 else 0)
+    piece = Image.new("RGBA", (W, H), PINK + (0,))
+    piece.putalpha(ImageChops.multiply(pink, inside))
+    save_piece(name, piece)
+
+box = Image.new("RGBA", (W, H), INK + (0,))
+box.putalpha(box_mask)
+save_piece("box", box)
