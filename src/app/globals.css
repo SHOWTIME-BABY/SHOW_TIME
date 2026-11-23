@@ -216,6 +216,123 @@ body {
   html.intro-pending .lights-beam { animation: intro-lights 2.6s linear 1.6s both; }
 }
 
+/* ---------- Phone hero lights (src/components/site/hero-lights-mobile.tsx) ----------
+   Heroes without a photo: the name stacked like the logo, the two cans above
+   it, beams crossing over it. No mouse, nothing runs after the arrival. */
+.mlights, .mlights-stage-name, .mintro-backdrop, .mintro-skip { display: none; }
+
+@media (max-width: 767.98px) {
+  .hero { overflow-x: clip; }
+  .mlights {
+    --m: calc((100vw - 32px) / 358);
+    display: block;
+    position: absolute;
+    left: 0;
+    width: calc(var(--m) * 358);
+    height: calc(var(--m) * 470);
+    pointer-events: none;
+  }
+  /* The beams sit behind the name, so it stays ink, lighter pink and faint:
+     once the page is pink they're barely there. */
+  .mlights-back { z-index: 0; mix-blend-mode: screen; opacity: 0.4; animation: mlights-faint 900ms ease both; }
+  .mlights-front { z-index: 3; }
+  .hero-name { position: relative; z-index: 1; }
+  /* Like desktop: the name stays ink, and fades to pink where the beams
+     cross (--mlx/--mly, over the top of "show"). */
+  .hero-name-stacked {
+    --mlx: 50%;
+    --mly: 22%;
+    color: transparent;
+    background-image: radial-gradient(
+      ellipse 62% 40% at var(--mlx) var(--mly),
+      rgb(233 130 185 / 0.9),
+      var(--st-color-brand-ink) 100%
+    );
+    mix-blend-mode: darken;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .hero-name-stacked a { color: transparent; }
+  .mlights-swing { position: absolute; inset: 0; }
+  .mlights-piece { position: absolute; max-width: none; }
+  .mlights-fill { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* ----- Arrival: html.intro-pending-m is set before paint by hero.tsx -----
+     0–0.25s cans off, pointing down · 0.25–0.95s they tilt in · 0.95s on,
+     flicker off at 1.7s, on again 2.05s · 2.25s the pink floods in (0.3s). */
+  html.intro-pending-m { overflow: hidden; background: var(--st-color-brand-ink); }
+  html.intro-pending-m body { background: var(--st-color-brand-ink); }
+  html.intro-pending-m .hero-name-wrap { z-index: 61; }
+  html.intro-pending-m .mintro-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--st-color-brand-ink);
+    animation: intro-out 300ms ease-out 2.25s forwards;
+  }
+  html.intro-pending-m .mintro-skip {
+    display: block;
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 62;
+    padding: 8px 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--st-color-brand-paper);
+    animation: intro-skip-ink 300ms ease-out 2.25s forwards;
+  }
+  html.intro-pending-m .hero-name { opacity: 0; animation: intro-in 300ms ease-out 2.25s forwards; }
+  html.intro-pending-m .mlights-stage-name {
+    display: block;
+    position: absolute;
+    inset: 0;
+    /* Same room above it as the real name (the lights' zone, see hero.tsx). */
+    padding-top: calc((100vw - 32px) / 358 * 110);
+    z-index: 2;
+    pointer-events: none;
+    animation:
+      mintro-lights 1.3s linear 0.95s both,
+      intro-out 300ms ease-out 2.25s forwards;
+  }
+  /* On the dark stage the light falls on the name: pink where the beams
+     cross, ink towards the edges (desktop's stage name, stacked). */
+  .mlights-stage-name > span {
+    display: block;
+    color: transparent;
+    background-image: radial-gradient(ellipse 80% 85% at 50% 26%, rgb(233 130 185) 12%, var(--st-color-brand-ink) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  html.intro-pending-m .mlights-front { animation: intro-in 300ms ease-out both; }
+  html.intro-pending-m .mlights-back {
+    mix-blend-mode: normal;
+    animation:
+      intro-in 300ms ease-out both,
+      intro-out 300ms ease-out 2.25s forwards;
+  }
+  html.intro-pending-m .mlights-swing-l { animation: intro-tilt-l 0.7s cubic-bezier(0.65, 0, 0.25, 1.12) 0.25s both; }
+  html.intro-pending-m .mlights-swing-r { animation: intro-tilt-r 0.7s cubic-bezier(0.65, 0, 0.25, 1.12) 0.25s both; }
+  html.intro-pending-m .mlights-lens,
+  html.intro-pending-m .mlights-beam { animation: mintro-lights 1.3s linear 0.95s both; }
+}
+@keyframes mlights-faint { from { opacity: 0; } to { opacity: 0.4; } }
+@keyframes mintro-lights {
+  0% { opacity: 0; }
+  6% { opacity: 0.8; }
+  10% { opacity: 0; }
+  16% { opacity: 1; }
+  20% { opacity: 0.35; }
+  25%, 55% { opacity: 1; }
+  58% { opacity: 0; }
+  62% { opacity: 0.6; }
+  65%, 80% { opacity: 0; }
+  84% { opacity: 0.9; }
+  87% { opacity: 0.2; }
+  91%, 100% { opacity: 1; }
+}
+
 @keyframes intro-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes intro-out { to { opacity: 0; visibility: hidden; } }
 @keyframes intro-skip-ink { to { color: var(--st-color-brand-ink); } }
