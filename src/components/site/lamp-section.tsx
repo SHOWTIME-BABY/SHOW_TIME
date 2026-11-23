@@ -8,6 +8,37 @@ import type { Dictionary } from "@/i18n/dictionaries";
 
 type Role = "artist" | "venue";
 
+const FIELD =
+  "h-14 w-full bg-[color-mix(in_srgb,var(--st-color-brand-paper)_14%,var(--st-color-brand-ink))] px-4 text-[17px] text-brand-paper placeholder:text-brand-paper focus:outline-3 focus:outline-offset-2 focus:outline-brand-paper";
+const SELECT = `${FIELD} cursor-pointer appearance-none pr-10`;
+
+// Country list for the waitlist; "XX" = somewhere else.
+const COUNTRIES = ["FR", "BE", "CH", "LU", "CA", "ES", "DE", "IT", "GB", "XX"] as const;
+// Suggestions only: any city can be typed. Picking or typing one of these
+// sets the country for them (they can still change it).
+const CITIES: Record<string, (typeof COUNTRIES)[number]> = {
+  Paris: "FR", Marseille: "FR", Lyon: "FR", Toulouse: "FR", Nice: "FR", Nantes: "FR", Montpellier: "FR",
+  Strasbourg: "FR", Bordeaux: "FR", Lille: "FR", Rennes: "FR", Reims: "FR", "Saint-Étienne": "FR", "Le Havre": "FR",
+  Toulon: "FR", Grenoble: "FR", Dijon: "FR", Angers: "FR", Nîmes: "FR", "Clermont-Ferrand": "FR", Rouen: "FR",
+  Tours: "FR", Brest: "FR", Metz: "FR", Caen: "FR", Nancy: "FR", Orléans: "FR", Limoges: "FR", Poitiers: "FR",
+  Perpignan: "FR", Bruxelles: "BE", Liège: "BE", Gand: "BE", Anvers: "BE", Namur: "BE", Charleroi: "BE",
+  Genève: "CH", Lausanne: "CH", Zurich: "CH", Bâle: "CH", Berne: "CH", Fribourg: "CH", Luxembourg: "LU",
+  Montréal: "CA", Québec: "CA", Toronto: "CA", Madrid: "ES", Barcelone: "ES", Berlin: "DE", Hambourg: "DE",
+  Munich: "DE", Cologne: "DE", Rome: "IT", Milan: "IT", Turin: "IT", Londres: "GB", Manchester: "GB",
+  Bristol: "GB", Glasgow: "GB",
+};
+// Other spellings people type (English, local), matched but not suggested.
+const CITY_ALIASES: Record<string, (typeof COUNTRIES)[number]> = {
+  brussels: "BE", brussel: "BE", gent: "BE", ghent: "BE", antwerpen: "BE", antwerp: "BE", geneva: "CH",
+  basel: "CH", bern: "CH", barcelona: "ES", hamburg: "DE", munchen: "DE", koln: "DE", roma: "IT",
+  milano: "IT", torino: "IT", london: "GB",
+};
+const normalize = (v: string) => v.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
+const COUNTRY_BY_CITY = new Map<string, (typeof COUNTRIES)[number]>([
+  ...Object.entries(CITIES).map(([c, k]) => [normalize(c), k] as const),
+  ...Object.entries(CITY_ALIASES),
+]);
+
 type Props = {
   dict: Dictionary;
   lang: Locale;
@@ -24,6 +55,9 @@ type Props = {
 // and decides which list the email joins.
 export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, familiar, heading }: Props) {
   const [role, setRole] = useState<Role>(defaultRole);
+  // Band or solo: nothing picked until the artist chooses.
+  const [actType, setActType] = useState<"band" | "solo" | null>(null);
+  const [country, setCountry] = useState<string>("FR");
   // Where the visitor came from (showtime.baby/artistes?ref=insta), stored with the signup.
   const sourceInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -93,16 +127,90 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
                   className="h-14 bg-brand-paper px-4 text-[17px] text-brand-ink placeholder:text-brand-ink/80 focus:outline-3 focus:outline-offset-2 focus:outline-brand-paper"
                 />
               </label>
-              <label className="flex flex-col gap-1">
-                <span className="sr-only">{role === "venue" ? f.venueNameLabel : f.genreLabel}</span>
-                <input
-                  type="text"
-                  name="detail"
-                  maxLength={120}
-                  placeholder={role === "venue" ? f.venueNameLabel : f.genreLabel}
-                  className="h-14 bg-[color-mix(in_srgb,var(--st-color-brand-paper)_14%,var(--st-color-brand-ink))] px-4 text-[17px] text-brand-paper placeholder:text-brand-paper focus:outline-3 focus:outline-offset-2 focus:outline-brand-paper"
-                />
-              </label>
+              {/* Optional details: who signs up and where, so later launches can reach them. */}
+              <p className="mt-1 text-[15px]">{familiar ? f.optionalIntroTu : f.optionalIntro}</p>
+              {role === "artist" ? (
+                <fieldset className="flex flex-col gap-2">
+                  <legend className="sr-only">{f.actLabel}</legend>
+                  <div className="flex gap-2">
+                    {(["band", "solo"] as const).map((value) => (
+                      <label
+                        key={value}
+                        className={`flex h-12 flex-1 cursor-pointer items-center justify-center border text-[16px] font-bold transition-colors duration-200 has-focus-visible:outline-3 has-focus-visible:outline-brand-paper ${actType === value ? "border-brand-paper bg-brand-paper text-brand-ink" : "border-brand-paper/40 text-brand-paper hover:bg-white/5"}`}
+                      >
+                        <input type="radio" name="act_type" value={value} checked={actType === value} onChange={() => setActType(value)} className="sr-only" />
+                        {value === "band" ? f.actBand : f.actSolo}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ) : (
+                <>
+                  <label className="flex flex-col gap-1">
+                    <span className="sr-only">{f.venueNameLabel}</span>
+                    <input type="text" name="detail" maxLength={120} placeholder={f.venueNameLabel} className={FIELD} />
+                  </label>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <label className="flex flex-col gap-1">
+                      <span className="sr-only">{f.venueRoleLabel}</span>
+                      <div className="relative">
+                        <select name="venue_role" defaultValue="" className={SELECT}>
+                        <option value="">{f.venueRoleLabel}</option>
+                        <option value="booker">{f.roleBooker}</option>
+                        <option value="owner">{f.roleOwner}</option>
+                        <option value="technical">{f.roleTechnical}</option>
+                        <option value="other">{f.roleOther}</option>
+                      </select>
+                        <Chevron />
+                      </div>
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="sr-only">{f.venueKindLabel}</span>
+                      <div className="relative">
+                        <select name="venue_kind" defaultValue="" className={SELECT}>
+                        <option value="">{f.venueKindLabel}</option>
+                        <option value="bar">{f.kindBar}</option>
+                        <option value="small">{f.kindSmall}</option>
+                        <option value="medium">{f.kindMedium}</option>
+                      </select>
+                        <Chevron />
+                      </div>
+                    </label>
+                  </div>
+                </>
+              )}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px]">
+                <label className="flex flex-col gap-1">
+                  <span className="sr-only">{role === "venue" ? f.cityLabelVenue : familiar ? f.cityLabelTu : f.cityLabel}</span>
+                  <input
+                    type="text"
+                    name="city"
+                    list="waitlist-cities"
+                    onChange={(e) => {
+                      const known = COUNTRY_BY_CITY.get(normalize(e.target.value));
+                      if (known) setCountry(known);
+                    }}
+                    maxLength={80}
+                    autoComplete="address-level2"
+                    placeholder={role === "venue" ? f.cityLabelVenue : familiar ? f.cityLabelTu : f.cityLabel}
+                    className={FIELD}
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="sr-only">{f.countryLabel}</span>
+                  <div className="relative">
+                    <select name="country" value={country} onChange={(e) => setCountry(e.target.value)} className={SELECT}>
+                    {COUNTRIES.map((code) => (
+                      <option key={code} value={code}>{f.countries[code]}</option>
+                    ))}
+                  </select>
+                    <Chevron />
+                  </div>
+                </label>
+              </div>
+              <datalist id="waitlist-cities">
+                {Object.keys(CITIES).map((c) => <option key={c} value={c} />)}
+              </datalist>
               {/* Honeypot for bots: hidden from people and screen readers. */}
               <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
               <input type="hidden" name="lang" value={lang} />
@@ -154,5 +262,13 @@ function LampTag({ side, lit, title, sub }: { side: "left" | "right"; lit: boole
       <span className="text-[22px] leading-none font-bold md:text-[28px]">{title}</span>
       <span className="text-[14px] md:text-[16px]">{sub}</span>
     </div>
+  );
+}
+
+function Chevron() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-brand-paper">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
   );
 }

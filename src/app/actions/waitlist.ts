@@ -10,6 +10,9 @@ import { sendConfirmationEmail } from "@/lib/confirmation-email";
 export type WaitlistState = { status: "idle" | "success" | "already" | "error-email" | "error-server" };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const ACT_TYPES = ["band", "solo"] as const;
+const VENUE_ROLES = ["booker", "owner", "technical", "other"] as const;
+const VENUE_KINDS = ["bar", "small", "medium"] as const;
 
 export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promise<WaitlistState> {
   // Honeypot: real people never see or fill this field.
@@ -24,6 +27,22 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
 
   if (!EMAIL.test(email) || email.length > 320) return { status: "error-email" };
   if (role !== "artist" && role !== "venue") return { status: "error-server" };
+
+  // Optional lead details (all can be empty). Only known values are kept.
+  const pick = (name: string, allowed: readonly string[]) => {
+    const v = String(form.get(name) ?? "");
+    return allowed.includes(v) ? v : null;
+  };
+  const country = String(form.get("country") ?? "").toUpperCase();
+  const lead = {
+    act_type: role === "artist" ? pick("act_type", ACT_TYPES) : null,
+    venue_role: role === "venue" ? pick("venue_role", VENUE_ROLES) : null,
+    venue_kind: role === "venue" ? pick("venue_kind", VENUE_KINDS) : null,
+    city: String(form.get("city") ?? "").trim().slice(0, 80) || null,
+    country: /^[A-Z]{2}$/.test(country) ? country : null,
+  };
+  // The venue's name; artists no longer send anything here.
+  const venueName = role === "venue" ? detail : null;
 
   const db = supabaseAdmin();
   if (!db) {
@@ -44,24 +63,22 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
     return { status: "error-server" };
   }
 
-  if (existing) {
-    // Same address again: refresh its link (and side, if it changed) and resend.
-    const { error } = await db
-      .from("waitlist_signups")
-      .update({ role, detail, locale: lang, token_hash: tokenHash })
-      .eq("id", existing.id);
-    if (error) {
-      console.error("[waitlist] update failed", error.code, error.message);
-      return { status: "error-server" };
-    }
-  } else {
-    const { error } = await db
-      .from("waitlist_signups")
-      .insert({ email, role, detail, locale: lang, source, token_hash: tokenHash });
-    if (error) {
-      console.error("[waitlist] insert failed", error.code, error.message);
-      return { status: "error-server" };
-    }
+  // If the lead-details migration isn't applied yet, save the signup without them
+  // rather than losing it.
+  const save = async (withLead: boolean) => {
+    const base = { role, detail: venueName, locale: lang, token_hash: tokenHash, ...(withLead ? lead : {}) };
+    return existing
+      ? db.from("waitlist_signups").update(base).eq("id", existing.id)
+      : db.from("waitlist_signups").insert({ email, source, ...base });
+  };
+  let { error } = await save(true);
+  if (error && (error.code === "PGRST204" || error.code === "42703")) {
+    console.error("[waitlist] lead columns missing, saving without them");
+    ({ error } = await save(false));
+  }
+  if (error) {
+    console.error(`[waitlist] ${existing ? "update" : "insert"} failed`, error.code, error.message);
+    return { status: "error-server" };
   }
 
   const origin = await siteOrigin();

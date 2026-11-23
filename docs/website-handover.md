@@ -23,7 +23,7 @@ Points 1–2 are already on `main` (up to the commit "Add the spotlights poster�
   - Next.js 16 app at the repo root (Phase 0 of `docs/roadmap.md` has started). Tailwind v4, tokens imported from `design-system/build/globals.css`; brand tokens `color.brand.paper / paper-soft / ink` were added for marketing pages.
   - Three pages in French (default, at `/`) and English (under `/en`): home, artists (`/artistes`, `/en/artists`), venues (`/lieux`, `/en/venues`), plus confirm, unsubscribe, privacy (`/confidentialite`) and legal notice (`/mentions-legales`). Routing: `src/proxy.ts`. Copy: `src/i18n/dictionaries/{fr,en}.json`, source of truth `docs/website-copy.md`.
   - Waitlist: `src/app/actions/waitlist.ts` (server action) → Supabase table `waitlist_signups` → double opt-in email through Resend (`src/lib/confirmation-email.ts`). Unsubscribe deletes the row after a button click (link scanners can't trigger it).
-  - Schema: `supabase/migrations/20261118170000_waitlist_signups.sql`.
+  - Schema: `supabase/migrations/20261118170000_waitlist_signups.sql`. Optional lead details (band/solo, venue role and type, city, country) added in `20261123150000_waitlist_lead_details.sql`, also applied by hand in the SQL editor. If it isn't applied, signups still save, without those details.
 - Design source: Wonder file "Showtime", page **Website**. Art direction notes in the commit history; venue app screens are on Page 2.
 
 ## Where things live (accounts are Mía's)
