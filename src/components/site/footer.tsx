@@ -31,13 +31,13 @@ export function Footer({ dict, lang, tone = "paper" }: { dict: Dictionary; lang:
             <a href="#questions" className="hover:underline">{dict.nav.questions}</a>
           </div>
           <div className="flex flex-col gap-2">
-            <a href="https://www.instagram.com/itsshowtime.baby/" className="hover:underline">{dict.footer.instagram}</a>
+            <a href="https://www.instagram.com/itsshowtime.baby/" target="_blank" rel="noopener noreferrer" className="hover:underline">{dict.footer.instagram}</a>
             <Link href={href("privacy", lang)} className="hover:underline">{dict.footer.privacy}</Link>
             <Link href={href("legal", lang)} className="hover:underline">{dict.footer.legal}</Link>
           </div>
         </nav>
         <div className="flex flex-col gap-2 text-[15px] md:items-end md:text-[16px]">
-          <a href="mailto:hello@showtime.baby" className="font-semibold hover:underline">hello@showtime.baby</a>
+          <a href="mailto:hello@showtime.baby" target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline">hello@showtime.baby</a>
           <span>{dict.footer.madeIn}</span>
         </div>
       </div>
