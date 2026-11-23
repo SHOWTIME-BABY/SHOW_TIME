@@ -103,7 +103,7 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
                   {(["artist", "venue"] as const).map((value) => (
                     <label
                       key={value}
-                      className={`flex h-12 flex-1 cursor-pointer items-center justify-center text-[17px] font-bold transition-colors duration-200 has-focus-visible:outline-3 has-focus-visible:outline-brand-paper ${role === value ? "bg-brand-paper text-brand-ink" : "text-brand-paper hover:bg-white/5"}`}
+                      className={`flex min-h-12 flex-1 basis-0 cursor-pointer items-center justify-center px-3 py-2 text-center text-[16px] leading-tight font-bold sm:text-[17px] transition-colors duration-200 has-focus-visible:outline-3 has-focus-visible:outline-brand-paper ${role === value ? "bg-brand-paper text-brand-ink" : "text-brand-paper hover:bg-white/5"}`}
                     >
                       <input
                         type="radio"
@@ -133,7 +133,7 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
                 />
               </label>
               {/* Optional details: who signs up and where, so later launches can reach them. */}
-              <p className="mt-1 text-[15px]">{familiar ? f.optionalIntroTu : f.optionalIntro}</p>
+              <p className="mt-1 text-[15px]">{familiar && role === "artist" ? f.optionalIntroTu : f.optionalIntro}</p>
               {role === "artist" ? (
                 <fieldset className="flex flex-col gap-2">
                   <legend className="sr-only">{f.actLabel}</legend>
