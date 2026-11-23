@@ -234,7 +234,7 @@ body {
   }
   /* The beams sit behind the name, so it stays ink, lighter pink and faint:
      once the page is pink they're barely there. */
-  .mlights-back { z-index: 0; mix-blend-mode: screen; opacity: 0.4; animation: mlights-faint 900ms ease both; }
+  .mlights-back { z-index: 0; mix-blend-mode: screen; opacity: 0.32; animation: mlights-faint 900ms ease both; }
   .mlights-front { z-index: 3; }
   .hero-name { position: relative; z-index: 1; }
   /* Like desktop: the name stays ink, and fades to pink where the beams
@@ -317,7 +317,7 @@ body {
   html.intro-pending-m .mlights-lens,
   html.intro-pending-m .mlights-beam { animation: mintro-lights 1.3s linear 0.95s both; }
 }
-@keyframes mlights-faint { from { opacity: 0; } to { opacity: 0.4; } }
+@keyframes mlights-faint { from { opacity: 0; } to { opacity: 0.32; } }
 @keyframes mintro-lights {
   0% { opacity: 0; }
   6% { opacity: 0.8; }
