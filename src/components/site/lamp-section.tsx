@@ -33,6 +33,7 @@ const CITY_ALIASES: Record<string, (typeof COUNTRIES)[number]> = {
   basel: "CH", bern: "CH", barcelona: "ES", hamburg: "DE", munchen: "DE", koln: "DE", roma: "IT",
   milano: "IT", torino: "IT", london: "GB",
 };
+const SORTED_CITIES = Object.keys(CITIES).sort((a, b) => a.localeCompare(b, "fr"));
 const normalize = (v: string) => v.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
 const COUNTRY_BY_CITY = new Map<string, (typeof COUNTRIES)[number]>([
   ...Object.entries(CITIES).map(([c, k]) => [normalize(c), k] as const),
@@ -67,6 +68,10 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
   });
   const [state, action, pending] = useActionState<WaitlistState, FormData>(joinWaitlist, { status: "idle" });
   const f = dict.form;
+  // Alphabetical in the page's language, "another country" last.
+  const sortedCountries = [...COUNTRIES].sort((x, y) =>
+    x === "XX" ? 1 : y === "XX" ? -1 : f.countries[x].localeCompare(f.countries[y], lang),
+  );
   const l = dict.lamp;
   const done = state.status === "success" || state.status === "already";
 
@@ -200,7 +205,7 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
                   <span className="sr-only">{f.countryLabel}</span>
                   <div className="relative">
                     <select name="country" value={country} onChange={(e) => setCountry(e.target.value)} className={SELECT}>
-                    {COUNTRIES.map((code) => (
+                    {sortedCountries.map((code) => (
                       <option key={code} value={code}>{f.countries[code]}</option>
                     ))}
                   </select>
@@ -209,7 +214,7 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
                 </label>
               </div>
               <datalist id="waitlist-cities">
-                {Object.keys(CITIES).map((c) => <option key={c} value={c} />)}
+                {SORTED_CITIES.map((c) => <option key={c} value={c} />)}
               </datalist>
               {/* Honeypot for bots: hidden from people and screen readers. */}
               <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
