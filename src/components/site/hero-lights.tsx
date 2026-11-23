@@ -36,7 +36,7 @@ type Box = [x: number, y: number, w: number, h: number];
 const LEFT: Side = {
   yoke: [182, 0, 42, 108],
   can: [132.5, 27, 145, 144],
-  beam: [188, 100.7, 522, 501],
+  beam: [205.2, 100.4, 556.5, 564],
   knob: [202.9, 96.1],
   pivotInCan: [70.4, 69.1],
   litDeg: -9.93,
@@ -45,7 +45,7 @@ const LEFT: Side = {
 const RIGHT: Side = {
   yoke: [1084, 7.7, 41, 108],
   can: [1030.5, 34.7, 142, 144],
-  beam: [620, 100.7, 510, 502],
+  beam: [568.2, 100.9, 566.5, 493.5],
   knob: [1104.5, 103.8],
   pivotInCan: [74, 69.1],
   litDeg: 5.33,

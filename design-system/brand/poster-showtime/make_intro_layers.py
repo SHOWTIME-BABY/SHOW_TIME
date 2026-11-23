@@ -121,6 +121,7 @@ for g, (lx, ly), rp in fixtures:
     au, al = a - sgn * HALF_SPREAD, a + sgn * HALF_SPREAD
     CONES.append(((up0, (up0[0] + math.cos(au) * 500, up0[1] + math.sin(au) * 500)),
                   (lo0, (lo0[0] + math.cos(al) * 500, lo0[1] + math.sin(al) * 500))))
+REACH = 1.25   # how far the cones are drawn (the beam pieces use 2.0)
 def cone_light(upper, lower):
     (u0, u1), (l0, l1) = [[(x * S, y * S) for x, y in seg] for seg in (upper, lower)]
     au = math.atan2(u1[1] - u0[1], u1[0] - u0[0])
@@ -132,7 +133,7 @@ def cone_light(upper, lower):
     k = ((l0[0] - u0[0]) * d2[1] - (l0[1] - u0[1]) * d2[0]) / den
     cx, cy = u0[0] + d1[0] * k, u0[1] + d1[1] * k
     lens_mid = ((u0[0] + l0[0]) / 2, (u0[1] + l0[1]) / 2)
-    reach = BOX * 1.25
+    reach = BOX * REACH
     poly = Image.new("L", (W, H), 0)
     ImageDraw.Draw(poly).polygon([
         u0, (u0[0] + math.cos(au) * reach, u0[1] + math.sin(au) * reach),
@@ -314,14 +315,49 @@ def save_piece(name, rgba):
     rgb.crop(b).save(f"{PIECES}/{name}.png", optimize=True)
     print(name, "x", b[0] / 2, "y", b[1] / 2, "w", (b[2] - b[0]) / 2, "h", (b[3] - b[1]) / 2)
 
-for name, c in (("beam-left", c1), ("beam-right", c2)):
-    lt = c.filter(ImageFilter.GaussianBlur(1.6))
-    mixed = ImageChops.add(lt, random_noise, scale=1.0, offset=-128)
+# Each beam on a bigger canvas (the print's frame cut them right where they
+# meet), dissolving along its length so it never ends on a hard line.
+# Prints where each piece sits relative to the old beam boxes.
+import math as _m
+BEAM_BOXES = {"beam-left": (78, 112.5), "beam-right": (0, 111.5)}
+PAD = 460                                    # 1x px added on every side
+_W, _H = W, H
+REACH = 2.0
+W, H = _W + 2 * PAD * S, _H + 2 * PAD * S
+big_noise = Image.effect_noise((W, H), 55).filter(ImageFilter.GaussianBlur(0.8))
+for name, (up, lo) in (("beam-left", CONES[0]), ("beam-right", CONES[1])):
+    sh = lambda p: (p[0] + PAD, p[1] + PAD)
+    c = cone_light((sh(up[0]), sh(up[1])), (sh(lo[0]), sh(lo[1])))
+    mx, my = (up[0][0] + lo[0][0]) / 2 * S + PAD * S, (up[0][1] + lo[0][1]) / 2 * S + PAD * S
+    d0, d1 = BOX * 0.95, BOX * 1.6          # start fading (past the meeting point), gone
+    fade = Image.new("L", (W, H), 0)
+    fp = fade.load()
+    for y in range(0, H, 2):
+        for x in range(0, W, 2):
+            t = min(1.0, max(0.0, (_m.hypot(x - mx, y - my) - d0) / (d1 - d0)))
+            v = int(255 * (1 - t * t * (3 - 2 * t)))
+            for yy in (y, y + 1):
+                for xx in (x, x + 1):
+                    if xx < W and yy < H:
+                        fp[xx, yy] = v
+    cf = ImageChops.multiply(c, fade)
+    lt = cf.filter(ImageFilter.GaussianBlur(1.6))
+    mixed = ImageChops.add(lt, big_noise, scale=1.0, offset=-128)
     pink = mixed.point(lambda v: 0 if v <= 88 else 255).filter(ImageFilter.MedianFilter(3))
-    inside = c.point(lambda v: 255 if v > 0 else 0)
+    inside = cf.point(lambda v: 255 if v > 2 else 0)
     piece = Image.new("RGBA", (W, H), PINK + (0,))
     piece.putalpha(ImageChops.multiply(pink, inside))
-    save_piece(name, piece)
+    k = OUT_W / _W                            # same scale as the other pieces
+    piece = piece.resize((round(W * k), round(H * k)), Image.LANCZOS)
+    a = piece.getchannel("A").point(lambda v: 255 if v >= 128 else 0)
+    rgb = Image.new("RGB", piece.size, PINK); rgb.putalpha(a)
+    b = a.getbbox()
+    rgb.crop(b).save(f"{PIECES}/{name}.png", optimize=True)
+    # piece origin in the 600px logo frame, then relative to the old box
+    ox, oy = b[0] / 2 - PAD * 600 / 881, b[1] / 2 - PAD * 600 / 881
+    print(name, "dx", round(ox - BEAM_BOXES[name][0], 1), "dy", round(oy - BEAM_BOXES[name][1], 1),
+          "w", (b[2] - b[0]) / 2, "h", (b[3] - b[1]) / 2)
+W, H = _W, _H
 
 box = Image.new("RGBA", (W, H), INK + (0,))
 box.putalpha(box_mask)
