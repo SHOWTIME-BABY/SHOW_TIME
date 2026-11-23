@@ -69,6 +69,16 @@ Names only; values are in Vercel, never in the repo. Local dev uses `.env.local`
 4. **Check the Resend key**: during setup a key was briefly exposed and should have been replaced. Confirm in Resend → API keys that only one `showtime-website` key exists, created after 18 Nov 2026 17:00 UTC; if in doubt, rotate it and update `RESEND_API_KEY` in Vercel (then redeploy).
 5. **Turn on 2FA** on the Vercel account (it holds the production secrets).
 
+## Editing the website text (no code)
+
+All the site's text (French and English) is in a sheet, **Showtime Website Text** (https://claude.ai/artifact/LwZufneSDPJnXAWQPGcJfy): one row per text, columns *Where on the site*, *Français*, *English*, *Key*. Mía edits it there. To publish, the rows are read from the sheet as `[key, fr, en]` and applied with:
+
+```bash
+node scripts/apply-site-text.mjs rows.json
+```
+
+It only changes existing texts (never adds or removes keys), prints every change, and warns about a missing translation or a text much longer than before. Then review the diff, build and deploy as usual. Legal pages and page structure stay in code on purpose.
+
 ## How to check it works
 
 - `npm run dev` with a filled `.env.local`, or use production.
