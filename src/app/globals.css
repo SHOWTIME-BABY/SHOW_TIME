@@ -156,7 +156,13 @@ body {
   /* ----- Arrival: html.intro-pending is set before paint by hero.tsx -----
      0–0.5s cans off, pointing down · 0.5–1.6s they tilt in · 1.6s on,
      2.9s off, 3.7s on again · 4.4–5.2s the pink hero takes over. */
-  html.intro-pending { overflow: hidden; }
+  /* The page's own background turns ink too, so no pink shows around the
+     stage when a window is resized, zoomed or scaled. */
+  html.intro-pending {
+    overflow: hidden;
+    background: var(--st-color-brand-ink);
+  }
+  html.intro-pending body { background: var(--st-color-brand-ink); }
   html.intro-pending .hero-name-wrap { z-index: 61; }
   html.intro-pending .intro-backdrop {
     display: block;
