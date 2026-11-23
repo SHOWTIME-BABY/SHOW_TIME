@@ -141,6 +141,13 @@ await expectRows('artist B cannot read A\'s thread', B, `select id from messages
 await expectRows('mark_thread_read marks the other side\'s messages', VENUE, `select mark_thread_read($1)`, [appId[A]], () => true);
 await expectRows('…so A\'s reply is read, the venue\'s own message is not', A, `select sender, read_at is not null as read from messages where application_id = $1 order by sender`, [appId[A]], (r) => r.find((m) => m.sender === 'artist').read && !r.find((m) => m.sender === 'venue').read);
 
+console.log('\nApplication deadline');
+const [{ id: closedCall }] = await as(VENUE, () => q(`insert into availabilities (venue_id, date, doors_time, pay_type, pay_amount, applications_close_at) values ($1, current_date + 25, '20:00', 'fixed_rate', 90, now() - interval '1 hour') returning id`, [venueId]));
+await expectError('applying after the deadline is refused', D, `select apply_to_call($1)`, [closedCall], 'applications_closed');
+await expectRows('the Call stays visible after its deadline', D, `select id from availabilities where id = $1`, [closedCall], (r) => r.length === 1);
+const [{ id: openCall }] = await as(VENUE, () => q(`insert into availabilities (venue_id, date, doors_time, pay_type, pay_amount, applications_close_at) values ($1, current_date + 26, '20:00', 'fixed_rate', 90, now() + interval '3 days') returning id`, [venueId]));
+await expectRows('applying before the deadline works', D, `select apply_to_call($1) as id`, [openCall], (r) => !!r[0].id);
+
 console.log('\nShortlist and confirm');
 await expectError('an artist cannot shortlist', A, `select shortlist_application($1)`, [appId[A]], 'not_your_call');
 await expectError('confirming before shortlisting is refused', A, `select confirm_application($1)`, [appId[A]], 'not_shortlisted');
@@ -215,7 +222,7 @@ await expectRows('venue cancels the first Call', VENUE, `update availabilities s
 await expectRows('a cancelled Call cannot be reopened', VENUE, `update availabilities set status = 'open' where id = $1 returning status`, [call], (r) => r[0].status === 'cancelled');
 await expectRows('artists who applied still see it (cancelled banner)', A, `select id from availabilities where id = $1`, [call], (r) => r.length === 1);
 await expectRows('others no longer see it', D, `select id from availabilities where id = $1`, [call], (r) => r.length === 0);
-await expectRows('visitors only see the still-open Call', 'anon', `select id from availabilities`, [], (r) => r.length === 1 && r[0].id === call2);
+await expectRows('visitors see open Calls but not the cancelled one', 'anon', `select id from availabilities`, [], (r) => r.some((c) => c.id === call2) && !r.some((c) => c.id === call));
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 process.exit(failures.length ? 1 : 0);
