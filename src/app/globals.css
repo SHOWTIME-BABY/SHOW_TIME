@@ -83,11 +83,14 @@ body {
 
 @media (min-width: 768px) {
   .hero-lights {
+    /* hero-lights.tsx narrows --u on wide, short windows; the frame then
+       stays centred over the name. */
     --u: calc((100vw - 48px) / 1392);
     display: block;
     position: absolute;
-    left: 0;
-    width: 100%;
+    left: calc((100% - var(--u) * 1392) / 2);
+    width: calc(var(--u) * 1392);
+    translate: 0 var(--drop, 0px);
     pointer-events: none;
   }
   /* On the pink hero the beams sit over the name and brighten what they

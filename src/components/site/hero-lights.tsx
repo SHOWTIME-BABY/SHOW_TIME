@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 
 // The two stage lights hanging over the hero name (desktop only).
 //
@@ -54,6 +54,7 @@ const RIGHT: Side = {
 const FRAME_W = 1392;
 const NAME_TOP = 249.11;
 const MAX_SWING = 38; // degrees either side of the lit pose
+const DROP = 60; // how much closer to the name the cans may hang on short windows
 
 const u = (n: number) => `calc(var(--u) * ${n})`;
 const box = ([x, y, w, h]: Box): CSSProperties => ({ left: u(x), top: u(y), width: u(w), height: u(h) });
@@ -61,6 +62,40 @@ const src = (name: string) => `/brand/intro/${name}.png`;
 
 export function HeroLights({ name, nameClassName, skipLabel }: { name: string; nameClassName: string; skipLabel: string }) {
   const lightsRef = useRef<HTMLDivElement>(null);
+
+  const frontRef = useRef<HTMLDivElement>(null);
+
+  // Size the lights so the cans always hang between the top text and the
+  // name. They scale with the name's width, but on wide, short windows that
+  // would push them up into the sentence and button, so they shrink to fit
+  // and stay centred over the name.
+  useLayoutEffect(() => {
+    const back = lightsRef.current;
+    const front = frontRef.current;
+    const header = back?.closest("header");
+    const wrap = back?.parentElement;
+    const topRow = header?.querySelector(".hero-ui");
+    if (!back || !front || !header || !wrap || !topRow) return;
+    const fit = () => {
+      const name = wrap.getBoundingClientRect();
+      const top = topRow.getBoundingClientRect();
+      const room = name.top - top.bottom - 16; // space between the top text and the name
+      const byWidth = name.width / FRAME_W;
+      // The cans may drop up to DROP closer to the name (their bottoms stay
+      // just above it), which lets them stay bigger before shrinking.
+      const byHeight = room / (NAME_TOP - DROP);
+      const unit = Math.max(0.55, Math.min(byWidth, byHeight));
+      const shift = Math.max(0, Math.min(DROP * unit, NAME_TOP * unit - room));
+      for (const layer of [back, front]) {
+        layer.style.setProperty("--u", `${unit}px`);
+        layer.style.setProperty("--drop", `${shift}px`);
+      }
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(header);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     const el = lightsRef.current;
@@ -182,7 +217,7 @@ export function HeroLights({ name, nameClassName, skipLabel }: { name: string; n
         {name}
       </span>
       {/* In front of the name: the cans and their yokes. */}
-      <div aria-hidden className="hero-lights lights-front" style={{ top: u(-NAME_TOP), height: u(602.7) }}>
+      <div ref={frontRef} aria-hidden className="hero-lights lights-front" style={{ top: u(-NAME_TOP), height: u(602.7) }}>
         {sideLayer(LEFT, "l", "can")}
         {sideLayer(RIGHT, "r", "can")}
         {/* eslint-disable-next-line @next/next/no-img-element */}
