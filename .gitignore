@@ -191,3 +191,6 @@ next-env.d.ts
 
 # design-skill working files
 .taste-skill/
+
+*storybook.log
+storybook-static

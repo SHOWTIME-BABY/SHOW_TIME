@@ -96,6 +96,14 @@
       },
       "$description": "Was radius.sm, before that radius/control."
     },
+    "8": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Controls (radius.control), from 24 Nov 2026."
+    },
     "10": {
       "$type": "dimension",
       "$value": {

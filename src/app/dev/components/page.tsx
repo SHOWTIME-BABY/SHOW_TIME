@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MoreHorizontalIcon, PlusIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +48,8 @@ import {
   type ApplicationStatus,
   type AvailabilityStatus,
 } from "@/components/showtime/status-badge";
+import { StepList } from "@/components/showtime/step-list";
+import { ChipsDemo, FieldDemo } from "./demos";
 
 // Every design-system component on one page, in the app's dark theme.
 // Developer-only: hidden in production. Open http://localhost:3000/dev/components
@@ -64,7 +67,11 @@ export default function ComponentsPage() {
         <h1 className="text-display-sm font-strong">Components</h1>
         <p className="text-body text-muted-foreground">
           shadcn/ui primitives themed by <code>design-system/build/globals.css</code>, then
-          Showtime&apos;s own components. Dev only.
+          Showtime&apos;s own components. Dev only. Screens built with them:{" "}
+          <Link href="/dev/venue-onboarding/en" className="text-primary underline underline-offset-2">
+            venue onboarding
+          </Link>
+          .
         </p>
       </header>
 
@@ -87,6 +94,29 @@ export default function ComponentsPage() {
             <StatusBadge key={status} group="application" status={status} lang="fr" />
           ))}
         </Row>
+      </Section>
+
+      <Section title="Step list" source="components/showtime/step-list.tsx · venue onboarding">
+        <div className="max-w-xs">
+          <StepList
+            aria-label="Venue setup"
+            current={1}
+            steps={[
+              { title: "Basics", description: "Name, type, address", href: "/dev/venue-onboarding/en" },
+              { title: "Photos", description: "What artists see first" },
+              { title: "Your stage", description: "Gear acts can use" },
+              { title: "Review & publish", description: "See it as an artist" },
+            ]}
+          />
+        </div>
+      </Section>
+
+      <Section title="Choice chips" source="components/showtime/choice-chips.tsx">
+        <ChipsDemo />
+      </Section>
+
+      <Section title="Field" source="components/showtime/field.tsx">
+        <FieldDemo />
       </Section>
 
       <Section title="Button" source="components/ui/button.tsx">

@@ -225,8 +225,8 @@
   "radius": {
     "control": {
       "$type": "dimension",
-      "$value": "{radius.6}",
-      "$description": "Buttons, inputs, badges, calendar cells."
+      "$value": "{radius.8}",
+      "$description": "Buttons, inputs, menus, calendar cells (8px, decided 24 Nov 2026). Chips and status badges are pills (rounded-full)."
     },
     "card": {
       "$type": "dimension",

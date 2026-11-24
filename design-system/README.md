@@ -20,9 +20,13 @@ Component tokens (layer 3) are added only when a component needs to differ from 
 ## Components (in the app)
 
 - `src/components/ui/`: shadcn/ui primitives (Button, Input, Textarea, Label, Dialog, Sheet, Popover, Dropdown Menu, Tabs, Badge, Toggle, Toggle Group, Command), added with `npx shadcn@latest add <name>` (config in `components.json`). They read shadcn's variables, which the build maps onto the semantic tokens. Edits to the generated files: the destructive Button and Badge use `text-destructive-foreground` (ADR 0008). After adding one, check its imports say `@/lib/utils` (the CLI once wrote `"cn"`).
-- `src/components/showtime/`: Showtime's own components, built with the Phase 1 screens that need them. So far: `StatusBadge` (ADR 0004).
-- Gallery: `/dev/components` (`src/app/dev/`), every component on one page in the dark theme. Dev only, a 404 in production.
-- The app's pages carry the `dark` class (ADR 0002): shadcn's `dark:` styles apply there, and the pink website, which has none, is unaffected.
+- `src/components/showtime/`: Showtime's own components, built with the Phase 1 screens that need them. So far: `StatusBadge` (ADR 0004), `StepList` (the setup step list), `ChoiceChips` (pill choices: one, or several with a max), `Field` and `CountedTextarea` (label, hint or error, character count).
+- Showtime sizes are set once on the primitives, from the Wonder screens: `Input` is 48px with the surface fill and 16px text, `Textarea` the same, `Button size="lg"` is the 48px main action.
+- Screens: `src/components/<screen>/` (so far `venue-onboarding/`), with their FR/EN copy in `src/i18n/app/`. Until sign-in exists they're previewed under `/dev/` with sample data (`/dev/venue-onboarding/en`).
+- **Storybook** (added 24 Nov 2026): every component and screen state is a story next to its component (`*.stories.tsx`). `npm run storybook` opens it on http://localhost:6006; `npm run test:components` runs every story as a test in Chromium, with the accessibility checks (axe: labels, contrast, roles) failing the run on any violation, plus the `play` interaction tests. Storybook builds with Vite, so `.storybook/main.ts` adds Tailwind's Vite plugin (the app uses a Turbopack loader), and `.storybook/preview.tsx` loads `globals.css`, Instrument Sans and the `dark` class like the app does. `@storybook/addon-mcp` lets coding agents list components and read their stories.
+- New component or state = a new story in the same change. Primitives sit under `Primitives/`, Showtime's own under `Showtime/`, screens under `Screens/`. Add a `play` only when it proves something the render doesn't (an interaction, a state, a portal); use the `canvas` and `userEvent` the play function receives. `Primitives/Button` → `CssCheck` asserts real computed values (pink, 8px, 48px, Instrument Sans): if it fails, the preview stopped loading Showtime's CSS and every other story is unreliable. Wait (`waitFor`) for anything that animates in or out.
+- Gallery: `/dev/components` (`src/app/dev/`), an older one-page view in the app itself. Dev only, a 404 in production. Storybook is now the reference; the gallery can go once nobody uses it.
+- The app's pages carry the `dark` class (ADR 0002): shadcn's `dark:` styles apply there, and the pink website, which has none, is unaffected Under `dark`, borders default to the border token (shadcn expects it; Tailwind v4 uses the text colour).
 
 ## Rules
 
@@ -72,5 +76,5 @@ When a screen adopts a pattern from it, record the decision in the repo (ADR or 
 - The type scale (ADR 0009) comes from Mía's screens; check it on the landing page once one exists.
 - The Wonder board's tokens match the repo (synced 17 Nov 2026, `/` in place of `.`: `color/bg/page`). It still holds three unused font tokens from its template (`font/body` Work Sans, `font/display` Fraunces, `font/mono` IBM Plex Mono) that contradict ADR 0003, plus Wonder's built-in `tw-raw/*`, `alpha/*` and `shadcn colors/*` sets.
 - The gap names `xs`..`xl` share Tailwind's size names. The build gives `max-w-xs`..`max-w-xl` their usual widths back, but `w-sm`, `h-md`, `size-lg` and the like still mean the gap values (8px, 16px, 32px). Use numbers or fractions for widths and heights.
-- shadcn's controls use `rounded-md` (8px, from `radius.card` minus 2), not `radius.control` (6px). To decide: switch the primitives to `rounded-control`, or change the token.
+- Radius (decided 24 Nov 2026): controls are 8px (`radius.control`, which the build also gives to shadcn's `rounded-md`), cards 10px (`radius.card`), chips and badges are pills. The Wonder screens still use 12px on some fields and buttons: update them when they're next edited.
 - `ink.900` (the brand's print black) is brand-only: no UI role (ADR 0010).

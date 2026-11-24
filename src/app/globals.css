@@ -84,6 +84,16 @@ body {
 
 /* ---------- App (dark) ---------- */
 
+/* Tailwind v4 draws borders in the text colour; shadcn/ui expects the border token.
+   In a layer, so `border-primary` and friends still win. The website keeps its own borders. */
+@layer base {
+  .dark *,
+  .dark ::before,
+  .dark ::after {
+    border-color: var(--border);
+  }
+}
+
 /* The website's pink body (above) stops at the app's `dark` class. */
 .dark body {
   background: var(--background);

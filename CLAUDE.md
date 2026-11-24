@@ -10,6 +10,7 @@ Commands (Node 22+, npm):
 
 - `npm run dev`: local dev server on http://localhost:3000 (French at `/`, English at `/en`). Don't run `npm run build` while the dev server is running: both write to `.next/`.
 - `npm run build`: production build. `npm run lint`: ESLint.
+- `npm run storybook`: component workshop on http://localhost:6006. `npm run test:components`: runs every story as a test with accessibility checks (Chromium via Playwright).
 - `npm run test:db`: runs every migration in `supabase/migrations/` in PGlite and checks the access rules (no Supabase or Docker needed).
 - `node design-system/scripts/build-tokens.mjs`: regenerate `design-system/build/globals.css` from the token JSON (also checks contrast). `src/app/globals.css` imports that file.
 - Environment variables: see `.env.example`. Secrets live in `.env.local` (git-ignored) and in Vercel, never in the repo.
