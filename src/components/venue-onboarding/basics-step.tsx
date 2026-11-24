@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { StepActions } from "./step-actions";
 import { ChoiceChips } from "@/components/showtime/choice-chips";
 import { CountedTextarea, Field, fieldIds } from "@/components/showtime/field";
 import { venueTypes, type VenueOnboardingCopy, type VenueType } from "@/i18n/app/venue-onboarding";
@@ -63,7 +64,7 @@ export function BasicsStep({ copy, defaultValues, onContinue }: BasicsStepProps)
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-6">
+    <form noValidate onSubmit={handleSubmit} className="flex flex-1 flex-col gap-6">
       <div className="flex flex-col gap-sm">
         <h1 className="text-title-lg font-title">{t.title}</h1>
         <p className="text-body text-muted-foreground">{t.intro}</p>
@@ -133,11 +134,11 @@ export function BasicsStep({ copy, defaultValues, onContinue }: BasicsStepProps)
         />
       </Field>
 
-      <div className="flex justify-end pt-2">
+      <StepActions className="flex justify-end">
         <Button type="submit" size="lg">
           {t.next}
         </Button>
-      </div>
+      </StepActions>
     </form>
   );
 }

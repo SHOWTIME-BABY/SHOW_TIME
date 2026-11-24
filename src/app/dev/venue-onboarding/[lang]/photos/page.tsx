@@ -25,7 +25,7 @@ export default async function PhotosPreviewPage({ params }: { params: Promise<{ 
     <OnboardingShell
       copy={copy}
       current={1}
-      stepHrefs={[base, `${base}/photos`, `${base}/stage`]}
+      stepHrefs={[base, `${base}/photos`, `${base}/stage`, `${base}/review`]}
       saveAndExitHref="/dev/components"
       aside={<PhotoTips copy={copy} />}
     >

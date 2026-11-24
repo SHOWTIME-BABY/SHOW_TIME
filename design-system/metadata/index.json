@@ -559,6 +559,27 @@
         "setup",
         "save and exit"
       ]
+    },
+    {
+      "name": "VenuePreview",
+      "layer": "showtime",
+      "category": "organisms",
+      "type": "display",
+      "priority": "low",
+      "description": "A venue's profile in short, as artists see it on a phone: cover photo, name, details line, description, and what's on stage (exact models where given).",
+      "import": "@/components/showtime/venue-preview",
+      "exports": [
+        "VenuePreview",
+        "VenuePreviewData"
+      ],
+      "meta": "src/components/showtime/venue-preview.meta.ts",
+      "story": "Showtime/VenuePreview",
+      "keywords": [
+        "venue preview",
+        "profile preview",
+        "as artists see it",
+        "phone preview"
+      ]
     }
   ]
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PHOTO_MAX_BYTES, PHOTO_TYPES, PhotoGrid, type GridPhoto } from "@/components/showtime/photo-grid";
 import { format, type VenueOnboardingCopy } from "@/i18n/app/venue-onboarding";
+import { StepActions } from "./step-actions";
 
 type PhotosStepProps = {
   copy: VenueOnboardingCopy;
@@ -53,7 +54,7 @@ export function PhotosStep({ copy, defaultPhotos = [], backHref, onContinue }: P
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-1 flex-col gap-6">
       <div className="flex flex-col gap-sm">
         <h1 className="text-title-lg font-title">{t.title}</h1>
         <p className="text-body text-muted-foreground">{t.intro}</p>
@@ -88,14 +89,14 @@ export function PhotosStep({ copy, defaultPhotos = [], backHref, onContinue }: P
         {announcement}
       </p>
 
-      <div className="flex items-center justify-between gap-sm pt-2">
+      <StepActions className="flex items-center justify-between gap-sm">
         <Button asChild variant="ghost" size="lg">
           <Link href={backHref}>{t.back}</Link>
         </Button>
         <Button size="lg" onClick={() => onContinue(photos)}>
           {t.next}
         </Button>
-      </div>
+      </StepActions>
     </div>
   );
 }

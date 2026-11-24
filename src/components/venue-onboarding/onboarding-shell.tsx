@@ -39,8 +39,8 @@ export function OnboardingShell({ copy, current, stepHrefs, saveAndExitHref, asi
         </Link>
       </header>
 
-      <main className="flex flex-1 flex-col items-center gap-lg px-inset-md py-10 lg:px-16 lg:py-14 xl:flex-row xl:items-start xl:justify-center">
-        <div className="flex w-full max-w-155 flex-col gap-6">
+      <main className="flex flex-1 flex-col items-center gap-lg px-inset-md pt-10 lg:px-16 lg:pt-14 xl:flex-row xl:items-start xl:justify-center">
+        <div className="flex w-full max-w-155 flex-1 flex-col gap-6 xl:self-stretch">
           <p className="text-caption font-title text-muted-foreground uppercase">
             {format(copy.stepOf, { n: current + 1, total: copy.steps.length })}
           </p>

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { EquipmentChecklist, type EquipmentGroup } from "@/components/showtime/equipment-checklist";
 import { GearDetailsSheet, summarizeGear, type GearItem, type GearModelOption } from "@/components/showtime/gear-details-sheet";
 import { format, type VenueOnboardingCopy } from "@/i18n/app/venue-onboarding";
+import { StepActions } from "./step-actions";
 
 type StageStepProps = {
   copy: VenueOnboardingCopy;
@@ -38,7 +39,7 @@ export function StageStep({ copy, groups, models, defaultValue = [], defaultGear
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-1 flex-col gap-6">
       <div className="flex flex-col gap-sm">
         <div className="flex items-baseline justify-between gap-md">
           <h1 className="text-title-lg font-title">{t.title}</h1>
@@ -71,14 +72,14 @@ export function StageStep({ copy, groups, models, defaultValue = [], defaultGear
         />
       )}
 
-      <div className="flex items-center justify-between gap-sm pt-2">
+      <StepActions className="flex items-center justify-between gap-sm">
         <Button asChild variant="ghost" size="lg">
           <Link href={backHref}>{t.back}</Link>
         </Button>
         <Button size="lg" onClick={() => onContinue({ ticked, gear })}>
           {t.next}
         </Button>
-      </div>
+      </StepActions>
     </div>
   );
 }

@@ -24,8 +24,8 @@ export default async function StagePreviewPage({ params }: { params: Promise<{ l
   const base = `/dev/venue-onboarding/${lang}`;
 
   return (
-    <OnboardingShell copy={copy} current={2} stepHrefs={[base, `${base}/photos`, `${base}/stage`]} saveAndExitHref="/dev/components">
-      <StagePreview copy={copy} groups={groupEquipment(equipmentTags, copy, lang)} models={groupModels(gearModels)} backHref={`${base}/photos`} />
+    <OnboardingShell copy={copy} current={2} stepHrefs={[base, `${base}/photos`, `${base}/stage`, `${base}/review`]} saveAndExitHref="/dev/components">
+      <StagePreview copy={copy} groups={groupEquipment(equipmentTags, copy, lang)} models={groupModels(gearModels)} backHref={`${base}/photos`} nextHref={`${base}/review`} />
     </OnboardingShell>
   );
 }
