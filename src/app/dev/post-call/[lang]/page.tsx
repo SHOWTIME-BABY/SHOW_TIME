@@ -1,0 +1,50 @@
+import { connection } from "next/server";
+import { notFound } from "next/navigation";
+import { format } from "date-fns";
+import { hasLocale, locales } from "@/i18n/config";
+import { venueAppCopy } from "@/i18n/app/venue-app";
+import { VenueAppShell } from "@/components/venue-app/venue-app-shell";
+import { genreTags } from "@/app/dev/fixtures/genre-tags";
+import { PostCallPreview } from "./post-call-preview";
+
+// Post a Call inside the venue app frame, with a sample venue and nothing saved (no sign-in yet).
+// Open http://localhost:3000/dev/post-call/en (or /fr).
+export const instant = false;
+
+export function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
+
+export default async function PostCallPage({ params }: { params: Promise<{ lang: string }> }) {
+  if (process.env.NODE_ENV === "production") notFound();
+
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  await connection(); // "today" is read per request, not frozen at build time.
+  const today = new Date();
+  const copy = venueAppCopy(lang);
+  const iso = (offset: number) => format(new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset), "yyyy-MM-dd");
+
+  return (
+    <VenueAppShell
+      copy={copy.shell}
+      active="calendar"
+      venue={{ name: "Supersonic", details: lang === "fr" ? "Paris 12e · jauge 250" : "Paris 12e · 250 cap.", coverSrc: "/photos/at-the-mic.jpg" }}
+      counts={{ applicants: 9, inbox: 2 }}
+      hrefs={{ calendar: "#", applicants: "#", inbox: "#", profile: `/dev/venue-onboarding/${lang}`, settings: "#" }}
+    >
+      <PostCallPreview
+        copy={copy.postCall}
+        lang={lang}
+        today={iso(0)}
+        genres={genreTags.map((g) => ({ value: g.slug, label: lang === "fr" ? g.label_fr : g.label_en }))}
+        existingCallDates={[iso(3), iso(9)]}
+        backline={
+          lang === "fr"
+            ? "Batterie, 4 micros, sono 2 kW, ampli guitare. Pas d'ampli basse."
+            : "Drum kit, 4 mics, PA 2 kW, guitar amp. No bass amp."
+        }
+      />
+    </VenueAppShell>
+  );
+}

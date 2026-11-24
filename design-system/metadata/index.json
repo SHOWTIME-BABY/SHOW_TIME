@@ -49,6 +49,27 @@
       ]
     },
     {
+      "name": "Calendar",
+      "layer": "primitive",
+      "category": "organisms",
+      "type": "input",
+      "priority": "medium",
+      "description": "shadcn/ui Calendar (react-day-picker): pick one day, several days or a range in a month grid. For date fields, not for the venue's booking calendar.",
+      "import": "@/components/ui/calendar",
+      "exports": [
+        "Calendar"
+      ],
+      "meta": "src/components/ui/calendar.meta.ts",
+      "story": "Screens/Post a Call",
+      "keywords": [
+        "calendar",
+        "date picker",
+        "dates",
+        "day",
+        "month"
+      ]
+    },
+    {
       "name": "Checkbox",
       "layer": "primitive",
       "category": "atoms",
@@ -353,6 +374,29 @@
       ]
     },
     {
+      "name": "AvailabilityCard",
+      "layer": "showtime",
+      "category": "organisms",
+      "type": "display",
+      "priority": "high",
+      "description": "A Call as artists see it in their feed: venue photo, venue, pay, date and name, genres, and the count line.",
+      "import": "@/components/showtime/availability-card",
+      "exports": [
+        "AvailabilityCard",
+        "AvailabilityCardData"
+      ],
+      "meta": "src/components/showtime/availability-card.meta.ts",
+      "story": "Showtime/AvailabilityCard",
+      "keywords": [
+        "call card",
+        "availability",
+        "gig card",
+        "feed card",
+        "date card",
+        "preview"
+      ]
+    },
+    {
       "name": "ChoiceChips",
       "layer": "showtime",
       "category": "molecules",
@@ -475,6 +519,51 @@
         "backline",
         "quantity",
         "side panel"
+      ]
+    },
+    {
+      "name": "GenreSelect",
+      "layer": "showtime",
+      "category": "organisms",
+      "type": "input",
+      "priority": "medium",
+      "description": "Genres wanted, searched and picked as removable chips (react-select), with one-click popular genres under the field.",
+      "import": "@/components/showtime/genre-select",
+      "exports": [
+        "GenreSelect",
+        "GenreOption"
+      ],
+      "meta": "src/components/showtime/genre-select.meta.ts",
+      "story": "Showtime/GenreSelect",
+      "keywords": [
+        "genre",
+        "genres",
+        "multi-select",
+        "tags",
+        "react-select",
+        "looking for"
+      ]
+    },
+    {
+      "name": "NumberStepper",
+      "layer": "showtime",
+      "category": "molecules",
+      "type": "input",
+      "priority": "medium",
+      "description": "A small count with − and + buttons, for numbers people adjust by one or two (acts wanted, how many of an instrument).",
+      "import": "@/components/showtime/number-stepper",
+      "exports": [
+        "NumberStepper"
+      ],
+      "meta": "src/components/showtime/number-stepper.meta.ts",
+      "story": "Showtime/NumberStepper",
+      "keywords": [
+        "stepper",
+        "counter",
+        "plus minus",
+        "quantity",
+        "acts wanted",
+        "how many"
       ]
     },
     {

@@ -1,0 +1,452 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { addDays, format as formatDate, isSameDay, parseISO, subDays } from "date-fns";
+import { enGB, fr } from "date-fns/locale";
+import { EyeIcon, SpeakerIcon, XIcon } from "lucide-react";
+import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { AvailabilityCard } from "@/components/showtime/availability-card";
+import { ChoiceChips } from "@/components/showtime/choice-chips";
+import { Field, fieldIds } from "@/components/showtime/field";
+import { GenreSelect, type GenreOption } from "@/components/showtime/genre-select";
+import { NumberStepper } from "@/components/showtime/number-stepper";
+import type { Locale } from "@/i18n/config";
+import { plural, type PostCallCopy } from "@/i18n/app/venue-app";
+
+type PayType = "fixed_rate" | "door_split" | "other";
+type Deadline = "none" | "week" | "twoWeeks" | "date";
+
+/** One row for `availabilities` (+ its genres), as the form would insert it. */
+export type NewCall = {
+  date: string;
+  title: string | null;
+  load_in_time: string | null;
+  doors_time: string;
+  set_length_minutes: number | null;
+  pay_type: PayType;
+  pay_amount: number | null;
+  door_split_artist_percent: number | null;
+  perks: string[];
+  desired_artist_count: number;
+  description: string | null;
+  applications_close_at: string | null;
+  genres: string[];
+};
+
+type PostCallFormProps = {
+  copy: PostCallCopy;
+  lang: Locale;
+  /** "YYYY-MM-DD" from the server, so the calendar renders the same on both sides. */
+  today: string;
+  genres: GenreOption[];
+  popularGenres: string[];
+  /** Days the venue already has a Call ("YYYY-MM-DD"): an amber dot in the calendar. */
+  existingCallDates: string[];
+  venue: { name: string; coverSrc?: string };
+  /** The equipment line from the venue profile ("Drum kit, 4 mics, PA 2 kW…"). */
+  backline: string;
+  editBacklineHref: string;
+  closeHref: string;
+  onPublish: (calls: NewCall[]) => void;
+};
+
+// Post a Call (Wonder: Venue Desktop Post A Call; benchmark venues.md §2): one page, several dates
+// at once (one Call per day, no recurrence), the same times for all, a −/+ for acts wanted that
+// reads like the artists' card, and a live preview. No drafts (none in the data model).
+export function PostCallForm(props: PostCallFormProps) {
+  const { copy: t, lang } = props;
+  const dateLocale = lang === "fr" ? fr : enGB;
+  const today = parseISO(props.today);
+
+  const [title, setTitle] = useState("");
+  const [dates, setDates] = useState<Date[]>([]);
+  const [loadIn, setLoadIn] = useState("18:00");
+  const [doors, setDoors] = useState("20:00");
+  const [setLength, setSetLength] = useState("45");
+  const [deadline, setDeadline] = useState<Deadline>("twoWeeks");
+  const [deadlineDate, setDeadlineDate] = useState("");
+  const [acts, setActs] = useState(1);
+  const [genres, setGenres] = useState<string[]>([]);
+  const [about, setAbout] = useState("");
+  const [payType, setPayType] = useState<PayType>("fixed_rate");
+  const [amount, setAmount] = useState("");
+  const [split, setSplit] = useState("70");
+  const [perks, setPerks] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  const sorted = [...dates].sort((a, b) => a.getTime() - b.getTime());
+  const day = (date: Date) => formatDate(date, "EEE d MMM", { locale: dateLocale });
+  const list = (items: string[]) => new Intl.ListFormat(lang, { type: "conjunction" }).format(items);
+  const existing = props.existingCallDates.map((d) => parseISO(d));
+
+  // When applications close for one Call: the end of the chosen day ("at midnight").
+  const closesOn = (date: Date): Date | null => {
+    if (deadline === "week") return subDays(date, 7);
+    if (deadline === "twoWeeks") return subDays(date, 14);
+    if (deadline === "date" && deadlineDate) return parseISO(deadlineDate);
+    return null;
+  };
+
+  // A deadline must be on or after today and before the night itself (applying is refused after it).
+  const pastFor = sorted.filter((date) => {
+    const close = closesOn(date);
+    return close !== null && close < today;
+  });
+  const tooLateFor = sorted.filter((date) => {
+    const close = closesOn(date);
+    return close !== null && close >= date;
+  });
+  const deadlineError =
+    deadline === "date" && !deadlineDate
+      ? t.errors.deadlineMissing
+      : pastFor.length
+        ? t.errors.deadlinePast.replace("{dates}", list(pastFor.map(day)))
+        : tooLateFor.length
+          ? t.errors.deadlineTooLate.replace("{dates}", list(tooLateFor.map(day)))
+          : undefined;
+
+  const errors = {
+    dates: sorted.length === 0 ? t.errors.dates : undefined,
+    deadline: sorted.length ? deadlineError : undefined,
+    doors: !doors ? t.errors.doors : undefined,
+    amount: payType === "fixed_rate" && !/^\d+([.,]\d{1,2})?$/.test(amount.trim()) ? t.errors.amount : undefined,
+    split: payType === "door_split" && !(/^\d+$/.test(split) && Number(split) <= 100) ? t.errors.split : undefined,
+  };
+  // Errors show once the venue tries to publish, then update as it fixes them.
+  const shown: Partial<typeof errors> = submitted ? errors : { deadline: errors.deadline };
+  // The list beside Publish only fills once it was pressed (the fields show their own errors).
+  const problems = submitted ? (Object.values(errors).filter(Boolean) as string[]) : [];
+
+  const genreLabels = props.genres.filter((g) => genres.includes(g.value)).map((g) => g.label);
+  const looking = plural(t.looking, acts);
+  const payAmount = payType === "fixed_rate" && amount ? `€${amount.trim()}` : payType === "door_split" ? `${split} / ${100 - Number(split || 0)}` : undefined;
+  const dateLine = [sorted[0] ? day(sorted[0]) : undefined, title.trim() || genreLabels.slice(0, 2).join(", ") || undefined]
+    .filter(Boolean)
+    .join(" · ");
+
+  function publish() {
+    setSubmitted(true);
+    if (Object.values(errors).some(Boolean)) return;
+    props.onPublish(
+      sorted.map((date) => {
+        const close = closesOn(date);
+        return {
+          date: formatDate(date, "yyyy-MM-dd"),
+          title: title.trim() || null,
+          load_in_time: loadIn || null,
+          doors_time: doors,
+          set_length_minutes: setLength ? Number(setLength) : null,
+          pay_type: payType,
+          pay_amount: payType === "fixed_rate" ? Number(amount.replace(",", ".")) : null,
+          door_split_artist_percent: payType === "door_split" ? Number(split) : null,
+          perks: perks.split(",").map((perk) => perk.trim()).filter(Boolean),
+          desired_artist_count: acts,
+          description: about.trim() || null,
+          // Midnight at the end of the closing day, in the venue's time zone (the browser's).
+          applications_close_at: close ? addDays(close, 1).toISOString() : null,
+          genres,
+        };
+      }),
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-lg px-inset-md py-10 lg:px-inset-lg xl:px-10">
+      <header className="flex items-start justify-between gap-md">
+        <div className="flex flex-col gap-xs">
+          <h1 className="text-display-sm font-title">{t.title}</h1>
+          <p className="text-body text-muted-foreground">{t.intro}</p>
+        </div>
+        <Button asChild variant="outline" size="icon-lg" className="rounded-full">
+          <Link href={props.closeHref} aria-label={t.close}>
+            <XIcon />
+          </Link>
+        </Button>
+      </header>
+
+      <div className="flex flex-col gap-lg xl:flex-row xl:items-start">
+        <div className="flex min-w-0 flex-1 flex-col gap-md">
+          {/* Name */}
+          <Section>
+            <Field label={`${t.name} ${t.optional}`} htmlFor="call-title" hint={t.nameHint}>
+              <Input
+                id="call-title"
+                maxLength={80}
+                value={title}
+                placeholder={t.namePlaceholder}
+                onChange={(event) => setTitle(event.target.value)}
+                aria-describedby={fieldIds("call-title").message}
+              />
+            </Field>
+          </Section>
+
+          {/* When */}
+          <Section title={t.when} hint={t.whenHint}>
+            <div className="grid gap-lg md:grid-cols-[auto_1fr]">
+              <div className="flex flex-col gap-sm">
+                <Calendar
+                  mode="multiple"
+                  selected={dates}
+                  onSelect={(next) => setDates(next ?? [])}
+                  locale={dateLocale}
+                  weekStartsOn={1}
+                  defaultMonth={today}
+                  disabled={{ before: today }}
+                  modifiers={{ hasCall: existing }}
+                  modifiersClassNames={{
+                    hasCall:
+                      "after:pointer-events-none after:absolute after:bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-status-availability-open",
+                  }}
+                  aria-label={t.calendarLabel}
+                  className="bg-transparent p-0 [--cell-size:--spacing(10)]"
+                />
+                <p className="text-caption text-muted-foreground">{t.hasCallNote}</p>
+              </div>
+
+              <div className="flex min-w-0 flex-col gap-md">
+                <div className="flex flex-col gap-sm">
+                  <p className="text-label font-title">{t.selectedDates}</p>
+                  {sorted.length ? (
+                    <ul className="flex flex-wrap gap-sm">
+                      {sorted.map((date) => (
+                        <li key={date.toISOString()}>
+                          <button
+                            type="button"
+                            onClick={() => setDates(dates.filter((d) => !isSameDay(d, date)))}
+                            aria-label={t.removeDate.replace("{date}", day(date))}
+                            className="inline-flex h-9 items-center gap-xs rounded-full bg-secondary pr-2 pl-3 text-label outline-none hover:bg-overlay-pressed focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                          >
+                            {day(date)}
+                            <XIcon aria-hidden className="size-3.5" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-label text-muted-foreground">{t.noDates}</p>
+                  )}
+                  {shown.dates && (
+                    <p role="alert" className="text-caption text-error">
+                      {shown.dates}
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-3 gap-sm">
+                  <Field label={t.loadIn} htmlFor="call-load-in">
+                    <Input id="call-load-in" type="time" value={loadIn} onChange={(event) => setLoadIn(event.target.value)} />
+                  </Field>
+                  <Field label={t.doors} htmlFor="call-doors" error={shown.doors}>
+                    <Input
+                      id="call-doors"
+                      type="time"
+                      required
+                      value={doors}
+                      aria-invalid={!!shown.doors}
+                      aria-describedby={shown.doors ? fieldIds("call-doors").message : undefined}
+                      onChange={(event) => setDoors(event.target.value)}
+                    />
+                  </Field>
+                  <Field label={t.setLength} htmlFor="call-set">
+                    <div className="relative">
+                      <Input
+                        id="call-set"
+                        inputMode="numeric"
+                        value={setLength}
+                        onChange={(event) => setSetLength(event.target.value.replace(/\D/g, "").slice(0, 3))}
+                        className="pr-12"
+                      />
+                      <span aria-hidden className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-label text-muted-foreground">
+                        {t.minutes}
+                      </span>
+                    </div>
+                  </Field>
+                </div>
+                <p className="text-caption text-muted-foreground">{t.sameTimes}</p>
+
+                <Field label={t.deadline} group error={shown.deadline} hint={
+                  deadline === "none"
+                    ? t.deadlineNone
+                    : sorted.length && (deadline !== "date" || deadlineDate)
+                      ? t.deadlineNote.replace("{dates}", list([...new Set(sorted.map((d) => day(closesOn(d)!)))]))
+                      : undefined
+                }>
+                  <ChoiceChips
+                    type="single"
+                    options={(["none", "week", "twoWeeks", "date"] as const).map((value) => ({ value, label: t.deadlineOptions[value] }))}
+                    value={deadline}
+                    onValueChange={(value) => value && setDeadline(value as Deadline)}
+                  />
+                  {deadline === "date" && (
+                    <Field label={t.deadlineDate} htmlFor="call-deadline" className="max-w-56">
+                      <Input id="call-deadline" type="date" min={props.today} value={deadlineDate} onChange={(event) => setDeadlineDate(event.target.value)} />
+                    </Field>
+                  )}
+                </Field>
+              </div>
+            </div>
+          </Section>
+
+          {/* Lineup */}
+          <Section title={t.lineup}>
+            <div className="flex items-center justify-between gap-md">
+              <div className="flex flex-col">
+                <p className="text-body font-title">{t.actsWanted}</p>
+                <p className="text-label text-muted-foreground">{t.actsNote.replace("{count}", looking)}</p>
+              </div>
+              <NumberStepper value={acts} onChange={setActs} min={1} max={20} label={t.actsWanted} fewerLabel={t.fewer} moreLabel={t.more} />
+            </div>
+            <Field label={t.lookingFor} htmlFor="call-genres" hint={t.anyGenre}>
+              <GenreSelect
+                inputId="call-genres"
+                options={props.genres}
+                value={genres}
+                onChange={setGenres}
+                popular={props.popularGenres}
+                copy={t.genres}
+              />
+            </Field>
+            <Field label={`${t.about} ${t.optional}`} htmlFor="call-about">
+              <Textarea id="call-about" maxLength={2000} value={about} placeholder={t.aboutPlaceholder} onChange={(event) => setAbout(event.target.value)} />
+            </Field>
+          </Section>
+
+          {/* Pay */}
+          <Section title={t.pay}>
+            <div className="flex flex-col gap-md sm:flex-row sm:items-start">
+              <ToggleGroupPrimitive.Root
+                type="single"
+                value={payType}
+                onValueChange={(value) => value && setPayType(value as PayType)}
+                aria-label={t.pay}
+                className="flex w-fit rounded-md border p-1"
+              >
+                {(["fixed_rate", "door_split", "other"] as const).map((value) => (
+                  <ToggleGroupPrimitive.Item
+                    key={value}
+                    value={value}
+                    className="h-10 rounded-sm px-4 text-label text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=on]:bg-secondary data-[state=on]:font-title data-[state=on]:text-foreground"
+                  >
+                    {t.payTypes[value]}
+                  </ToggleGroupPrimitive.Item>
+                ))}
+              </ToggleGroupPrimitive.Root>
+
+              {payType === "fixed_rate" && (
+                <PayInput id="call-amount" label={t.perAct} value={amount} onChange={setAmount} error={shown.amount} />
+              )}
+              {payType === "door_split" && (
+                <PayInput id="call-split" label={t.toActs} value={split} onChange={(v) => setSplit(v.replace(/\D/g, "").slice(0, 3))} error={shown.split} />
+              )}
+              {payType === "other" && <p className="self-center text-label text-muted-foreground">{t.unpaidNote}</p>}
+            </div>
+            <Field label={`${t.perks} ${t.optional}`} htmlFor="call-perks">
+              <Input id="call-perks" value={perks} placeholder={t.perksPlaceholder} onChange={(event) => setPerks(event.target.value)} />
+            </Field>
+          </Section>
+        </div>
+
+        {/* Preview, backline, publish */}
+        <aside className="flex w-full flex-col gap-md xl:sticky xl:top-6 xl:w-96 xl:shrink-0">
+          <p className="flex items-center gap-xs text-caption font-title text-muted-foreground uppercase">
+            <EyeIcon aria-hidden className="size-4" />
+            {t.preview}
+          </p>
+          <AvailabilityCard
+            call={{
+              venueName: props.venue.name,
+              coverSrc: props.venue.coverSrc,
+              payType: t.payTypes[payType],
+              payAmount,
+              dateLine: dateLine || "…",
+              genres: genreLabels,
+              countLine: looking,
+            }}
+          />
+
+          <div className="flex gap-sm rounded-card border p-inset-md">
+            <SpeakerIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            <div className="flex min-w-0 flex-1 flex-col gap-xs">
+              <div className="flex items-baseline justify-between gap-sm">
+                <p className="text-label font-title">{t.backline}</p>
+                <Link href={props.editBacklineHref} className="text-label text-primary hover:underline">
+                  {t.edit}
+                </Link>
+              </div>
+              <p className="text-caption text-muted-foreground">{props.backline}</p>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-md rounded-card border p-inset-md">
+            {sorted.length > 0 && (
+              <div className="flex flex-col gap-xs">
+                <p className="text-body font-title">{plural(t.summary, sorted.length, { acts: plural(t.acts, acts) })}</p>
+                <p className="text-label text-muted-foreground">
+                  {[list(sorted.map(day)), [t.payTypes[payType], payAmount].filter(Boolean).join(" ")].join(" · ")}
+                </p>
+              </div>
+            )}
+            <Button size="lg" className="w-full" onClick={publish}>
+              {sorted.length ? plural(t.publish, sorted.length) : t.publish.none}
+            </Button>
+            {problems.length > 0 && (
+              <div role="alert">
+                <ul className="flex flex-col gap-xs text-caption text-error">
+                  {problems.map((problem) => (
+                    <li key={problem}>{problem}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function Section({ title, hint, children }: { title?: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-md rounded-card border bg-card p-inset-lg">
+      {title && (
+        <div className="flex flex-wrap items-baseline justify-between gap-sm">
+          <h2 className="text-title-sm font-title">{title}</h2>
+          {hint && <p className="text-label text-muted-foreground">{hint}</p>}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+function PayInput({ id, label, value, onChange, error }: { id: string; label: string; value: string; onChange: (v: string) => void; error?: string }) {
+  return (
+    <div className="flex flex-col gap-xs">
+      <div className="relative w-56">
+        <Input
+          id={id}
+          inputMode="decimal"
+          value={value}
+          aria-label={label}
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-error` : undefined}
+          onChange={(event) => onChange(event.target.value)}
+          className="pr-32"
+        />
+        <span aria-hidden className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-label text-muted-foreground">
+          {label}
+        </span>
+      </div>
+      {error && (
+        <p id={`${id}-error`} className="text-caption text-error">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
