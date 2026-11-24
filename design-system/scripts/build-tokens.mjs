@@ -175,6 +175,11 @@ for (const [v, name] of Object.entries(showtimeTheme)) lines.push(`  ${v}: var($
 for (const name of Object.keys(semantic).filter((n) => n.startsWith("space."))) {
   lines.push(`  --spacing-${name.split(".").slice(1).join("-").replace(/^gap-/, "")}: var(${cssName(name)});`);
 }
+// The gap names (xs..xl) shadow Tailwind's container sizes: without this, max-w-sm would be 8px
+// and shadcn's Dialog (sm:max-w-lg) 32px wide. Tailwind reads --max-width-* before --spacing-*,
+// so max-w-xs..xl get Tailwind's default widths back.
+const containerWidths = { xs: "20rem", sm: "24rem", md: "28rem", lg: "32rem", xl: "36rem" };
+for (const [size, width] of Object.entries(containerWidths)) lines.push(`  --max-width-${size}: ${width};`);
 // Type roles (ADR 0009): font.size.title.sm -> text-title-sm, with its line height.
 const lineHeightFor = (role) => (role === "body" ? "body" : role.startsWith("display") ? "display" : "title");
 for (const name of Object.keys(semantic).filter((n) => n.startsWith("font.size."))) {

@@ -14,7 +14,7 @@ Commands (Node 22+, npm):
 - `node design-system/scripts/build-tokens.mjs`: regenerate `design-system/build/globals.css` from the token JSON (also checks contrast). `src/app/globals.css` imports that file.
 - Environment variables: see `.env.example`. Secrets live in `.env.local` (git-ignored) and in Vercel, never in the repo.
 
-Website code map: `src/i18n/` (languages, public URLs, FR/EN dictionaries; the copy source is `docs/website-copy.md`), `src/proxy.ts` (French at the root, English under `/en`), `src/app/[lang]/` (pages), `src/components/site/` (sections), `src/app/actions/waitlist.ts` (signup), `supabase/migrations/` (database schema). This Next.js version has breaking changes: read `node_modules/next/dist/docs/` before writing Next code (see `AGENTS.md`).
+Website code map: `src/i18n/` (languages, public URLs, FR/EN dictionaries; the copy source is `docs/website-copy.md`), `src/proxy.ts` (French at the root, English under `/en`), `src/app/[lang]/` (pages), `src/components/site/` (sections), `src/components/ui/` + `src/components/showtime/` (design-system components, shown at `/dev/components`; see `design-system/README.md`), `src/app/actions/waitlist.ts` (signup), `supabase/migrations/` (database schema). This Next.js version has breaking changes: read `node_modules/next/dist/docs/` before writing Next code (see `AGENTS.md`).
 
 ## Source of truth
 

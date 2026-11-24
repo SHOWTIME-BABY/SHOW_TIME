@@ -17,6 +17,13 @@ design-system/
 
 Component tokens (layer 3) are added only when a component needs to differ from the semantic default.
 
+## Components (in the app)
+
+- `src/components/ui/`: shadcn/ui primitives (Button, Input, Textarea, Label, Dialog, Sheet, Popover, Dropdown Menu, Tabs, Badge, Toggle, Toggle Group, Command), added with `npx shadcn@latest add <name>` (config in `components.json`). They read shadcn's variables, which the build maps onto the semantic tokens. Edits to the generated files: the destructive Button and Badge use `text-destructive-foreground` (ADR 0008). After adding one, check its imports say `@/lib/utils` (the CLI once wrote `"cn"`).
+- `src/components/showtime/`: Showtime's own components, built with the Phase 1 screens that need them. So far: `StatusBadge` (ADR 0004).
+- Gallery: `/dev/components` (`src/app/dev/`), every component on one page in the dark theme. Dev only, a 404 in production.
+- The app's pages carry the `dark` class (ADR 0002): shadcn's `dark:` styles apply there, and the pink website, which has none, is unaffected.
+
 ## Rules
 
 - Screens and components use semantic tokens only, never reference tokens or raw values.
@@ -64,4 +71,6 @@ When a screen adopts a pattern from it, record the decision in the repo (ADR or 
 - No shadow, motion or z-index tokens yet.
 - The type scale (ADR 0009) comes from Mía's screens; check it on the landing page once one exists.
 - The Wonder board's tokens match the repo (synced 17 Nov 2026, `/` in place of `.`: `color/bg/page`). It still holds three unused font tokens from its template (`font/body` Work Sans, `font/display` Fraunces, `font/mono` IBM Plex Mono) that contradict ADR 0003, plus Wonder's built-in `tw-raw/*`, `alpha/*` and `shadcn colors/*` sets.
+- The gap names `xs`..`xl` share Tailwind's size names. The build gives `max-w-xs`..`max-w-xl` their usual widths back, but `w-sm`, `h-md`, `size-lg` and the like still mean the gap values (8px, 16px, 32px). Use numbers or fractions for widths and heights.
+- shadcn's controls use `rounded-md` (8px, from `radius.card` minus 2), not `radius.control` (6px). To decide: switch the primitives to `rounded-control`, or change the token.
 - `ink.900` (the brand's print black) is brand-only: no UI role (ADR 0010).

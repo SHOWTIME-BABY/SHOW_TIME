@@ -1,6 +1,12 @@
 @import "tailwindcss";
 /* Showtime tokens, generated from design-system/tokens by design-system/scripts/build-tokens.mjs. */
 @import "../../design-system/build/globals.css";
+/* Enter/exit animations used by the shadcn/ui primitives (Dialog, Sheet, Popover...). */
+@import "tw-animate-css";
+
+/* The app is dark-only (ADR 0002) and its pages carry the `dark` class, so shadcn's
+   `dark:` styles apply there. The pink website has no `dark` class and stays as it is. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --font-sans: var(--font-instrument-sans), system-ui, sans-serif;
@@ -74,4 +80,20 @@ body {
   .js [data-reveal] > * { opacity: 1; transform: none; transition: none; }
   .hero-name, .drift { animation: none; }
   * { transition-duration: 0ms !important; }
+}
+
+/* ---------- App (dark) ---------- */
+
+/* The website's pink body (above) stops at the app's `dark` class. */
+.dark body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.dark :focus-visible {
+  outline-color: var(--ring);
+}
+.dark ::selection {
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
