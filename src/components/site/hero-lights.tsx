@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
+import { IntroTrace } from "./intro-trace";
 
 // The two stage lights hanging over the hero name (desktop only).
 //
 // Arrival (once per visit, never with reduced motion), from Mía's "Animation"
 // frames in Wonder (Website page):
+//   0. lines of light trace the two lights (intro-trace.tsx), then they appear
 //   1. black stage, the cans off, pointing down
 //   2. they tilt in and light up; the beams meet under the name and its
 //      middle glows pink
@@ -64,6 +66,7 @@ export function HeroLights({ name, nameClassName, skipLabel }: { name: string; n
   const lightsRef = useRef<HTMLDivElement>(null);
 
   const frontRef = useRef<HTMLDivElement>(null);
+  const traceRef = useRef<HTMLDivElement>(null);
 
   // Size the lights so the cans always hang between the top text and the
   // name. They scale with the name's width, but on wide, short windows that
@@ -86,7 +89,8 @@ export function HeroLights({ name, nameClassName, skipLabel }: { name: string; n
       const byHeight = room / (NAME_TOP - DROP);
       const unit = Math.max(0.55, Math.min(byWidth, byHeight));
       const shift = Math.max(0, Math.min(DROP * unit, NAME_TOP * unit - room));
-      for (const layer of [back, front]) {
+      for (const layer of [back, front, traceRef.current]) {
+        if (!layer) continue;
         layer.style.setProperty("--u", `${unit}px`);
         layer.style.setProperty("--drop", `${shift}px`);
       }
@@ -164,7 +168,7 @@ export function HeroLights({ name, nameClassName, skipLabel }: { name: string; n
       root.classList.remove("intro-pending");
       followMouse();
     };
-    const timer = window.setTimeout(finish, 4400);
+    const timer = window.setTimeout(finish, 5900);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") finish();
     };
@@ -225,6 +229,7 @@ export function HeroLights({ name, nameClassName, skipLabel }: { name: string; n
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="lights-piece" style={box(RIGHT.yoke)} src={src("yoke-right")} alt="" />
       </div>
+      <IntroTrace ref={traceRef} className="hero-lights intro-trace" style={{ top: u(-NAME_TOP), height: u(602.7) }} />
       <div aria-hidden className="intro-backdrop" />
       {/* Shown by CSS only while the arrival plays. */}
       <button type="button" className="intro-skip" onClick={() => document.dispatchEvent(new Event("intro-skip"))}>

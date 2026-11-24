@@ -2,12 +2,13 @@
 
 import { useEffect, type CSSProperties } from "react";
 import { INTRO_SEEN_KEY } from "./hero-lights";
+import { IntroTrace } from "./intro-trace";
 
 // Phones: the two stage lights over the name stacked like the logo
 // ("show" over "time"). Same pieces as desktop, no mouse following.
 //
 // Arrival (once per visit, never with reduced motion), shorter than desktop:
-// cans off pointing down · they tilt in · they light up with a stutter ·
+// lines of light trace the lights, then the cans appear, off, pointing down · they tilt in · they light up with a stutter ·
 // on the last flicker the pink floods in (about 2.6s in all). Timing lives in
 // globals.css (html.intro-pending-m …); hero.tsx decides before paint.
 //
@@ -54,7 +55,7 @@ export function HeroLightsMobile({ stageName, skipLabel }: { stageName: React.Re
       done = true;
       root.classList.remove("intro-pending-m");
     };
-    const timer = window.setTimeout(finish, 2700);
+    const timer = window.setTimeout(finish, 3800);
     document.addEventListener("intro-skip", finish);
     return () => {
       window.clearTimeout(timer);
@@ -104,6 +105,7 @@ export function HeroLightsMobile({ stageName, skipLabel }: { stageName: React.Re
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="mlights-piece" style={box(RIGHT.yoke)} src={src("yoke-right")} alt="" />
       </div>
+      <IntroTrace phone className="mlights intro-trace-m" style={{ top: 0 }} />
       <div aria-hidden className="mintro-backdrop" />
       <button type="button" className="mintro-skip" onClick={() => document.dispatchEvent(new Event("intro-skip"))}>
         {skipLabel}
