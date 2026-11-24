@@ -102,6 +102,7 @@ for (const [u, name] of [[A, 'The Low End'], [B, 'Rue Oberkampf'], [C, 'Mira Sol
 await expectRows('choose_role sets a missing role once', NOROLE, `select choose_role('artist')`, [], () => true);
 await expectError('choose_role cannot change it afterwards', NOROLE, `select choose_role('venue')`, [], 'role_already_set');
 await expectRows('equipment tags are seeded (44)', A, `select count(*)::int as n from equipment_tags`, [], (r) => r[0].n === 44);
+await expectRows('genre tags are seeded (20)', 'anon', `select count(*)::int as n from genre_tags`, [], (r) => r[0].n === 20);
 
 const [{ id: venueId }] = await q(`select id from venue_profiles`);
 const art = Object.fromEntries((await q(`select user_id, id from artist_profiles`)).map((r) => [r.user_id, r.id]));
