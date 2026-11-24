@@ -23,7 +23,7 @@ export default async function VenueOnboardingPreview({ params }: { params: Promi
 
   return (
     <OnboardingShell copy={copy} current={0} saveAndExitHref="/dev/components">
-      <BasicsPreview copy={copy} />
+      <BasicsPreview copy={copy} nextHref={`/dev/venue-onboarding/${lang}/photos`} />
     </OnboardingShell>
   );
 }

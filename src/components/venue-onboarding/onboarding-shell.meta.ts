@@ -18,6 +18,7 @@ export default {
     current: { type: "number", required: true, description: "0-based index of the step on screen." },
     stepHrefs: { type: "string[]", description: "URL of each step, so done steps link back." },
     saveAndExitHref: { type: "string", required: true, description: "Where 'Save & exit' goes (the venue's home once it exists)." },
+    aside: { type: "ReactNode", description: "Optional panel beside the step from xl up (PhotoTips), after it on narrower screens." },
     children: { type: "ReactNode", required: true, description: "The step: a heading (h1), intro, form, then the Continue button." },
   },
 

@@ -9,13 +9,15 @@ type OnboardingShellProps = {
   /** Where each step lives, so finished steps link back. */
   stepHrefs?: string[];
   saveAndExitHref: string;
+  /** Optional panel beside the step (tips); on narrower screens it follows the step. */
+  aside?: React.ReactNode;
   children: React.ReactNode;
 };
 
 // Venue onboarding layout (Wonder: "Venue Onboarding Basics"; benchmark: Zillow, Airtasker).
 // Desktop: step list on the left, "Save & exit" always visible at the bottom of it.
 // Below lg the rail turns into a top bar with the step count, so the form keeps the width.
-export function OnboardingShell({ copy, current, stepHrefs, saveAndExitHref, children }: OnboardingShellProps) {
+export function OnboardingShell({ copy, current, stepHrefs, saveAndExitHref, aside, children }: OnboardingShellProps) {
   const steps: Step[] = copy.steps.map((step, index) => ({ ...step, href: stepHrefs?.[index] }));
 
   return (
@@ -37,13 +39,14 @@ export function OnboardingShell({ copy, current, stepHrefs, saveAndExitHref, chi
         </Link>
       </header>
 
-      <main className="flex flex-1 justify-center px-inset-md py-10 lg:px-16 lg:py-14">
+      <main className="flex flex-1 flex-col items-center gap-lg px-inset-md py-10 lg:px-16 lg:py-14 xl:flex-row xl:items-start xl:justify-center">
         <div className="flex w-full max-w-155 flex-col gap-6">
           <p className="text-caption font-title text-muted-foreground uppercase">
             {format(copy.stepOf, { n: current + 1, total: copy.steps.length })}
           </p>
           {children}
         </div>
+        {aside && <div className="w-full max-w-155 shrink-0 xl:mt-10 xl:w-70">{aside}</div>}
       </main>
     </div>
   );

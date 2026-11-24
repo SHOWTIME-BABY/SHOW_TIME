@@ -406,6 +406,33 @@
       ]
     },
     {
+      "name": "PhotoGrid",
+      "layer": "showtime",
+      "category": "organisms",
+      "type": "input",
+      "priority": "medium",
+      "description": "An ordered photo grid: the first photo is the cover (bigger, tagged), each photo can be reordered or removed, and an Add tile takes files picked or dropped.",
+      "import": "@/components/showtime/photo-grid",
+      "exports": [
+        "PhotoGrid",
+        "GridPhoto",
+        "PhotoGridCopy",
+        "PHOTO_TYPES",
+        "PHOTO_MAX_BYTES"
+      ],
+      "meta": "src/components/showtime/photo-grid.meta.ts",
+      "story": "Showtime/PhotoGrid",
+      "keywords": [
+        "photos",
+        "gallery",
+        "upload",
+        "images",
+        "cover",
+        "reorder",
+        "drag and drop"
+      ]
+    },
+    {
       "name": "StatusBadge",
       "layer": "showtime",
       "category": "atoms",

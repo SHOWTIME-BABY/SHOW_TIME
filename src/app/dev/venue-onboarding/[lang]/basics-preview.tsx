@@ -1,26 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { BasicsStep, type BasicsValues } from "@/components/venue-onboarding/basics-step";
+import { useRouter } from "next/navigation";
+import { BasicsStep } from "@/components/venue-onboarding/basics-step";
 import type { VenueOnboardingCopy } from "@/i18n/app/venue-onboarding";
 
-// Dev-only stand-in for saving: shows what the step would send.
-export function BasicsPreview({ copy }: { copy: VenueOnboardingCopy }) {
-  const [sent, setSent] = useState<BasicsValues | null>(null);
+// Dev-only stand-in for saving: nothing is stored yet (no sign-in), Continue goes to the next step.
+export function BasicsPreview({ copy, nextHref }: { copy: VenueOnboardingCopy; nextHref: string }) {
+  const router = useRouter();
 
   return (
-    <>
-      <BasicsStep
-        copy={copy}
-        // What the waitlist signup gives us: venue name and type (docs/context.md, 23 Nov 2026).
-        defaultValues={{ name: "Supersonic", venueType: "bar" }}
-        onContinue={setSent}
-      />
-      {sent && (
-        <pre className="overflow-x-auto rounded-card border bg-card p-inset-md font-mono text-caption text-muted-foreground">
-          {`Would save (dev):\n${JSON.stringify(sent, null, 2)}`}
-        </pre>
-      )}
-    </>
+    <BasicsStep
+      copy={copy}
+      // What the waitlist signup gives us: venue name and type (docs/context.md, 23 Nov 2026).
+      defaultValues={{ name: "Supersonic", venueType: "bar" }}
+      onContinue={() => router.push(nextHref)}
+    />
   );
 }
