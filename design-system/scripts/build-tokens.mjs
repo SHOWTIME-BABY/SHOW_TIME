@@ -192,7 +192,8 @@ for (const name of Object.keys(semantic).filter((n) => n.startsWith("font.weight
 }
 lines.push("  --radius-control: var(--st-radius-control);");
 lines.push("  --radius-card: var(--st-radius-card);");
-lines.push("  --radius-sm: calc(var(--radius) - 4px);");
+// Items inside a control-sized container (menu items in a menu): 4px less than the control, so they nest.
+lines.push("  --radius-sm: calc(var(--st-radius-control) - 4px);");
 // shadcn's controls (Button, Input, menus) use rounded-md: map it onto radius.control.
 lines.push("  --radius-md: var(--st-radius-control);");
 lines.push("  --radius-lg: var(--radius);");

@@ -4,7 +4,8 @@ import tailwindcss from "@tailwindcss/vite";
 // Storybook for Showtime's design system: one story per state of each component,
 // with accessibility checks (addon-a11y) run as tests (addon-vitest). See design-system/README.md.
 const config: StorybookConfig = {
-  stories: ["../src/components/**/*.stories.@(ts|tsx)"],
+  // Components and screens, plus design review rounds (src/design-review, see CLAUDE.md).
+  stories: ["../src/components/**/*.stories.@(ts|tsx)", "../src/design-review/**/*.stories.@(ts|tsx)"],
   addons: [
     "@storybook/addon-vitest",
     "@storybook/addon-a11y",

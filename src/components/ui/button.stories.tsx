@@ -23,15 +23,17 @@ export const Icon: Story = { args: { size: "icon", "aria-label": "Add", children
 export const Disabled: Story = { args: { disabled: true } };
 
 // Proves the shared preview loaded Showtime's CSS: an unstyled button would pass every other story.
-// Pink = color.action.primary.default (#e682b8), 8px = radius.control, 48px = Button size lg.
+// Pink = color.action.primary.default (#e682b8), 12px = radius.control,
+// Button size lg = 48px on phones, 40px from md (48rem) up.
 export const CssCheck: Story = {
   args: { size: "lg", children: "Continue to photos" },
   play: async ({ canvas }) => {
     const button = canvas.getByRole("button", { name: "Continue to photos" });
     const style = getComputedStyle(button);
     await expect(style.backgroundColor).toBe("rgb(230, 130, 184)");
-    await expect(style.borderRadius).toBe("8px");
-    await expect(style.height).toBe("48px");
+    await expect(style.borderRadius).toBe("12px");
+    const wide = window.matchMedia("(min-width: 48rem)").matches;
+    await expect(style.height).toBe(wide ? "40px" : "48px");
     await expect(style.fontFamily).toContain("Instrument Sans");
   },
 };

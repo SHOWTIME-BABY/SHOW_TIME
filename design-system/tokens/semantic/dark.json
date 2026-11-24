@@ -225,13 +225,13 @@
   "radius": {
     "control": {
       "$type": "dimension",
-      "$value": "{radius.8}",
-      "$description": "Buttons, inputs, menus, calendar cells (8px, decided 24 Nov 2026). Chips and status badges are pills (rounded-full)."
+      "$value": "{radius.12}",
+      "$description": "Buttons, inputs, menus, calendar cells (12px, Mía in design review round 2, 24 Nov 2026, matching the Wonder fields). Chips and status badges are pills (rounded-full)."
     },
     "card": {
       "$type": "dimension",
-      "$value": "{radius.10}",
-      "$description": "Cards and photos."
+      "$value": "{radius.16}",
+      "$description": "Cards, dialogs, sheets, photos, the tab strip (16px, Mía in design review round 3, 24 Nov 2026). Always at least as round as the controls inside (radius.control)."
     }
   },
   "font": {

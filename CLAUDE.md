@@ -11,6 +11,7 @@ Commands (Node 22+, npm):
 - `npm run dev`: local dev server on http://localhost:3000 (French at `/`, English at `/en`). Don't run `npm run build` while the dev server is running: both write to `.next/`.
 - `npm run build`: production build. `npm run lint`: ESLint.
 - `npm run storybook`: component workshop on http://localhost:6006. `npm run test:components`: runs every story as a test with accessibility checks (Chromium via Playwright).
+- `npm run check:meta`: checks every component's `.meta.ts` and rebuilds `design-system/metadata/index.json` (ADR 0011).
 - `npm run test:db`: runs every migration in `supabase/migrations/` in PGlite and checks the access rules (no Supabase or Docker needed).
 - `node design-system/scripts/build-tokens.mjs`: regenerate `design-system/build/globals.css` from the token JSON (also checks contrast). `src/app/globals.css` imports that file.
 - Environment variables: see `.env.example`. Secrets live in `.env.local` (git-ignored) and in Vercel, never in the repo.
@@ -38,6 +39,14 @@ A two-sided marketplace connecting small/medium venues to artists/bands. A venue
 - **Hosting**: Vercel
 - **Booking calendar UI**: FullCalendar (or Cal.com Atoms) — not hand-rolled, not shadcn's date-picker Calendar (that's for simple date fields only)
 - **Tag/multi-select pickers** (equipment, genre): react-select
+
+## Building UI with the design system
+
+Before writing a screen or component, read `design-system/metadata/index.json` (every component, what it's for, its import), then the `.meta.ts` of each component you'll use: it says which variant fits which situation, what never to do and why. Use existing components before making new ones. A new or changed component comes with its `.meta.ts` and a story in the same change; run `npm run check:meta` and `npm run test:components` before finishing. See ADR 0011.
+
+## Asking Mía to review design choices
+
+When a piece of work leaves two or more visual choices for Mía to decide (sizes, states, layouts, anything not designed in Wonder), don't ask in chat: write a review round in Storybook, `src/design-review/rounds/<date>-round-<n>.stories.tsx`, using `ReviewRound` (`src/design-review/review-round.tsx`). Each proposal renders the real components before and after (or option A and B), says the problem and the proposal in one or two sentences each, and lists its refs. Give her the link (`http://localhost:6006/?path=/story/review-<date>-round-<n>--decide`); she decides each one, adds notes and pastes back the copied decisions. A single quick question still goes in chat.
 
 ## Design handoff
 

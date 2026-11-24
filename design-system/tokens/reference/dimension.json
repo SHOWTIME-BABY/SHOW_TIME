@@ -102,7 +102,7 @@
         "value": 8,
         "unit": "px"
       },
-      "$description": "Controls (radius.control), from 24 Nov 2026."
+      "$description": "Controls from 24 Nov 2026 until review round 2 the same day; unused."
     },
     "10": {
       "$type": "dimension",
@@ -111,6 +111,22 @@
         "unit": "px"
       },
       "$description": "Was radius.lg, before that radius/card. Also shadcn's --radius base: shadcn derives sm = 10 - 4 = 6px, which matches radius.6."
+    },
+    "12": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "Controls (radius.control), from 24 Nov 2026 (review round 2)."
+    },
+    "16": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "Cards (radius.card), from 24 Nov 2026 (review round 3)."
     },
     "full": {
       "$type": "dimension",
