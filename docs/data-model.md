@@ -107,7 +107,7 @@ Rough entity sketch to align on before building. Field lists are starting points
 
 ### EquipmentTag / GenreTag
 - Shared, curated taxonomies (not free text) so filtering/search works cleanly.
-- id, label, category (equipment) — keeps venue equipment and artist equipment_needs on the same vocabulary so a future "does this venue meet this artist's rider?" check is just a set comparison.
+- id, slug, label_en, label_fr, category (equipment) — both labels required (French added for equipment on 24 Nov 2026, migration `…_equipment_tags_label_fr.sql`). Keeps venue equipment and artist equipment_needs on the same vocabulary so a future "does this venue meet this artist's rider?" check is just a set comparison.
 
 **EquipmentTag seed list** (10 categories, 44 tags — mirrors the "Backline Equipment - All Categories" reference frame built in the Obra kit Figma file, on the Showtime canvas):
 

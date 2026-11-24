@@ -12,6 +12,7 @@ export default {
   },
 
   props: {
+    label: { type: "string", description: "The search's accessible name (cmdk renders it as a hidden label). Required when there's no visible label." },
     "CommandItem.onSelect": { type: "(value: string) => void", description: "Called when an item is picked." },
     "CommandInput.placeholder": { type: "string", description: "'Search a genre…'" },
   },
@@ -41,6 +42,7 @@ export default {
       useCases: ["Equipment model picker", "City picker"],
       commonPatterns: [{ name: "Combobox", composition: "Popover > PopoverContent > Command(CommandInput, CommandList(CommandEmpty, CommandGroup > CommandItem…))" }],
       antiPatterns: [
+        { scenario: "Naming the search with aria-label on CommandInput.", reason: "cmdk points the input at its own hidden label, which overrides aria-label, so the box ends up with no name.", alternative: "Pass label=\"…\" to <Command>." },
         { scenario: "Command for the venue's equipment ticks.", reason: "Benchmark decision: grouped checkboxes per category, quicker to review than to search.", alternative: "Checkbox groups (add shadcn Checkbox with the Your stage step)." },
       ],
     },

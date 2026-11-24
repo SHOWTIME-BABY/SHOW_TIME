@@ -49,6 +49,27 @@
       ]
     },
     {
+      "name": "Checkbox",
+      "layer": "primitive",
+      "category": "atoms",
+      "type": "input",
+      "priority": "medium",
+      "description": "shadcn/ui Checkbox (Radix): one yes/no among a list, like a piece of equipment the venue has.",
+      "import": "@/components/ui/checkbox",
+      "exports": [
+        "Checkbox"
+      ],
+      "meta": "src/components/ui/checkbox.meta.ts",
+      "story": "Showtime/EquipmentChecklist",
+      "keywords": [
+        "checkbox",
+        "tick",
+        "check",
+        "multi-select",
+        "equipment"
+      ]
+    },
+    {
       "name": "Command",
       "layer": "primitive",
       "category": "organisms",
@@ -380,6 +401,30 @@
       ]
     },
     {
+      "name": "EquipmentChecklist",
+      "layer": "showtime",
+      "category": "organisms",
+      "type": "input",
+      "priority": "high",
+      "description": "What a venue has, ticked from Showtime's fixed equipment list (44 tags in 10 categories), one labelled group per category.",
+      "import": "@/components/showtime/equipment-checklist",
+      "exports": [
+        "EquipmentChecklist",
+        "EquipmentGroup"
+      ],
+      "meta": "src/components/showtime/equipment-checklist.meta.ts",
+      "story": "Showtime/EquipmentChecklist",
+      "keywords": [
+        "equipment",
+        "gear",
+        "backline",
+        "pa",
+        "stage",
+        "checkboxes",
+        "venue has"
+      ]
+    },
+    {
       "name": "Field",
       "layer": "showtime",
       "category": "molecules",
@@ -403,6 +448,33 @@
         "validation",
         "fieldset",
         "legend"
+      ]
+    },
+    {
+      "name": "GearDetailsSheet",
+      "layer": "showtime",
+      "category": "organisms",
+      "type": "input",
+      "priority": "medium",
+      "description": "Side panel for the optional details under one ticked piece of equipment: which model (from Showtime's list, or typed as written), how many, a note, a photo of the controls. Never required.",
+      "import": "@/components/showtime/gear-details-sheet",
+      "exports": [
+        "GearDetailsSheet",
+        "summarizeGear",
+        "GearItem",
+        "GearModelOption",
+        "GearDetailsCopy"
+      ],
+      "meta": "src/components/showtime/gear-details-sheet.meta.ts",
+      "story": "Screens/Venue onboarding/Your stage",
+      "keywords": [
+        "gear",
+        "model",
+        "brand",
+        "equipment details",
+        "backline",
+        "quantity",
+        "side panel"
       ]
     },
     {

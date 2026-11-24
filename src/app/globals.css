@@ -28,12 +28,16 @@ body {
   color: var(--st-color-brand-paper);
 }
 
-:focus-visible {
-  outline: 3px solid var(--st-color-brand-ink);
-  outline-offset: 3px;
-}
-.on-ink :focus-visible {
-  outline-color: var(--st-color-brand-paper);
+/* In the base layer, so a component's own focus style (outline-none + ring) wins over it;
+   anything without one (links, plain buttons) still gets this outline. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--st-color-brand-ink);
+    outline-offset: 3px;
+  }
+  .on-ink :focus-visible {
+    outline-color: var(--st-color-brand-paper);
+  }
 }
 
 /* ---------- Motion ---------- */
@@ -100,8 +104,10 @@ body {
   color: var(--foreground);
 }
 
-.dark :focus-visible {
-  outline-color: var(--ring);
+@layer base {
+  .dark :focus-visible {
+    outline-color: var(--ring);
+  }
 }
 .dark ::selection {
   background: var(--primary);
