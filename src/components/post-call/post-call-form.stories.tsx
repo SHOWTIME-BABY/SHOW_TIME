@@ -49,13 +49,28 @@ export const PublishTwoCalls: Story = {
   },
 };
 
-// Two weeks before a night that's only a few days away is already past: the form says so and won't publish.
-export const DeadlineAlreadyPassed: Story = {
+// A night only four days away: "1 week before" and "2 weeks before" can't be picked, the form moves to
+// No deadline and says why, and the Call publishes. Picking the later night alone brings 2 weeks back.
+export const DeadlineTooClose: Story = {
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Monday, 5 October/ }));
-    await expect(await canvas.findByText(/that deadline has already passed/)).toBeVisible();
+    await expect(canvas.getByRole("radio", { name: "2 weeks before" })).toBeDisabled();
+    await expect(canvas.getByRole("radio", { name: "1 week before" })).toBeDisabled();
+    await expect(canvas.getByRole("radio", { name: "No deadline" })).toBeChecked();
+    await expect(canvas.getByText(/Too close to Mon 5 Oct/)).toBeVisible();
     await userEvent.type(canvas.getByLabelText("€ per act"), "80");
     await userEvent.click(canvas.getByRole("button", { name: "Publish 1 Call" }));
-    await expect(args.onPublish).not.toHaveBeenCalled();
+    await expect(args.onPublish).toHaveBeenCalledWith([expect.objectContaining({ date: "2026-10-05", applications_close_at: null })]);
+  },
+};
+
+// "Pick a date" only offers days from today to the eve of the first night.
+export const PickADateLimits: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /Monday, 5 October/ }));
+    await userEvent.click(canvas.getByRole("radio", { name: "Pick a date" }));
+    const input = canvas.getByLabelText("Close applications on");
+    await expect(input).toHaveAttribute("min", "2026-10-01");
+    await expect(input).toHaveAttribute("max", "2026-10-04");
   },
 };

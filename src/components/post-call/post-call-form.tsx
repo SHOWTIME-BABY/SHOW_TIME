@@ -68,7 +68,7 @@ export function PostCallForm(props: PostCallFormProps) {
   const [loadIn, setLoadIn] = useState("18:00");
   const [doors, setDoors] = useState("20:00");
   const [setLength, setSetLength] = useState("45");
-  const [deadline, setDeadline] = useState<Deadline>("twoWeeks");
+  const [chosenDeadline, setDeadline] = useState<Deadline>("twoWeeks");
   const [deadlineDate, setDeadlineDate] = useState("");
   const [acts, setActs] = useState(1);
   const [genres, setGenres] = useState<string[]>([]);
@@ -83,6 +83,28 @@ export function PostCallForm(props: PostCallFormProps) {
   const day = (date: Date) => formatDate(date, "EEE d MMM", { locale: dateLocale });
   const list = (items: string[]) => new Intl.ListFormat(lang, { type: "conjunction" }).format(items);
   const existing = props.existingCallDates.map((d) => parseISO(d));
+
+  // "1 week before" and "2 weeks before" are only offered when they land on or after today for every
+  // chosen night; "Pick a date" needs at least one day between today and the first night. If the
+  // venue's choice stops being possible (it added a nearer night), the next later one is used and
+  // the hint says so; removing that night brings the choice back.
+  const firstNight = sorted[0];
+  const lastDeadlineDay = firstNight ? subDays(firstNight, 1) : undefined;
+  const possible: Record<Deadline, boolean> = {
+    none: true,
+    week: !firstNight || subDays(firstNight, 7) >= today,
+    twoWeeks: !firstNight || subDays(firstNight, 14) >= today,
+    date: !lastDeadlineDay || lastDeadlineDay >= today,
+  };
+  const fallbacks: Record<Deadline, Deadline[]> = { twoWeeks: ["week", "none"], week: ["none"], date: ["none"], none: [] };
+  const deadline: Deadline = possible[chosenDeadline] ? chosenDeadline : fallbacks[chosenDeadline].find((d) => possible[d]) ?? "none";
+  const tooClose = (["week", "twoWeeks", "date"] as const).filter((d) => !possible[d]);
+  const tooCloseNote = firstNight && tooClose.length
+    ? [
+        t.deadlineTooClose.replace("{dates}", day(firstNight)).replace("{options}", list(tooClose.map((d) => `“${t.deadlineOptions[d]}”`))),
+        deadline !== chosenDeadline ? t.deadlineSwitched.replace("{fallback}", t.deadlineOptions[deadline]) : "",
+      ].filter(Boolean).join(" ")
+    : undefined;
 
   // When applications close for one Call: the end of the chosen day ("at midnight").
   const closesOn = (date: Date): Date | null => {
@@ -270,21 +292,24 @@ export function PostCallForm(props: PostCallFormProps) {
                 <p className="text-caption text-muted-foreground">{t.sameTimes}</p>
 
                 <Field label={t.deadline} group error={shown.deadline} hint={
-                  deadline === "none"
-                    ? t.deadlineNone
-                    : sorted.length && (deadline !== "date" || deadlineDate)
-                      ? t.deadlineNote.replace("{dates}", list([...new Set(sorted.map((d) => day(closesOn(d)!)))]))
-                      : undefined
+                  [
+                    tooCloseNote,
+                    deadline === "none"
+                      ? t.deadlineNone
+                      : sorted.length && (deadline !== "date" || deadlineDate)
+                        ? t.deadlineNote.replace("{dates}", list([...new Set(sorted.map((d) => day(closesOn(d)!)))]))
+                        : undefined,
+                  ].filter(Boolean).join(" ") || undefined
                 }>
                   <ChoiceChips
                     type="single"
-                    options={(["none", "week", "twoWeeks", "date"] as const).map((value) => ({ value, label: t.deadlineOptions[value] }))}
+                    options={(["none", "week", "twoWeeks", "date"] as const).map((value) => ({ value, label: t.deadlineOptions[value], disabled: !possible[value] }))}
                     value={deadline}
                     onValueChange={(value) => value && setDeadline(value as Deadline)}
                   />
                   {deadline === "date" && (
                     <Field label={t.deadlineDate} htmlFor="call-deadline" className="max-w-56">
-                      <Input id="call-deadline" type="date" min={props.today} value={deadlineDate} onChange={(event) => setDeadlineDate(event.target.value)} />
+                      <Input id="call-deadline" type="date" min={props.today} max={lastDeadlineDay ? formatDate(lastDeadlineDay, "yyyy-MM-dd") : undefined} value={deadlineDate} onChange={(event) => setDeadlineDate(event.target.value)} />
                     </Field>
                   )}
                 </Field>

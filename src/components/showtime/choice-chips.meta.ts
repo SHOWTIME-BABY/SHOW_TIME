@@ -15,7 +15,7 @@ export default {
 
   props: {
     type: { type: '"single" | "multiple"', required: true, description: "One choice or several." },
-    options: { type: "{ value: string; label: string }[]", required: true, description: "Values are stored values (enum or tag id); labels are translated UI text." },
+    options: { type: "{ value: string; label: string; disabled?: boolean }[]", required: true, description: "Values are stored values (enum or tag id); labels are translated UI text. disabled = not possible right now (say why in the Field hint)." },
     value: { type: "string (single) | string[] (multiple)", required: true, description: "Controlled value. \"\" means nothing chosen (single)." },
     onValueChange: { type: "(value) => void", required: true, description: "Called with the new value." },
     max: { type: "number", description: "multiple only: most chips on at once. The rest are disabled once reached." },
@@ -35,7 +35,10 @@ export default {
     commonPartners: ["Field (group)"],
     requires: ["Wrap in <Field label=… group> or pass aria-label, so the group has a name."],
     triggers: ["onValueChange"],
-    blocksWhen: [{ when: "type=multiple and value.length >= max", effect: "Chips that are off are disabled until one is turned off." }],
+    blocksWhen: [
+      { when: "type=multiple and value.length >= max", effect: "Chips that are off are disabled until one is turned off." },
+      { when: "option.disabled", effect: "That chip can't be picked; if it was the value, the parent moves to a possible one and says so (Post a Call deadline)." },
+    ],
     role: "Radix ToggleGroup: single = radio group (role=radio, aria-checked); multiple = toggle buttons (aria-pressed).",
     keyboardSupport: "Tab enters the group; arrow keys move between chips; Space/Enter toggles.",
     screenReader: "Announces each chip's label and its checked/pressed state; disabled chips are announced as dimmed.",

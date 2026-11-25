@@ -3,7 +3,12 @@
 import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 
-export type ChipOption = { value: string; label: string };
+export type ChipOption = {
+  value: string;
+  label: string;
+  /** Not possible right now (a deadline too close to the night): dimmed and skipped by the keyboard. */
+  disabled?: boolean;
+};
 
 const chip =
   "inline-flex h-9 items-center rounded-full border border-border px-4 text-label text-foreground transition-colors outline-none " +
@@ -42,7 +47,7 @@ export function ChoiceChips(props: SingleProps | MultipleProps) {
     <ToggleGroupPrimitive.Item
       key={option.value}
       value={option.value}
-      disabled={full && !isOn(option.value)}
+      disabled={option.disabled || (full && !isOn(option.value))}
       className={chip}
     >
       {option.label}

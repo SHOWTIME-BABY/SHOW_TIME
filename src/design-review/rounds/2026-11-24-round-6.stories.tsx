@@ -8,6 +8,12 @@ import { NumberStepper } from "@/components/showtime/number-stepper";
 import { ReviewRound, type Proposal } from "../review-round";
 
 // Round 6 (24 Nov 2026): behaviour choices in Post a Call that the Wonder screen doesn't show.
+// Decisions (25 Nov):
+// 1. Past deadline: neither A nor B. Disable the options that aren't possible (1 / 2 weeks before a
+//    night that's too close), keep No deadline and Pick a date, and the date field only offers days
+//    from today to the eve of the first night. If the chosen option stops being possible, the form
+//    moves to the next later one and the hint says so.
+// 2. Acts: Option A, start at 1 (as built).
 
 const options = [
   { value: "none", label: "No deadline" },
