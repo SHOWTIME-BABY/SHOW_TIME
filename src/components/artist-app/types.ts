@@ -99,3 +99,22 @@ export type ThreadMessage = {
 
 /** One conversation in the artist's Inbox: an Application and its Messages. */
 export type ArtistThread = { application: ArtistApplication; messages: ThreadMessage[] };
+
+/** The act's profile as it shows (ArtistProfile, docs/data-model.md), tags already translated. */
+export type ArtistProfileView = {
+  actName: string;
+  /** home_base, the city: "Paris". */
+  homeBase: string;
+  bio?: string;
+  photos: string[];
+  genres: Tag[];
+  lineup: { instrument: string; count: number }[];
+  /** music_embeds; the title is read from the provider later (oEmbed). */
+  music: { provider: "spotify" | "soundcloud" | "bandcamp"; url: string; title?: string }[];
+  /** backline_requirements */
+  backline: Tag[];
+  technicalRiderUrl?: string;
+  /** previous_gigs: self-reported venue names, before Showtime. */
+  previousGigs: string[];
+  socialLinks: { platform: string; url: string }[];
+};

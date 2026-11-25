@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 import { artistAppCopy } from "@/i18n/app/artist-app";
-import { sampleApplications, sampleArtist, sampleCalls, sampleThreads } from "@/app/dev/fixtures/artist-calls";
+import { sampleApplications, sampleArtist, sampleCalls, sampleProfile, sampleThreads } from "@/app/dev/fixtures/artist-calls";
 import { ArtistAppShell } from "./artist-app-shell";
 import { CallFeed } from "./call-feed";
 import { CallPage } from "./call-page";
 import { MyApplications } from "./my-applications";
 import { ArtistInbox } from "./artist-inbox";
+import { ArtistProfile } from "./artist-profile";
 
 // A fixed "today", so groups and countdowns are the same on every run.
 const today = "2026-09-12";
@@ -184,4 +185,35 @@ export const InboxClosedThread: Story = {
     await expect(canvas.getByText("This application is closed, so the conversation is too.")).toBeVisible();
     await expect(canvas.queryByRole("textbox", { name: /Message/ })).toBeNull();
   },
+};
+
+// Profile (Wonder: Artist Profile). "See as a venue" hides the owner's controls.
+const gigs = sampleApplications("en", today)
+  .filter((a) => a.status === "accepted")
+  .map((a) => ({ id: a.id, venueName: a.call.venue.name, date: a.call.date, href: "#" }));
+
+export const Profile: Story = {
+  render: () => (
+    <ArtistAppShell copy={copy.shell} active="profile" actName={artist.actName} hrefs={hrefs}>
+      <ArtistProfile copy={copy} lang="en" profile={sampleProfile("en")} gigs={gigs} today={today} hrefs={{ edit: "#", settings: "#" }} />
+    </ArtistAppShell>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText("Four-piece band · Paris")).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Lineup · 4 people" })).toBeVisible();
+    await expect(canvas.getByText("Also played at Supersonic, Les Disquaires, La Mécanique Ondulatoire")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "See as a venue" }));
+    await expect(canvas.getByRole("status")).toHaveTextContent("This is how venues see your profile");
+    await expect(canvas.queryByRole("link", { name: "Edit profile" })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Back to my profile" }));
+    await expect(canvas.getByRole("link", { name: "Edit profile" })).toBeVisible();
+  },
+};
+
+export const ProfileFrench: Story = {
+  render: () => (
+    <ArtistAppShell copy={artistAppCopy("fr").shell} active="profile" actName={artist.actName} hrefs={hrefs}>
+      <ArtistProfile copy={artistAppCopy("fr")} lang="fr" profile={sampleProfile("fr")} gigs={gigs} today={today} hrefs={{ edit: "#", settings: "#" }} />
+    </ArtistAppShell>
+  ),
 };

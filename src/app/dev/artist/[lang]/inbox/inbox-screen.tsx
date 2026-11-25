@@ -26,7 +26,7 @@ export async function InboxScreen({ lang, selectedId }: { lang: Locale; selected
       copy={copy.shell}
       active="inbox"
       actName={sampleArtist(lang).actName}
-      hrefs={{ calls: base, applications: `${base}/applications`, inbox: `${base}/inbox`, profile: "#", notifications: "#" }}
+      hrefs={{ calls: base, applications: `${base}/applications`, inbox: `${base}/inbox`, profile: `${base}/profile`, notifications: "#" }}
       unread={{ notifications: true }}
       hideTabsOnPhone={Boolean(selectedId)}
     >

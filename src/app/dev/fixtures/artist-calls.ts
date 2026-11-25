@@ -4,7 +4,7 @@ import { addDays, format, parseISO } from "date-fns";
 import type { Locale } from "@/i18n/config";
 import { groupEquipment } from "@/components/venue-onboarding/equipment-groups";
 import { venueOnboardingCopy } from "@/i18n/app/venue-onboarding";
-import type { ArtistApplication, ArtistCall, ArtistSummary, ArtistThread, Tag } from "@/components/artist-app/types";
+import type { ArtistApplication, ArtistCall, ArtistProfileView, ArtistSummary, ArtistThread, Tag } from "@/components/artist-app/types";
 import { equipmentTags } from "./equipment-tags";
 import { genreTags } from "./genre-tags";
 
@@ -223,4 +223,32 @@ export function sampleThreads(lang: Locale, today: string): ArtistThread[] {
       messages: [venue(-17, "11:00", fr ? "Merci encore pour samedi, la salle a adoré." : "Thanks again for Saturday, the room loved it.")],
     },
   ];
+}
+
+/** The act's profile, matching sampleArtist (Wonder: Artist Profile). */
+export function sampleProfile(lang: Locale): ArtistProfileView {
+  const fr = lang === "fr";
+  const artist = sampleArtist(lang);
+  return {
+    actName: artist.actName,
+    homeBase: "Paris",
+    bio: fr
+      ? "Guitares fortes, voix douces. On joue dans les bars parisiens depuis 2023 et on prépare notre première vraie tournée."
+      : "Loud guitars, quiet vocals. We've been playing the Paris bar circuit since 2023 and are looking for our first proper tour.",
+    photos: ["/photos/at-the-mic.jpg"],
+    genres: artist.genres,
+    lineup: artist.lineup,
+    music: [
+      { provider: "spotify", url: "https://open.spotify.com/", title: "Night Shift" },
+      { provider: "bandcamp", url: "https://bandcamp.com/", title: fr ? "Static Room (live)" : "Static Room (live)" },
+    ],
+    backline: artist.backline,
+    technicalRiderUrl: "#",
+    previousGigs: ["Supersonic", "Les Disquaires", "La Mécanique Ondulatoire"],
+    socialLinks: [
+      { platform: "Instagram", url: "https://instagram.com/" },
+      { platform: "Bandcamp", url: "https://bandcamp.com/" },
+      { platform: "Spotify", url: "https://open.spotify.com/" },
+    ],
+  };
 }
