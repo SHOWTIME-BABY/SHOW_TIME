@@ -44,6 +44,10 @@ A two-sided marketplace connecting small/medium venues to artists/bands. A venue
 
 Before writing a screen or component, read `design-system/metadata/index.json` (every component, what it's for, its import), then the `.meta.ts` of each component you'll use: it says which variant fits which situation, what never to do and why. Use existing components before making new ones. A new or changed component comes with its `.meta.ts` and a story in the same change; run `npm run check:meta` and `npm run test:components` before finishing. See ADR 0011.
 
+## Brand
+
+Before making anything with the logo or on brand surfaces (website, posters, share images, splash), read `design-system/brand/GUIDELINES.md`: the source of truth for the logo, its grainy print artwork, spacing, colour, type and taglines. Storybook (`Brand/Guidelines`, `src/brand/`) shows the same rules and Wonder (Page 2, "Brand ·" artboards) mirrors Storybook: when a rule changes, update all three in that order.
+
 ## Asking Mía to review design choices
 
 When a piece of work leaves two or more visual choices for Mía to decide (sizes, states, layouts, anything not designed in Wonder), don't ask in chat: write a review round in Storybook, `src/design-review/rounds/<date>-round-<n>.stories.tsx`, using `ReviewRound` (`src/design-review/review-round.tsx`). Each proposal renders the real components before and after (or option A and B), says the problem and the proposal in one or two sentences each, and lists its refs. Give her the link (`http://localhost:6006/?path=/story/review-<date>-round-<n>--decide`); she decides each one, adds notes and pastes back the copied decisions. A single quick question still goes in chat.
