@@ -26,7 +26,9 @@ export async function generateStaticParams() {
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   return (
-    <html lang={await lang()} className={instrumentSans.variable}>
+    // suppressHydrationWarning: the hero's inline script may add data-intro-seen
+    // to <html> before React loads (repeat visit = no intro).
+    <html lang={await lang()} className={instrumentSans.variable} suppressHydrationWarning>
       <body className="min-h-dvh bg-brand-paper text-brand-ink antialiased">
         <RevealOnScroll />
         {children}

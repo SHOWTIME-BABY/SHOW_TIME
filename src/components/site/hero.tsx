@@ -3,6 +3,22 @@ import Link from "next/link";
 import { href, type Locale, type PageName } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { LanguageSwitch } from "./language-switch";
+import { HeroLights } from "./hero-lights";
+import { HeroLightsMobile } from "./hero-lights-mobile";
+
+// Runs before the hero is painted and decides whether the arrival plays:
+// no reduced motion, first visit in this tab; desktop everywhere, phones on the
+// heroes without a photo (the ones with the phone lights). Adding ?intro to the URL
+// replays it (handy for previewing). Keep the key in sync with INTRO_SEEN_KEY.
+const introScript = (phoneIntro: boolean) =>
+  `try{var K="st-intro-seen";if(location.search.indexOf("intro")>-1)sessionStorage.removeItem(K);if(!sessionStorage.getItem(K)&&matchMedia("(prefers-reduced-motion: no-preference)").matches){if(matchMedia("(min-width: 768px)").matches)document.documentElement.classList.add("intro-pending");else if(${phoneIntro})document.documentElement.classList.add("intro-pending-m")}}catch(e){}`;
+
+// Phones, home page: the name stacked like the logo, with the lights above it.
+const stackedType = "max-md:text-center max-md:text-[calc((100vw-32px)*0.42)] max-md:leading-[0.8]";
+
+// The name's type, shared by the real heading and the copy the dark stage shows.
+const nameType =
+  "text-[calc((100vw-32px)*0.232)] leading-[0.8] font-bold tracking-[-0.045em] whitespace-nowrap md:text-center md:text-[calc((100vw-48px)*0.2235)]";
 
 type HeroProps = {
   dict: Dictionary;
@@ -16,9 +32,19 @@ type HeroProps = {
 
 // "Name across the middle": the name spans the width, everything else sits in the corners.
 export function Hero({ dict, lang, page, sentence, cta, city, picture }: HeroProps) {
+  // Pages with a photo (artists) keep the one-line name on phones; the others
+  // have no photo there, so the lights fill that space instead.
+  const stacked = !picture;
+  const stackedName = (
+    <>
+      <span className="max-md:block">show</span>
+      <span className="max-md:block">time</span>
+    </>
+  );
   return (
-    <header className="relative flex min-h-dvh flex-col bg-brand-paper px-4 pt-4 pb-6 text-brand-ink md:h-dvh md:min-h-[720px] md:justify-between md:px-6 md:py-6">
-      <div className="flex items-start justify-between gap-6">
+    <header className="hero relative flex min-h-dvh flex-col bg-brand-paper px-4 pt-4 pb-6 text-brand-ink md:h-dvh md:min-h-[720px] md:justify-between md:px-6 md:py-6">
+      <script dangerouslySetInnerHTML={{ __html: introScript(stacked) }} />
+      <div className="hero-ui flex items-start justify-between gap-6">
         <div className="hidden w-[420px] flex-col gap-4 md:flex">
           <p className="text-[20px] leading-[1.4] font-medium">{sentence}</p>
           <PrimaryLink href="#waitlist">{cta}</PrimaryLink>
@@ -31,9 +57,15 @@ export function Hero({ dict, lang, page, sentence, cta, city, picture }: HeroPro
         </nav>
       </div>
 
-      <h1 className="hero-name mt-14 text-[calc((100vw-32px)*0.232)] leading-[0.8] font-bold tracking-[-0.045em] whitespace-nowrap md:mt-0 md:text-center md:text-[calc((100vw-48px)*0.2235)]">
-        {page === "home" ? "showtime" : <Link href={href("home", lang)}>showtime</Link>}
-      </h1>
+      <div className={`hero-name-wrap relative md:mt-0 ${stacked ? "max-md:my-auto max-md:pt-[calc((100vw-32px)/358*110)]" : "mt-14"}`}>
+        <h1 className={`hero-name ${nameType} ${stacked ? `${stackedType} hero-name-stacked` : ""}`}>
+          {page === "home" ? stackedName : <Link href={href("home", lang)}>{stacked ? stackedName : "showtime"}</Link>}
+        </h1>
+        <HeroLights name="showtime" nameClassName={nameType} skipLabel={dict.intro.skip} />
+        {stacked ? (
+          <HeroLightsMobile stageName={<span className={`${nameType} ${stackedType}`}>{stackedName}</span>} skipLabel={dict.intro.skip} />
+        ) : null}
+      </div>
 
       <div className="mt-6 flex flex-col gap-5 md:hidden">
         <p className="text-[19px] leading-[1.4] font-medium">{sentence}</p>
@@ -49,11 +81,11 @@ export function Hero({ dict, lang, page, sentence, cta, city, picture }: HeroPro
         </figure>
       ) : null}
 
-      <div className="hidden items-end justify-between md:flex">
+      <div className="hero-ui hidden items-end justify-between md:flex">
         <span className="text-[16px] font-semibold">{city}</span>
         <div className="flex gap-8 text-[16px] font-semibold">
-          <a href="https://www.instagram.com/itsshowtime.baby/" className="hover:underline">{dict.footer.instagram}</a>
-          <a href="mailto:hello@showtime.baby" className="hover:underline">hello@showtime.baby</a>
+          <a href="https://www.instagram.com/itsshowtime.baby/" target="_blank" rel="noopener noreferrer" className="hover:underline">{dict.footer.instagram}</a>
+          <a href="mailto:hello@showtime.baby" target="_blank" rel="noopener noreferrer" className="hover:underline">hello@showtime.baby</a>
         </div>
       </div>
     </header>

@@ -23,7 +23,7 @@ Points 1–2 are already on `main` (up to the commit "Add the spotlights poster�
   - Next.js 16 app at the repo root (Phase 0 of `docs/roadmap.md` has started). Tailwind v4, tokens imported from `design-system/build/globals.css`; brand tokens `color.brand.paper / paper-soft / ink` were added for marketing pages.
   - Three pages in French (default, at `/`) and English (under `/en`): home, artists (`/artistes`, `/en/artists`), venues (`/lieux`, `/en/venues`), plus confirm, unsubscribe, privacy (`/confidentialite`) and legal notice (`/mentions-legales`). Routing: `src/proxy.ts`. Copy: `src/i18n/dictionaries/{fr,en}.json`, source of truth `docs/website-copy.md`.
   - Waitlist: `src/app/actions/waitlist.ts` (server action) → Supabase table `waitlist_signups` → double opt-in email through Resend (`src/lib/confirmation-email.ts`). Unsubscribe deletes the row after a button click (link scanners can't trigger it).
-  - Schema: `supabase/migrations/20261118170000_waitlist_signups.sql`.
+  - Schema: `supabase/migrations/20261118170000_waitlist_signups.sql`. Optional lead details (band/solo, venue role and type, city, country) added in `20261123150000_waitlist_lead_details.sql`, also applied by hand in the SQL editor. If it isn't applied, signups still save, without those details.
 - Design source: Wonder file "Showtime", page **Website**. Art direction notes in the commit history; venue app screens are on Page 2.
 
 ## Where things live (accounts are Mía's)
@@ -68,6 +68,16 @@ Names only; values are in Vercel, never in the repo. Local dev uses `.env.local`
 3. **Bring the Supabase migration under the CLI**, if you use it: `supabase link --project-ref ptpbsbxdthmvyzhxopvg`, then mark the existing migration as already applied (`supabase migration repair --status applied 20261118170000`) so it isn't run twice.
 4. **Check the Resend key**: during setup a key was briefly exposed and should have been replaced. Confirm in Resend → API keys that only one `showtime-website` key exists, created after 18 Nov 2026 17:00 UTC; if in doubt, rotate it and update `RESEND_API_KEY` in Vercel (then redeploy).
 5. **Turn on 2FA** on the Vercel account (it holds the production secrets).
+
+## Editing the website text (no code)
+
+All the site's text (French and English) is in a sheet, **Showtime Website Text** (https://claude.ai/artifact/LwZufneSDPJnXAWQPGcJfy): one row per text, columns *Where on the site*, *Français*, *English*, *Key*. Mía edits it there. To publish, the rows are read from the sheet as `[key, fr, en]` and applied with:
+
+```bash
+node scripts/apply-site-text.mjs rows.json
+```
+
+It only changes existing texts (never adds or removes keys), prints every change, and warns about a missing translation or a text much longer than before. Then review the diff, build and deploy as usual. Legal pages and page structure stay in code on purpose.
 
 ## Backend started on the `app` branch (21 Nov 2026)
 

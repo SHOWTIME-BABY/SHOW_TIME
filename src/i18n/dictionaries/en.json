@@ -1,8 +1,8 @@
 {
   "meta": {
     "homeTitle": "Showtime · Venues post dates, artists play them",
-    "homeDescription": "Venues post the dates they need filled. Artists apply to play them. Starting in Paris: join the waitlist.",
-    "artistsTitle": "Showtime for artists · Find nights to play in Paris",
+    "homeDescription": "Venues post the dates they need filled. Artists apply to play them. Join the waitlist.",
+    "artistsTitle": "Showtime for artists · Find gigs to play locally",
     "artistsDescription": "See the pay before you apply, and who's already on the bill. Join the artist waitlist.",
     "venuesTitle": "Showtime for venues · Fill your free dates",
     "venuesDescription": "Post the dates you need filled and meet the artists who apply, one by one. Join the venue waitlist."
@@ -16,22 +16,22 @@
     "switchShort": "FR"
   },
   "home": {
-    "sentence": "Venues post the dates they need filled. Artists apply to play them. Starting in Paris.",
+    "sentence": "Venues post the dates they need filled. Artists apply to play them.",
     "cta": "Join the waitlist",
-    "city": "Paris first · venues and artists"
+    "city": "France · venues and artists"
   },
   "artistsPage": {
-    "sentence": "Find nights to play in Paris. See the pay before you apply, and who’s already on the bill.",
-    "cta": "Save my spot",
+    "sentence": "Find nights to play in France. See the pay before you apply, and who’s already on the bill.",
+    "cta": "Sign up early",
     "photoCaption": "Sat 10 Oct · 3 acts wanted · €100 each",
     "photoAlt": "At the mic, on a stage lit pink",
     "waitlistHeading": "Get on the list before the first Call",
     "waitlistParagraph": "Venues post their dates the week we open. Artists on the list hear first."
   },
   "venuesPage": {
-    "sentence": "Post the dates you need filled. Meet the artists who apply, one by one. Fill the bill. Starting in Paris.",
+    "sentence": "Post the dates you need filled. Meet the artists who apply, one by one. Fill the bill. Starting in France.",
     "cta": "Join as a venue",
-    "city": "Paris first · for venues",
+    "city": "France · for venues",
     "lampParagraph": "You know the feeling: a free Saturday, a dozen emails, three bands who never answer. Post the date once, let the right artists come to you, and keep the whole lineup in one place."
   },
   "lamp": {
@@ -52,24 +52,53 @@
     "emailLabel": "Email",
     "emailPlaceholder": "your@email.com",
     "venueEmailPlaceholder": "you@yourvenue.fr",
-    "genreLabel": "What do you play? (optional)",
-    "venueNameLabel": "Venue name (optional)",
+    "venueNameLabel": "Venue name",
     "submit": "Save my spot",
     "submitVenue": "Save our spot",
     "submitting": "Saving…",
-    "note": "One email when Showtime opens in Paris, then only what you ask for. No spam, unsubscribe in one click.",
-    "noteShort": "One email when we open in Paris. Unsubscribe in one click.",
+    "note": "One email when Showtime opens, then only what you ask for. No spam, unsubscribe in one click.",
+    "noteShort": "One email when we launch the app. Unsubscribe in one click.",
     "privacyLink": "How we use your email",
     "success": "Check your inbox: we sent you a link to confirm your spot.",
     "already": "You’re already on the list. We sent the confirmation link again, just in case.",
     "errorEmail": "That email doesn’t look right. Check it and try again.",
     "errorServer": "Something went wrong on our side. Try again in a minute.",
     "emailPlaceholderTu": "your@email.com",
-    "privacyLinkTu": "How we use your email"
+    "privacyLinkTu": "How we use your email",
+    "optionalIntro": "Optional, so we know who you are and where:",
+    "optionalIntroTu": "Optional, so we know who you are and where you play:",
+    "actLabel": "You play",
+    "actBand": "As a band",
+    "actSolo": "Solo",
+    "venueRoleLabel": "Your role",
+    "roleBooker": "Booking",
+    "roleOwner": "Owner / manager",
+    "roleTechnical": "Sound / tech",
+    "roleOther": "Other",
+    "venueKindLabel": "Type of venue",
+    "kindBar": "Bar",
+    "kindSmall": "Small venue (under 300 capacity)",
+    "kindMedium": "Mid-size venue (300 to 1,000)",
+    "cityLabel": "City where you play most",
+    "cityLabelTu": "City where you play most (or want to)",
+    "cityLabelVenue": "City",
+    "countryLabel": "Country",
+    "countries": {
+      "FR": "France",
+      "BE": "Belgium",
+      "CH": "Switzerland",
+      "LU": "Luxembourg",
+      "CA": "Canada",
+      "ES": "Spain",
+      "DE": "Germany",
+      "IT": "Italy",
+      "GB": "United Kingdom",
+      "XX": "Another country"
+    }
   },
   "how": {
-    "heading": "Free date to full bill",
-    "paragraph": "A venue posts a Call for a date it needs to fill. Artists who play that kind of night apply. The venue shortlists, both sides talk, and the lineup locks in, one act at a time.",
+    "heading": "Fill your lineup",
+    "paragraph": "A venue posts a Call for a date it needs to fill. Artists who match apply. The venue shortlists, both sides talk, and the lineup locks in, one act at a time.",
     "stages": [
       {
         "title": "Post a date",
@@ -225,7 +254,7 @@
     ]
   },
   "faq": {
-    "heading": "Fair questions",
+    "heading": "FAQ",
     "home": [
       {
         "q": "Is it free?",
@@ -236,8 +265,8 @@
         "a": "The venue, on every Call: a fixed fee per act, a door split, or unpaid with perks like drinks and dinner. Artists see it before they apply, never after."
       },
       {
-        "q": "Why Paris first?",
-        "a": "A marketplace only works when there are enough dates and enough bands in the same city. We’d rather fill Paris properly than spread thin. Other cities follow."
+        "q": "Why France first?",
+        "a": "A marketplace only works when there are enough dates and enough bands in the same place. We’d rather fill France properly than spread thin. Other countries will follow."
       },
       {
         "q": "Can a band and a solo set apply to the same night?",
@@ -272,8 +301,8 @@
         "a": "No. You choose every act. “Not selected” is one click, can be undone, and artists never see a reason."
       },
       {
-        "q": "Why Paris first?",
-        "a": "A marketplace only works when there are enough dates and enough bands in the same city. We’d rather fill Paris properly than spread thin. Other cities follow."
+        "q": "Why France first?",
+        "a": "A marketplace only works when there are enough dates and enough bands in the same place. We’d rather fill France properly than spread thin. Other countries will follow."
       },
       {
         "q": "What if an act drops out?",
@@ -295,7 +324,7 @@
     "venuesTwo": "Saturday?",
     "venuesPrimary": "Join as a venue",
     "venuesSecondary": "I’m an artist",
-    "venuesNote": "One email when we open in Paris, and your venue page ready to fill.",
+    "venuesNote": "One email when we open, and your venue page ready to fill.",
     "or": "or"
   },
   "footer": {
@@ -309,7 +338,7 @@
   },
   "confirm": {
     "title": "You’re on the list",
-    "body": "Thanks for confirming. We’ll write once, when Showtime opens in Paris.",
+    "body": "Thanks for confirming. We’ll write once, when Showtime opens.",
     "invalidTitle": "This link doesn’t work anymore",
     "invalidBody": "It may have been used already, or it’s incomplete. Sign up again and we’ll send a fresh one.",
     "back": "Back to Showtime"
@@ -326,9 +355,12 @@
   },
   "email": {
     "subject": "Confirm your spot on Showtime",
-    "body": "One click and you’re on the list. We’ll write once, when Showtime opens in Paris.",
+    "body": "One click and you’re on the list. We’ll write once, when Showtime opens.",
     "button": "Confirm my email",
     "footer": "You got this because someone signed up with this address on showtime.baby. If it wasn’t you, ignore it and nothing happens.",
     "unsubscribe": "Remove my email"
+  },
+  "intro": {
+    "skip": "Skip intro"
   }
 }

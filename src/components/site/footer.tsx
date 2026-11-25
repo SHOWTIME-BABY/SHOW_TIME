@@ -31,13 +31,13 @@ export function Footer({ dict, lang, tone = "paper" }: { dict: Dictionary; lang:
             <a href="#questions" className="hover:underline">{dict.nav.questions}</a>
           </div>
           <div className="flex flex-col gap-2">
-            <a href="https://www.instagram.com/itsshowtime.baby/" className="hover:underline">{dict.footer.instagram}</a>
+            <a href="https://www.instagram.com/itsshowtime.baby/" target="_blank" rel="noopener noreferrer" className="hover:underline">{dict.footer.instagram}</a>
             <Link href={href("privacy", lang)} className="hover:underline">{dict.footer.privacy}</Link>
             <Link href={href("legal", lang)} className="hover:underline">{dict.footer.legal}</Link>
           </div>
         </nav>
         <div className="flex flex-col gap-2 text-[15px] md:items-end md:text-[16px]">
-          <a href="mailto:hello@showtime.baby" className="font-semibold hover:underline">hello@showtime.baby</a>
+          <a href="mailto:hello@showtime.baby" target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline">hello@showtime.baby</a>
           <span>{dict.footer.madeIn}</span>
         </div>
       </div>
@@ -45,7 +45,7 @@ export function Footer({ dict, lang, tone = "paper" }: { dict: Dictionary; lang:
       <div className="flex items-center justify-between gap-4 text-[15px]">
         <span>
           © 2026 Showtime · {dict.footer.credit}{" "}
-          <a href="https://safeandsoundl.com/" className="underline underline-offset-4">Safe and Sound</a>, Pexels
+          <a href="https://safeandsoundl.com/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Safe and Sound</a>, Pexels
         </span>
         <a href="#waitlist" className={`hidden h-10 items-center px-5 font-bold md:flex ${onInk ? "bg-brand-paper text-brand-ink" : "bg-brand-ink text-brand-paper"}`}>
           {dict.footer.cta}

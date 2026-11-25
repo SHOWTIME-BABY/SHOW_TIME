@@ -80,9 +80,334 @@ body {
   to { transform: scale(1.1) translateX(1%); }
 }
 
+/* ---------- Hero lights (src/components/site/hero-lights.tsx) ----------
+   Desktop only. The two cans hang over the name for good; the name glows
+   lighter pink where they point (--gx), and follows the mouse after the
+   arrival. Phones keep the plain ink name. */
+@property --gx {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+.hero-lights, .hero-name-stage, .intro-backdrop, .intro-skip { display: none; }
+
+@media (min-width: 768px) {
+  .hero-lights {
+    /* hero-lights.tsx narrows --u on wide, short windows; the frame then
+       stays centred over the name. */
+    --u: calc((100vw - 48px) / 1392);
+    display: block;
+    position: absolute;
+    left: calc((100% - var(--u) * 1392) / 2);
+    width: calc(var(--u) * 1392);
+    translate: 0 var(--drop, 0px);
+    pointer-events: none;
+  }
+  /* On the pink hero the beams sit over the name and brighten what they
+     touch (Mía's final frame: soft light). */
+  .lights-back {
+    z-index: 2;
+    mix-blend-mode: soft-light;
+    animation: intro-in 900ms ease both;
+  }
+  .lights-front { z-index: 3; }
+  .lights-swing {
+    position: absolute;
+    inset: 0;
+    transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .lights-swing-l { transform: rotate(var(--aim-l, 0deg)); }
+  .lights-swing-r { transform: rotate(var(--aim-r, 0deg)); }
+  .lights-piece { position: absolute; max-width: none; }
+  .lights-fill { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* The real name stays ink; where the light falls it fades to pink. */
+  .hero-name {
+    position: relative;
+    z-index: 1;
+    color: transparent;
+    background-image: linear-gradient(
+      90deg,
+      var(--st-color-brand-ink) calc(var(--gx) - 43%),
+      rgb(233 130 185 / 0.9) var(--gx),
+      var(--st-color-brand-ink) calc(var(--gx) + 44%)
+    );
+    mix-blend-mode: darken;
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition: --gx 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .hero-name a { color: transparent; }
+
+  /* The name as the dark stage shows it: ink at the edges, pink in the middle. */
+  .hero-name-stage {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    color: transparent;
+    background-image: linear-gradient(90deg, var(--st-color-brand-ink) 7%, rgb(233 130 185 / 0.9) 50%, var(--st-color-brand-ink) 94%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  /* A soft light on the hero where the cans point, after the arrival. */
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 40%), rgb(255 255 255 / 0.16), transparent 70%);
+    mix-blend-mode: screen;
+    opacity: 0;
+    transition: opacity 400ms ease;
+  }
+  .hero.lights-follow::after { opacity: 1; }
+
+  /* ----- Arrival: html.intro-pending is set before paint by hero.tsx -----
+     0–1.5s lines of light trace the lights, then everything below runs 1.5s
+     later (--intro-shift): 0–0.5s cans off, pointing down · 0.5–1.6s they tilt in · 1.6s on,
+     2.9s off, 3.7s on again · calc(var(--intro-shift) + 3.89s), on that last flicker, the same light
+     floods the hero pink (0.35s). */
+  /* The page's own background turns ink too, so no pink shows around the
+     stage when a window is resized, zoomed or scaled. */
+  html.intro-pending {
+    --intro-shift: 1.5s;
+    overflow: hidden;
+    background: var(--st-color-brand-ink);
+  }
+  html.intro-pending body { background: var(--st-color-brand-ink); }
+  html.intro-pending .hero-name-wrap { z-index: 61; }
+  html.intro-pending .intro-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    /* Inside the name's layer (z 61 while the arrival plays), so -1 = under
+       the name and lights but over the rest of the page. */
+    z-index: -1;
+    background: var(--st-color-brand-ink);
+    animation: intro-out 350ms ease-out calc(var(--intro-shift) + 3.89s) forwards;
+  }
+  html.intro-pending .intro-skip {
+    display: block;
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 62;
+    padding: 8px 14px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--st-color-brand-paper);
+    animation: intro-skip-ink 350ms ease-out calc(var(--intro-shift) + 3.89s) forwards;
+  }
+  .intro-skip:hover { text-decoration: underline; text-underline-offset: 4px; }
+  html.intro-pending .hero-name {
+    opacity: 0;
+    animation: intro-in 350ms ease-out calc(var(--intro-shift) + 3.89s) forwards;
+  }
+  html.intro-pending .hero-name-stage {
+    animation:
+      intro-lights 2.6s linear calc(var(--intro-shift) + 1.6s) both,
+      intro-out 350ms ease-out calc(var(--intro-shift) + 3.89s) forwards;
+  }
+  html.intro-pending .lights-front { animation: intro-in 400ms ease-out var(--intro-shift) both; }
+  /* On the dark stage the beams sit behind the name, plain; they hand over to
+     the soft-light beams as the pink comes up. */
+  html.intro-pending .lights-back {
+    z-index: 0;
+    mix-blend-mode: normal;
+    animation:
+      intro-in 400ms ease-out var(--intro-shift) both,
+      intro-out 350ms ease-out calc(var(--intro-shift) + 3.89s) forwards;
+  }
+  html.intro-pending .lights-swing-l { animation: intro-tilt-l 1.1s cubic-bezier(0.65, 0, 0.25, 1.12) calc(var(--intro-shift) + 0.5s) both; }
+  html.intro-pending .lights-swing-r { animation: intro-tilt-r 1.1s cubic-bezier(0.65, 0, 0.25, 1.12) calc(var(--intro-shift) + 0.5s) both; }
+  html.intro-pending .intro-trace {
+    display: block;
+    z-index: 4;
+    --trace-w: 2.5;
+    --head-w: 4.5;
+    animation: intro-trace-out 600ms ease-out 1.35s both;
+  }
+  html.intro-pending .intro-trace .intro-trail,
+  html.intro-pending .intro-trace .intro-head { animation-delay: 0.15s; animation-duration: 1.3s; }
+  html.intro-pending .lights-lens,
+  html.intro-pending .lights-beam { animation: intro-lights 2.6s linear calc(var(--intro-shift) + 1.6s) both; }
+}
+
+/* ---------- Phone hero lights (src/components/site/hero-lights-mobile.tsx) ----------
+   Heroes without a photo: the name stacked like the logo, the two cans above
+   it, beams crossing over it. No mouse, nothing runs after the arrival. */
+.mlights, .mlights-stage-name, .mintro-backdrop, .mintro-skip { display: none; }
+
+@media (max-width: 767.98px) {
+  .hero { overflow-x: clip; }
+  .mlights {
+    --m: calc((100vw - 32px) / 358);
+    display: block;
+    position: absolute;
+    left: 0;
+    width: calc(var(--m) * 358);
+    height: calc(var(--m) * 470);
+    pointer-events: none;
+  }
+  /* The beams sit behind the name, so it stays ink, lighter pink and faint:
+     once the page is pink they're barely there. */
+  .mlights-back { z-index: 0; mix-blend-mode: screen; opacity: 0.32; animation: mlights-faint 900ms ease both; }
+  .mlights-front { z-index: 3; }
+  .hero-name { position: relative; z-index: 1; }
+  /* Like desktop: the name stays ink, and fades to pink where the beams
+     cross (--mlx/--mly, over the top of "show"). */
+  .hero-name-stacked {
+    --mlx: 50%;
+    --mly: 22%;
+    color: transparent;
+    background-image: radial-gradient(
+      ellipse 62% 40% at var(--mlx) var(--mly),
+      rgb(233 130 185 / 0.9),
+      var(--st-color-brand-ink) 100%
+    );
+    mix-blend-mode: darken;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .hero-name-stacked a { color: transparent; }
+  .mlights-swing { position: absolute; inset: 0; }
+  .mlights-piece { position: absolute; max-width: none; }
+  .mlights-fill { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* ----- Arrival: html.intro-pending-m is set before paint by hero.tsx -----
+     0–1.1s lines of light trace the lights, then everything below runs 1.1s
+     later (--intro-shift): 0–0.25s cans off, pointing down · 0.25–0.95s they tilt in · 0.95s on,
+     flicker off at 1.7s, on again 2.05s · calc(var(--intro-shift) + 2.25s) the pink floods in (0.3s). */
+  html.intro-pending-m { --intro-shift: 1.1s; overflow: hidden; background: var(--st-color-brand-ink); }
+  html.intro-pending-m body { background: var(--st-color-brand-ink); }
+  html.intro-pending-m .hero-name-wrap { z-index: 61; }
+  html.intro-pending-m .mintro-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--st-color-brand-ink);
+    animation: intro-out 300ms ease-out calc(var(--intro-shift) + 2.25s) forwards;
+  }
+  html.intro-pending-m .mintro-skip {
+    display: block;
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 62;
+    padding: 8px 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--st-color-brand-paper);
+    animation: intro-skip-ink 300ms ease-out calc(var(--intro-shift) + 2.25s) forwards;
+  }
+  html.intro-pending-m .hero-name { opacity: 0; animation: intro-in 300ms ease-out calc(var(--intro-shift) + 2.25s) forwards; }
+  html.intro-pending-m .mlights-stage-name {
+    display: block;
+    position: absolute;
+    inset: 0;
+    /* Same room above it as the real name (the lights' zone, see hero.tsx). */
+    padding-top: calc((100vw - 32px) / 358 * 110);
+    z-index: 2;
+    pointer-events: none;
+    animation:
+      mintro-lights 1.3s linear calc(var(--intro-shift) + 0.95s) both,
+      intro-out 300ms ease-out calc(var(--intro-shift) + 2.25s) forwards;
+  }
+  /* On the dark stage the light falls on the name: pink where the beams
+     cross, ink towards the edges (desktop's stage name, stacked). */
+  .mlights-stage-name > span {
+    display: block;
+    color: transparent;
+    background-image: radial-gradient(ellipse 80% 85% at 50% 26%, rgb(233 130 185) 12%, var(--st-color-brand-ink) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  html.intro-pending-m .mlights-front { animation: intro-in 300ms ease-out var(--intro-shift) both; }
+  html.intro-pending-m .mlights-back {
+    mix-blend-mode: normal;
+    animation:
+      intro-in 300ms ease-out var(--intro-shift) both,
+      intro-out 300ms ease-out calc(var(--intro-shift) + 2.25s) forwards;
+  }
+  html.intro-pending-m .mlights-swing-l { animation: intro-tilt-l 0.7s cubic-bezier(0.65, 0, 0.25, 1.12) calc(var(--intro-shift) + 0.25s) both; }
+  html.intro-pending-m .mlights-swing-r { animation: intro-tilt-r 0.7s cubic-bezier(0.65, 0, 0.25, 1.12) calc(var(--intro-shift) + 0.25s) both; }
+  html.intro-pending-m .intro-trace-m {
+    display: block;
+    z-index: 4;
+    --trace-w: 1.6;
+    --head-w: 3;
+    animation: intro-trace-out 500ms ease-out 1s both;
+  }
+  html.intro-pending-m .intro-trace-m .intro-trail,
+  html.intro-pending-m .intro-trace-m .intro-head { animation-delay: 0.1s; animation-duration: 1s; }
+  html.intro-pending-m .mlights-lens,
+  html.intro-pending-m .mlights-beam { animation: mintro-lights 1.3s linear calc(var(--intro-shift) + 0.95s) both; }
+}
+@keyframes mlights-faint { from { opacity: 0; } to { opacity: 0.32; } }
+@keyframes mintro-lights {
+  0% { opacity: 0; }
+  6% { opacity: 0.8; }
+  10% { opacity: 0; }
+  16% { opacity: 1; }
+  20% { opacity: 0.35; }
+  25%, 55% { opacity: 1; }
+  58% { opacity: 0; }
+  62% { opacity: 0.6; }
+  65%, 80% { opacity: 0; }
+  84% { opacity: 0.9; }
+  87% { opacity: 0.2; }
+  91%, 100% { opacity: 1; }
+}
+
+@keyframes intro-in { from { opacity: 0; } to { opacity: 1; } }
+/* The light trace (intro-trace.tsx): a bright head runs once round each
+   light, leaving a pink line, which flares and fades as the cans appear. */
+.intro-trace, .intro-trace-m { display: none; }
+.intro-trace-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.intro-trail, .intro-head { animation-fill-mode: both; animation-timing-function: cubic-bezier(0.55, 0.1, 0.35, 1); }
+.intro-trail { stroke: var(--st-color-brand-paper); stroke-width: var(--trace-w); stroke-dasharray: 1 1; stroke-dashoffset: 1; animation-name: intro-draw; }
+.intro-head { stroke: #fff6fb; stroke-width: var(--head-w); stroke-dasharray: 0.07 0.93; stroke-dashoffset: 0.07; opacity: 0; animation-name: intro-run; }
+@keyframes intro-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes intro-run {
+  0% { stroke-dashoffset: 0.07; opacity: 0; }
+  8%, 90% { opacity: 1; }
+  100% { stroke-dashoffset: -0.93; opacity: 0; }
+}
+@keyframes intro-trace-out {
+  0% { opacity: 1; filter: brightness(1); }
+  25% { opacity: 1; filter: brightness(1.8); }
+  100% { opacity: 0; filter: brightness(1); visibility: hidden; }
+}
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+@keyframes intro-skip-ink { to { color: var(--st-color-brand-ink); } }
+/* From pointing straight down (Mía's frame 1) to the lit pose (frame 2). */
+@keyframes intro-tilt-l { from { rotate: 45.39deg; } to { rotate: 0deg; } }
+@keyframes intro-tilt-r { from { rotate: -41.41deg; } to { rotate: 0deg; } }
+/* On with a stutter, hold, flicker off, dark, on again (frames 2 → 3 → 4). */
+@keyframes intro-lights {
+  0% { opacity: 0; }
+  4% { opacity: 0.8; }
+  7% { opacity: 0; }
+  12% { opacity: 1; }
+  15% { opacity: 0.35; }
+  18%, 50% { opacity: 1; }
+  52% { opacity: 0; }
+  55% { opacity: 0.6; }
+  57%, 80% { opacity: 0; }
+  83% { opacity: 0.9; }
+  85% { opacity: 0.2; }
+  88%, 100% { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .js [data-reveal] > * { opacity: 1; transform: none; transition: none; }
   .hero-name, .drift { animation: none; }
+  .lights-swing, .hero-name { transition: none; }
   * { transition-duration: 0ms !important; }
 }
 

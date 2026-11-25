@@ -1,8 +1,8 @@
 {
   "meta": {
     "homeTitle": "Showtime · Les salles et bars publient des soirées, les artistes les jouent",
-    "homeDescription": "Les salles et bars publient les soirées qu’ils veulent remplir. Les artistes postulent pour y jouer. On commence par Paris : rejoignez la liste d’attente.",
-    "artistsTitle": "Showtime pour les artistes · Trouve des soirées où jouer à Paris",
+    "homeDescription": "Les salles et bars publient les concerts qu’ils veulent remplir. Les artistes postulent pour y jouer. Rejoignez la liste d’attente.",
+    "artistsTitle": "Showtime pour les artistes · Trouve des dates pour jouer",
     "artistsDescription": "Vois le cachet avant de postuler, et qui est déjà à l’affiche. Inscris-toi sur la liste des artistes.",
     "venuesTitle": "Showtime pour les salles et bars · Remplissez vos soirées libres",
     "venuesDescription": "Publiez les soirées à remplir et découvrez les artistes qui postulent, un par un. Inscrivez votre lieu sur la liste d’attente."
@@ -16,22 +16,22 @@
     "switchShort": "EN"
   },
   "home": {
-    "sentence": "Les salles et bars publient les soirées qu’ils veulent remplir. Les artistes postulent pour y jouer. On commence par Paris.",
-    "cta": "Réserver ma place",
-    "city": "Paris d’abord · salles, bars et artistes"
+    "sentence": "Les salles et bars publient les soirées qu’ils veulent remplir. Les artistes postulent pour y jouer.",
+    "cta": "Rejoindre la waitlist",
+    "city": "France · salles, bars et artistes"
   },
   "artistsPage": {
-    "sentence": "Trouve des soirées où jouer à Paris. Vois le cachet avant de postuler, et qui est déjà à l’affiche.",
-    "cta": "Garder ma place",
+    "sentence": "Trouve des soirées où jouer en France. Vois le cachet avant de postuler, et qui est déjà à l’affiche.",
+    "cta": "Me préinscrire",
     "photoCaption": "sam. 10 oct. · 3 groupes · 100 € chacun",
     "photoAlt": "Au micro, sur une scène éclairée en rose",
     "waitlistHeading": "Sois sur la liste avant la première Date",
     "waitlistParagraph": "Les salles et bars publient leurs Dates dès la semaine d’ouverture. Les artistes inscrits sont prévenus en premier."
   },
   "venuesPage": {
-    "sentence": "Publiez les soirées à remplir. Découvrez les artistes qui postulent, un par un. Complétez l’affiche. On commence par Paris.",
+    "sentence": "Publiez les soirées à remplir. Découvrez les artistes qui postulent, un par un. Complétez l’affiche. On commence par la France.",
     "cta": "Inscrire mon lieu",
-    "city": "Paris d’abord · pour les salles et bars",
+    "city": "France · pour les salles et bars",
     "lampParagraph": "Vous connaissez la scène : un samedi libre, une dizaine de mails, trois groupes qui ne répondent jamais. Publiez la soirée une fois, laissez venir les bons artistes, et gardez toute la programmation au même endroit."
   },
   "lamp": {
@@ -52,24 +52,53 @@
     "emailLabel": "E-mail",
     "emailPlaceholder": "votre@email.com",
     "venueEmailPlaceholder": "vous@votrelieu.fr",
-    "genreLabel": "Tu joues quoi ? (facultatif)",
-    "venueNameLabel": "Nom du lieu (facultatif)",
+    "venueNameLabel": "Nom du lieu",
     "submit": "Garder ma place",
     "submitVenue": "Garder notre place",
     "submitting": "Envoi…",
-    "note": "Un seul e-mail à l’ouverture de Showtime à Paris, puis seulement ce que vous demandez. Pas de spam, désinscription en un clic.",
-    "noteShort": "Un seul e-mail à l’ouverture à Paris. Désinscription en un clic.",
+    "note": "Un seul e-mail à l’ouverture de Showtime, puis seulement ce que vous demandez. Pas de spam, désinscription en un clic.",
+    "noteShort": "Un seul e-mail au lancement de l’app. Désinscription en un clic.",
     "privacyLink": "Ce qu’on fait de votre e-mail",
     "success": "Lien de confirmation envoyé : il ne reste qu’un clic dans l’e-mail.",
     "already": "Cette adresse est déjà sur la liste. Le lien de confirmation vient d’être renvoyé, au cas où.",
     "errorEmail": "Cette adresse e-mail semble incorrecte. Merci de vérifier.",
     "errorServer": "Un souci de notre côté. Merci de réessayer dans une minute.",
     "emailPlaceholderTu": "ton@email.com",
-    "privacyLinkTu": "Ce qu’on fait de ton e-mail"
+    "privacyLinkTu": "Ce qu’on fait de ton e-mail",
+    "optionalIntro": "Facultatif, pour savoir qui vous êtes et où :",
+    "optionalIntroTu": "Facultatif, pour savoir qui tu es et où tu joues :",
+    "actLabel": "Tu joues",
+    "actBand": "En groupe",
+    "actSolo": "En solo",
+    "venueRoleLabel": "Votre rôle",
+    "roleBooker": "Programmation",
+    "roleOwner": "Patron·ne / gérant·e",
+    "roleTechnical": "Régie / technique",
+    "roleOther": "Autre",
+    "venueKindLabel": "Type de lieu",
+    "kindBar": "Bar",
+    "kindSmall": "Petite salle (moins de 300 places)",
+    "kindMedium": "Salle moyenne (300 à 1 000 places)",
+    "cityLabel": "Ville où vous jouez le plus",
+    "cityLabelTu": "Ville où tu joues le plus (ou veux jouer)",
+    "cityLabelVenue": "Ville",
+    "countryLabel": "Pays",
+    "countries": {
+      "FR": "France",
+      "BE": "Belgique",
+      "CH": "Suisse",
+      "LU": "Luxembourg",
+      "CA": "Canada",
+      "ES": "Espagne",
+      "DE": "Allemagne",
+      "IT": "Italie",
+      "GB": "Royaume-Uni",
+      "XX": "Autre pays"
+    }
   },
   "how": {
-    "heading": "Du samedi libre à l’affiche pleine",
-    "paragraph": "Un lieu publie une Date pour une soirée à remplir. Les artistes qui jouent ce style postulent. Le lieu présélectionne, chacun pose ses questions, et l’affiche se complète, un groupe après l’autre.",
+    "heading": "Remplissez votre programmation",
+    "paragraph": "Une salle / bar publie une Date pour un concert à remplir. Les artistes qui jouent ce style postulent. La salle présélectionne, chacun pose ses questions, et l’affiche se complète, un groupe après l’autre.",
     "stages": [
       {
         "title": "Publier une Date",
@@ -120,7 +149,7 @@
     "paragraph": "Un soir, un style, un cachet, un nombre de groupes. Les artistes les parcourent comme des affiches sur un mur et postulent à celles qui leur vont.",
     "artistsHeading": "À quoi ressemble une Date",
     "artistsParagraph": "Le jour, le style, le cachet et le nombre de groupes. Pas de devinettes, pas de mails dans le vide.",
-    "photoAlt": "Un bassiste vu de dos, face au public dans une lumière rouge",
+    "photoAlt": "Un·e bassiste vu·e de dos, face au public dans une lumière rouge",
     "slips": [
       {
         "venue": "La Boîte Bleue · 11e",
@@ -225,7 +254,7 @@
     ]
   },
   "faq": {
-    "heading": "Bonnes questions",
+    "heading": "FAQ",
     "home": [
       {
         "q": "C’est gratuit ?",
@@ -236,8 +265,8 @@
         "a": "Le lieu, sur chaque Date : un cachet fixe par groupe, un partage de la billetterie, ou non rémunéré avec boissons et repas. Les artistes le voient avant de postuler, jamais après."
       },
       {
-        "q": "Pourquoi Paris d’abord ?",
-        "a": "Une plateforme ne marche que s’il y a assez de soirées et assez de groupes dans la même ville. On préfère bien remplir Paris que s’éparpiller. Les autres villes suivront."
+        "q": "Pourquoi la France d’abord ?",
+        "a": "Une plateforme ne marche que s’il y a assez de soirées et assez de groupes au même endroit. On préfère bien remplir la France que s’éparpiller. D’autres pays suivront."
       },
       {
         "q": "En groupe ou en solo ?",
@@ -272,8 +301,8 @@
         "a": "Non. Vous choisissez chaque groupe. « Non retenue » se fait en un clic, peut être annulé, et l’artiste ne voit jamais de motif."
       },
       {
-        "q": "Pourquoi Paris d’abord ?",
-        "a": "Une plateforme ne marche que s’il y a assez de soirées et assez de groupes dans la même ville. On préfère bien remplir Paris que s’éparpiller. Les autres villes suivront."
+        "q": "Pourquoi la France d’abord ?",
+        "a": "Une plateforme ne marche que s’il y a assez de soirées et assez de groupes au même endroit. On préfère bien remplir la France que s’éparpiller. D’autres pays suivront."
       },
       {
         "q": "Et si un groupe se désiste ?",
@@ -295,7 +324,7 @@
     "venuesTwo": "de libre ?",
     "venuesPrimary": "Inscrire mon lieu",
     "venuesSecondary": "Je suis artiste",
-    "venuesNote": "Un seul e-mail à l’ouverture à Paris, et votre page lieu prête à remplir.",
+    "venuesNote": "Un seul e-mail à l’ouverture, et votre page lieu prête à remplir.",
     "or": "ou"
   },
   "footer": {
@@ -309,7 +338,7 @@
   },
   "confirm": {
     "title": "Vous êtes sur la liste",
-    "body": "Merci d’avoir confirmé. On vous écrit une seule fois, à l’ouverture de Showtime à Paris.",
+    "body": "Merci d’avoir confirmé. On vous écrit une seule fois, à l’ouverture de Showtime.",
     "invalidTitle": "Ce lien ne fonctionne plus",
     "invalidBody": "Il a peut-être déjà servi, ou il est incomplet. Inscrivez-vous à nouveau et on vous en enverra un nouveau.",
     "back": "Retour à Showtime"
@@ -326,9 +355,12 @@
   },
   "email": {
     "subject": "Confirmez votre place sur Showtime",
-    "body": "Un clic et vous êtes sur la liste. On vous écrit une seule fois, à l’ouverture de Showtime à Paris.",
+    "body": "Un clic et vous êtes sur la liste. On vous écrit une seule fois, à l’ouverture de Showtime.",
     "button": "Confirmer mon e-mail",
     "footer": "Vous recevez ce message parce que cette adresse a été inscrite sur showtime.baby. Si ce n’était pas vous, ignorez-le : il ne se passera rien.",
     "unsubscribe": "Supprimer mon e-mail"
+  },
+  "intro": {
+    "skip": "Passer l’intro"
   }
 }
