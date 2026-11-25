@@ -71,13 +71,15 @@ export default async function WaitlistDashboard() {
         <h2 className="text-base font-semibold">Signups per day</h2>
         <p className="mb-4 text-sm text-muted-foreground">Last {DAYS} days, Paris time</p>
         <div className="flex h-40 items-end gap-[2px] border-b border-border" role="img" aria-label={`Signups per day over the last ${DAYS} days`}>
-          {days.map((d) => {
+          {days.map((d, i) => {
             const { artist, venue } = perDay.get(d)!;
             const total = artist + venue;
             return (
               <div key={d} className="group relative flex h-full flex-1 items-end">
                 <div
-                  className="w-full rounded-t-[4px] bg-primary transition-opacity group-hover:opacity-80"
+                  className={`w-full rounded-t-[4px] transition-colors ${
+                    i === days.length - 1 ? "bg-primary" : "bg-muted-foreground/60 group-hover:bg-muted-foreground"
+                  }`}
                   style={{ height: total ? `${(total / max) * 100}%` : 0 }}
                 />
                 <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-card px-2 py-1 text-xs shadow-md group-hover:block">
@@ -110,11 +112,15 @@ export default async function WaitlistDashboard() {
           head={["When", "Side", "Plays / venue", "Lang", "From", "Email"]}
           rows={recent.map((r) => [
             fmtTime(new Date(r.created_at)),
-            r.role === "artist" ? "Artist" : "Venue",
+            <span key="side" className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">{r.role === "artist" ? "Artist" : "Venue"}</span>,
             r.detail ?? "—",
             r.locale.toUpperCase(),
             r.source ?? "(direct)",
-            r.confirmed_at ? "Confirmed" : "Not yet",
+            r.confirmed_at ? (
+              <span key="ok" className="inline-flex items-center gap-1 text-success"><span aria-hidden>✓</span>Confirmed</span>
+            ) : (
+              <span key="wait" className="inline-flex items-center gap-1 text-muted-foreground"><span aria-hidden>·</span>Not yet</span>
+            ),
           ])}
           empty="No signups yet."
         />
@@ -133,7 +139,7 @@ function Stat({ label, value, note }: { label: string; value: number; note: stri
   );
 }
 
-function Table({ head, rows, empty }: { head: string[]; rows: string[][]; empty: string }) {
+function Table({ head, rows, empty }: { head: string[]; rows: React.ReactNode[][]; empty: string }) {
   if (rows.length === 0) return <p className="text-sm text-muted-foreground">{empty}</p>;
   return (
     <div className="overflow-x-auto rounded-xl border border-border">
