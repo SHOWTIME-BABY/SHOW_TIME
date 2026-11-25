@@ -20,7 +20,7 @@ A single merged list (Open / Pending / Confirmed / Declined) was considered and 
 1. **Two groups.** Status tokens and `StatusBadge` variants use exactly the data-model values:
    - `status.availability.open | partially-filled | filled | cancelled`
    - `status.application.pending | retained | accepted | declined | withdrawn`
-2. **Interface labels** can differ from stored values, but each label maps to exactly one value. "Retained" stays as the label (French: "Retenue", agreeing with *une candidature*).
+2. **Interface labels** can differ from stored values, but each label maps to exactly one value. `retained` is shown as "Shortlisted" (French: "Présélectionnée", agreeing with *une candidature*). Changed on 25 Nov 2026 from "Retained / Retenue": the app and the artist's notice already said "shortlisted", and one status can only have one name (ADR 0005).
 3. **Three colour families**, each value keeping its own semantic token:
    - amber: still open or waiting
    - violet: moving forward or confirmed
@@ -37,7 +37,7 @@ Filled vs outline style separates values that share a colour. Every badge shows 
 | availability | filled | Lineup complete | Programmation complète | violet | filled |
 | availability | cancelled | Cancelled | Annulée | grey | outline |
 | application | pending | Pending | En attente | amber | outline |
-| application | retained | Retained | Retenue | violet | outline |
+| application | retained | Shortlisted | Présélectionnée | violet | outline |
 | application | accepted | Confirmed | Confirmée | violet | filled |
 | application | declined | Not selected | Non retenue | grey | filled |
 | application | withdrawn | Withdrawn | Retirée | grey | outline |
@@ -47,7 +47,7 @@ Notes:
 - Badges show the status only, never a count. There is no limit on how many artists can apply; `desired_artist_count` is how many acts the venue wants to confirm. A counter in the badge ("1/3", "Full") read as a cap on applications, so it was removed (19 Oct 2026).
 - `partially_filled` uses the same badge as `open`: for an artist, the question is "can I still apply?". The count is written out on the gig card, next to the badge: "Looking for 3 acts" / "Cherche 3 groupes" when none is confirmed, "1 of 3 acts confirmed" / "1 groupe sur 3 confirmé" after.
 - `filled` reads "Lineup complete / Programmation complète": every place on the bill is taken, which doesn't suggest anyone was turned away.
-- `declined` is shown as "Not selected / Non retenue" rather than "Declined / Refusé": gentler for the artist, and it pairs with "Retenue".
+- `declined` is shown as "Not selected / Non retenue" rather than "Declined / Refusé": gentler for the artist, and it reads as the opposite of being picked.
 - French labels agree with feminine nouns: a Call is *une Date* and an application *une Candidature* (glossary, 17 Nov 2026).
 - French plural agreements in the count line (groupe / groupes, confirmé / confirmés) are to check with real copy.
 

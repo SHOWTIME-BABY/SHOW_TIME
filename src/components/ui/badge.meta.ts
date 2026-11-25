@@ -51,7 +51,7 @@ export default {
       useCases: ["Genres on a Call card", "New applications count on a calendar day"],
       commonPatterns: [],
       antiPatterns: [
-        { scenario: "Badge with a status word ('Open', 'Retained').", reason: "Statuses have fixed labels and colours (ADR 0004).", alternative: "StatusBadge." },
+        { scenario: "Badge with a status word ('Open', 'Shortlisted').", reason: "Statuses have fixed labels and colours (ADR 0004).", alternative: "StatusBadge." },
         { scenario: "Clickable Badge used as a filter chip.", reason: "No pressed state for screen readers.", alternative: "ChoiceChips." },
       ],
     },

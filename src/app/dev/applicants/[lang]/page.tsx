@@ -1,0 +1,50 @@
+import { connection } from "next/server";
+import { notFound } from "next/navigation";
+import { hasLocale, locales } from "@/i18n/config";
+import { venueAppCopy } from "@/i18n/app/venue-app";
+import { applicantsCopy } from "@/i18n/app/applicants";
+import { VenueAppShell } from "@/components/venue-app/venue-app-shell";
+import { CallsRail } from "@/components/venue-app/calls-rail";
+import { ReviewApplicants } from "@/components/applicants/review-applicants";
+import { sampleApplications, sampleCall, sampleRail } from "@/app/dev/fixtures/applicants";
+
+// A Call's Applicants tab inside the venue app frame, with sample applications and nothing saved
+// (no sign-in yet). Open http://localhost:3000/dev/applicants/en (or /fr).
+export const instant = false;
+
+export function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
+
+export default async function ApplicantsPage({ params }: { params: Promise<{ lang: string }> }) {
+  if (process.env.NODE_ENV === "production") notFound();
+
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  await connection(); // "now" is read per request, for "applied 2 h ago".
+  const now = new Date();
+  const shell = venueAppCopy(lang).shell;
+  const copy = applicantsCopy(lang);
+
+  return (
+    <VenueAppShell
+      copy={shell}
+      active="applicants"
+      compact
+      rail={<CallsRail copy={copy.rail} calls={sampleRail(lang)} activeId="indie-15" newCallHref={`/dev/post-call/${lang}`} />}
+      venue={{ name: "Supersonic", details: lang === "fr" ? "Paris 12e · jauge 250" : "Paris 12e · 250 cap.", coverSrc: "/photos/at-the-mic.jpg" }}
+      counts={{ applicants: 12, inbox: 2 }}
+      hrefs={{ calendar: "#", applicants: "#", inbox: "#", profile: `/dev/venue-onboarding/${lang}`, settings: "#" }}
+    >
+      <ReviewApplicants
+        copy={copy}
+        lang={lang}
+        call={sampleCall(lang)}
+        applications={sampleApplications(lang, now)}
+        now={now.toISOString()}
+        hrefs={{ overview: "#", messages: "#", edit: `/dev/post-call/${lang}` }}
+        unreadMessages={2}
+      />
+    </VenueAppShell>
+  );
+}

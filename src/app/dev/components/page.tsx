@@ -192,7 +192,7 @@ export default function ComponentsPage() {
         <Tabs defaultValue="applicants">
           <TabsList>
             <TabsTrigger value="applicants">Applicants</TabsTrigger>
-            <TabsTrigger value="retained">Retained</TabsTrigger>
+            <TabsTrigger value="retained">Shortlisted</TabsTrigger>
             <TabsTrigger value="lineup">Lineup</TabsTrigger>
           </TabsList>
           <TabsContent value="applicants" className="text-body text-muted-foreground">

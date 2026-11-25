@@ -37,7 +37,7 @@ export default {
       "status.filled": "Every place on the lineup is taken. Pink, filled. Label: Lineup complete / Programmation complète.",
       "status.cancelled": "Call cancelled by the venue. Grey, outline.",
       "status.pending": "Application not decided yet. Amber, outline.",
-      "status.retained": "Application shortlisted by the venue. Pink, outline. Label: Retained / Retenue.",
+      "status.retained": "Application shortlisted by the venue. Pink, outline. Label: Shortlisted / Présélectionnée (stored value stays retained).",
       "status.accepted": "Artist confirmed on the lineup. Pink, filled. Label: Confirmed / Confirmée.",
       "status.declined": "Venue picked other acts. Grey, filled. Label: Not selected / Non retenue (never 'Declined' or 'Refusé').",
       "status.withdrawn": "Artist withdrew the application. Grey, outline.",
@@ -59,7 +59,7 @@ export default {
     commonPartners: ["Call card (count line next to the badge)", "Applicant row", "Gig page header"],
     role: "Plain text in a <span>; the label is the accessible name, the icon is aria-hidden.",
     keyboardSupport: "None: not focusable, not interactive.",
-    screenReader: "Reads the label only ('Retained'). Colour and icon are never the only signal (WCAG 1.4.1).",
+    screenReader: "Reads the label only ('Shortlisted'). Colour and icon are never the only signal (WCAG 1.4.1).",
   },
 
   tokens: {

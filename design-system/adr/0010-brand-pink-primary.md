@@ -59,7 +59,7 @@ Pink passes everywhere with slightly more margin than violet, confirmed by the b
 - The Wonder board tokens point at `color/pink/400` and `color/pink/300` (44 elements restyled, checked on the Call feed, Applicant review, Calendar and Applications screens). Its old `color/violet/*`, `color/sand/50` and `color/magenta/500` tokens are unused and can be deleted.
 - The Figma variables are updated to match.
 - `docs/context.md` (artist calendar dots) and the README now say pink. ADRs 0001, 0004, 0006 and 0009 carry an "Amended by ADR 0010" note.
-- Pink now means both "the one thing to do" (the button) and "moving forward" (Lineup complete, Retained, Confirmed), just as violet did. Filled vs outline style and the text label keep them apart (ADR 0004).
+- Pink now means both "the one thing to do" (the button) and "moving forward" (Lineup complete, Shortlisted, Confirmed), just as violet did. Filled vs outline style and the text label keep them apart (ADR 0004).
 
 ## Still to watch
 

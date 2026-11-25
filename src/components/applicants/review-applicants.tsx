@@ -1,0 +1,374 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowDownUpIcon, ChevronLeftIcon, ChevronRightIcon, MessageCircleIcon, PencilIcon, SearchIcon, Undo2Icon } from "lucide-react";
+import type { Locale } from "@/i18n/config";
+import type { ApplicantsCopy } from "@/i18n/app/applicants";
+import { plural } from "@/i18n/app/venue-app";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Kbd } from "@/components/ui/kbd";
+import { Tabs as TabsPrimitive } from "radix-ui";
+import { ApplicantRow } from "@/components/showtime/applicant-row";
+import { LineupSlots } from "@/components/showtime/lineup-slots";
+import { StatusBadge, type AvailabilityStatus } from "@/components/showtime/status-badge";
+import { ApplicantDetail } from "./applicant-detail";
+import { fitWithCall } from "./fit";
+import type { ReviewApplication, ReviewCall, ReviewStatus } from "./types";
+
+export type Decision = "not_selected" | "shortlist" | "confirm" | "undo";
+
+type ReviewApplicantsProps = {
+  copy: ApplicantsCopy;
+  lang: Locale;
+  call: ReviewCall;
+  applications: ReviewApplication[];
+  /** ISO "now", from the server, so "2 h" reads the same on both sides. */
+  now: string;
+  hrefs: { overview: string; messages: string; edit: string };
+  /** Unread messages on this Call, for the Messages tab. */
+  unreadMessages?: number;
+  /** Called after each decision, with the application's new state (saving comes with sign-in). */
+  onDecision?: (decision: Decision, application: ReviewApplication) => void;
+};
+
+const stages: ReviewStatus[] = ["pending", "retained", "accepted", "declined"];
+
+// A Call's Applicants tab (Wonder: Venue Desktop Applicant Review). Benchmark: stage tabs with
+// counts (Employment Hero), one applicant at a time with "3 of 4" and keyboard shortcuts
+// (Wellfound), media first (Deputy), Undo instead of a confirmation (Pin). Shortlisting commits
+// to nothing; Confirm offers the slot, and the act is confirmed once the artist says yes too.
+export function ReviewApplicants({ copy: t, lang, call, now, hrefs, unreadMessages, onDecision, ...props }: ReviewApplicantsProps) {
+  const [applications, setApplications] = useState(props.applications);
+  const [stage, setStage] = useState<ReviewStatus>("pending");
+  const [query, setQuery] = useState("");
+  const [newestFirst, setNewestFirst] = useState(true);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Applications opened in this visit lose their "new" dot (saving it comes with sign-in).
+  const [seen, setSeen] = useState<Set<string>>(() => new Set());
+  const [undo, setUndo] = useState<{ before: ReviewApplication; text: string } | null>(null);
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const list = useMemo(() => {
+    const words = query.trim().toLowerCase();
+    return applications
+      .filter((a) => a.status === stage && (!words || a.artist.name.toLowerCase().includes(words)))
+      .sort((a, b) => (newestFirst ? -1 : 1) * a.appliedAt.localeCompare(b.appliedAt));
+  }, [applications, stage, query, newestFirst]);
+  const current = list.find((a) => a.id === selectedId) ?? list[0];
+  const index = current ? list.indexOf(current) : -1;
+
+  const count = (status: ReviewStatus) => applications.filter((a) => a.status === status).length;
+  const confirmed = count("accepted");
+  const availabilityStatus: AvailabilityStatus = confirmed === 0 ? "open" : confirmed >= call.desiredArtistCount ? "filled" : "partially_filled";
+  const isUnseen = (a: ReviewApplication) => !!a.unseen && !seen.has(a.id) && a.id !== current?.id;
+  const unseen = applications.filter(isUnseen).length;
+
+  const listFormat = useMemo(() => new Intl.ListFormat(lang, { type: "conjunction" }), [lang]);
+  const format = (items: string[]) => listFormat.format(items);
+
+  function select(id: string) {
+    if (current) setSeen((s) => new Set(s).add(current.id));
+    setSelectedId(id);
+  }
+
+  function step(by: number) {
+    if (!list.length) return;
+    select(list[(index + by + list.length) % list.length].id);
+  }
+
+  function decide(decision: Exclude<Decision, "undo">) {
+    if (!current) return;
+    let updated: ReviewApplication = current;
+    if (decision === "not_selected") updated = { ...current, status: "declined" };
+    if (decision === "shortlist") updated = { ...current, status: "retained" };
+    if (decision === "confirm") updated = { ...current, venueConfirmed: true, status: current.artistConfirmed ? "accepted" : current.status };
+
+    // Move on to the next one in this stage before the current one leaves it.
+    if (updated.status !== current.status) {
+      const after = list[index + 1] ?? list[index - 1];
+      setSeen((s) => new Set(s).add(current.id));
+      setSelectedId(after ? after.id : null);
+    }
+    setApplications((all) => all.map((a) => (a.id === current.id ? updated : a)));
+    onDecision?.(decision, updated);
+
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+    setUndo({ before: current, text: t.actions.moved.replace("{name}", current.artist.name).replace("{stage}", t.stages[updated.status]) });
+    undoTimer.current = setTimeout(() => setUndo(null), 8000);
+  }
+
+  function undoLast() {
+    if (!undo) return;
+    const { before } = undo;
+    setApplications((all) => all.map((a) => (a.id === before.id ? before : a)));
+    setStage(before.status);
+    setSelectedId(before.id);
+    onDecision?.("undo", before);
+    setUndo(null);
+  }
+
+  useEffect(() => () => {
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+  }, []);
+
+  // Shortcuts (Wellfound): J / K move, S shortlist, C confirm, X not selected. Never while typing.
+  const actions = current ? available(current) : [];
+  const keyRef = useRef<(event: KeyboardEvent) => void>(() => {});
+  const onKey = (event: KeyboardEvent) => {
+    const target = event.target as HTMLElement | null;
+    if (event.metaKey || event.ctrlKey || event.altKey || target?.closest("input, textarea, select, [contenteditable], [role=dialog]")) return;
+    const key = event.key.toLowerCase();
+    if (key === "j") step(1);
+    else if (key === "k") step(-1);
+    else if (key === "x" && actions.includes("not_selected")) decide("not_selected");
+    else if (key === "s" && actions.includes("shortlist")) decide("shortlist");
+    else if (key === "c" && actions.includes("confirm")) decide("confirm");
+    else return;
+    event.preventDefault();
+  };
+  useEffect(() => {
+    keyRef.current = onKey;
+  });
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => keyRef.current(event);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
+
+  const now_ = new Date(now);
+  const members = (a: ReviewApplication) => {
+    const people = a.lineup.reduce((sum, row) => sum + row.count, 0);
+    return people ? plural(t.detail.members, people) : undefined;
+  };
+  const rowMeta = (a: ReviewApplication) => [a.artist.genres[0]?.label, members(a)].filter(Boolean).join(" · ");
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="flex flex-col justify-between gap-md px-inset-lg pt-8 pb-5 md:flex-row md:items-end">
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-sm">
+            <h1 className="text-display-sm font-title">{call.title}</h1>
+            <StatusBadge group="availability" status={availabilityStatus} lang={lang} />
+          </div>
+          <p className="text-body text-muted-foreground">{call.subtitle}</p>
+        </div>
+        <div className="flex items-center gap-md">
+          <LineupSlots
+            total={call.desiredArtistCount}
+            confirmed={confirmed}
+            shortlisted={count("retained")}
+            label={t.header.slots.replace("{confirmed}", String(confirmed)).replace("{total}", String(call.desiredArtistCount))}
+          />
+          <Button variant="outline" asChild>
+            <Link href={hrefs.edit}>
+              <PencilIcon aria-hidden />
+              {t.header.edit}
+            </Link>
+          </Button>
+        </div>
+      </header>
+
+      <nav aria-label={t.tabs.label} className="flex items-end gap-lg border-b px-inset-lg">
+        <PageTab href={hrefs.overview}>{t.tabs.overview}</PageTab>
+        <PageTab href="#" current count={unseen} countLabel={t.tabs.newCount}>
+          {t.tabs.applicants}
+        </PageTab>
+        <PageTab href={hrefs.messages} count={unreadMessages} countLabel={t.tabs.newCount}>
+          {t.tabs.messages}
+        </PageTab>
+      </nav>
+
+      {/* Stage pills (Wonder: Stage Filter Row), Radix Tabs underneath: arrow keys move between them. */}
+      <TabsPrimitive.Root value={stage} onValueChange={(value) => setStage(value as ReviewStatus)} className="flex flex-1 flex-col">
+        <TabsPrimitive.List aria-label={t.stages.label} className="flex w-full gap-2 overflow-x-auto border-b px-inset-lg py-3">
+          {stages.map((s) => (
+            <TabsPrimitive.Trigger
+              key={s}
+              value={s}
+              className="flex h-8 flex-none items-center gap-2 rounded-full border px-3 text-label font-title whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=active]:border-foreground data-[state=active]:bg-secondary data-[state=active]:text-foreground"
+            >
+              {t.stages[s]}
+              <span className="text-caption font-normal text-muted-foreground">
+                {s === "accepted" ? `${confirmed}/${call.desiredArtistCount}` : count(s)}
+              </span>
+            </TabsPrimitive.Trigger>
+          ))}
+        </TabsPrimitive.List>
+
+        {stages.map((s) => (
+          <TabsPrimitive.Content key={s} value={s} forceMount className="flex flex-1 flex-col data-[state=inactive]:hidden md:flex-row">
+            {s === stage ? (
+              <>
+                <div className="flex flex-col gap-sm border-b px-inset-md py-5 md:sticky md:top-0 md:max-h-dvh md:w-75 md:shrink-0 md:overflow-y-auto md:border-r md:border-b-0 md:pr-4 md:pl-6">
+                  <div className="flex items-center gap-2">
+                    <div className="relative flex-1">
+                      <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                      <Input
+                        type="search"
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        placeholder={t.list.searchShort}
+                        aria-label={t.list.search}
+                        className="h-9 pl-8 text-label"
+                      />
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setNewestFirst((v) => !v)}
+                      aria-label={t.list.sortLabel.replace("{order}", newestFirst ? t.list.sortNewest : t.list.sortOldest)}
+                      className="h-9 text-muted-foreground"
+                    >
+                      <ArrowDownUpIcon aria-hidden />
+                      {newestFirst ? t.list.sortNewest : t.list.sortOldest}
+                    </Button>
+                  </div>
+                  {list.length ? (
+                    <ul className="flex flex-col gap-1">
+                      {list.map((a) => (
+                        <li key={a.id}>
+                          <ApplicantRow
+                            applicant={{
+                              name: a.artist.name,
+                              photoSrc: a.artist.photos[0],
+                              meta: rowMeta(a),
+                              ago: ago(a.appliedAt, now_, lang, "short"),
+                              unseen: isUnseen(a),
+                              recommendedBy: a.recommendedBy ? t.list.recommendedBy.replace("{name}", a.recommendedBy) : undefined,
+                            }}
+                            selected={a.id === current?.id}
+                            unseenLabel={t.list.unseen}
+                            onSelect={() => select(a.id)}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="px-1 py-md text-label text-muted-foreground">
+                      {query.trim() ? t.list.noMatch.replace("{query}", query.trim()) : t.list.empty[s]}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <div className="flex-1 p-inset-lg">
+                    {current ? (
+                      <ApplicantDetail
+                        application={current}
+                        copy={t.detail}
+                        meta={[current.artist.genres[0]?.label, members(current), t.detail.applied.replace("{ago}", ago(current.appliedAt, now_, lang, "long"))].filter(Boolean).join(" · ")}
+                        fit={fitWithCall(current, call, t.fit, format)}
+                      />
+                    ) : null}
+                  </div>
+
+                  <div className="sticky bottom-0 flex flex-col">
+                    <div aria-live="polite" className="flex justify-center px-inset-md pb-4 empty:hidden">
+                      {undo ? (
+                        <div className="flex h-11 items-center gap-md rounded-card border bg-secondary pr-2 pl-4 text-label">
+                          {undo.text}
+                          <Button variant="ghost" size="sm" onClick={undoLast} className="text-primary hover:text-primary">
+                            <Undo2Icon aria-hidden />
+                            {t.actions.undo}
+                          </Button>
+                        </div>
+                      ) : null}
+                    </div>
+
+                    {current ? (
+                      <div className="flex flex-wrap items-center justify-between gap-md border-t bg-background px-inset-lg py-4">
+                        <div className="flex items-center gap-sm">
+                          <Button variant="outline" onClick={() => step(-1)} aria-label={t.actions.previous} className="rounded-full pr-3 pl-2" disabled={list.length < 2}>
+                            <ChevronLeftIcon aria-hidden />
+                            <Kbd>K</Kbd>
+                          </Button>
+                          <span className="text-label">{t.actions.position.replace("{i}", String(index + 1)).replace("{n}", String(list.length))}</span>
+                          <Button variant="outline" onClick={() => step(1)} aria-label={t.actions.next} className="rounded-full pr-2 pl-3" disabled={list.length < 2}>
+                            <Kbd>J</Kbd>
+                            <ChevronRightIcon aria-hidden />
+                          </Button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-sm">
+                          <Button variant="ghost" size="lg" asChild>
+                            <Link href={`${hrefs.messages}?application=${current.id}`}>
+                              <MessageCircleIcon aria-hidden />
+                              {t.actions.message}
+                            </Link>
+                          </Button>
+                          {actions.includes("not_selected") ? (
+                            <Button variant="outline" size="lg" onClick={() => decide("not_selected")}>
+                              {t.actions.notSelected}
+                              <Kbd>X</Kbd>
+                            </Button>
+                          ) : null}
+                          {actions.includes("shortlist") ? (
+                            <Button size="lg" onClick={() => decide("shortlist")}>
+                              {t.actions.shortlist}
+                              <Kbd>S</Kbd>
+                            </Button>
+                          ) : null}
+                          {actions.includes("confirm") ? (
+                            <Button size="lg" onClick={() => decide("confirm")}>
+                              {t.actions.confirm}
+                              <Kbd>C</Kbd>
+                            </Button>
+                          ) : null}
+                          {current.status === "retained" && current.venueConfirmed ? (
+                            <p className="max-w-64 text-caption text-muted-foreground">{t.detail.waitingForArtist.replace("{name}", current.artist.name)}</p>
+                          ) : null}
+                        </div>
+                        <p className="sr-only">{t.actions.shortcuts}</p>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              </>
+            ) : null}
+          </TabsPrimitive.Content>
+        ))}
+      </TabsPrimitive.Root>
+    </div>
+  );
+}
+
+// Which decisions an application in this state can take.
+function available(a: ReviewApplication): Exclude<Decision, "undo">[] {
+  if (a.status === "pending") return ["not_selected", "shortlist"];
+  if (a.status === "retained") return a.venueConfirmed ? ["not_selected"] : ["not_selected", "confirm"];
+  if (a.status === "declined") return ["shortlist"];
+  return [];
+}
+
+function ago(iso: string, now: Date, lang: Locale, style: "short" | "long") {
+  const minutes = Math.max(0, Math.round((now.getTime() - new Date(iso).getTime()) / 60000));
+  const [value, unit]: [number, Intl.RelativeTimeFormatUnit] =
+    minutes < 60 ? [minutes, "minute"] : minutes < 60 * 24 ? [Math.round(minutes / 60), "hour"] : [Math.round(minutes / (60 * 24)), "day"];
+  if (style === "long") return new Intl.RelativeTimeFormat(lang, { numeric: "auto" }).format(-value, unit);
+  const short = { minute: "min", hour: "h", day: lang === "fr" ? "j" : "d" } as Record<string, string>;
+  return `${value} ${short[unit]}`;
+}
+
+function PageTab({ href, current, count, countLabel, children }: { href: string; current?: boolean; count?: number; countLabel?: string; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      aria-current={current ? "page" : undefined}
+      className={cn(
+        "-mb-px flex items-center gap-2 border-b-2 border-transparent pb-3 text-body font-title text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "aria-[current=page]:border-primary aria-[current=page]:text-foreground",
+      )}
+    >
+      {children}
+      {count ? (
+        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-caption font-title text-primary-foreground">
+          {count}
+          <span className="sr-only"> ({(countLabel ?? "{n}").replace("{n}", String(count))})</span>
+        </span>
+      ) : null}
+    </Link>
+  );
+}

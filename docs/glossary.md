@@ -19,4 +19,4 @@ One name per thing. Code, tokens, component names and agent metadata use the **c
 - **Status values** are written exactly as stored: `partially_filled`. Token names use the same words in kebab-case: `color.status.availability.partially-filled`. The conversion is mechanical (`_` → `-`), so there is no lookup table (ADR 0005).
 - **UI labels** for statuses are in ADR 0004.
 - **Language:** names, tokens and docs in English. UI copy in French and English.
-- **French agreement:** *une Date* and *une Candidature* are feminine, so their status badges are too (*Ouverte*, *Annulée*, *Retenue*, *Confirmée*, *Non retenue*, *Retirée*; ADR 0004). In French copy, "date" means a Call: write a calendar date as *le 12 déc.* or *jour*, never as a "Date :" field label.
+- **French agreement:** *une Date* and *une Candidature* are feminine, so their status badges are too (*Ouverte*, *Annulée*, *Présélectionnée*, *Confirmée*, *Non retenue*, *Retirée*; ADR 0004). In French copy, "date" means a Call: write a calendar date as *le 12 déc.* or *jour*, never as a "Date :" field label.

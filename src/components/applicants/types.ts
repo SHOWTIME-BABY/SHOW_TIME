@@ -1,0 +1,45 @@
+// An application as the venue reviews it: the Application row plus what the screen needs from
+// the artist's profile, with tags already translated. Field names follow docs/data-model.md.
+
+export type ReviewStatus = "pending" | "retained" | "accepted" | "declined";
+
+export type Tag = { slug: string; label: string };
+
+export type ReviewApplication = {
+  id: string;
+  status: ReviewStatus;
+  venueConfirmed: boolean;
+  artistConfirmed: boolean;
+  /** Application.created_at, ISO. */
+  appliedAt: string;
+  /** Application.note: the optional message sent with it. */
+  note?: string;
+  performingAs: "full_band" | "individual" | "partial";
+  /** Application.lineup, or the profile's when null. Instrument already translated. */
+  lineup: { instrument: string; count: number }[];
+  /** Name of the act on the bill who recommended them (referred_by_artist_id). */
+  recommendedBy?: string;
+  /** Not opened by the venue yet. Needs a field (see the review round). */
+  unseen?: boolean;
+  artist: {
+    name: string;
+    photos: string[];
+    genres: Tag[];
+    homeCity?: string;
+    previousGigs: string[];
+    musicEmbeds: { provider: "spotify" | "soundcloud" | "bandcamp"; url: string }[];
+    socialLinks: { platform: string; url: string }[];
+    /** backline_requirements: equipment tags they need from the venue. */
+    backline: Tag[];
+  };
+};
+
+export type ReviewCall = {
+  title: string;
+  /** "Tue 15 September · Doors 20:00 · Rock, Indie · Fixed rate €100", already formatted. */
+  subtitle: string;
+  desiredArtistCount: number;
+  genres: string[];
+  /** Equipment tag slugs the venue has (its profile). */
+  venueEquipment: string[];
+};

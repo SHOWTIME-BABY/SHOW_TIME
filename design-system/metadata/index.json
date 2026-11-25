@@ -197,6 +197,26 @@
       ]
     },
     {
+      "name": "Kbd",
+      "layer": "primitive",
+      "category": "atoms",
+      "type": "display",
+      "priority": "low",
+      "description": "A keyboard key shown inside a button next to its label, for screens with shortcuts (Review applicants).",
+      "import": "@/components/ui/kbd",
+      "exports": [
+        "Kbd"
+      ],
+      "meta": "src/components/ui/kbd.meta.ts",
+      "story": "Primitives/Kbd",
+      "keywords": [
+        "kbd",
+        "keyboard shortcut",
+        "key hint",
+        "hotkey"
+      ]
+    },
+    {
       "name": "Label",
       "layer": "primitive",
       "category": "atoms",
@@ -374,6 +394,28 @@
       ]
     },
     {
+      "name": "ApplicantRow",
+      "layer": "showtime",
+      "category": "molecules",
+      "type": "interactive",
+      "priority": "medium",
+      "description": "One applicant in a Call's list: photo (or initials), name with a 'new' dot, genre and size, 'Recommended by …', and how long ago they applied. Pressing it opens their application.",
+      "import": "@/components/showtime/applicant-row",
+      "exports": [
+        "ApplicantRow",
+        "ApplicantRowData"
+      ],
+      "meta": "src/components/showtime/applicant-row.meta.ts",
+      "story": "Showtime/ApplicantRow",
+      "keywords": [
+        "applicant",
+        "application row",
+        "candidate",
+        "list item",
+        "recommended"
+      ]
+    },
+    {
       "name": "AvailabilityCard",
       "layer": "showtime",
       "category": "organisms",
@@ -542,6 +584,28 @@
         "tags",
         "react-select",
         "looking for"
+      ]
+    },
+    {
+      "name": "LineupSlots",
+      "layer": "showtime",
+      "category": "molecules",
+      "type": "display",
+      "priority": "medium",
+      "description": "The count line ('1 of 3 acts confirmed') with one bar per act wanted: filled = confirmed, outlined = someone shortlisted, grey = open.",
+      "import": "@/components/showtime/lineup-slots",
+      "exports": [
+        "LineupSlots"
+      ],
+      "meta": "src/components/showtime/lineup-slots.meta.ts",
+      "story": "Showtime/LineupSlots",
+      "keywords": [
+        "lineup",
+        "slots",
+        "acts confirmed",
+        "progress",
+        "fill bar",
+        "count line"
       ]
     },
     {

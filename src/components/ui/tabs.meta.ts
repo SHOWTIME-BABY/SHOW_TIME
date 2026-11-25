@@ -46,7 +46,7 @@ export default {
       "Filtering a list by several independent criteria": "ChoiceChips or a filter bar instead.",
     },
     usage: {
-      useCases: ["Applicants: Pending / Retained / Confirmed x of y / Not selected", "Gigs: Upcoming / Past / Cancelled"],
+      useCases: ["Applicants: Pending / Shortlisted / Confirmed x of y / Not selected", "Gigs: Upcoming / Past / Cancelled"],
       commonPatterns: [{ name: "Stage tabs with counts", composition: "TabsTrigger value=\"pending\">Pending · 7</TabsTrigger> …" }],
       antiPatterns: [
         { scenario: "A kanban board for applicants.", reason: "Benchmark decision: stage tabs with counts read faster for a handful of applicants.", alternative: "Tabs." },

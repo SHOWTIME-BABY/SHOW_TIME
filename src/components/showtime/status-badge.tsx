@@ -56,7 +56,7 @@ const application: Record<ApplicationStatus, Look> = {
     className: "border-status-application-pending text-status-application-pending",
   },
   retained: {
-    label: { en: "Retained", fr: "Retenue" },
+    label: { en: "Shortlisted", fr: "Présélectionnée" },
     icon: StarIcon,
     className: "border-status-application-retained text-status-application-retained",
   },

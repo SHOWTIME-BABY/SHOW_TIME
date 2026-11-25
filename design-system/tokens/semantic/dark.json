@@ -139,7 +139,7 @@
         "retained": {
           "$type": "color",
           "$value": "{color.pink.400}",
-          "$description": "Application.status = retained. Badge label: Retained / Retenue. Outline style."
+          "$description": "Application.status = retained. Badge label: Shortlisted / Présélectionnée. Outline style."
         },
         "accepted": {
           "$type": "color",
