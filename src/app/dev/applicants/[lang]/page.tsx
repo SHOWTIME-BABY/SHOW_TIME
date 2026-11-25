@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { hasLocale, locales } from "@/i18n/config";
 import { venueAppCopy } from "@/i18n/app/venue-app";
+import { sampleWaiting } from "@/app/dev/fixtures/waiting";
 import { applicantsCopy } from "@/i18n/app/applicants";
 import { VenueAppShell } from "@/components/venue-app/venue-app-shell";
 import { CallsRail } from "@/components/venue-app/calls-rail";
@@ -34,6 +35,7 @@ export default async function ApplicantsPage({ params }: { params: Promise<{ lan
       rail={<CallsRail copy={copy.rail} calls={sampleRail(lang)} activeId="indie-15" newCallHref={`/dev/post-call/${lang}`} />}
       venue={{ name: "Supersonic", details: lang === "fr" ? "Paris 12e · jauge 250" : "Paris 12e · 250 cap.", coverSrc: "/photos/at-the-mic.jpg" }}
       counts={{ applicants: 12, inbox: 2 }}
+      waiting={{ copy: venueAppCopy(lang).waiting, items: sampleWaiting(lang, `/dev/applicants/${lang}`), notificationsHref: "#" }}
       hrefs={{ calendar: "#", applicants: "#", inbox: "#", profile: `/dev/venue-onboarding/${lang}`, settings: "#" }}
     >
       <ReviewApplicants

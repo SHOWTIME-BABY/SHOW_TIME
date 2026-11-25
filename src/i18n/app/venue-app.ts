@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import type { VenueAppCopy } from "@/components/venue-app/venue-app-shell";
+import type { WaitingOnYouCopy } from "@/components/showtime/waiting-on-you";
 
 // Copy for the venue app's frame and the Post a Call screen (Wonder: Venue Desktop Post A Call).
 // Glossary: a Call is "Date" in French, a venue "lieu", a Gig "concert".
@@ -18,6 +19,16 @@ const copy = {
       },
       newCount: "{n} new",
     } satisfies VenueAppCopy,
+    waiting: {
+      title: "Waiting on you",
+      intro: "Only you can move these forward. Each one leaves the list once it's done.",
+      groups: { urgent: "Urgent", review: "Review", reply: "Reply" },
+      footer: "News like new followers is in Notifications.",
+      openNotifications: "Open Notifications",
+      seeAll: "See all {n}",
+      close: "Close",
+      empty: "Nothing waiting on you.",
+    } satisfies WaitingOnYouCopy,
     postCall: {
       title: "Post a Call",
       intro: "Artists who play what you're looking for will see it in their feed.",
@@ -93,6 +104,16 @@ const copy = {
       },
       newCount: "{n} nouvelles",
     } satisfies VenueAppCopy,
+    waiting: {
+      title: "À vous de jouer",
+      intro: "Vous seul pouvez faire avancer ces points. Chacun quitte la liste une fois réglé.",
+      groups: { urgent: "Urgent", review: "À examiner", reply: "À répondre" },
+      footer: "Les nouvelles, comme un nouvel abonné, sont dans les notifications.",
+      openNotifications: "Ouvrir les notifications",
+      seeAll: "Tout voir ({n})",
+      close: "Fermer",
+      empty: "Rien en attente de votre part.",
+    } satisfies WaitingOnYouCopy,
     postCall: {
       title: "Publier une date",
       intro: "Les artistes qui jouent ce que vous cherchez la verront dans leur fil.",

@@ -733,6 +733,31 @@
         "as artists see it",
         "phone preview"
       ]
+    },
+    {
+      "name": "WaitingOnYou",
+      "layer": "showtime",
+      "category": "organisms",
+      "type": "navigation",
+      "priority": "high",
+      "description": "What only the venue can move forward, grouped Urgent / Review / Reply: a summary card (full sidebar) or a counted icon (compact sidebar), both opening the full panel beside the sidebar.",
+      "import": "@/components/showtime/waiting-on-you",
+      "exports": [
+        "WaitingOnYou",
+        "WaitingItem",
+        "WaitingOnYouCopy"
+      ],
+      "meta": "src/components/showtime/waiting-on-you.meta.ts",
+      "story": "Showtime/WaitingOnYou",
+      "keywords": [
+        "waiting on you",
+        "to do",
+        "action items",
+        "inbox zero",
+        "tasks",
+        "urgent",
+        "pending actions"
+      ]
     }
   ]
 }

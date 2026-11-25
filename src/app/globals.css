@@ -104,6 +104,12 @@ body {
   color: var(--foreground);
 }
 
+/* The browser's own parts of fields (clock and calendar icons, date pickers, scrollbars) are
+   drawn for a dark page, so they don't come out black on black. */
+.dark {
+  color-scheme: dark;
+}
+
 @layer base {
   .dark :focus-visible {
     outline-color: var(--ring);

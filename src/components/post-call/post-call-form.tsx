@@ -261,12 +261,13 @@ export function PostCallForm(props: PostCallFormProps) {
 
                 <div className="grid grid-cols-3 gap-sm">
                   <Field label={t.loadIn} htmlFor="call-load-in">
-                    <Input id="call-load-in" type="time" value={loadIn} onChange={(event) => setLoadIn(event.target.value)} />
+                    <Input id="call-load-in" type="time" className="px-3" value={loadIn} onChange={(event) => setLoadIn(event.target.value)} />
                   </Field>
                   <Field label={t.doors} htmlFor="call-doors" error={shown.doors}>
                     <Input
                       id="call-doors"
                       type="time"
+                      className="px-3"
                       required
                       value={doors}
                       aria-invalid={!!shown.doors}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BellIcon, Building2Icon, CalendarDaysIcon, InboxIcon, SettingsIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { WaitingOnYou, type WaitingItem, type WaitingOnYouCopy } from "@/components/showtime/waiting-on-you";
 
 export type VenueNavKey = "calendar" | "applicants" | "inbox" | "profile";
 
@@ -19,6 +20,8 @@ type VenueAppShellProps = {
   hrefs: Record<VenueNavKey, string> & { settings: string };
   /** Icons only (Wonder: Sidebar Navigation Compact), for screens with a list beside the menu. */
   compact?: boolean;
+  /** "Waiting on you": what only the venue can move forward. Shown under the menu. */
+  waiting?: { copy: WaitingOnYouCopy; items: WaitingItem[]; notificationsHref: string };
   /** A second column after the menu, such as the Calls rail. */
   rail?: React.ReactNode;
   children: React.ReactNode;
@@ -34,13 +37,13 @@ const icons: Record<VenueNavKey, LucideIcon> = {
 // The venue app's frame (Wonder: Sidebar Navigation on the Venue Desktop screens): wordmark and
 // notifications, the venue, the four sections with unread counts, Settings at the bottom.
 // Below lg the sidebar gives way to a top bar; the phone navigation comes with the mobile screens.
-export function VenueAppShell({ copy, active, venue, counts = {}, hrefs, compact, rail, children }: VenueAppShellProps) {
+export function VenueAppShell({ copy, active, venue, counts = {}, hrefs, compact, waiting, rail, children }: VenueAppShellProps) {
   const nav: VenueNavKey[] = ["calendar", "applicants", "inbox", "profile"];
 
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
       {compact ? (
-        <CompactMenu copy={copy} active={active} venue={venue} counts={counts} hrefs={hrefs} />
+        <CompactMenu copy={copy} active={active} venue={venue} counts={counts} hrefs={hrefs} waiting={waiting} />
       ) : (
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-lg border-r p-inset-md lg:flex">
         <div className="flex items-center justify-between">
@@ -90,6 +93,8 @@ export function VenueAppShell({ copy, active, venue, counts = {}, hrefs, compact
           </ul>
         </nav>
 
+        {waiting ? <WaitingOnYou trigger="card" {...waiting} /> : null}
+
         <Link href={hrefs.settings} className="mt-auto flex items-center gap-sm rounded-md px-3 py-2 text-label text-muted-foreground hover:bg-overlay-hover hover:text-foreground">
           <SettingsIcon aria-hidden className="size-4.5" />
           {copy.nav.settings}
@@ -109,7 +114,7 @@ export function VenueAppShell({ copy, active, venue, counts = {}, hrefs, compact
 }
 
 // Icons only, names for screen readers, a dot for unread counts.
-function CompactMenu({ copy, active, venue, counts = {}, hrefs }: Omit<VenueAppShellProps, "children" | "compact" | "rail">) {
+function CompactMenu({ copy, active, venue, counts = {}, hrefs, waiting }: Omit<VenueAppShellProps, "children" | "compact" | "rail">) {
   const nav: VenueNavKey[] = ["calendar", "applicants", "inbox", "profile"];
   return (
     <aside className="sticky top-0 hidden h-dvh w-18 shrink-0 flex-col items-center gap-lg border-r py-inset-md lg:flex">
@@ -150,6 +155,11 @@ function CompactMenu({ copy, active, venue, counts = {}, hrefs }: Omit<VenueAppS
           })}
         </ul>
       </nav>
+      {waiting ? (
+        <div className="flex w-full flex-col items-center border-t pt-lg">
+          <WaitingOnYou trigger="button" {...waiting} />
+        </div>
+      ) : null}
       <Link href={hrefs.settings} className="mt-auto flex size-10 items-center justify-center rounded-md text-muted-foreground hover:bg-overlay-hover hover:text-foreground">
         <SettingsIcon aria-hidden className="size-4.5" />
         <span className="sr-only">{copy.nav.settings}</span>

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { format } from "date-fns";
 import { hasLocale, locales } from "@/i18n/config";
 import { venueAppCopy } from "@/i18n/app/venue-app";
+import { sampleWaiting } from "@/app/dev/fixtures/waiting";
 import { VenueAppShell } from "@/components/venue-app/venue-app-shell";
 import { genreTags } from "@/app/dev/fixtures/genre-tags";
 import { PostCallPreview } from "./post-call-preview";
@@ -31,6 +32,7 @@ export default async function PostCallPage({ params }: { params: Promise<{ lang:
       active="calendar"
       venue={{ name: "Supersonic", details: lang === "fr" ? "Paris 12e · jauge 250" : "Paris 12e · 250 cap.", coverSrc: "/photos/at-the-mic.jpg" }}
       counts={{ applicants: 9, inbox: 2 }}
+      waiting={{ copy: venueAppCopy(lang).waiting, items: sampleWaiting(lang, `/dev/applicants/${lang}`), notificationsHref: "#" }}
       hrefs={{ calendar: "#", applicants: "#", inbox: "#", profile: `/dev/venue-onboarding/${lang}`, settings: "#" }}
     >
       <PostCallPreview
