@@ -5,6 +5,9 @@ import { LOCALE_COOKIE, frenchRewrites } from "@/i18n/config";
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Private admin pages (waitlist numbers): browser password prompt.
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return adminGate(request);
+
   // English: served as is.
   if (pathname === "/en" || pathname.startsWith("/en/")) return;
 
@@ -28,6 +31,24 @@ export function proxy(request: NextRequest) {
     url.pathname = internal;
     return NextResponse.rewrite(url);
   }
+}
+
+// Any username, password = ADMIN_PASSWORD. Without it set: open locally, closed in production.
+function adminGate(request: NextRequest) {
+  const password = process.env.ADMIN_PASSWORD;
+  if (!password) {
+    if (process.env.NODE_ENV !== "production") return;
+    return new NextResponse("Not found", { status: 404 });
+  }
+  const header = request.headers.get("authorization") ?? "";
+  if (header.startsWith("Basic ")) {
+    const decoded = atob(header.slice(6));
+    if (decoded.slice(decoded.indexOf(":") + 1) === password) return;
+  }
+  return new NextResponse("Password required", {
+    status: 401,
+    headers: { "WWW-Authenticate": 'Basic realm="Showtime admin", charset="UTF-8"' },
+  });
 }
 
 function prefersEnglish(request: NextRequest) {
