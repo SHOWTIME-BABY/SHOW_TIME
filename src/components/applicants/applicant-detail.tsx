@@ -121,6 +121,7 @@ export function ApplicantDetail({ application, copy: t, meta, fit }: ApplicantDe
           )}
         </section>
 
+        {fit.length ? (
         <section aria-labelledby={`${application.id}-fit`} className="flex w-full flex-col gap-2 @2xl:w-80 @2xl:shrink-0">
           <h3 id={`${application.id}-fit`} className="text-caption font-title tracking-[0.3px] text-muted-foreground uppercase">
             {t.fit}
@@ -138,6 +139,7 @@ export function ApplicantDetail({ application, copy: t, meta, fit }: ApplicantDe
             ))}
           </ul>
         </section>
+        ) : null}
       </div>
     </div>
   );

@@ -11,7 +11,7 @@ The Wonder board used two statuses (Open, Filled). `docs/data-model.md` already 
 | Object | Statuses in data-model.md | What it describes |
 | --- | --- | --- |
 | Availability (the venue's Call) | open, partially_filled, filled, cancelled | how full the slot is |
-| Application (an artist's candidature) | pending, retained, accepted, declined, withdrawn | where one artist's application stands |
+| Application (an artist's candidature) | pending, retained, accepted, declined, withdrawn, dropped_out | where one artist's application stands |
 
 A single merged list (Open / Pending / Confirmed / Declined) was considered and rejected: it mixed the two objects, used a word that is not in the data model ("Confirmed" for `accepted`) and could not show partially filled slots or retained applications.
 
@@ -19,7 +19,7 @@ A single merged list (Open / Pending / Confirmed / Declined) was considered and 
 
 1. **Two groups.** Status tokens and `StatusBadge` variants use exactly the data-model values:
    - `status.availability.open | partially-filled | filled | cancelled`
-   - `status.application.pending | retained | accepted | declined | withdrawn`
+   - `status.application.pending | retained | accepted | declined | withdrawn` (`dropped_out` reuses `withdrawn`)
 2. **Interface labels** can differ from stored values, but each label maps to exactly one value. `retained` is shown as "Shortlisted" (French: "Présélectionnée", agreeing with *une candidature*). Changed on 25 Nov 2026 from "Retained / Retenue": the app and the artist's notice already said "shortlisted", and one status can only have one name (ADR 0005).
 3. **Three colour families**, each value keeping its own semantic token:
    - amber: still open or waiting
@@ -41,12 +41,14 @@ Filled vs outline style separates values that share a colour. Every badge shows 
 | application | accepted | Confirmed | Confirmée | violet | filled |
 | application | declined | Not selected | Non retenue | grey | filled |
 | application | withdrawn | Withdrawn | Retirée | grey | outline |
+| application | dropped_out | Dropped out | Désistée | grey | outline (log-out icon; same colour as withdrawn) |
 
 Notes:
 
 - Badges show the status only, never a count. There is no limit on how many artists can apply; `desired_artist_count` is how many acts the venue wants to confirm. A counter in the badge ("1/3", "Full") read as a cap on applications, so it was removed (19 Oct 2026).
 - `partially_filled` uses the same badge as `open`: for an artist, the question is "can I still apply?". The count is written out on the gig card, next to the badge: "Looking for 3 acts" / "Cherche 3 groupes" when none is confirmed, "1 of 3 acts confirmed" / "1 groupe sur 3 confirmé" after.
 - `filled` reads "Lineup complete / Programmation complète": every place on the bill is taken, which doesn't suggest anyone was turned away.
+- `dropped_out` (added 25 Nov 2026): a confirmed act left the gig. It has its own label so the artist's history tells it apart from withdrawing before being confirmed; only the act sees it, in a Dropped out tab of Applications that appears once they have one. Other acts only see an open slot.
 - `declined` is shown as "Not selected / Non retenue" rather than "Declined / Refusé": gentler for the artist, and it reads as the opposite of being picked.
 - French labels agree with feminine nouns: a Call is *une Date* and an application *une Candidature* (glossary, 17 Nov 2026).
 - French plural agreements in the count line (groupe / groupes, confirmé / confirmés) are to check with real copy.

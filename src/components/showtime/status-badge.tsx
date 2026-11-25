@@ -3,6 +3,7 @@ import {
   CheckIcon,
   CircleDotIcon,
   ClockIcon,
+  LogOutIcon,
   StarIcon,
   Undo2Icon,
   UsersIcon,
@@ -14,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 // Status values exactly as stored (docs/data-model.md). Labels, colours and styles: ADR 0004.
 export type AvailabilityStatus = "open" | "partially_filled" | "filled" | "cancelled";
-export type ApplicationStatus = "pending" | "retained" | "accepted" | "declined" | "withdrawn";
+export type ApplicationStatus = "pending" | "retained" | "accepted" | "declined" | "withdrawn" | "dropped_out";
 
 type Look = {
   label: Record<Locale, string>;
@@ -73,6 +74,12 @@ const application: Record<ApplicationStatus, Look> = {
   withdrawn: {
     label: { en: "Withdrawn", fr: "Retirée" },
     icon: Undo2Icon,
+    className: "border-status-application-withdrawn text-status-application-withdrawn",
+  },
+  // A confirmed act left the gig (ADR 0004, 25 Nov 2026). Same colour as withdrawn, its own label.
+  dropped_out: {
+    label: { en: "Dropped out", fr: "Désistée" },
+    icon: LogOutIcon,
     className: "border-status-application-withdrawn text-status-application-withdrawn",
   },
 };

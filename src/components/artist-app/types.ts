@@ -17,6 +17,8 @@ export type ArtistCall = {
   payType: "fixed_rate" | "door_split" | "other";
   /** € per act, fixed rate. */
   payAmount?: number;
+  /** Availability.pay_timing. */
+  payTiming?: "on_the_night" | "after_the_night";
   /** % of the door to the acts, door split. */
   doorSplit?: number;
   perks: string[];
@@ -34,6 +36,8 @@ export type ArtistCall = {
     coverSrc?: string;
     city: string;
     address: string;
+    /** VenueProfile.load_in_notes: "Side door, rue Lacuée". */
+    loadInNotes?: string;
     capacity?: number;
     /** The artist follows this venue (Follow). */
     followed: boolean;
@@ -111,6 +115,8 @@ export type ArtistProfileView = {
   lineup: { instrument: string; count: number }[];
   /** music_embeds; the title is read from the provider later (oEmbed). */
   music: { provider: "spotify" | "soundcloud" | "bandcamp"; url: string; title?: string }[];
+  /** video_links: YouTube / Vimeo, shown before the photos on the venue's side. */
+  videos: { provider: "youtube" | "vimeo"; url: string; title?: string }[];
   /** backline_requirements */
   backline: Tag[];
   technicalRiderUrl?: string;
@@ -129,6 +135,8 @@ export type ArtistGig = {
   setOrder?: number;
   /** The whole bill, every BookingArtist on the Booking (the act included, `you: true`). */
   bill: { name: string; photoSrc?: string; meta: string; setOrder?: number; setTime?: string; you?: boolean }[];
+  /** The Call's contact for the night (VenueContact), readable by confirmed acts only. */
+  nightContact?: { name: string; role?: string; phone?: string };
   /** VenueGear details by equipment tag slug: "Fender Twin Reverb ×2". */
   gearDetails: Record<string, string>;
   /** Acts the act follows (ArtistFollow), the ones it can recommend for an open slot. */

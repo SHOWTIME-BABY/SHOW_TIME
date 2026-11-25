@@ -174,6 +174,7 @@ export function sampleApplications(lang: Locale, today: string): ArtistApplicati
     { id: "a-boule", status: "accepted", appliedOn: day(-9), decidedOn: day(-2), venueConfirmed: true, artistConfirmed: true, ...band, call: call("boule-garage") },
     { id: "a-petitbain", status: "accepted", appliedOn: day(-40), decidedOn: day(-30), venueConfirmed: true, artistConfirmed: true, ...band, call: other("petit-bain", -18, "Petit Bain", "/photos/bass-in-the-haze.jpg", undefined, ["indie", "rock"], "accepted") },
     { id: "a-disquaires", status: "declined", appliedOn: day(-12), decidedOn: day(-3), venueConfirmed: false, artistConfirmed: false, ...band, call: other("disquaires", 6, "Les Disquaires", undefined, undefined, ["post-punk"], "declined") },
+    { id: "a-ephemere", status: "dropped_out", appliedOn: day(-20), decidedOn: day(-4), venueConfirmed: true, artistConfirmed: true, ...band, call: other("point-ephemere", 8, "Point Éphémère", "/photos/bass-in-the-haze.jpg", fr ? "Soirée canal" : "Canal night", ["indie", "rock"], "dropped_out") },
     { id: "a-danse", status: "withdrawn", appliedOn: day(-15), decidedOn: day(-10), venueConfirmed: false, artistConfirmed: false, performingAs: "individual", people: 1, call: other("cafe-danse", 2, "Café de la Danse", "/photos/at-the-mic.jpg", fr ? "Scène ouverte" : "Open stage", ["folk"], "withdrawn") },
   ];
 }
@@ -242,6 +243,7 @@ export function sampleProfile(lang: Locale): ArtistProfileView {
       { provider: "spotify", url: "https://open.spotify.com/", title: "Night Shift" },
       { provider: "bandcamp", url: "https://bandcamp.com/", title: fr ? "Static Room (live)" : "Static Room (live)" },
     ],
+    videos: [{ provider: "youtube", url: "https://www.youtube.com/", title: fr ? "Live au Supersonic" : "Live at Supersonic" }],
     backline: artist.backline,
     technicalRiderUrl: "#",
     previousGigs: ["Supersonic", "Les Disquaires", "La Mécanique Ondulatoire"],
@@ -269,7 +271,7 @@ export function sampleGig(lang: Locale, today: string, applicationId: string): A
     return {
       application: {
         ...application,
-        call: { ...application.call, title: fr ? "Soirée garage" : "Garage night", loadIn: "18:00", setLengthMinutes: 45, perks: fr ? ["2 tickets boisson par personne", "Repas"] : ["2 drink tickets each", "Catering"], lineup: [...application.call.lineup, { name: you.name, meta: you.meta }], desiredArtistCount: 4 },
+        call: { ...application.call, venue: { ...application.call.venue, loadInNotes: fr ? "Entrée artistes par la cour, 2 rue Briquet" : "Artists' entrance through the courtyard, 2 rue Briquet" }, payTiming: "on_the_night", title: fr ? "Soirée garage" : "Garage night", loadIn: "18:00", setLengthMinutes: 45, perks: fr ? ["2 tickets boisson par personne", "Repas"] : ["2 drink tickets each", "Catering"], lineup: [...application.call.lineup, { name: you.name, meta: you.meta }], desiredArtistCount: 4 },
       },
       setTime: "21:30",
       soundcheck: "18:30",
@@ -279,6 +281,7 @@ export function sampleGig(lang: Locale, today: string, applicationId: string): A
         { ...you, setOrder: 2, setTime: "21:30" },
         { name: "Night Tram", meta: fr ? `Indie · ${people(2)}` : `Indie · ${people(2)}`, setOrder: 3, setTime: "22:30" },
       ],
+      nightContact: { name: "Tom", role: fr ? "Ingé son" : "Sound engineer", phone: "+33 6 12 34 56 78" },
       gearDetails: { "guitar-combo-amp": "Fender Twin Reverb ×2", "full-drum-kit": "Pearl Export", "vocal-mic-dynamic": "Shure SM58 ×6", "mixing-console": "Behringer X32" },
       following,
     };
@@ -292,4 +295,18 @@ export function sampleGig(lang: Locale, today: string, applicationId: string): A
     gearDetails: {},
     following,
   };
+}
+
+/** Acts on Showtime, for searching when recommending (a server search later). */
+export function sampleActs(lang: Locale) {
+  const fr = lang === "fr";
+  const people = (n: number) => (fr ? `${n} personnes` : `${n} people`);
+  return [
+    { id: "mira-sol", name: "Mira Sol", meta: "Folk · solo" },
+    { id: "kiko", name: "Kiko & the Tides", meta: `Surf rock · ${people(3)}` },
+    { id: "les-cassettes", name: "Les Cassettes", meta: `Pop · ${people(4)}` },
+    { id: "night-tram", name: "Night Tram", meta: `Indie · ${people(2)}` },
+    { id: "salt-flats", name: "Salt Flats", meta: `Post-punk · ${people(3)}` },
+    { id: "velvet-dogs", name: "Velvet Dogs", meta: `Garage · ${people(4)}` },
+  ];
 }

@@ -27,7 +27,7 @@ export default {
   variants: {
     axes: {
       group: ["availability", "application"],
-      status: ["open", "partially_filled", "filled", "cancelled", "pending", "retained", "accepted", "declined", "withdrawn"],
+      status: ["open", "partially_filled", "filled", "cancelled", "pending", "retained", "accepted", "declined", "withdrawn", "dropped_out"],
     },
     purpose: {
       "group.availability": "Status of a Call: can artists still apply, is the lineup complete, was it cancelled.",
@@ -41,6 +41,7 @@ export default {
       "status.accepted": "Artist confirmed on the lineup. Pink, filled. Label: Confirmed / Confirmée.",
       "status.declined": "Venue picked other acts. Grey, filled. Label: Not selected / Non retenue (never 'Declined' or 'Refusé').",
       "status.withdrawn": "Artist withdrew the application. Grey, outline.",
+      "status.dropped_out": "A confirmed act dropped out of the gig. Grey, outline, log-out icon. Only the act sees it.",
     },
     invalidCombinations: [
       { axes: { group: "availability", status: "pending" }, reason: "pending is an application status." },
@@ -48,6 +49,7 @@ export default {
       { axes: { group: "availability", status: "accepted" }, reason: "accepted is an application status." },
       { axes: { group: "availability", status: "declined" }, reason: "declined is an application status." },
       { axes: { group: "availability", status: "withdrawn" }, reason: "withdrawn is an application status." },
+      { axes: { group: "availability", status: "dropped_out" }, reason: "dropped_out is an application status." },
       { axes: { group: "application", status: "open" }, reason: "open is a Call (availability) status." },
       { axes: { group: "application", status: "partially_filled" }, reason: "partially_filled is a Call (availability) status." },
       { axes: { group: "application", status: "filled" }, reason: "filled is a Call (availability) status." },
@@ -80,7 +82,7 @@ export default {
 
   aiHints: {
     priority: "high",
-    keywords: ["status", "badge", "pill", "open", "filled", "lineup complete", "pending", "retained", "shortlisted", "confirmed", "declined", "not selected", "withdrawn", "cancelled"],
+    keywords: ["status", "badge", "pill", "open", "filled", "lineup complete", "pending", "retained", "shortlisted", "confirmed", "declined", "not selected", "withdrawn", "dropped out", "cancelled"],
     selectionCriteria: {
       "Showing whether a Call still takes applications": "group=availability with the Call's stored status.",
       "Showing one artist's application": "group=application with the application's stored status.",

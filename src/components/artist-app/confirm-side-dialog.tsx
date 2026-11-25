@@ -8,7 +8,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import { fill, payAmount, shortDate, subtitle } from "./format";
 import type { ArtistApplication } from "./types";
 
-// "Confirm my side": what the act agrees to, and what happens next (joins now, or once the venue
+// "Confirm availability": what the act agrees to, and what happens next (joins now, or once the venue
 // confirms too). Mirrors the venue's Confirm an act dialog, smaller.
 export function ConfirmSideDialog({ copy, lang, application, onOpenChange, onConfirm }: { copy: ArtistAppCopy; lang: Locale; application: ArtistApplication; onOpenChange: (open: boolean) => void; onConfirm: () => void }) {
   const t = copy.applications.dialog;

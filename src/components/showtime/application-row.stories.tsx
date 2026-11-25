@@ -37,14 +37,14 @@ export const ShortlistedYourMove: Story = {
     },
     actions: (
       <>
-        <Button size="sm">Confirm my side</Button>
+        <Button size="sm">Confirm availability</Button>
         <Button size="sm" variant="outline">Message</Button>
       </>
     ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: /Le Pop-Up du Label/ })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Confirm my side" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Confirm availability" })).toBeVisible();
   },
 };
 

@@ -261,5 +261,20 @@ await expectError('the same model cannot be listed twice', VENUE, `insert into g
 await expectRows('unticking the amp removes its details', VENUE, `delete from venue_equipment where venue_id = $1 and equipment_tag_id = $2 returning 1`, [venueId, comboTag], (r) => r.length === 1);
 await expectRows('the details are gone', VENUE, `select id from venue_gear`, [], (r) => r.length === 0);
 
+console.log('\nGig details');
+await expectRows('venue adds a load-in note', VENUE, `update venue_profiles set load_in_notes = 'Side door, rue Lacuée' where id = $1 returning load_in_notes`, [venueId], (r) => r[0].load_in_notes === 'Side door, rue Lacuée');
+const [{ id: tom }] = await expectRows('venue saves a contact for the night', VENUE, `insert into venue_contacts (venue_id, name, role, phone) values ($1, 'Tom', 'Sound engineer', '+33 6 00 00 00 00') returning id`, [venueId], (r) => r.length === 1) ?? [{}];
+await expectError('another venue cannot add a contact for it', VENUE2, `insert into venue_contacts (venue_id, name) values ($1, 'Eve')`, [venueId], 'row-level security');
+await expectRows('venue attaches Tom to a Call and says when it pays', VENUE, `update availabilities set night_contact_id = $1, pay_timing = 'on_the_night' where id = $2 returning night_contact_id`, [tom, call3], (r) => r[0].night_contact_id === tom);
+const [{ id: eve }] = await as(VENUE2, () => q(`insert into venue_contacts (venue_id, name) values ($1, 'Eve') returning id`, [venue2Id]));
+await expectError('a Call cannot use another venue\'s contact', VENUE, `update availabilities set night_contact_id = $1 where id = $2`, [eve, call3], 'foreign key');
+await expectRows('an act confirmed on that Call sees Tom', A, `select name, phone from venue_contacts`, [], (r) => r.length === 1 && r[0].name === 'Tom');
+await expectRows('an act not on that Call does not', B, `select name from venue_contacts`, [], (r) => r.length === 0);
+await expectRows('another venue does not see Tom', VENUE2, `select name from venue_contacts where id = $1`, [tom], (r) => r.length === 0);
+await expectError('visitors cannot read contacts', 'anon', `select name from venue_contacts`, [], 'permission denied');
+await expectRows('deleting the contact clears it from the Call', VENUE, `delete from venue_contacts where id = $1 returning id`, [tom], (r) => r.length === 1);
+await expectRows('the Call keeps its venue, without a contact', VENUE, `select venue_id, night_contact_id from availabilities where id = $1`, [call3], (r) => r[0].venue_id === venueId && r[0].night_contact_id === null);
+await expectRows('artist adds a video link', A, `update artist_profiles set video_links = '[{"provider":"youtube","url":"https://youtu.be/x"}]' where user_id = $1 returning video_links`, [A], (r) => r[0].video_links.length === 1);
+
 console.log(`\n${passed} passed, ${failures.length} failed`);
 process.exit(failures.length ? 1 : 0);

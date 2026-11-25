@@ -30,7 +30,7 @@ export default {
       "status.declined": "Not selected: note says when.",
       "status.withdrawn": "The artist withdrew: note says when.",
       "move.theirs": "Plain row, no background.",
-      "move.yours": "Card background, pink next step and buttons (Confirm my side, Message).",
+      "move.yours": "Card background, pink next step and buttons (Confirm availability, Message).",
     },
     invalidCombinations: [{ axes: { status: "pending", move: "yours" }, reason: "A pending application waits on the venue; the artist can't write first (data model: Message)." }],
   },

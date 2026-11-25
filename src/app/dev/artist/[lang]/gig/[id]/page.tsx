@@ -5,7 +5,7 @@ import { hasLocale } from "@/i18n/config";
 import { artistAppCopy } from "@/i18n/app/artist-app";
 import { ArtistAppShell } from "@/components/artist-app/artist-app-shell";
 import { GigPage } from "@/components/artist-app/gig-page";
-import { sampleArtist, sampleGig } from "@/app/dev/fixtures/artist-calls";
+import { sampleActs, sampleArtist, sampleGig } from "@/app/dev/fixtures/artist-calls";
 
 // A confirmed gig (by application id) in the artist app frame, with sample data.
 // Open http://localhost:3000/dev/artist/en/gig/a-boule (coming up) or /gig/a-petitbain (played).
@@ -32,7 +32,7 @@ export default async function ArtistGigPage({ params }: { params: Promise<{ lang
       unread={{ inbox: true, notifications: true }}
       hideTabsOnPhone
     >
-      <GigPage copy={copy} lang={lang} gig={gig} backline={artist.backline} today={today} hrefs={{ back: `${base}/applications`, message: `${base}/inbox/${id}` }} />
+      <GigPage copy={copy} lang={lang} gig={gig} backline={artist.backline} today={today} hrefs={{ back: `${base}/applications`, message: `${base}/inbox/${id}` }} acts={sampleActs(lang)} />
     </ArtistAppShell>
   );
 }

@@ -709,6 +709,7 @@
         "declined",
         "not selected",
         "withdrawn",
+        "dropped out",
         "cancelled"
       ]
     },

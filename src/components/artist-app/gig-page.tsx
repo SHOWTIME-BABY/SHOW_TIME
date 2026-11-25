@@ -4,13 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { addMinutes, differenceInCalendarDays, format, parseISO } from "date-fns";
 import { enGB, fr } from "date-fns/locale";
-import { AlertTriangleIcon, ArrowLeftIcon, CalendarPlusIcon, CheckIcon, MapPinIcon, MessageCircleIcon, ShareIcon } from "lucide-react";
+import { AlertTriangleIcon, ArrowLeftIcon, CalendarPlusIcon, CheckIcon, MapPinIcon, MessageCircleIcon, PhoneIcon, SearchIcon, ShareIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { ArtistAppCopy } from "@/i18n/app/artist-app";
 import { plural } from "@/i18n/app/venue-app";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { ChoiceChips } from "@/components/showtime/choice-chips";
 import { CountedTextarea } from "@/components/showtime/field";
@@ -32,6 +33,8 @@ type GigPageProps = {
   onDropOut?: (drop: { applicationId: string; reason: DropOutReason; message: string }) => void;
   /** Recommendation for an open slot. */
   onRecommend?: (artistId: string) => void;
+  /** Every act on Showtime the act can recommend (a server search later). */
+  acts: { id: string; name: string; meta: string }[];
 };
 
 const locales = { en: enGB, fr };
@@ -42,7 +45,7 @@ const locales = { en: enGB, fr };
 // open slots you can recommend an act for; what's on stage and what to bring. "Can't play
 // anymore?" opens the drop-out sheet (Wonder: Artist Drop Out Sheet, decision 23 Nov 2026).
 // A cancelled night stays readable with a banner saying what happened.
-export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, onRecommend }: GigPageProps) {
+export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, onRecommend, acts }: GigPageProps) {
   const t = copy.gig;
   const call = gig.application.call;
   const venue = call.venue.name;
@@ -184,7 +187,10 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
             <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-sm bg-secondary">
               <MapPinIcon className="size-5 text-primary" />
             </span>
-            <span className="min-w-0 flex-1 text-body">{call.venue.address}</span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-body">{call.venue.address}</span>
+              {call.venue.loadInNotes ? <span className="text-caption text-muted-foreground">{call.venue.loadInNotes}</span> : null}
+            </span>
             <a
               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(call.venue.address)}`}
               target="_blank"
@@ -196,7 +202,9 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
             </a>
           </div>
           <div className="flex flex-col gap-1 p-inset-md">
-            <span className="text-body">{pay ? `${copy.feed.payTypes[call.payType]} · ${pay}` : copy.feed.payTypes[call.payType]}</span>
+            <span className="text-body">
+              {[pay ? `${copy.feed.payTypes[call.payType]} · ${pay}` : copy.feed.payTypes[call.payType], call.payTiming && call.payType !== "other" ? (call.payTiming === "on_the_night" ? t.paidOnTheNight : t.paidAfter) : null].filter(Boolean).join(", ")}
+            </span>
             {call.perks.length ? <span className="text-caption text-muted-foreground">{call.perks.join(" · ")}</span> : null}
           </div>
         </section>
@@ -276,6 +284,23 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
           </dl>
         </section>
 
+        {gig.nightContact && !dropped ? (
+          <section aria-label={t.onTheNight} className="flex items-center justify-between gap-md rounded-card bg-card p-inset-md">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-caption text-muted-foreground">{t.onTheNight}</span>
+              <span className="text-body">{[gig.nightContact.name, gig.nightContact.role].filter(Boolean).join(", ")}</span>
+            </div>
+            {gig.nightContact.phone && upcoming ? (
+              <Button asChild variant="outline" size="sm">
+                <a href={`tel:${gig.nightContact.phone.replace(/\s/g, "")}`}>
+                  <PhoneIcon aria-hidden />
+                  {fill(t.call, { name: gig.nightContact.name })}
+                </a>
+              </Button>
+            ) : null}
+          </section>
+        ) : null}
+
         {upcoming ? (
           <button type="button" onClick={() => setDropOpen(true)} className="self-center text-label text-muted-foreground underline underline-offset-4 hover:text-foreground">
             {fill(t.cantPlay, { venue })}
@@ -313,6 +338,7 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
           copy={copy}
           venue={venue}
           following={gig.following}
+          acts={acts}
           onRecommend={(id, name) => {
             onRecommend?.(id);
             setRecommended(name);
@@ -392,12 +418,16 @@ function DropOutSheet({ open, onOpenChange, copy, lang, gig, others, messageHref
   );
 }
 
-// Recommending an act for an open slot (Recommendation): from the acts you follow (ArtistFollow).
-// The venue reviews it; the act isn't told until it's approved.
-function RecommendDialog({ copy, venue, following, onRecommend }: { copy: ArtistAppCopy; venue: string; following: ArtistGig["following"]; onRecommend: (id: string, name: string) => void }) {
+// Recommending an act for an open slot (Recommendation): any act on Showtime, found by name; the
+// acts you follow (ArtistFollow) are the first suggestions (decision 25 Nov 2026). The venue
+// reviews it; the act isn't told until it's approved.
+function RecommendDialog({ copy, venue, following, acts, onRecommend }: { copy: ArtistAppCopy; venue: string; following: ArtistGig["following"]; acts: GigPageProps["acts"]; onRecommend: (id: string, name: string) => void }) {
   const t = copy.gig.recommendSheet;
+  const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
-  const act = following.find((a) => a.id === picked);
+  const words = query.trim().toLowerCase();
+  const shown = words ? acts.filter((a) => a.name.toLowerCase().includes(words)) : following;
+  const act = [...following, ...acts].find((a) => a.id === picked);
 
   return (
     <DialogContent className="gap-lg sm:max-w-110">
@@ -405,31 +435,37 @@ function RecommendDialog({ copy, venue, following, onRecommend }: { copy: Artist
         <DialogTitle className="text-title-md font-title">{t.title}</DialogTitle>
         <DialogDescription className="text-label text-muted-foreground">{fill(t.description, { venue })}</DialogDescription>
       </div>
-      {following.length ? (
-        <div className="flex flex-col gap-sm">
-          <h3 className="text-caption text-muted-foreground uppercase">{t.from}</h3>
-          <ul className="flex flex-col gap-1">
-            {following.map((a) => (
-              <li key={a.id}>
-                <button
-                  type="button"
-                  aria-pressed={picked === a.id}
-                  onClick={() => setPicked(a.id)}
-                  className="flex w-full items-center justify-between rounded-card border border-transparent px-3 py-2.5 text-left outline-none hover:bg-overlay-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-pressed:border-primary aria-pressed:bg-primary/10"
-                >
-                  <span className="flex flex-col">
-                    <span className="text-body">{a.name}</span>
-                    <span className="text-caption text-muted-foreground">{a.meta}</span>
-                  </span>
-                  {picked === a.id ? <CheckIcon aria-hidden className="size-4 text-primary" /> : null}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <p className="text-body text-muted-foreground">{t.none}</p>
-      )}
+      <div className="relative">
+        <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.search} aria-label={t.search} className="pl-11" />
+      </div>
+      <div className="flex min-h-40 flex-col gap-sm">
+        {shown.length ? (
+          <>
+            <h3 className="text-caption text-muted-foreground uppercase">{words ? t.results : t.from}</h3>
+            <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
+              {shown.map((a) => (
+                <li key={a.id}>
+                  <button
+                    type="button"
+                    aria-pressed={picked === a.id}
+                    onClick={() => setPicked(a.id)}
+                    className="flex w-full items-center justify-between rounded-card border border-transparent px-3 py-2.5 text-left outline-none hover:bg-overlay-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-pressed:border-primary aria-pressed:bg-primary/10"
+                  >
+                    <span className="flex flex-col">
+                      <span className="text-body">{a.name}</span>
+                      <span className="text-caption text-muted-foreground">{a.meta}</span>
+                    </span>
+                    {picked === a.id ? <CheckIcon aria-hidden className="size-4 text-primary" /> : null}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p className="py-md text-center text-label text-muted-foreground">{words ? fill(t.noMatch, { q: query.trim() }) : t.none}</p>
+        )}
+      </div>
       <div className="flex flex-col-reverse gap-sm sm:flex-row sm:justify-end">
         <DialogClose asChild>
           <Button variant="ghost">{t.cancel}</Button>

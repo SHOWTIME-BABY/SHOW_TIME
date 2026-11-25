@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 import { artistAppCopy } from "@/i18n/app/artist-app";
-import { sampleApplications, sampleArtist, sampleCalls, sampleGig, sampleProfile, sampleThreads } from "@/app/dev/fixtures/artist-calls";
+import { sampleActs, sampleApplications, sampleArtist, sampleCalls, sampleGig, sampleProfile, sampleThreads } from "@/app/dev/fixtures/artist-calls";
 import { ArtistAppShell } from "./artist-app-shell";
 import { CallFeed } from "./call-feed";
 import { CallPage } from "./call-page";
@@ -121,13 +121,19 @@ export const Applications: Story = {
   ),
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("heading", { name: /Waiting on you/ })).toBeVisible();
-    await expect(canvas.getAllByRole("button", { name: "Confirm my side" })).toHaveLength(2);
+    // Offered slot first, then the plain shortlist.
+    const yours = canvas.getAllByRole("link").filter((l) => /Le Pop-Up du Label|Le Truskel/.test(l.textContent ?? ""));
+    await expect(yours[0]).toHaveTextContent("Le Pop-Up du Label");
+    await userEvent.click(canvas.getByRole("tab", { name: /Dropped out/ }));
+    await expect(canvas.getByText("Point Éphémère")).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: /Active/ }));
+    await expect(canvas.getAllByRole("button", { name: "Confirm availability" })).toHaveLength(2);
     const popUp = canvas.getByRole("link", { name: /Le Pop-Up du Label/ }).closest("li")!;
-    await userEvent.click(within(popUp).getByRole("button", { name: "Confirm my side" }));
+    await userEvent.click(within(popUp).getByRole("button", { name: "Confirm availability" }));
     const dialog = await screen.findByRole("dialog");
     await waitFor(() => expect(dialog).toBeVisible());
     await expect(dialog).toHaveTextContent("already offered you the slot");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Confirm my side" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Confirm availability" }));
     await expect(canvas.getByRole("status")).toHaveTextContent("You're on the bill at Le Pop-Up du Label.");
     await userEvent.click(canvas.getByRole("tab", { name: /Confirmed/ }));
     await expect(canvas.getByText("Le Pop-Up du Label")).toBeVisible();
@@ -206,6 +212,7 @@ export const Profile: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "See as a venue" }));
     await expect(canvas.getByRole("status")).toHaveTextContent("This is how venues see your profile");
     await expect(canvas.queryByRole("link", { name: "Edit profile" })).toBeNull();
+    await expect(canvas.getByRole("heading", { name: "The Low End", level: 2 })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Back to my profile" }));
     await expect(canvas.getByRole("link", { name: "Edit profile" })).toBeVisible();
   },
@@ -227,19 +234,23 @@ const gigHrefs = { back: "#", message: "#" };
 export const Gig: Story = {
   render: () => (
     <ArtistAppShell copy={copy.shell} active="applications" actName={artist.actName} hrefs={hrefs} hideTabsOnPhone>
-      <GigPage copy={copy} lang="en" gig={gigBoule} backline={artist.backline} today={today} hrefs={gigHrefs} />
+      <GigPage copy={copy} lang="en" gig={gigBoule} backline={artist.backline} today={today} hrefs={gigHrefs} acts={sampleActs("en")} />
     </ArtistAppShell>
   ),
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByText("You're on the bill")).toBeVisible();
     await expect(canvas.getByText("21:30 – 22:15")).toBeVisible();
     await expect(canvas.getByText(/Bring your bass combo amp/)).toBeVisible();
+    await expect(canvas.getByText("Fixed rate · €120, paid on the night")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Call Tom" })).toHaveAttribute("href", "tel:+33612345678");
     await userEvent.click(canvas.getByRole("button", { name: "Recommend" }));
     const dialog = await screen.findByRole("dialog");
     await waitFor(() => expect(dialog).toBeVisible());
-    await userEvent.click(within(dialog).getByRole("button", { name: /Mira Sol/ }));
-    await userEvent.click(within(dialog).getByRole("button", { name: "Recommend Mira Sol" }));
-    await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("La Boule Noire will review Mira Sol"));
+    await expect(within(dialog).getByRole("button", { name: /Mira Sol/ })).toBeVisible();
+    await userEvent.type(within(dialog).getByRole("searchbox"), "salt");
+    await userEvent.click(within(dialog).getByRole("button", { name: /Salt Flats/ }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Recommend Salt Flats" }));
+    await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("La Boule Noire will review Salt Flats"));
   },
 };
 
@@ -263,7 +274,7 @@ export const GigDropOut: Story = {
 export const GigPlayedFrench: Story = {
   render: () => (
     <ArtistAppShell copy={artistAppCopy("fr").shell} active="applications" actName={artist.actName} hrefs={hrefs} hideTabsOnPhone>
-      <GigPage copy={artistAppCopy("fr")} lang="fr" gig={sampleGig("fr", today, "a-petitbain")!} backline={sampleArtist("fr").backline} today={today} hrefs={gigHrefs} />
+      <GigPage copy={artistAppCopy("fr")} lang="fr" gig={sampleGig("fr", today, "a-petitbain")!} backline={sampleArtist("fr").backline} today={today} hrefs={gigHrefs} acts={sampleActs("fr")} />
     </ArtistAppShell>
   ),
 };

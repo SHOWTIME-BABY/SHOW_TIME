@@ -35,7 +35,7 @@ const locales = { en: enGB, fr };
 // scoped to an Application, so there is one conversation per Call. The list splits like Hinge
 // (benchmark artists.md §5): Waiting on you (a shortlist to answer, or the venue wrote last),
 // Waiting on the venue, then the rest. The thread opens with the application's status and, for a
-// shortlist the act hasn't answered, Confirm my side.
+// shortlist the act hasn't answered, Confirm availability.
 export function ArtistInbox({ copy, lang, today, selectedId, hrefs, ...props }: ArtistInboxProps) {
   const t = copy.inbox;
   const [threads, setThreads] = useState(props.threads);

@@ -11,7 +11,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const availability: AvailabilityStatus[] = ["open", "partially_filled", "filled", "cancelled"];
-const application: ApplicationStatus[] = ["pending", "retained", "accepted", "declined", "withdrawn"];
+const application: ApplicationStatus[] = ["pending", "retained", "accepted", "declined", "withdrawn", "dropped_out"];
 
 // One story per stored status value (ADR 0004).
 export const AvailabilityOpen: Story = { args: { group: "availability", status: "open" } };
@@ -23,6 +23,7 @@ export const ApplicationRetained: Story = { args: { group: "application", status
 export const ApplicationAccepted: Story = { args: { group: "application", status: "accepted" } };
 export const ApplicationDeclined: Story = { args: { group: "application", status: "declined" } };
 export const ApplicationWithdrawn: Story = { args: { group: "application", status: "withdrawn" } };
+export const ApplicationDroppedOut: Story = { args: { group: "application", status: "dropped_out" } };
 
 export const AllInFrench: Story = {
   render: () => (

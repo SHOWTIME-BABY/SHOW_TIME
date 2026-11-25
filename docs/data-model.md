@@ -18,6 +18,7 @@ Rough entity sketch to align on before building. Field lists are starting points
 - social_links: [{platform, url}]
 - equipment: [equipment_tag] — see `EquipmentTag`'s seed list below for the full taxonomy
 - capacity (optional, for artist filtering)
+- load_in_notes (≤300): how acts get in ("side door, rue Lacuée"), shown on the Gig page under the address
 
 ### GearModel (Showtime's own gear list)
 - id, equipment_tag_id (fk), brand, model, product_url (maker's page, optional), status: `listed` | `suggested`, suggested_by (fk venue, nullable)
@@ -28,16 +29,21 @@ Rough entity sketch to align on before building. Field lists are starting points
 - id, venue_id + equipment_tag_id (fk to the venue's tick in `venue_equipment`, cascade), gear_model_id (fk, nullable), quantity (1–50), notes (≤300, "Reverb tank a bit noisy"), photo_path (venue-photos bucket), position
 - Encouraged, never mandatory: ticking "Guitar combo amp" is enough; the exact model helps artists know what they'll play and how it's set up. Unticking a tag removes its details.
 
+### VenueContact (people a venue keeps on file)
+- id, venue_id (fk), name, role ("Sound engineer"), phone (optional), created_at
+- A Call attaches one as its contact for the night (`Availability.night_contact_id`); the venue can add or switch it per Call. Only the venue and the acts confirmed on that Call can read it: phone numbers aren't public (decided 25 Nov 2026)
+
 ### ArtistProfile
 - user_id (fk)
 - artist/band name, bio
 - photos: [image_url]
-- music_embeds: [{provider: spotify|soundcloud|bandcamp, url}]
+- music_embeds: [{provider: spotify|soundcloud|bandcamp, url}] — rows show a title (read from the provider) and the provider; no track length
+- video_links: [{provider: youtube|vimeo, url}] — shown before the photos (decided 25 Nov 2026)
 - styles/genres: [genre_tag]
 - lineup: [{instrument, count}] — e.g. 2 guitars, 1 vocals, 1 bass
 - backline_requirements: [equipment_tag] — strict must-haves, quick-scan tags (e.g. "needs a PA", "needs a bass amp")
 - technical_rider: file/document — the fuller stage plot & requirements doc; distinct from the quick tags above
-- previous_gigs: [string] — self-reported, e.g. "Supersonic", "Les Disquaires" (not derived from real Bookings yet, since there's no booking history at launch)
+- previous_gigs: [string] — self-reported, e.g. "Supersonic", "Les Disquaires" (not derived from real Bookings yet, since there's no booking history at launch). Shown as names only, with no Gig page. Later: a date and proof the team can check before linking one to a venue on Showtime (open question)
 - social_links: [{platform, url}]
 - home_base location (for distance/travel filtering)
 
@@ -48,6 +54,8 @@ Rough entity sketch to align on before building. Field lists are starting points
 - end_time (nullable): curfew, when it matters
 - genre(s) wanted: [genre_tag]
 - pay_amount, pay_type (flat fee / door split / etc.)
+- pay_timing (nullable): `on_the_night` | `after_the_night` — when the acts get paid, shown on the Gig page
+- night_contact_id (nullable, fk `VenueContact` of the same venue): who acts ask for on the night; the venue picks one per Call and can switch it
 - perks: [string] — non-cash extras, e.g. drink tickets, catering
 - applications_close_at (nullable): when applications close. Shown to artists as "10 days left · Applications close 5 Sept"; set in Post a Call. After it, applying is refused but the Call stays visible. Null = open until the date
 - desired_artist_count (e.g. "looking for 3 acts") — editable by the venue at any time, even after some slots are filled
@@ -84,7 +92,7 @@ Rough entity sketch to align on before building. Field lists are starting points
 
 ### ArtistFollow (artist-to-artist)
 - id, follower_artist_id (fk), followee_artist_id (fk), created_at
-- Separate from `Follow` (artist → venue) below — different relationship, different purpose. This is what an artist recommends *from* — see `Recommendation` for what happens when they act on it.
+- Separate from `Follow` (artist → venue) below — different relationship, different purpose. Followed acts are the first suggestions when recommending, but any act on Showtime can be recommended (search) — see `Recommendation`.
 
 ### Recommendation (a candidate, not yet an Application)
 - id, availability_id (fk), recommended_artist_id (fk), recommended_by_artist_id (fk — must already be on that Booking), status: `pending_review` | `approved` | `dismissed`, created_at
