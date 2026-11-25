@@ -4,7 +4,7 @@ import { addDays, format, parseISO } from "date-fns";
 import type { Locale } from "@/i18n/config";
 import { groupEquipment } from "@/components/venue-onboarding/equipment-groups";
 import { venueOnboardingCopy } from "@/i18n/app/venue-onboarding";
-import type { ArtistApplication, ArtistCall, ArtistProfileView, ArtistSummary, ArtistThread, Tag } from "@/components/artist-app/types";
+import type { ArtistApplication, ArtistCall, ArtistGig, ArtistProfileView, ArtistSummary, ArtistThread, Tag } from "@/components/artist-app/types";
 import { equipmentTags } from "./equipment-tags";
 import { genreTags } from "./genre-tags";
 
@@ -250,5 +250,46 @@ export function sampleProfile(lang: Locale): ArtistProfileView {
       { platform: "Bandcamp", url: "https://bandcamp.com/" },
       { platform: "Spotify", url: "https://open.spotify.com/" },
     ],
+  };
+}
+
+/** Confirmed gigs (Gig page), keyed by application id: La Boule Noire coming up, Petit Bain played. */
+export function sampleGig(lang: Locale, today: string, applicationId: string): ArtistGig | undefined {
+  const fr = lang === "fr";
+  const application = sampleApplications(lang, today).find((a) => a.id === applicationId && a.status === "accepted");
+  if (!application) return undefined;
+  const people = (n: number) => (fr ? `${n} personnes` : `${n} people`);
+  const you = { name: "The Low End", photoSrc: "/photos/at-the-mic.jpg", meta: fr ? `Groupe, ${people(4)}` : `Full band, ${people(4)}`, you: true };
+  const following = [
+    { id: "mira-sol", name: "Mira Sol", meta: fr ? "Folk · solo" : "Folk · solo" },
+    { id: "kiko", name: "Kiko & the Tides", meta: fr ? "Surf rock · 3 personnes" : "Surf rock · 3 people" },
+  ];
+  if (applicationId === "a-boule") {
+    // Velours and Night Tram were already on the bill; The Low End plays second of three.
+    return {
+      application: {
+        ...application,
+        call: { ...application.call, title: fr ? "Soirée garage" : "Garage night", loadIn: "18:00", setLengthMinutes: 45, perks: fr ? ["2 tickets boisson par personne", "Repas"] : ["2 drink tickets each", "Catering"], lineup: [...application.call.lineup, { name: you.name, meta: you.meta }], desiredArtistCount: 4 },
+      },
+      setTime: "21:30",
+      soundcheck: "18:30",
+      setOrder: 2,
+      bill: [
+        { name: "Velours", photoSrc: "/photos/bass-in-the-haze.jpg", meta: fr ? `Garage · ${people(3)}` : `Garage · ${people(3)}`, setOrder: 1, setTime: "20:30" },
+        { ...you, setOrder: 2, setTime: "21:30" },
+        { name: "Night Tram", meta: fr ? `Indie · ${people(2)}` : `Indie · ${people(2)}`, setOrder: 3, setTime: "22:30" },
+      ],
+      gearDetails: { "guitar-combo-amp": "Fender Twin Reverb ×2", "full-drum-kit": "Pearl Export", "vocal-mic-dynamic": "Shure SM58 ×6", "mixing-console": "Behringer X32" },
+      following,
+    };
+  }
+  return {
+    application: { ...application, call: { ...application.call, loadIn: "18:30", setLengthMinutes: 40 } },
+    setTime: "21:00",
+    soundcheck: "19:00",
+    setOrder: 1,
+    bill: [{ ...you, setOrder: 1, setTime: "21:00" }, { name: "Velours", meta: "Garage", setOrder: 2, setTime: "22:00" }],
+    gearDetails: {},
+    following,
   };
 }

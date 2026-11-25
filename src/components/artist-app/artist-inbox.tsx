@@ -25,7 +25,7 @@ type ArtistInboxProps = {
   /** The open conversation (an Application id). None: the list on phones, the newest on desktop. */
   selectedId?: string;
   /** Conversations live at `${inboxBase}/${applicationId}`, Calls at `${callBase}/${callId}`. */
-  hrefs: { inboxBase: string; callBase: string };
+  hrefs: { inboxBase: string; callBase: string; gigBase?: string };
 };
 
 const locales = { en: enGB, fr };
@@ -197,7 +197,7 @@ function Thread({ copy, lang, today, thread, hrefs, onSend, onConfirm }: ThreadP
           </p>
         </div>
         <Button asChild variant="outline" size="sm" className="hidden md:inline-flex">
-          <Link href={`${hrefs.callBase}/${a.call.id}`}>{t.viewCall}</Link>
+          <Link href={a.status === "accepted" && hrefs.gigBase ? `${hrefs.gigBase}/${a.id}` : `${hrefs.callBase}/${a.call.id}`}>{a.status === "accepted" && hrefs.gigBase ? t.viewGig : t.viewCall}</Link>
         </Button>
       </header>
 

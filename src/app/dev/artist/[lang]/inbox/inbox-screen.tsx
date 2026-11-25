@@ -30,7 +30,7 @@ export async function InboxScreen({ lang, selectedId }: { lang: Locale; selected
       unread={{ notifications: true }}
       hideTabsOnPhone={Boolean(selectedId)}
     >
-      <ArtistInbox copy={copy} lang={lang} threads={threads} today={today} selectedId={selectedId} hrefs={{ inboxBase: `${base}/inbox`, callBase: `${base}/call` }} />
+      <ArtistInbox copy={copy} lang={lang} threads={threads} today={today} selectedId={selectedId} hrefs={{ inboxBase: `${base}/inbox`, callBase: `${base}/call`, gigBase: `${base}/gig` }} />
     </ArtistAppShell>
   );
 }

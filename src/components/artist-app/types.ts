@@ -118,3 +118,19 @@ export type ArtistProfileView = {
   previousGigs: string[];
   socialLinks: { platform: string; url: string }[];
 };
+
+/** A confirmed gig as the act sees it (Gig page: Availability + Booking + BookingArtist + VenueProfile). */
+export type ArtistGig = {
+  /** The act's Application. */
+  application: ArtistApplication;
+  /** This act's BookingArtist: set_time, soundcheck_time, set_order (null until the venue sets them). */
+  setTime?: string;
+  soundcheck?: string;
+  setOrder?: number;
+  /** The whole bill, every BookingArtist on the Booking (the act included, `you: true`). */
+  bill: { name: string; photoSrc?: string; meta: string; setOrder?: number; setTime?: string; you?: boolean }[];
+  /** VenueGear details by equipment tag slug: "Fender Twin Reverb ×2". */
+  gearDetails: Record<string, string>;
+  /** Acts the act follows (ArtistFollow), the ones it can recommend for an open slot. */
+  following: { id: string; name: string; meta: string }[];
+};

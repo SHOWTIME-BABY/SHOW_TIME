@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 import { artistAppCopy } from "@/i18n/app/artist-app";
-import { sampleApplications, sampleArtist, sampleCalls, sampleProfile, sampleThreads } from "@/app/dev/fixtures/artist-calls";
+import { sampleApplications, sampleArtist, sampleCalls, sampleGig, sampleProfile, sampleThreads } from "@/app/dev/fixtures/artist-calls";
 import { ArtistAppShell } from "./artist-app-shell";
 import { CallFeed } from "./call-feed";
 import { CallPage } from "./call-page";
 import { MyApplications } from "./my-applications";
 import { ArtistInbox } from "./artist-inbox";
 import { ArtistProfile } from "./artist-profile";
+import { GigPage } from "./gig-page";
 
 // A fixed "today", so groups and countdowns are the same on every run.
 const today = "2026-09-12";
@@ -214,6 +215,55 @@ export const ProfileFrench: Story = {
   render: () => (
     <ArtistAppShell copy={artistAppCopy("fr").shell} active="profile" actName={artist.actName} hrefs={hrefs}>
       <ArtistProfile copy={artistAppCopy("fr")} lang="fr" profile={sampleProfile("fr")} gigs={gigs} today={today} hrefs={{ edit: "#", settings: "#" }} />
+    </ArtistAppShell>
+  ),
+};
+
+// Gig page (Wonder: Artist Gig Page): guide card, running order with an open slot, on stage.
+// Recommending an act and dropping out (Wonder: Artist Drop Out Sheet).
+const gigBoule = sampleGig("en", today, "a-boule")!;
+const gigHrefs = { back: "#", message: "#" };
+
+export const Gig: Story = {
+  render: () => (
+    <ArtistAppShell copy={copy.shell} active="applications" actName={artist.actName} hrefs={hrefs} hideTabsOnPhone>
+      <GigPage copy={copy} lang="en" gig={gigBoule} backline={artist.backline} today={today} hrefs={gigHrefs} />
+    </ArtistAppShell>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText("You're on the bill")).toBeVisible();
+    await expect(canvas.getByText("21:30 – 22:15")).toBeVisible();
+    await expect(canvas.getByText(/Bring your bass combo amp/)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Recommend" }));
+    const dialog = await screen.findByRole("dialog");
+    await waitFor(() => expect(dialog).toBeVisible());
+    await userEvent.click(within(dialog).getByRole("button", { name: /Mira Sol/ }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Recommend Mira Sol" }));
+    await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("La Boule Noire will review Mira Sol"));
+  },
+};
+
+export const GigDropOut: Story = {
+  render: Gig.render,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /Can't play anymore/ }));
+    const sheet = await screen.findByRole("dialog");
+    await waitFor(() => expect(sheet).toBeVisible());
+    await expect(sheet).toHaveTextContent("Velours and Night Tram see the slot as open again");
+    const drop = within(sheet).getByRole("button", { name: "Drop out of this gig" });
+    await expect(drop).toBeDisabled();
+    await userEvent.click(within(sheet).getByRole("radio", { name: "Illness or injury" }));
+    await userEvent.type(within(sheet).getByRole("textbox", { name: "Your message" }), "Our drummer broke his wrist.");
+    await userEvent.click(drop);
+    await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("You dropped out of this gig"));
+    await expect(canvas.getByRole("list", { name: "Running order" }).textContent).not.toContain("The Low End");
+  },
+};
+
+export const GigPlayedFrench: Story = {
+  render: () => (
+    <ArtistAppShell copy={artistAppCopy("fr").shell} active="applications" actName={artist.actName} hrefs={hrefs} hideTabsOnPhone>
+      <GigPage copy={artistAppCopy("fr")} lang="fr" gig={sampleGig("fr", today, "a-petitbain")!} backline={sampleArtist("fr").backline} today={today} hrefs={gigHrefs} />
     </ArtistAppShell>
   ),
 };

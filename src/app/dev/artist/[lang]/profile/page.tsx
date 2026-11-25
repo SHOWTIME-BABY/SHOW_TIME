@@ -26,7 +26,7 @@ export default async function ArtistProfilePage({ params }: { params: Promise<{ 
   const base = `/dev/artist/${lang}`;
   const gigs = sampleApplications(lang, today)
     .filter((a) => a.status === "accepted")
-    .map((a) => ({ id: a.id, venueName: a.call.venue.name, date: a.call.date, href: `${base}/call/${a.call.id}` }));
+    .map((a) => ({ id: a.id, venueName: a.call.venue.name, date: a.call.date, href: `${base}/gig/${a.id}` }));
 
   return (
     <ArtistAppShell

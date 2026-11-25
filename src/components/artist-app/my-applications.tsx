@@ -20,7 +20,7 @@ type MyApplicationsProps = {
   /** "YYYY-MM-DD" from the server. */
   today: string;
   /** Call pages live at `${callBase}/${id}`, conversations at `${inbox}/${applicationId}`; the Calls feed. */
-  hrefs: { callBase: string; calls: string; inbox: string };
+  hrefs: { callBase: string; calls: string; inbox: string; gigBase?: string };
 };
 
 // The artist's Applications (benchmark artists.md §4: LinkedIn job tracker, Alan orders; no Wonder
@@ -130,7 +130,7 @@ export function MyApplications({ copy, lang, today, hrefs, ...props }: MyApplica
                           <li key={a.id}>
                             <ApplicationRow
                               lang={lang}
-                              href={`${hrefs.callBase}/${a.call.id}`}
+                              href={a.status === "accepted" && hrefs.gigBase ? `${hrefs.gigBase}/${a.id}` : `${hrefs.callBase}/${a.call.id}`}
                               application={{
                                 venueName: venue,
                                 coverSrc: a.call.venue.coverSrc,

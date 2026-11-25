@@ -32,7 +32,7 @@ export default async function ArtistApplicationsPage({ params }: { params: Promi
       hrefs={{ calls: base, applications: `${base}/applications`, inbox: `${base}/inbox`, profile: `${base}/profile`, notifications: "#" }}
       unread={{ applications: true, inbox: true, notifications: true }}
     >
-      <MyApplications copy={copy} lang={lang} applications={sampleApplications(lang, today)} today={today} hrefs={{ callBase: `${base}/call`, calls: base, inbox: `${base}/inbox` }} />
+      <MyApplications copy={copy} lang={lang} applications={sampleApplications(lang, today)} today={today} hrefs={{ callBase: `${base}/call`, calls: base, inbox: `${base}/inbox`, gigBase: `${base}/gig` }} />
     </ArtistAppShell>
   );
 }
