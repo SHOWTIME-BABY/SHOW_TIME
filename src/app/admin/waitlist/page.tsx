@@ -6,7 +6,12 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 
 type Signup = {
   role: "artist" | "venue";
-  detail: string | null;
+  detail: string | null; // the venue's name (older artist signups: what they play)
+  act_type: "band" | "solo" | null;
+  venue_role: "booker" | "owner" | "technical" | "other" | null;
+  venue_kind: "bar" | "small" | "medium" | null;
+  city: string | null;
+  country: string | null; // ISO code, "XX" = other
   locale: "fr" | "en";
   source: string | null;
   confirmed_at: string | null;
@@ -17,6 +22,11 @@ export const instant = false; // Read live on every visit, no prerender.
 
 const DAYS = 30;
 const TZ = "Europe/Paris";
+const NOT_SAID = "Not said";
+const ACT: Record<string, string> = { band: "Band", solo: "Solo" };
+const KIND: Record<string, string> = { bar: "Bar", small: "Small (under 300)", medium: "Medium (300–1,000)" };
+const VENUE_ROLE: Record<string, string> = { booker: "Booker", owner: "Owner", technical: "Technical", other: "Other" };
+const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
 
 export default async function WaitlistDashboard() {
   await connection(); // Always fresh: read on every visit.
@@ -38,6 +48,10 @@ export default async function WaitlistDashboard() {
   const max = Math.max(1, ...[...perDay.values()].map((d) => d.artist + d.venue));
 
   const bySource = countBy(rows, (r) => r.source ?? "(direct)");
+  const artistRows = rows.filter((r) => r.role === "artist");
+  const venueRows = rows.filter((r) => r.role === "venue");
+  const byCountry = countBy(rows, (r) => countryName(r.country));
+  const byCity = countBy(rows.filter((r) => r.city), (r) => `${cityName(r.city!)}${r.country ? `, ${countryName(r.country)}` : ""}`).slice(0, 15);
   const recent = [...rows].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 15);
 
   return (
@@ -106,14 +120,52 @@ export default async function WaitlistDashboard() {
         />
       </section>
 
+      <section className="mt-10 grid gap-6 sm:grid-cols-2">
+        <div>
+          <h2 className="mb-3 text-base font-semibold">Countries</h2>
+          <Table head={["Country", "Signups"]} rows={byCountry.map(([c, n]) => [c, String(n)])} empty="No signups yet." />
+        </div>
+        <div>
+          <h2 className="mb-3 text-base font-semibold">Top cities</h2>
+          <Table head={["City", "Signups"]} rows={byCity.map(([c, n]) => [c, String(n)])} empty="No city given yet." />
+        </div>
+      </section>
+
+      <section className="mt-10 grid gap-6 sm:grid-cols-2">
+        <div>
+          <h2 className="mb-3 text-base font-semibold">Artists</h2>
+          <Table
+            head={["Band or solo", "Artists"]}
+            rows={countBy(artistRows, (r) => (r.act_type ? ACT[r.act_type] : NOT_SAID)).map(([k, n]) => [k, String(n)])}
+            empty="No artists yet."
+          />
+        </div>
+        <div>
+          <h2 className="mb-3 text-base font-semibold">Venues</h2>
+          <Table
+            head={["Kind of venue", "Venues"]}
+            rows={countBy(venueRows, (r) => (r.venue_kind ? KIND[r.venue_kind] : NOT_SAID)).map(([k, n]) => [k, String(n)])}
+            empty="No venues yet."
+          />
+          <div className="mt-3">
+            <Table
+              head={["Their role", "Venues"]}
+              rows={countBy(venueRows, (r) => (r.venue_role ? VENUE_ROLE[r.venue_role] : NOT_SAID)).map(([k, n]) => [k, String(n)])}
+              empty="No venues yet."
+            />
+          </div>
+        </div>
+      </section>
+
       <section className="mt-10">
         <h2 className="mb-3 text-base font-semibold">Latest signups</h2>
         <Table
-          head={["When", "Side", "Plays / venue", "Lang", "From", "Email"]}
+          head={["When", "Side", "Details", "Place", "Lang", "From", "Email"]}
           rows={recent.map((r) => [
             fmtTime(new Date(r.created_at)),
             <span key="side" className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">{r.role === "artist" ? "Artist" : "Venue"}</span>,
-            r.detail ?? "—",
+            details(r),
+            [r.city && cityName(r.city), r.country && countryName(r.country)].filter(Boolean).join(", ") || "—",
             r.locale.toUpperCase(),
             r.source ?? "(direct)",
             r.confirmed_at ? (
@@ -167,11 +219,34 @@ async function loadSignups(): Promise<{ rows: Signup[]; sample: boolean; error?:
   }
   const { data, error } = await db
     .from("waitlist_signups")
-    .select("role, detail, locale, source, confirmed_at, created_at")
+    .select("role, detail, act_type, venue_role, venue_kind, city, country, locale, source, confirmed_at, created_at")
     .order("created_at", { ascending: false })
     .range(0, 9999);
   if (error) return { rows: [], sample: false, error: error.message };
   return { rows: (data ?? []) as Signup[], sample: false };
+}
+
+// Artist: band or solo. Venue: name · kind · their role. Older rows may only have `detail`.
+function details(r: Signup) {
+  const parts =
+    r.role === "artist"
+      ? [r.act_type && ACT[r.act_type], r.detail]
+      : [r.detail, r.venue_kind && KIND[r.venue_kind], r.venue_role && VENUE_ROLE[r.venue_role]];
+  return parts.filter(Boolean).join(" · ") || "—";
+}
+function countryName(code: string | null) {
+  if (!code) return NOT_SAID;
+  if (code === "XX") return "Other";
+  try {
+    return countryNames.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+// "paris", "PARIS " and "Paris" count as one city.
+function cityName(city: string) {
+  const c = city.trim().toLowerCase();
+  return c.replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase());
 }
 
 function dayKey(d: Date) {
@@ -198,10 +273,16 @@ function countBy<T>(items: T[], key: (t: T) => string) {
 // Local preview only, when Supabase keys aren't on this machine.
 function sampleSignups(): Signup[] {
   const sources = [null, "instagram", "newsletter", "flyer-supersonic", null];
-  const details = ["Indie rock trio", "Le Supersonic", "Solo folk", "Jazz quartet", "La Boule Noire", null];
+  const venueNames = ["Le Supersonic", "La Boule Noire", "Le Point Éphémère", null];
+  const places: [string | null, string | null][] = [["Paris", "FR"], ["Lyon", "FR"], ["paris", "FR"], ["Bruxelles", "BE"], ["Marseille", "FR"], [null, null], ["Montréal", "CA"]];
   return Array.from({ length: 64 }, (_, i) => ({
     role: i % 3 === 0 ? "venue" : "artist",
-    detail: details[i % details.length],
+    detail: i % 3 === 0 ? venueNames[i % venueNames.length] : null,
+    act_type: i % 3 === 0 ? null : (["band", "solo", null] as const)[i % 3],
+    venue_role: i % 3 === 0 ? (["booker", "owner", "technical", null] as const)[i % 4] : null,
+    venue_kind: i % 3 === 0 ? (["bar", "small", "medium"] as const)[(i / 3) % 3] : null,
+    city: places[i % places.length][0],
+    country: places[i % places.length][1],
     locale: i % 4 === 0 ? "en" : "fr",
     source: sources[i % sources.length],
     confirmed_at: i % 5 === 0 ? null : new Date().toISOString(),
