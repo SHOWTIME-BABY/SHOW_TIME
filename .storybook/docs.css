@@ -1,0 +1,13 @@
+/* Docs pages sit on the app's dark background, full width (the page sets its own column). */
+.sbdocs-wrapper {
+  background: var(--background) !important;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+.sbdocs-content {
+  max-width: none !important;
+}
+/* Story canvases inside docs: the app's colours instead of Storybook's. */
+.docs-story {
+  background: var(--background) !important;
+}
