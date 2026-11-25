@@ -421,7 +421,7 @@
       "category": "organisms",
       "type": "display",
       "priority": "high",
-      "description": "A Call as artists see it in their feed: venue photo, venue, pay, date and name, genres, and the count line.",
+      "description": "A Call as artists see it: stacked (big venue photo, for the Post a Call preview) or row (small photo, date in the accent colour, status and count line, for the artist feed).",
       "import": "@/components/showtime/availability-card",
       "exports": [
         "AvailabilityCard",

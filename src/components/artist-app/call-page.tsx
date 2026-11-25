@@ -1,0 +1,338 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import {
+  Building2Icon,
+  CheckIcon,
+  ChevronDownIcon,
+  ExternalLinkIcon,
+  MapPinIcon,
+  MegaphoneIcon,
+  PiggyBankIcon,
+  ShareIcon,
+  SpeakerIcon,
+  TriangleAlertIcon,
+  UsersIcon,
+  XIcon,
+  type LucideIcon,
+} from "lucide-react";
+import type { Locale } from "@/i18n/config";
+import type { ArtistAppCopy } from "@/i18n/app/artist-app";
+import { plural } from "@/i18n/app/venue-app";
+import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { StatusBadge, type ApplicationStatus } from "@/components/showtime/status-badge";
+import { ApplySheet } from "./apply-sheet";
+import { closeDay, countLine, daysLeft, fill, longDate, payAmount, shortDate } from "./format";
+import type { ArtistCall, ArtistSummary, NewApplication } from "./types";
+
+type CallPageProps = {
+  copy: ArtistAppCopy;
+  lang: Locale;
+  call: ArtistCall;
+  artist: ArtistSummary;
+  /** "YYYY-MM-DD" from the server. */
+  today: string;
+  /** The act's application to this Call, if any. */
+  application?: { status: ApplicationStatus; appliedOn: string };
+  backHref: string;
+  onApply?: (application: NewApplication) => void;
+  onWithdraw?: () => void;
+  onFollow?: (following: boolean) => void;
+};
+
+// A Call as the artist sees it (Wonder: Artist Call Page; benchmark: Handshake's "at a glance").
+// Facts first (set, load-in, capacity, and how many of the act's backline needs the venue has),
+// then who's already on the bill, what the venue is looking for, pay, the venue and its gear.
+// The apply bar stays at the bottom; once applied, it shows the application's status instead.
+export function CallPage({ copy, lang, call, artist, today, backHref, onApply, onWithdraw, onFollow, ...props }: CallPageProps) {
+  const t = copy.call;
+  const [application, setApplication] = useState(props.application);
+  const [following, setFollowing] = useState(call.venue.followed);
+  const [applying, setApplying] = useState(false);
+
+  const venueTags = new Set(call.venue.equipment.flatMap((g) => g.items.map((i) => i.slug)));
+  const needs = artist.backline;
+  const has = needs.filter((n) => venueTags.has(n.slug));
+  const missing = needs.filter((n) => !venueTags.has(n.slug));
+  const left = daysLeft(call, today);
+  const last = closeDay(call);
+  const closed = left !== null && left < 0;
+  const amount = payAmount(call, lang);
+  const openSlots = Math.max(0, call.desiredArtistCount - call.lineup.length);
+  const when = fill(t.at, { date: longDate(call.date, lang), time: call.doors });
+  const payLine =
+    call.payType === "fixed_rate" && amount ? fill(t.perAct, { amount }) : call.payType === "door_split" && call.doorSplit != null ? fill(t.split, { split: call.doorSplit }) : t.unpaid;
+
+  async function share() {
+    const url = window.location.href;
+    if (navigator.share) await navigator.share({ title: call.venue.name, text: when, url }).catch(() => {});
+    else await navigator.clipboard?.writeText(url);
+  }
+
+  return (
+    <div className="flex flex-col">
+      <div className="relative md:mx-auto md:mt-lg md:w-full md:max-w-3xl md:px-inset-lg">
+        {call.venue.coverSrc ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={call.venue.coverSrc} alt="" className="h-60 w-full object-cover md:h-80 md:rounded-card" />
+        ) : (
+          <div aria-hidden className="h-60 w-full bg-secondary md:rounded-card" />
+        )}
+        <div className="absolute inset-x-inset-md top-inset-md flex justify-between md:inset-x-[calc(var(--spacing-inset-lg)+var(--spacing-inset-md))]">
+          <Link href={backHref} aria-label={t.close} className="flex size-10 items-center justify-center rounded-full bg-background/70 text-foreground backdrop-blur hover:bg-background/90">
+            <XIcon aria-hidden className="size-5" />
+          </Link>
+          <button type="button" onClick={share} aria-label={t.share} className="flex size-10 items-center justify-center rounded-full bg-background/70 text-foreground backdrop-blur hover:bg-background/90">
+            <ShareIcon aria-hidden className="size-4.5" />
+          </button>
+        </div>
+      </div>
+
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-xl px-inset-md pt-lg pb-32 md:px-inset-lg">
+        <header className="flex flex-col gap-sm">
+          <h1 className="text-display-sm font-title">{call.venue.name}</h1>
+          {call.title ? <p className="text-title-sm text-muted-foreground">{call.title}</p> : null}
+          <p className="text-title-sm">{when}</p>
+          <p className="flex flex-wrap items-center gap-sm">
+            <StatusBadge group="availability" status={call.status} lang={lang} />
+            <span className="text-label text-muted-foreground">{countLine(call, copy.feed)}</span>
+          </p>
+        </header>
+
+        <section className="flex flex-col gap-md rounded-card bg-card p-inset-md">
+          <dl className="grid grid-cols-3 gap-sm">
+            <Fact label={t.set} value={call.setLengthMinutes ? fill(t.minutes, { n: call.setLengthMinutes }) : "–"} />
+            <Fact label={t.loadIn} value={call.loadIn ?? "–"} />
+            <Fact label={t.capacity} value={call.venue.capacity ? String(call.venue.capacity) : "–"} />
+          </dl>
+          <p className="flex items-center gap-sm border-t pt-md text-body">
+            {needs.length === 0 ? (
+              <span className="text-muted-foreground">{t.backlineNone}</span>
+            ) : (
+              <>
+                <span aria-hidden className={cn("flex size-6 shrink-0 items-center justify-center rounded-full", missing.length ? "bg-warning/16 text-warning" : "bg-success/16 text-success")}>
+                  {missing.length ? <TriangleAlertIcon className="size-3.5" /> : <CheckIcon className="size-3.5" />}
+                </span>
+                {missing.length ? fill(t.backlineSome, { n: has.length, total: needs.length }) : fill(t.backlineAll, { total: needs.length })}
+              </>
+            )}
+          </p>
+        </section>
+
+        <Section icon={UsersIcon} title={t.whosPlaying} aside={fill(t.ofTotal, { n: call.lineup.length, total: call.desiredArtistCount })}>
+          <ul className="flex flex-col divide-y rounded-card bg-card px-inset-md">
+            {call.lineup.map((act) => (
+              <li key={act.name} className="flex items-center gap-sm py-md">
+                {act.photoSrc ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={act.photoSrc} alt="" className="size-10 shrink-0 rounded-full object-cover" />
+                ) : (
+                  <span aria-hidden className="size-10 shrink-0 rounded-full bg-secondary" />
+                )}
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-body font-title">{act.name}</span>
+                  <span className="truncate text-caption text-muted-foreground">{act.meta}</span>
+                </span>
+                <span className="text-caption">{t.confirmedAct}</span>
+              </li>
+            ))}
+            {Array.from({ length: openSlots }, (_, i) => (
+              <li key={i} className="flex items-center gap-sm py-md text-muted-foreground">
+                <span aria-hidden className="size-10 shrink-0 rounded-full border border-dashed" />
+                <span className="text-body">{t.openSlot}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        <Section icon={MegaphoneIcon} title={t.lookingFor}>
+          <div className="flex flex-wrap gap-2 rounded-card bg-card p-inset-md">
+            {call.genres.length ? call.genres.map((g) => <Badge key={g.slug} variant="secondary">{g.label}</Badge>) : <span className="text-body text-muted-foreground">{t.anyGenre}</span>}
+          </div>
+          {call.description ? (
+            <div className="flex flex-col gap-1">
+              <h3 className="text-label font-title text-muted-foreground">{t.about}</h3>
+              <p className="text-body leading-relaxed">{call.description}</p>
+            </div>
+          ) : null}
+        </Section>
+
+        <Section icon={PiggyBankIcon} title={t.compensation}>
+          <div className="flex flex-col gap-sm rounded-card bg-card p-inset-md">
+            <p className="flex flex-wrap items-center gap-sm">
+              <Badge variant="outline" className="font-mono">
+                {copy.feed.payTypes[call.payType]}
+              </Badge>
+              <span className="text-title-sm font-title">{payLine}</span>
+            </p>
+            {call.perks.length ? <p className="text-body text-muted-foreground">{call.perks.join(" · ")}</p> : null}
+          </div>
+        </Section>
+
+        <Section icon={Building2Icon} title={t.venue}>
+          <div className="flex flex-col gap-md rounded-card bg-card p-inset-md">
+            <div className="flex items-center gap-sm">
+              <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-label font-title">
+                {initials(call.venue.name)}
+              </span>
+              <span className="flex-1 text-body font-title">{call.venue.name}</span>
+              <Button
+                variant={following ? "outline" : "secondary"}
+                aria-pressed={following}
+                onClick={() => {
+                  setFollowing(!following);
+                  onFollow?.(!following);
+                }}
+              >
+                {following ? t.following : t.follow}
+              </Button>
+            </div>
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${call.venue.address}`)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="relative flex h-36 items-end justify-end overflow-hidden rounded-md bg-secondary p-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              <span aria-hidden className="absolute top-1/2 left-1/2 flex size-9 -translate-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                <MapPinIcon className="size-4.5" />
+              </span>
+              <span className="relative flex items-center gap-1.5 rounded-sm bg-background px-2.5 py-1 text-caption">
+                {t.openInMaps}
+                <ExternalLinkIcon aria-hidden className="size-3" />
+                <span className="sr-only">{t.newTab}</span>
+              </span>
+            </a>
+            <p className="flex items-center gap-2 text-label text-muted-foreground">
+              <MapPinIcon aria-hidden className="size-4 shrink-0" />
+              {call.venue.address}
+            </p>
+          </div>
+        </Section>
+
+        {call.venue.equipment.length ? (
+          <Section icon={SpeakerIcon} title={t.backline}>
+            <ul className="flex flex-col divide-y rounded-card bg-card">
+              {call.venue.equipment.map((group) => {
+                const mine = group.items.filter((i) => needs.some((n) => n.slug === i.slug)).length;
+                return (
+                  <li key={group.category}>
+                    <details className="group">
+                      <summary className="flex cursor-pointer list-none items-center gap-sm px-inset-md py-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+                        <span className="flex-1 text-body font-title">{group.category}</span>
+                        {mine ? <CheckIcon aria-hidden className="size-4 text-success" /> : null}
+                        <span className="text-caption text-muted-foreground">{plural(t.items, group.items.length)}</span>
+                        <ChevronDownIcon aria-hidden className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
+                      </summary>
+                      <ul className="flex flex-col gap-1.5 px-inset-md pb-md">
+                        {group.items.map((item) => {
+                          const needed = needs.some((n) => n.slug === item.slug);
+                          return (
+                            <li key={item.slug} className="flex items-center gap-2 text-label">
+                              <CheckIcon aria-hidden className={cn("size-3.5", needed ? "text-success" : "text-muted-foreground")} />
+                              {item.label}
+                              {needed ? <span className="text-caption text-success">· {t.yourNeed}</span> : null}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </details>
+                  </li>
+                );
+              })}
+            </ul>
+          </Section>
+        ) : null}
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t bg-background">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-md px-inset-md pt-md pb-[max(var(--spacing-md),env(safe-area-inset-bottom))] md:px-inset-lg">
+          {application && application.status !== "withdrawn" ? (
+            <>
+              <div className="flex flex-col gap-1">
+                <StatusBadge group="application" status={application.status} lang={lang} />
+                <span className="text-caption text-muted-foreground">{fill(t.applied, { date: shortDate(application.appliedOn, lang) })}</span>
+              </div>
+              {application.status === "pending" || application.status === "retained" ? (
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setApplication({ ...application, status: "withdrawn" });
+                    onWithdraw?.();
+                  }}
+                >
+                  {t.withdraw}
+                </Button>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <div className="flex flex-col">
+                <span className="text-title-sm font-title">
+                  {closed ? t.closed : left === null ? t.noDeadline : left === 0 ? t.lastDay : plural(t.daysLeft, left)}
+                </span>
+                {last && !closed ? <span className="text-caption text-muted-foreground">{fill(t.closesOn, { date: shortDate(last, lang) })}</span> : null}
+                {application?.status === "withdrawn" ? <span className="text-caption text-muted-foreground">{t.withdrawn}</span> : null}
+              </div>
+              <Button size="lg" disabled={closed || call.status === "filled" || call.status === "cancelled"} onClick={() => setApplying(true)}>
+                {application?.status === "withdrawn" ? t.applyAgain : t.apply}
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+
+      <ApplySheet
+        open={applying}
+        onOpenChange={setApplying}
+        copy={copy.apply}
+        lang={lang}
+        availabilityId={call.id}
+        venueName={call.venue.name}
+        line={fill(copy.apply.line, { date: longDate(call.date, lang).replace(/ \d{4}$/, ""), time: call.doors, pay: amount ? payLine : copy.feed.payTypes[call.payType] })}
+        artist={artist}
+        missing={missing}
+        onSubmit={(app) => {
+          setApplying(false);
+          setApplication({ status: "pending", appliedOn: today });
+          onApply?.(app);
+        }}
+      />
+    </div>
+  );
+}
+
+function Section({ icon: Icon, title, aside, children }: { icon: LucideIcon; title: string; aside?: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-sm">
+      <div className="flex items-center justify-between">
+        <h2 className="flex items-center gap-2 text-title-sm font-title">
+          <Icon aria-hidden className="size-4.5 text-muted-foreground" />
+          {title}
+        </h2>
+        {aside ? <span className="text-label text-muted-foreground">{aside}</span> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col-reverse gap-1 [&:nth-child(2)]:items-center [&:nth-child(3)]:items-end">
+      <dd className="text-title-sm font-title">{value}</dd>
+      <dt className="text-caption text-muted-foreground">{label}</dt>
+    </div>
+  );
+}
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter((w) => /\p{L}/u.test(w[0] ?? ""))
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
+}

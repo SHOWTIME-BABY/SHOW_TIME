@@ -6,11 +6,11 @@ export default {
     layer: "showtime",
     category: "organisms",
     type: "display",
-    description: "A Call as artists see it in their feed: venue photo, venue, pay, date and name, genres, and the count line.",
+    description: "A Call as artists see it: stacked (big venue photo, for the Post a Call preview) or row (small photo, date in the accent colour, status and count line, for the artist feed).",
     path: "src/components/showtime/availability-card.tsx",
     exports: ["AvailabilityCard", "AvailabilityCardData"],
     story: "Showtime/AvailabilityCard",
-    wonder: ["Venue Desktop Post A Call (How artists will see it)", "Artist Call Feed (cards)"],
+    wonder: ["Venue Desktop Post A Call (How artists will see it)", "Artist Call Feed (cards)", "Artist Desktop Feed"],
   },
 
   props: {
@@ -19,12 +19,17 @@ export default {
       required: true,
       description: "Already formatted and translated. dateLine falls back to the genres when the Call has no title (data model). countLine is the ADR 0004 sentence.",
     },
-    maxGenres: { type: "number", default: "2", description: "Genre chips before '+N'." },
+    maxGenres: { type: "number", default: "2", description: "Stacked: genre chips before '+N'." },
+    layout: { type: '"stacked" | "row"', default: '"stacked"', description: "stacked = photo on top; row = thumbnail beside the facts (feed)." },
+    href: { type: "string", description: "Row: the Call page; the whole card becomes the link." },
+    lang: { type: "Locale", default: '"en"', description: "Row: the status badge's language." },
   },
 
   variants: {
-    axes: { pay: ["fixed_rate", "door_split", "other"] },
+    axes: { layout: ["stacked", "row"], pay: ["fixed_rate", "door_split", "other"] },
     purpose: {
+      "layout.stacked": "Post a Call preview: how one Call will look, photo first.",
+      "layout.row": "The artist feed: a list where the date matters more than the photo (benchmark: Spotify, DICE). Pass when, subtitle and status.",
       "pay.fixed_rate": "payType 'Fixed rate', payAmount '€100' per act.",
       "pay.door_split": "payType 'Door split', payAmount '70 / 30' (acts / venue).",
       "pay.other": "payType 'Unpaid' (see open question), no amount.",
@@ -50,7 +55,8 @@ export default {
     keywords: ["call card", "availability", "gig card", "feed card", "date card", "preview"],
     selectionCriteria: {
       "A Call in the artist feed or a preview of one": "AvailabilityCard.",
-      "A Call row in the venue's list or calendar": "Not this: a compact row (not built yet).",
+      "A Call in a list for artists (feed, followed venues)": "layout='row' with href.",
+      "A Call row in the venue's list or calendar": "Not this: the venue's CallsRail rows.",
     },
     usage: {
       useCases: ["Post a Call preview", "Artist feed"],
@@ -58,7 +64,8 @@ export default {
       antiPatterns: [
         { scenario: "Writing 'Call' in French text.", reason: "Glossary: a Call is 'Date' in French UI.", alternative: "Use the French copy." },
         { scenario: "A count in the status badge ('1/3').", reason: "ADR 0004: the badge shows the status only; the count goes in the count line.", alternative: "countLine: '1 of 3 acts confirmed'." },
-        { scenario: "Empty title shown as blank.", reason: "Data model: screens fall back to the genres.", alternative: "dateLine = date · title, or date · genres." },
+        { scenario: "Empty title shown as blank.", reason: "Data model: screens fall back to the genres.", alternative: "dateLine = date · title, or date · genres; row subtitle = title, or genres." },
+        { scenario: "A grid of big photos in the feed.", reason: "Benchmark (StubHub to avoid): the venue photo repeats down the list; date, venue and count matter more.", alternative: "layout='row'." },
       ],
     },
   },

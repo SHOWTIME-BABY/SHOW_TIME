@@ -11,7 +11,7 @@ export type ChipOption = {
 };
 
 const chip =
-  "inline-flex h-9 items-center rounded-full border border-border px-4 text-label text-foreground transition-colors outline-none " +
+  "inline-flex h-9 shrink-0 items-center rounded-full border border-border px-4 text-label whitespace-nowrap text-foreground transition-colors outline-none " +
   "hover:bg-overlay-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 " +
   "data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:font-title data-[state=on]:text-primary-foreground";
 

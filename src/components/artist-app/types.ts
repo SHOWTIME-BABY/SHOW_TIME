@@ -1,0 +1,67 @@
+// A Call as the artist app reads it: the Availability, its venue and its lineup so far, with tags
+// already translated. Field names follow docs/data-model.md.
+import type { ApplicationStatus, AvailabilityStatus } from "@/components/showtime/status-badge";
+
+export type Tag = { slug: string; label: string };
+
+export type ArtistCall = {
+  id: string;
+  /** Availability.date, "YYYY-MM-DD". */
+  date: string;
+  /** "20:00" */
+  doors: string;
+  loadIn?: string;
+  setLengthMinutes?: number;
+  title?: string;
+  genres: Tag[];
+  payType: "fixed_rate" | "door_split" | "other";
+  /** € per act, fixed rate. */
+  payAmount?: number;
+  /** % of the door to the acts, door split. */
+  doorSplit?: number;
+  perks: string[];
+  description?: string;
+  status: AvailabilityStatus;
+  desiredArtistCount: number;
+  /** Availability.applications_close_at, ISO, or none. */
+  applicationsCloseAt?: string;
+  /** The signed-in act's application to this Call, if any. */
+  application?: ApplicationStatus;
+  /** Confirmed acts on the bill (BookingArtist + their Application). */
+  lineup: { name: string; photoSrc?: string; meta: string }[];
+  venue: {
+    name: string;
+    coverSrc?: string;
+    city: string;
+    address: string;
+    capacity?: number;
+    /** The artist follows this venue (Follow). */
+    followed: boolean;
+    /** From the artist's home base; null until distance search exists. */
+    distanceKm?: number;
+    /** Equipment tags the venue lists, by category (category already translated). */
+    equipment: { category: string; items: Tag[] }[];
+  };
+};
+
+/** The signed-in act, as the Call page and the Apply sheet need it. */
+export type ArtistSummary = {
+  actName: string;
+  /** The person signed in, for "Solo". */
+  personName: string;
+  /** What they play when they come alone: "Vocals + guitar". */
+  personInstrument: string;
+  lineup: { instrument: string; count: number }[];
+  genres: Tag[];
+  /** backline_requirements */
+  backline: Tag[];
+};
+
+/** What applying sends (Application row). */
+export type NewApplication = {
+  availability_id: string;
+  performing_as: "full_band" | "individual" | "partial";
+  /** null = the profile's lineup applies. */
+  lineup: { instrument: string; count: number }[] | null;
+  note: string | null;
+};

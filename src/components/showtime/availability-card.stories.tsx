@@ -34,3 +34,23 @@ export const DoorSplitNoTitle: Story = {
     },
   },
 };
+
+// The artist feed's card: date in the accent colour, status beside the count line.
+export const Row: Story = {
+  args: {
+    layout: "row",
+    href: "#",
+    call: {
+      venueName: "Supersonic",
+      coverSrc: "/photos/bass-in-the-haze.jpg",
+      payType: "Fixed rate",
+      payAmount: "€100",
+      dateLine: "Tue 15 Sept",
+      genres: ["Rock", "Indie", "Post-punk"],
+      countLine: "1 of 3 acts confirmed",
+      when: "Tue 15 Sept · 20:00",
+      subtitle: "Indie night",
+      status: "partially_filled",
+    },
+  },
+};

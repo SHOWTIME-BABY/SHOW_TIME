@@ -222,7 +222,7 @@ export function PostCallForm(props: PostCallFormProps) {
                   modifiers={{ hasCall: existing }}
                   modifiersClassNames={{
                     hasCall:
-                      "after:pointer-events-none after:absolute after:bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-status-availability-open",
+                      "relative after:pointer-events-none after:absolute after:bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-status-availability-open",
                   }}
                   aria-label={t.calendarLabel}
                   className="bg-transparent p-0 [--cell-size:--spacing(10)]"
