@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, screen, within } from "storybook/test";
 import { applicantsCopy } from "@/i18n/app/applicants";
 import { sampleApplications, sampleCall } from "@/app/dev/fixtures/applicants";
 import { ReviewApplicants } from "./review-applicants";
@@ -62,7 +62,20 @@ export const KeyboardShortcuts: Story = {
 export const ShortlistedWaitingForArtist: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("tab", { name: /Shortlisted/ }));
+    await userEvent.click(canvas.getByRole("button", { name: /Paper Lanterns/ }));
     await expect(canvas.getByText(/Waiting for Paper Lanterns to say yes/)).toBeVisible();
     await expect(canvas.queryByRole("button", { name: /^Confirm/ })).toBeNull();
+  },
+};
+
+// C opens the confirm dialog; confirming an act who already said yes fills a slot.
+export const ConfirmFromShortlist: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("tab", { name: /Shortlisted/ }));
+    await expect(canvas.getByRole("heading", { name: "Night Tram" })).toBeVisible();
+    await userEvent.keyboard("c");
+    await userEvent.click(await screen.findByRole("button", { name: "Confirm Night Tram" }));
+    await expect(args.onDecision).toHaveBeenCalledWith("confirm", expect.objectContaining({ id: "night-tram", status: "accepted" }));
+    await expect(canvas.getByText("2 of 3 acts confirmed")).toBeVisible();
   },
 };

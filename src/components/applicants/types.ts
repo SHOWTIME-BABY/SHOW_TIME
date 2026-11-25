@@ -36,6 +36,14 @@ export type ReviewApplication = {
 
 export type ReviewCall = {
   title: string;
+  /** "Indie night · Tue 15 September · Supersonic", for the confirm dialog. */
+  line: string;
+  setLengthMinutes?: number;
+  /** "18:00" */
+  loadIn?: string;
+  doors: string;
+  /** "Fixed rate €100", already formatted. */
+  pay: string;
   /** "Tue 15 September · Doors 20:00 · Rock, Indie · Fixed rate €100", already formatted. */
   subtitle: string;
   desiredArtistCount: number;

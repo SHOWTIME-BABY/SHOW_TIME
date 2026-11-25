@@ -22,6 +22,11 @@ const before = (now: Date, hours: number) => new Date(now.getTime() - hours * 3_
 export function sampleCall(lang: Locale): ReviewCall {
   return {
     title: lang === "fr" ? "Soirée indé" : "Indie night",
+    line: lang === "fr" ? "Soirée indé · Mar 15 septembre · Supersonic" : "Indie night · Tue 15 September · Supersonic",
+    setLengthMinutes: 45,
+    loadIn: "18:00",
+    doors: "20:00",
+    pay: lang === "fr" ? "Cachet de 100 € par groupe" : "Fixed rate €100 per act",
     subtitle: lang === "fr" ? "Mar 15 septembre · Portes 20:00 · Rock, Indé · Cachet 100 €" : "Tue 15 September · Doors 20:00 · Rock, Indie · Fixed rate €100",
     desiredArtistCount: 3,
     genres: ["rock", "indie"],
@@ -138,6 +143,25 @@ export function sampleApplications(lang: Locale, now: Date): ReviewApplication[]
         musicEmbeds: [],
         socialLinks: [],
         backline: [gear("keyboard-amp", lang)],
+      },
+    },
+    {
+      ...base,
+      id: "night-tram",
+      status: "retained",
+      appliedAt: before(now, 96),
+      artistConfirmed: true,
+      note: lang === "fr" ? "Merci pour la présélection ! On est partants pour le 15." : "Thanks for shortlisting us! We're in for the 15th.",
+      lineup: [instrument("Vocals + guitar", "Chant + guitare", lang), instrument("Bass", "Basse", lang), instrument("Drums", "Batterie", lang)],
+      artist: {
+        name: "Night Tram",
+        photos: ["/photos/bass-in-the-haze.jpg"],
+        genres: [genre("indie", lang), genre("post-punk", lang)],
+        homeCity: "Paris",
+        previousGigs: ["Le Truskel"],
+        musicEmbeds: [{ provider: "spotify", url: "https://open.spotify.com" }],
+        socialLinks: [],
+        backline: [gear("full-drum-kit", lang), gear("bass-combo-amp", lang)],
       },
     },
     {

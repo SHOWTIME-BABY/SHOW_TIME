@@ -15,6 +15,7 @@ import { ApplicantRow } from "@/components/showtime/applicant-row";
 import { LineupSlots } from "@/components/showtime/lineup-slots";
 import { StatusBadge, type AvailabilityStatus } from "@/components/showtime/status-badge";
 import { ApplicantDetail } from "./applicant-detail";
+import { ConfirmActDialog } from "./confirm-act-dialog";
 import { fitWithCall } from "./fit";
 import type { ReviewApplication, ReviewCall, ReviewStatus } from "./types";
 
@@ -32,6 +33,8 @@ type ReviewApplicantsProps = {
   unreadMessages?: number;
   /** Called after each decision, with the application's new state (saving comes with sign-in). */
   onDecision?: (decision: Decision, application: ReviewApplication) => void;
+  /** Called when the venue raises the acts wanted to confirm one more act than planned. */
+  onRaiseActs?: (desiredArtistCount: number) => void;
 };
 
 const stages: ReviewStatus[] = ["pending", "retained", "accepted", "declined"];
@@ -40,7 +43,10 @@ const stages: ReviewStatus[] = ["pending", "retained", "accepted", "declined"];
 // counts (Employment Hero), one applicant at a time with "3 of 4" and keyboard shortcuts
 // (Wellfound), media first (Deputy), Undo instead of a confirmation (Pin). Shortlisting commits
 // to nothing; Confirm offers the slot, and the act is confirmed once the artist says yes too.
-export function ReviewApplicants({ copy: t, lang, call, now, hrefs, unreadMessages, onDecision, ...props }: ReviewApplicantsProps) {
+export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, onDecision, onRaiseActs, ...props }: ReviewApplicantsProps) {
+  const [desired, setDesired] = useState(props.call.desiredArtistCount);
+  const call: ReviewCall = { ...props.call, desiredArtistCount: desired };
+  const [confirming, setConfirming] = useState(false);
   const [applications, setApplications] = useState(props.applications);
   const [stage, setStage] = useState<ReviewStatus>("pending");
   const [query, setQuery] = useState("");
@@ -125,7 +131,7 @@ export function ReviewApplicants({ copy: t, lang, call, now, hrefs, unreadMessag
     else if (key === "k") step(-1);
     else if (key === "x" && actions.includes("not_selected")) decide("not_selected");
     else if (key === "s" && actions.includes("shortlist")) decide("shortlist");
-    else if (key === "c" && actions.includes("confirm")) decide("confirm");
+    else if (key === "c" && actions.includes("confirm")) setConfirming(true);
     else return;
     event.preventDefault();
   };
@@ -312,7 +318,7 @@ export function ReviewApplicants({ copy: t, lang, call, now, hrefs, unreadMessag
                             </Button>
                           ) : null}
                           {actions.includes("confirm") ? (
-                            <Button size="lg" onClick={() => decide("confirm")}>
+                            <Button size="lg" onClick={() => setConfirming(true)}>
                               {t.actions.confirm}
                               <Kbd>C</Kbd>
                             </Button>
@@ -331,6 +337,28 @@ export function ReviewApplicants({ copy: t, lang, call, now, hrefs, unreadMessag
           </TabsPrimitive.Content>
         ))}
       </TabsPrimitive.Root>
+
+      {current && actions.includes("confirm") ? (
+        <ConfirmActDialog
+          open={confirming}
+          onOpenChange={setConfirming}
+          application={current}
+          call={call}
+          copy={t}
+          meta={[current.artist.genres[0]?.label, members(current)].filter(Boolean).join(" · ")}
+          confirmedActs={applications.filter((a) => a.status === "accepted").map((a) => a.artist.name)}
+          others={{ shortlisted: applications.filter((a) => a.status === "retained" && a.id !== current.id).length, pending: count("pending") }}
+          equipment={fitWithCall(current, call, t.fit, format).filter((row) => row.kind === "equipment")}
+          onConfirm={({ raise }) => {
+            if (raise) {
+              setDesired(desired + 1);
+              onRaiseActs?.(desired + 1);
+            }
+            setConfirming(false);
+            decide("confirm");
+          }}
+        />
+      ) : null}
     </div>
   );
 }
