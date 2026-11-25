@@ -4,7 +4,7 @@ import { addDays, format, parseISO } from "date-fns";
 import type { Locale } from "@/i18n/config";
 import { groupEquipment } from "@/components/venue-onboarding/equipment-groups";
 import { venueOnboardingCopy } from "@/i18n/app/venue-onboarding";
-import type { ArtistCall, ArtistSummary, Tag } from "@/components/artist-app/types";
+import type { ArtistApplication, ArtistCall, ArtistSummary, Tag } from "@/components/artist-app/types";
 import { equipmentTags } from "./equipment-tags";
 import { genreTags } from "./genre-tags";
 
@@ -81,6 +81,7 @@ export function sampleCalls(lang: Locale, today: string): ArtistCall[] {
     {
       ...base,
       id: "hasard-postpunk",
+      application: "retained",
       date: day(5),
       doors: "21:00",
       setLengthMinutes: 40,
@@ -92,6 +93,7 @@ export function sampleCalls(lang: Locale, today: string): ArtistCall[] {
     {
       ...base,
       id: "truskel-rock",
+      application: "retained",
       date: day(12),
       doors: "20:30",
       genres: ["rock", "metal", "punk", "garage"].map((g) => genre(g, lang)),
@@ -138,5 +140,40 @@ export function sampleCalls(lang: Locale, today: string): ArtistCall[] {
       perks: fr ? ["Repas", "Hébergement"] : ["Catering", "A bed for the night"],
       venue: { name: "Le Sonic", city: "Lyon", address: "4 Quai des Étroits, 69005 Lyon", capacity: 150, followed: false, equipment: equipment(supersonicGear, lang) },
     },
+  ];
+}
+
+/** The act's applications: the Calls above plus a few that are no longer open in the feed. */
+export function sampleApplications(lang: Locale, today: string): ArtistApplication[] {
+  const fr = lang === "fr";
+  const day = (n: number) => format(addDays(parseISO(today), n), "yyyy-MM-dd");
+  const calls = sampleCalls(lang, today);
+  const call = (id: string) => calls.find((c) => c.id === id)!;
+  const other = (id: string, n: number, venue: string, coverSrc: string | undefined, title: string | undefined, genres: string[], application: ArtistCall["application"]): ArtistCall => ({
+    id,
+    date: day(n),
+    doors: "20:00",
+    setLengthMinutes: 40,
+    title,
+    genres: genres.map((g) => genre(g, lang)),
+    payType: "fixed_rate",
+    payAmount: 120,
+    perks: [],
+    status: n < 0 ? "filled" : "partially_filled",
+    desiredArtistCount: 2,
+    application,
+    lineup: [{ name: "Velours", meta: "Garage" }],
+    venue: { name: venue, coverSrc, city: "Paris", address: "Paris", followed: false, equipment: [] },
+  });
+  const band = { performingAs: "full_band" as const, people: 4 };
+  return [
+    { id: "a-popup", status: "retained", appliedOn: day(-6), venueConfirmed: true, artistConfirmed: false, ...band, call: other("popup-label", 20, "Le Pop-Up du Label", "/photos/at-the-mic.jpg", fr ? "Soirée label" : "Label night", ["indie"], "retained") },
+    { id: "a-truskel", status: "retained", appliedOn: day(-4), venueConfirmed: false, artistConfirmed: false, ...band, call: call("truskel-rock") },
+    { id: "a-hasard", status: "retained", appliedOn: day(-5), venueConfirmed: false, artistConfirmed: true, ...band, call: call("hasard-postpunk") },
+    { id: "a-supersonic", status: "pending", appliedOn: day(-1), venueConfirmed: false, artistConfirmed: false, ...band, call: call("supersonic-indie") },
+    { id: "a-boule", status: "accepted", appliedOn: day(-9), decidedOn: day(-2), venueConfirmed: true, artistConfirmed: true, ...band, call: call("boule-garage") },
+    { id: "a-petitbain", status: "accepted", appliedOn: day(-40), decidedOn: day(-30), venueConfirmed: true, artistConfirmed: true, ...band, call: other("petit-bain", -18, "Petit Bain", "/photos/bass-in-the-haze.jpg", undefined, ["indie", "rock"], "accepted") },
+    { id: "a-disquaires", status: "declined", appliedOn: day(-12), decidedOn: day(-3), venueConfirmed: false, artistConfirmed: false, ...band, call: other("disquaires", 6, "Les Disquaires", undefined, undefined, ["post-punk"], "declined") },
+    { id: "a-danse", status: "withdrawn", appliedOn: day(-15), decidedOn: day(-10), venueConfirmed: false, artistConfirmed: false, performingAs: "individual", people: 1, call: other("cafe-danse", 2, "Café de la Danse", "/photos/at-the-mic.jpg", fr ? "Scène ouverte" : "Open stage", ["folk"], "withdrawn") },
   ];
 }

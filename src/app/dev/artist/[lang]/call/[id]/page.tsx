@@ -5,7 +5,7 @@ import { hasLocale } from "@/i18n/config";
 import { artistAppCopy } from "@/i18n/app/artist-app";
 import { ArtistAppShell } from "@/components/artist-app/artist-app-shell";
 import { CallPage } from "@/components/artist-app/call-page";
-import { sampleArtist, sampleCalls } from "@/app/dev/fixtures/artist-calls";
+import { sampleApplications, sampleArtist, sampleCalls } from "@/app/dev/fixtures/artist-calls";
 
 // One Call as the artist sees it, with the Apply sheet. Nothing is saved (no sign-in yet).
 // Open it from the feed: http://localhost:3000/dev/artist/en.
@@ -19,7 +19,7 @@ export default async function ArtistCallPage({ params }: { params: Promise<{ lan
   const today = format(new Date(), "yyyy-MM-dd");
   const copy = artistAppCopy(lang);
   const artist = sampleArtist(lang);
-  const call = sampleCalls(lang, today).find((c) => c.id === id);
+  const call = [...sampleCalls(lang, today), ...sampleApplications(lang, today).map((a) => a.call)].find((c) => c.id === id);
   if (!call) notFound();
   const base = `/dev/artist/${lang}`;
 
@@ -28,7 +28,7 @@ export default async function ArtistCallPage({ params }: { params: Promise<{ lan
       copy={copy.shell}
       active="calls"
       actName={artist.actName}
-      hrefs={{ calls: base, applications: "#", inbox: "#", profile: "#", notifications: "#" }}
+      hrefs={{ calls: base, applications: `${base}/applications`, inbox: "#", profile: "#", notifications: "#" }}
       unread={{ inbox: true, notifications: true }}
       hideTabsOnPhone
     >

@@ -30,7 +30,7 @@ export default async function ArtistFeedPage({ params }: { params: Promise<{ lan
       copy={copy.shell}
       active="calls"
       actName={artist.actName}
-      hrefs={{ calls: base, applications: "#", inbox: "#", profile: "#", notifications: "#" }}
+      hrefs={{ calls: base, applications: `${base}/applications`, inbox: "#", profile: "#", notifications: "#" }}
       unread={{ inbox: true, notifications: true }}
     >
       <CallFeed

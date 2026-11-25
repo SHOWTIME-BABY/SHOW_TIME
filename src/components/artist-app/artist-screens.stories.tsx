@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, screen, waitFor } from "storybook/test";
+import { expect, fn, screen, waitFor, within } from "storybook/test";
 import { artistAppCopy } from "@/i18n/app/artist-app";
-import { sampleArtist, sampleCalls } from "@/app/dev/fixtures/artist-calls";
+import { sampleApplications, sampleArtist, sampleCalls } from "@/app/dev/fixtures/artist-calls";
 import { ArtistAppShell } from "./artist-app-shell";
 import { CallFeed } from "./call-feed";
 import { CallPage } from "./call-page";
+import { MyApplications } from "./my-applications";
 
 // A fixed "today", so groups and countdowns are the same on every run.
 const today = "2026-09-12";
@@ -105,4 +106,36 @@ export const ApplyPartOfTheBand: Story = {
     });
     await waitFor(() => expect(canvas.getByText("Withdraw application")).toBeVisible());
   },
+};
+
+// Applications (benchmark artists.md §4): Active / Confirmed / Closed. Confirming an offered slot
+// moves the gig to Confirmed.
+export const Applications: Story = {
+  render: () => (
+    <ArtistAppShell copy={copy.shell} active="applications" actName={artist.actName} hrefs={hrefs}>
+      <MyApplications copy={copy} lang="en" applications={sampleApplications("en", today)} today={today} hrefs={{ callBase: "#", calls: "#", inbox: "#" }} />
+    </ArtistAppShell>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("heading", { name: /Waiting on you/ })).toBeVisible();
+    await expect(canvas.getAllByRole("button", { name: "Confirm my side" })).toHaveLength(2);
+    const popUp = canvas.getByRole("link", { name: /Le Pop-Up du Label/ }).closest("li")!;
+    await userEvent.click(within(popUp).getByRole("button", { name: "Confirm my side" }));
+    const dialog = await screen.findByRole("dialog");
+    await waitFor(() => expect(dialog).toBeVisible());
+    await expect(dialog).toHaveTextContent("already offered you the slot");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Confirm my side" }));
+    await expect(canvas.getByRole("status")).toHaveTextContent("You're on the bill at Le Pop-Up du Label.");
+    await userEvent.click(canvas.getByRole("tab", { name: /Confirmed/ }));
+    await expect(canvas.getByText("Le Pop-Up du Label")).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: /Played/ })).toBeVisible();
+  },
+};
+
+export const ApplicationsFrench: Story = {
+  render: () => (
+    <ArtistAppShell copy={artistAppCopy("fr").shell} active="applications" actName={artist.actName} hrefs={hrefs}>
+      <MyApplications copy={artistAppCopy("fr")} lang="fr" applications={sampleApplications("fr", today)} today={today} hrefs={{ callBase: "#", calls: "#", inbox: "#" }} />
+    </ArtistAppShell>
+  ),
 };

@@ -416,6 +416,29 @@
       ]
     },
     {
+      "name": "ApplicationRow",
+      "layer": "showtime",
+      "category": "molecules",
+      "type": "navigation",
+      "priority": "medium",
+      "description": "One of the artist's own applications: venue photo, venue, date and Call, status badge, where it stands, and for shortlisted rows the next step in pink with buttons under it.",
+      "import": "@/components/showtime/application-row",
+      "exports": [
+        "ApplicationRow",
+        "ApplicationRowData"
+      ],
+      "meta": "src/components/showtime/application-row.meta.ts",
+      "story": "Showtime/ApplicationRow",
+      "keywords": [
+        "my applications",
+        "application status",
+        "candidature",
+        "tracker",
+        "shortlisted",
+        "confirm my side"
+      ]
+    },
+    {
       "name": "AvailabilityCard",
       "layer": "showtime",
       "category": "organisms",

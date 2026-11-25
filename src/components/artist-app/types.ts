@@ -65,3 +65,19 @@ export type NewApplication = {
   lineup: { instrument: string; count: number }[] | null;
   note: string | null;
 };
+
+/** One of the act's Applications, with the Call it's for (Application row + Availability). */
+export type ArtistApplication = {
+  id: string;
+  status: ApplicationStatus;
+  /** created_at, "YYYY-MM-DD". */
+  appliedOn: string;
+  /** decided_at (or when the artist withdrew), "YYYY-MM-DD". */
+  decidedOn?: string;
+  venueConfirmed: boolean;
+  artistConfirmed: boolean;
+  performingAs: "full_band" | "individual" | "partial";
+  /** People coming for this application. */
+  people: number;
+  call: ArtistCall;
+};
