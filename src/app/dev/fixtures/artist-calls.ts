@@ -4,7 +4,7 @@ import { addDays, format, parseISO } from "date-fns";
 import type { Locale } from "@/i18n/config";
 import { groupEquipment } from "@/components/venue-onboarding/equipment-groups";
 import { venueOnboardingCopy } from "@/i18n/app/venue-onboarding";
-import type { ArtistApplication, ArtistCall, ArtistSummary, Tag } from "@/components/artist-app/types";
+import type { ArtistApplication, ArtistCall, ArtistSummary, ArtistThread, Tag } from "@/components/artist-app/types";
 import { equipmentTags } from "./equipment-tags";
 import { genreTags } from "./genre-tags";
 
@@ -167,13 +167,60 @@ export function sampleApplications(lang: Locale, today: string): ArtistApplicati
   });
   const band = { performingAs: "full_band" as const, people: 4 };
   return [
-    { id: "a-popup", status: "retained", appliedOn: day(-6), venueConfirmed: true, artistConfirmed: false, ...band, call: other("popup-label", 20, "Le Pop-Up du Label", "/photos/at-the-mic.jpg", fr ? "Soirée label" : "Label night", ["indie"], "retained") },
-    { id: "a-truskel", status: "retained", appliedOn: day(-4), venueConfirmed: false, artistConfirmed: false, ...band, call: call("truskel-rock") },
-    { id: "a-hasard", status: "retained", appliedOn: day(-5), venueConfirmed: false, artistConfirmed: true, ...band, call: call("hasard-postpunk") },
+    { id: "a-popup", status: "retained", appliedOn: day(-6), shortlistedOn: day(-1), venueConfirmed: true, artistConfirmed: false, ...band, call: other("popup-label", 20, "Le Pop-Up du Label", "/photos/at-the-mic.jpg", fr ? "Soirée label" : "Label night", ["indie"], "retained") },
+    { id: "a-truskel", status: "retained", appliedOn: day(-4), shortlistedOn: day(-2), note: fr ? "Trio post-punk de Montreuil, on peut ouvrir la soirée." : "Post-punk four-piece from Montreuil, happy to open the night.", venueConfirmed: false, artistConfirmed: false, ...band, call: call("truskel-rock") },
+    { id: "a-hasard", status: "retained", appliedOn: day(-5), shortlistedOn: day(-3), venueConfirmed: false, artistConfirmed: true, ...band, call: call("hasard-postpunk") },
     { id: "a-supersonic", status: "pending", appliedOn: day(-1), venueConfirmed: false, artistConfirmed: false, ...band, call: call("supersonic-indie") },
     { id: "a-boule", status: "accepted", appliedOn: day(-9), decidedOn: day(-2), venueConfirmed: true, artistConfirmed: true, ...band, call: call("boule-garage") },
     { id: "a-petitbain", status: "accepted", appliedOn: day(-40), decidedOn: day(-30), venueConfirmed: true, artistConfirmed: true, ...band, call: other("petit-bain", -18, "Petit Bain", "/photos/bass-in-the-haze.jpg", undefined, ["indie", "rock"], "accepted") },
     { id: "a-disquaires", status: "declined", appliedOn: day(-12), decidedOn: day(-3), venueConfirmed: false, artistConfirmed: false, ...band, call: other("disquaires", 6, "Les Disquaires", undefined, undefined, ["post-punk"], "declined") },
     { id: "a-danse", status: "withdrawn", appliedOn: day(-15), decidedOn: day(-10), venueConfirmed: false, artistConfirmed: false, performingAs: "individual", people: 1, call: other("cafe-danse", 2, "Café de la Danse", "/photos/at-the-mic.jpg", fr ? "Scène ouverte" : "Open stage", ["folk"], "withdrawn") },
+  ];
+}
+
+/** Conversations for the Inbox: `today` is "YYYY-MM-DD"; messages are placed relative to it. */
+export function sampleThreads(lang: Locale, today: string): ArtistThread[] {
+  const fr = lang === "fr";
+  const apps = sampleApplications(lang, today);
+  const app = (id: string) => apps.find((a) => a.id === id)!;
+  const at = (days: number, time: string) => `${format(addDays(parseISO(today), days), "yyyy-MM-dd")}T${time}:00`;
+  let n = 0;
+  const venue = (days: number, time: string, body: string, read = true) => ({ id: `m${n++}`, sender: "venue" as const, body, at: at(days, time), read });
+  const artist = (days: number, time: string, body: string, read = true) => ({ id: `m${n++}`, sender: "artist" as const, body, at: at(days, time), read });
+  return [
+    {
+      application: app("a-truskel"),
+      messages: [
+        venue(-2, "10:12", fr ? "Salut ! On a adoré votre live sur Bandcamp. Vous ouvririez la soirée, avant Velours." : "Hi! We loved the live set on Bandcamp. You'd open the night, before Velours."),
+        artist(-2, "11:40", fr ? "Génial, merci ! Le set durerait combien de temps ?" : "Amazing, thank you! How long would our set be?"),
+        venue(0, "14:02", fr ? "Vous pourriez faire 45 minutes ? Balances à 18h30." : "Could you do a 45-minute set? Soundcheck would be at 18:30.", false),
+      ],
+    },
+    {
+      application: app("a-popup"),
+      messages: [venue(-1, "18:20", fr ? "On vous garde la première partie si ça vous va. On a confirmé de notre côté !" : "We'd love you to open the night. We've confirmed on our side!", false)],
+    },
+    {
+      application: app("a-supersonic"),
+      messages: [venue(0, "09:30", fr ? "Petite question avant de décider : vous pouvez jouer sans ampli basse ? On n'en a pas." : "Quick question before we decide: can you play without a bass amp? We don't have one.", false)],
+    },
+    {
+      application: app("a-hasard"),
+      messages: [
+        venue(-3, "16:00", fr ? "On vous a présélectionnés ! 40 minutes, ça vous va ?" : "We shortlisted you! Would 40 minutes work?"),
+        artist(-1, "11:20", fr ? "40 minutes c'est parfait, à la balance !" : "40 minutes works for us, see you at soundcheck.", false),
+      ],
+    },
+    {
+      application: app("a-boule"),
+      messages: [
+        venue(-3, "12:00", fr ? "Vous avez besoin de la batterie de la salle ?" : "Do you need the house drum kit?"),
+        artist(-2, "09:15", fr ? "Parfait, on apporte notre propre batterie." : "Perfect, we'll bring our own drum kit."),
+      ],
+    },
+    {
+      application: app("a-petitbain"),
+      messages: [venue(-17, "11:00", fr ? "Merci encore pour samedi, la salle a adoré." : "Thanks again for Saturday, the room loved it.")],
+    },
   ];
 }

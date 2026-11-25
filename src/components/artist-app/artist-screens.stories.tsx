@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 import { artistAppCopy } from "@/i18n/app/artist-app";
-import { sampleApplications, sampleArtist, sampleCalls } from "@/app/dev/fixtures/artist-calls";
+import { sampleApplications, sampleArtist, sampleCalls, sampleThreads } from "@/app/dev/fixtures/artist-calls";
 import { ArtistAppShell } from "./artist-app-shell";
 import { CallFeed } from "./call-feed";
 import { CallPage } from "./call-page";
 import { MyApplications } from "./my-applications";
+import { ArtistInbox } from "./artist-inbox";
 
 // A fixed "today", so groups and countdowns are the same on every run.
 const today = "2026-09-12";
@@ -138,4 +139,49 @@ export const ApplicationsFrench: Story = {
       <MyApplications copy={artistAppCopy("fr")} lang="fr" applications={sampleApplications("fr", today)} today={today} hrefs={{ callBase: "#", calls: "#", inbox: "#" }} />
     </ArtistAppShell>
   ),
+};
+
+// Inbox (Wonder: Artist Inbox, Artist Message Thread): the list split by who acts next, the open
+// conversation beside it on desktop. Sending adds the reply at the end.
+const threads = sampleThreads("en", today);
+const inboxHrefs = { inboxBase: "#", callBase: "#" };
+
+export const Inbox: Story = {
+  render: () => (
+    <ArtistAppShell copy={copy.shell} active="inbox" actName={artist.actName} hrefs={hrefs}>
+      <ArtistInbox copy={copy} lang="en" threads={threads} today={today} selectedId="a-truskel" hrefs={inboxHrefs} />
+    </ArtistAppShell>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("region", { name: "Waiting on you" })).toHaveTextContent("Le Truskel");
+    await expect(canvas.getByRole("region", { name: "Waiting on the venue" })).toHaveTextContent("Le Hasard Ludique");
+    await expect(canvas.getByText("You're shortlisted. Le Truskel hasn't confirmed yet.")).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox", { name: "Message Le Truskel" }), "45 minutes is perfect.{Enter}");
+    await expect(canvas.getByText("45 minutes is perfect.")).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "Message Le Truskel" })).toHaveValue("");
+  },
+};
+
+export const InboxFrench: Story = {
+  render: () => (
+    <ArtistAppShell copy={artistAppCopy("fr").shell} active="inbox" actName={artist.actName} hrefs={hrefs}>
+      <ArtistInbox copy={artistAppCopy("fr")} lang="fr" threads={sampleThreads("fr", today)} today={today} selectedId="a-popup" hrefs={inboxHrefs} />
+    </ArtistAppShell>
+  ),
+};
+
+// A closed application keeps its conversation readable but closes the composer.
+export const InboxClosedThread: Story = {
+  render: () => {
+    const declined = sampleApplications("en", today).find((a) => a.id === "a-disquaires")!;
+    return (
+      <ArtistAppShell copy={copy.shell} active="inbox" actName={artist.actName} hrefs={hrefs}>
+        <ArtistInbox copy={copy} lang="en" threads={[...threads, { application: declined, messages: [] }]} today={today} selectedId="a-disquaires" hrefs={inboxHrefs} />
+      </ArtistAppShell>
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("This application is closed, so the conversation is too.")).toBeVisible();
+    await expect(canvas.queryByRole("textbox", { name: /Message/ })).toBeNull();
+  },
 };

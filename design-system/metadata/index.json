@@ -737,6 +737,28 @@
       ]
     },
     {
+      "name": "ThreadRow",
+      "layer": "showtime",
+      "category": "molecules",
+      "type": "navigation",
+      "priority": "medium",
+      "description": "One conversation in the artist's Inbox: venue photo, venue, time of the last message, the date and where the application stands, and the last message with a pink dot while unread.",
+      "import": "@/components/showtime/thread-row",
+      "exports": [
+        "ThreadRow",
+        "ThreadRowData"
+      ],
+      "meta": "src/components/showtime/thread-row.meta.ts",
+      "story": "Showtime/ThreadRow",
+      "keywords": [
+        "inbox",
+        "conversation",
+        "thread",
+        "message list",
+        "unread"
+      ]
+    },
+    {
       "name": "VenuePreview",
       "layer": "showtime",
       "category": "organisms",

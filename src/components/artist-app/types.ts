@@ -72,6 +72,10 @@ export type ArtistApplication = {
   status: ApplicationStatus;
   /** created_at, "YYYY-MM-DD". */
   appliedOn: string;
+  /** When the venue shortlisted the act, "YYYY-MM-DD". */
+  shortlistedOn?: string;
+  /** Application.note, the message sent with the application. */
+  note?: string;
   /** decided_at (or when the artist withdrew), "YYYY-MM-DD". */
   decidedOn?: string;
   venueConfirmed: boolean;
@@ -81,3 +85,17 @@ export type ArtistApplication = {
   people: number;
   call: ArtistCall;
 };
+
+/** A Message (scoped to an Application, docs/data-model.md). */
+export type ThreadMessage = {
+  id: string;
+  sender: "venue" | "artist";
+  body: string;
+  /** created_at, ISO. */
+  at: string;
+  /** Read by the other side: drives the unread dot and "Read". */
+  read: boolean;
+};
+
+/** One conversation in the artist's Inbox: an Application and its Messages. */
+export type ArtistThread = { application: ArtistApplication; messages: ThreadMessage[] };

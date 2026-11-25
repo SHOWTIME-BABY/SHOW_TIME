@@ -32,7 +32,7 @@ const nav: ArtistNavKey[] = ["calls", "applications", "inbox", "profile"];
 export function ArtistAppShell({ copy, active, actName, hrefs, unread = {}, hideTabsOnPhone, children }: ArtistAppShellProps) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-20 hidden items-center gap-xl border-b bg-background px-inset-lg py-md md:flex">
+      <header className="sticky top-0 z-20 hidden h-16 items-center gap-xl border-b bg-background px-inset-lg md:flex">
         <span className="text-title-md font-strong tracking-tight text-primary">
           showtime
         </span>
