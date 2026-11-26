@@ -276,5 +276,47 @@ await expectRows('deleting the contact clears it from the Call', VENUE, `delete 
 await expectRows('the Call keeps its venue, without a contact', VENUE, `select venue_id, night_contact_id from availabilities where id = $1`, [call3], (r) => r[0].venue_id === venueId && r[0].night_contact_id === null);
 await expectRows('artist adds a video link', A, `update artist_profiles set video_links = '[{"provider":"youtube","url":"https://youtu.be/x"}]' where user_id = $1 returning video_links`, [A], (r) => r[0].video_links.length === 1);
 
+console.log('\nNotifications');
+// Everything above has already produced notifications; check who got what.
+const kinds = async (u) => (await as(u, () => q(`select kind from notifications`))).map((r) => r.kind);
+const count = (list, kind) => list.filter((k) => k === kind).length;
+const venueKinds = await kinds(VENUE);
+const venueApplied = count(venueKinds, 'applied');
+venueApplied === 7 ? ok('the venue heard about every application (re-applying included)') : fail('the venue heard about every application (re-applying included)', `got ${venueApplied}`);
+['withdrew', 'dropped_out', 'recommended', 'act_confirmed', 'lineup_complete'].forEach((k) =>
+  venueKinds.includes(k) ? ok(`the venue got "${k}"`) : fail(`the venue got "${k}"`, JSON.stringify(venueKinds)));
+!venueKinds.includes('message') ? ok('artists\' messages don\'t notify the venue (Inbox counts them)') : fail('artists\' messages don\'t notify the venue (Inbox counts them)', JSON.stringify(venueKinds));
+const aKinds = await kinds(A);
+['shortlisted', 'confirmed', 'message', 'cancelled'].forEach((k) =>
+  aKinds.includes(k) ? ok(`artist A got "${k}"`) : fail(`artist A got "${k}"`, JSON.stringify(aKinds)));
+await expectRows('D was told "not selected", then got a proposal recommended by A', D, `select kind, referred_by_artist_id from notifications where kind in ('not_selected', 'proposal')`, [], (r) => r.some((n) => n.kind === 'not_selected') && r.some((n) => n.kind === 'proposal' && n.referred_by_artist_id === art[A]));
+await expectRows('D was not told about the recommendation before the venue approved it', D, `select kind from notifications where kind = 'recommended'`, [], (r) => r.length === 0);
+const cancelledTo = (await q(`select recipient_user_id as u from notifications where kind = 'cancelled' and availability_id = $1`, [call])).map((r) => r.u).sort();
+JSON.stringify(cancelledTo) === JSON.stringify([A, B].sort()) ? ok('cancelling tells the acts on the bill, not the one who dropped out') : fail('cancelling tells the acts on the bill, not the one who dropped out', JSON.stringify(cancelledTo));
+await expectRows('C heard the venue\'s reply after dropping out', C, `select kind from notifications where kind = 'message'`, [], (r) => r.length === 1);
+await expectRows('B cannot see A\'s notifications', B, `select id from notifications where recipient_user_id = $1`, [A], (r) => r.length === 0);
+await expectError('visitors cannot read notifications', 'anon', `select id from notifications`, [], 'permission denied');
+await expectError('nobody can create a notification through the API', A, `insert into notifications (recipient_user_id, kind) values ($1, 'confirmed')`, [B], 'permission denied');
+await expectError('you cannot change what a notification says', A, `update notifications set kind = 'confirmed'`, [], 'permission denied');
+await expectRows('you can mark one of yours as read', A, `update notifications set read_at = now() where id = (select id from notifications where read_at is null limit 1) returning id`, [], (r) => r.length === 1);
+await expectRows('you cannot mark someone else\'s', B, `update notifications set read_at = now() where recipient_user_id = $1 returning id`, [A], (r) => r.length === 0);
+await expectRows('Mark all as read', A, `select mark_all_notifications_read()`, [], () => true);
+await expectRows('…leaves nothing unread for A', A, `select id from notifications where read_at is null`, [], (r) => r.length === 0);
+await expectRows('…and B\'s stay unread', B, `select id from notifications where read_at is null`, [], (r) => r.length > 0);
+await expectError('you cannot delete notifications', A, `delete from notifications`, [], 'permission denied');
+
+await expectRows('A follows the venue', A, `insert into follows (artist_id, venue_id) values ($1, $2) returning venue_id`, [art[A], venueId], (r) => r.length === 1);
+const [{ id: callSoon }] = await as(VENUE, () => q(`insert into availabilities (venue_id, title, date, doors_time, pay_type, pay_amount, applications_close_at) values ($1, 'Rock night', current_date + 12, '21:00', 'fixed_rate', 100, now() + interval '12 hours') returning id`, [venueId]));
+await expectRows('a followed venue posting a Call tells A', A, `select kind from notifications where availability_id = $1`, [callSoon], (r) => r.length === 1 && r[0].kind === 'new_call');
+await expectRows('…but not artists who don\'t follow it', B, `select id from notifications where availability_id = $1`, [callSoon], (r) => r.length === 0);
+await expectError('only the scheduler runs the daily job', A, `select run_daily_notifications()`, [], 'permission denied');
+await q(`select run_daily_notifications()`);
+await q(`select run_daily_notifications()`); // twice on purpose: deadline notices are sent once
+await expectRows('"applications close tomorrow" reaches A, once', A, `select id from notifications where kind = 'closing_soon' and availability_id = $1`, [callSoon], (r) => r.length === 1);
+await expectRows('"applications closed" reaches the venue, once', VENUE, `select id from notifications where kind = 'applications_closed' and availability_id = $1`, [closedCall], (r) => r.length === 1);
+await q(`update notifications set created_at = now() - interval '31 days' where recipient_user_id = $1 and kind = 'new_call'`, [A]);
+await q(`select run_daily_notifications()`);
+await expectRows('notifications older than 30 days are deleted', A, `select id from notifications where kind = 'new_call'`, [], (r) => r.length === 0);
+
 console.log(`\n${passed} passed, ${failures.length} failed`);
 process.exit(failures.length ? 1 : 0);

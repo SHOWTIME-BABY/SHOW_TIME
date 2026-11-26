@@ -95,12 +95,13 @@ Rough entity sketch to align on before building. Field lists are starting points
 - Separate from `Follow` (artist → venue) below — different relationship, different purpose. Followed acts are the first suggestions when recommending, but any act on Showtime can be recommended (search) — see `Recommendation`.
 
 ### Notification (news, not a to-do)
-- id, recipient_profile_id (fk → the artist or venue profile it's for), kind, availability_id (fk, nullable), application_id (fk, nullable), actor_profile_id (fk, nullable: the act or venue it's about), referred_by_artist_id (fk, nullable: who recommended), created_at, read_at (nullable)
-- Created by the database when something happens, never by the other side directly, so nobody can send arbitrary notifications.
+- id, recipient_user_id (fk → profiles: the signed-in person it's for), kind, availability_id (fk, nullable), application_id (fk, nullable), message_id (fk, nullable), actor_artist_id (fk, nullable: the act it's about), referred_by_artist_id (fk, nullable: who recommended), created_at, read_at (nullable)
+- Created by database triggers when something happens (an application, a status change, a venue message, a new or cancelled Call, a recommendation), never through the API, so nobody can send arbitrary notifications. Each person reads and marks only their own (`read_at` is the only column they can change).
 - **Artist kinds**: `shortlisted`, `message` (a venue wrote), `confirmed` (on the bill), `new_call` (a venue they follow posted), `closing_soon` (applications close tomorrow on a Call they could apply to), `proposal` (a venue approved a recommendation, see `Recommendation`), `not_selected`, `cancelled` (a Call they were on or applied to).
 - **Venue kinds**: `applied`, `withdrew`, `recommended` (an act on the bill recommended someone), `act_confirmed`, `dropped_out`, `lineup_complete`, `applications_closed`. Grouped in the panel as Applications (applied, withdrew, recommended), Lineups (act_confirmed, dropped_out, lineup_complete) and Calls (applications_closed).
 - **News only**: what needs the venue (an act confirmed before the venue, new applications to review, a message to answer) is in Waiting on you, worked out from the data, not stored here (decision 21 Nov 2026). An unread message to the artist appears both here and in Inbox.
-- Kept 30 days, then deleted (the screens say so). `read_at` is set by "Mark all as read" or when the person opens what it's about.
+- Kept 30 days, then deleted (the screens say so). `read_at` is set by "Mark all as read" (`mark_all_notifications_read()`) or when the person opens what it's about.
+- The two deadline kinds and the clean-up come from `run_daily_notifications()`, to schedule once a day with Supabase Cron (service role only); a deadline notice is sent once per person and Call even if the job runs twice. `closing_soon` goes to artists who follow the venue and haven't applied.
 
 ### Recommendation (a candidate, not yet an Application)
 - id, availability_id (fk), recommended_artist_id (fk), recommended_by_artist_id (fk — must already be on that Booking), status: `pending_review` | `approved` | `dismissed`, created_at
@@ -176,13 +177,13 @@ The tables above are written as migrations in `supabase/migrations/` (`…_core_
 - **Who sees what**: profiles and listed Calls are visible to every logged-in user; a cancelled Call only to its venue and the artists who applied; an application only to its artist and the Call's venue; the lineup to the venue, the confirmed acts and anyone looking at a Call that still has open slots; messages only to the two sides of that application. Logged-out visitors can browse open Calls (with their genres) and venue profiles, to encourage signing up; they see nothing about artists, applications, lineups or messages.
 - **Messages** follow the rule above: the venue can write unless the artist withdrew; the artist can write once shortlisted or confirmed, or reply while pending if the venue wrote first. `read_at` is set by `mark_thread_read()`.
 
-Tested with `npm run test:db`: it runs every migration in PGlite (Postgres in Node) with stubs for Supabase's roles and `auth.uid()`, then checks 96 rules as real users would hit them (who can see, write, shortlist, confirm, message, upload and read files). PGlite isn't Supabase, so a final check on a Supabase test project is still worth doing before going live.
+Tested with `npm run test:db`: it runs every migration in PGlite (Postgres in Node) with stubs for Supabase's roles and `auth.uid()`, then checks 168 rules as real users would hit them (who can see, write, shortlist, confirm, message, upload and read files, and who gets which notification). PGlite isn't Supabase, so a final check on a Supabase test project is still worth doing before going live.
 
 - **Files** (`…_storage.sql`): three Supabase Storage buckets, each file stored under its owner's profile id (`<profile id>/<file name>`). `venue-photos` is public (visitors can browse venues), 10 MB images. `artist-photos` is for logged-in users only, 10 MB images. `riders` is private, 20 MB PDFs: readable by the artist and by any venue the artist applied to (and hasn't withdrawn from). Only the owner uploads, replaces or deletes. The paths are what `photos` and `technical_rider_path` store.
 
 - **Application deadline** (`…_application_deadline.sql`, 23 Nov): `applications_close_at` on the Call; `apply_to_call` refuses with `applications_closed` once it has passed.
 
-Still to do: notifications: the `notifications` table, its triggers and its access rule (each person reads and marks only their own), as specified in `Notification` below. The screens exist with sample data (26 Nov).
+- **Notifications** (`…_notifications.sql`, 26 Nov): the `notifications` table, the triggers that fill it, "Mark all as read" and the daily job, as specified in `Notification`. Scheduling the daily job in Supabase Cron is still to do once the project is on Supabase.
 
 ## Notes for later phases (not MVP)
 
