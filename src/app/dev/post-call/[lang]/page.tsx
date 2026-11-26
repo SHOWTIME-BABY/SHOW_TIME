@@ -5,6 +5,9 @@ import { hasLocale, locales } from "@/i18n/config";
 import { venueAppCopy } from "@/i18n/app/venue-app";
 import { sampleWaiting } from "@/app/dev/fixtures/waiting";
 import { VenueAppShell } from "@/components/venue-app/venue-app-shell";
+import { VenueNotifications } from "@/components/notifications/venue-notifications";
+import { notificationsCopy } from "@/i18n/app/notifications";
+import { sampleVenueNotifications } from "@/app/dev/fixtures/notifications";
 import { genreTags } from "@/app/dev/fixtures/genre-tags";
 import { PostCallPreview } from "./post-call-preview";
 
@@ -34,6 +37,7 @@ export default async function PostCallPage({ params, searchParams }: { params: P
       active="calendar"
       venue={{ name: "La Dame de Canton", details: lang === "fr" ? "Paris 13e · jauge 250" : "Paris 13e · 250 cap.", coverSrc: "/photos/at-the-mic.jpg" }}
       counts={{ applicants: 9, inbox: 2 }}
+      bell={<VenueNotifications copy={notificationsCopy(lang)} lang={lang} notifications={sampleVenueNotifications(lang, new Date(), `/dev/applicants/${lang}`)} now={new Date().toISOString()} settingsHref="#" />}
       waiting={{ copy: venueAppCopy(lang).waiting, items: sampleWaiting(lang, `/dev/applicants/${lang}`), notificationsHref: "#" }}
       hrefs={{ calendar: `/dev/calendar/${lang}`, applicants: `/dev/applicants/${lang}`, inbox: "#", profile: `/dev/venue-onboarding/${lang}`, settings: "#" }}
     >

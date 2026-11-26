@@ -94,6 +94,14 @@ Rough entity sketch to align on before building. Field lists are starting points
 - id, follower_artist_id (fk), followee_artist_id (fk), created_at
 - Separate from `Follow` (artist → venue) below — different relationship, different purpose. Followed acts are the first suggestions when recommending, but any act on Showtime can be recommended (search) — see `Recommendation`.
 
+### Notification (news, not a to-do)
+- id, recipient_profile_id (fk → the artist or venue profile it's for), kind, availability_id (fk, nullable), application_id (fk, nullable), actor_profile_id (fk, nullable: the act or venue it's about), referred_by_artist_id (fk, nullable: who recommended), created_at, read_at (nullable)
+- Created by the database when something happens, never by the other side directly, so nobody can send arbitrary notifications.
+- **Artist kinds**: `shortlisted`, `message` (a venue wrote), `confirmed` (on the bill), `new_call` (a venue they follow posted), `closing_soon` (applications close tomorrow on a Call they could apply to), `proposal` (a venue approved a recommendation, see `Recommendation`), `not_selected`, `cancelled` (a Call they were on or applied to).
+- **Venue kinds**: `applied`, `withdrew`, `recommended` (an act on the bill recommended someone), `act_confirmed`, `dropped_out`, `lineup_complete`, `applications_closed`. Grouped in the panel as Applications (applied, withdrew, recommended), Lineups (act_confirmed, dropped_out, lineup_complete) and Calls (applications_closed).
+- **News only**: what needs the venue (an act confirmed before the venue, new applications to review, a message to answer) is in Waiting on you, worked out from the data, not stored here (decision 21 Nov 2026). An unread message to the artist appears both here and in Inbox.
+- Kept 30 days, then deleted (the screens say so). `read_at` is set by "Mark all as read" or when the person opens what it's about.
+
 ### Recommendation (a candidate, not yet an Application)
 - id, availability_id (fk), recommended_artist_id (fk), recommended_by_artist_id (fk — must already be on that Booking), status: `pending_review` | `approved` | `dismissed`, created_at
 - Surfaces to the venue as a candidate for an open slot — nothing artist-facing happens until the venue reviews it. The recommended artist is *not* notified at this stage.
@@ -174,7 +182,7 @@ Tested with `npm run test:db`: it runs every migration in PGlite (Postgres in No
 
 - **Application deadline** (`…_application_deadline.sql`, 23 Nov): `applications_close_at` on the Call; `apply_to_call` refuses with `applications_closed` once it has passed.
 
-Still to do: notifications.
+Still to do: notifications: the `notifications` table, its triggers and its access rule (each person reads and marks only their own), as specified in `Notification` below. The screens exist with sample data (26 Nov).
 
 ## Notes for later phases (not MVP)
 

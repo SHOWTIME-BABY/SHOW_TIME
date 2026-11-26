@@ -28,7 +28,7 @@ export default async function ArtistGigPage({ params }: { params: Promise<{ lang
       copy={copy.shell}
       active="applications"
       actName={artist.actName}
-      hrefs={{ calls: base, applications: `${base}/applications`, inbox: `${base}/inbox`, profile: `${base}/profile`, notifications: "#" }}
+      hrefs={{ calls: base, applications: `${base}/applications`, inbox: `${base}/inbox`, profile: `${base}/profile`, notifications: `${base}/notifications` }}
       unread={{ inbox: true, notifications: true }}
       hideTabsOnPhone
     >

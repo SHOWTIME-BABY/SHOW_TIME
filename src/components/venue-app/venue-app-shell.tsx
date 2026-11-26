@@ -24,6 +24,8 @@ type VenueAppShellProps = {
   compact?: boolean;
   /** "Waiting on you": what only the venue can move forward. Shown under the menu. */
   waiting?: { copy: WaitingOnYouCopy; items: WaitingItem[]; notificationsHref: string };
+  /** The bell with its Notifications panel (VenueNotifications). Without it, the bell links to Settings. */
+  bell?: React.ReactNode;
   /** A second column after the menu, such as the Calls rail. */
   rail?: React.ReactNode;
   children: React.ReactNode;
@@ -39,20 +41,22 @@ const icons: Record<VenueNavKey, LucideIcon> = {
 // The venue app's frame (Wonder: Sidebar Navigation on the Venue Desktop screens): wordmark and
 // notifications, the venue, the four sections with unread counts, Settings at the bottom.
 // Below lg the sidebar gives way to a top bar; the phone navigation comes with the mobile screens.
-export function VenueAppShell({ copy, active, venue, counts = {}, hrefs, compact, waiting, rail, children }: VenueAppShellProps) {
+export function VenueAppShell({ copy, active, venue, counts = {}, hrefs, compact, waiting, bell, rail, children }: VenueAppShellProps) {
   const nav: VenueNavKey[] = ["calendar", "applicants", "inbox", "profile"];
 
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
       {compact ? (
-        <CompactMenu copy={copy} active={active} venue={venue} counts={counts} hrefs={hrefs} waiting={waiting} />
+        <CompactMenu copy={copy} active={active} venue={venue} counts={counts} hrefs={hrefs} waiting={waiting} bell={bell} />
       ) : (
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-lg border-r p-inset-md lg:flex">
         <div className="flex items-center justify-between">
           <AppLogo layout="stacked" />
-          <Link href={hrefs.settings} aria-label={copy.nav.notifications} className="rounded-md p-2 text-muted-foreground hover:bg-overlay-hover hover:text-foreground">
-            <BellIcon aria-hidden className="size-5" />
-          </Link>
+          {bell ?? (
+            <Link href={hrefs.settings} aria-label={copy.nav.notifications} className="rounded-md p-2 text-muted-foreground hover:bg-overlay-hover hover:text-foreground">
+              <BellIcon aria-hidden className="size-5" />
+            </Link>
+          )}
         </div>
 
         <Link href={hrefs.profile} className="flex items-center gap-sm rounded-card border p-inset-sm hover:bg-overlay-hover">
@@ -111,14 +115,16 @@ export function VenueAppShell({ copy, active, venue, counts = {}, hrefs, compact
 }
 
 // Icons only, names for screen readers, a dot for unread counts.
-function CompactMenu({ copy, active, venue, counts = {}, hrefs, waiting }: Omit<VenueAppShellProps, "children" | "compact" | "rail">) {
+function CompactMenu({ copy, active, venue, counts = {}, hrefs, waiting, bell }: Omit<VenueAppShellProps, "children" | "compact" | "rail">) {
   const nav: VenueNavKey[] = ["calendar", "applicants", "inbox", "profile"];
   return (
     <aside className="sticky top-0 hidden h-dvh w-18 shrink-0 flex-col items-center gap-lg border-r py-inset-md lg:flex">
       <AppLogo layout="icon" />
-      <Link href={hrefs.settings} aria-label={copy.nav.notifications} className="rounded-md p-2 text-muted-foreground hover:bg-overlay-hover hover:text-foreground">
-        <BellIcon aria-hidden className="size-5" />
-      </Link>
+      {bell ?? (
+        <Link href={hrefs.settings} aria-label={copy.nav.notifications} className="rounded-md p-2 text-muted-foreground hover:bg-overlay-hover hover:text-foreground">
+          <BellIcon aria-hidden className="size-5" />
+        </Link>
+      )}
       <Link href={hrefs.profile} aria-label={venue.name} className="rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
         <Avatar kind="venue" size="xs" name={venue.name} src={venue.coverSrc} />
       </Link>

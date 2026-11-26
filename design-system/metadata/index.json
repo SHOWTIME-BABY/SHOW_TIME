@@ -790,6 +790,30 @@
       ]
     },
     {
+      "name": "NotificationRow",
+      "layer": "showtime",
+      "category": "molecules",
+      "type": "display",
+      "priority": "medium",
+      "description": "One piece of news: a pink dot while unread, optionally the venue's photo and a coloured kind label, what changed, which Call, the time, and either one action link or the whole row as a link.",
+      "import": "@/components/showtime/notification-row",
+      "exports": [
+        "NotificationRow",
+        "NotificationRowData",
+        "NotificationTone"
+      ],
+      "meta": "src/components/showtime/notification-row.meta.ts",
+      "story": "Showtime/NotificationRow",
+      "keywords": [
+        "notification",
+        "news",
+        "activity",
+        "update",
+        "alert row",
+        "bell"
+      ]
+    },
+    {
       "name": "NumberStepper",
       "layer": "showtime",
       "category": "molecules",

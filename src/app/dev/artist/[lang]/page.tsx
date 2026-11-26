@@ -30,7 +30,7 @@ export default async function ArtistFeedPage({ params }: { params: Promise<{ lan
       copy={copy.shell}
       active="calls"
       actName={artist.actName}
-      hrefs={{ calls: base, applications: `${base}/applications`, inbox: `${base}/inbox`, profile: `${base}/profile`, notifications: "#" }}
+      hrefs={{ calls: base, applications: `${base}/applications`, inbox: `${base}/inbox`, profile: `${base}/profile`, notifications: `${base}/notifications` }}
       unread={{ inbox: true, notifications: true }}
     >
       <CallFeed
@@ -41,7 +41,7 @@ export default async function ArtistFeedPage({ params }: { params: Promise<{ lan
         cities={["Paris", "Lyon"]}
         city="Paris"
         genres={artist.genres}
-        hrefs={{ callBase: `${base}/call`, notifications: "#" }}
+        hrefs={{ callBase: `${base}/call`, notifications: `${base}/notifications` }}
         unreadNotifications
       />
     </ArtistAppShell>

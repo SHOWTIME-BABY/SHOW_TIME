@@ -33,7 +33,7 @@ export default async function ArtistProfilePage({ params }: { params: Promise<{ 
       copy={copy.shell}
       active="profile"
       actName={profile.actName}
-      hrefs={{ calls: base, applications: `${base}/applications`, inbox: `${base}/inbox`, profile: `${base}/profile`, notifications: "#" }}
+      hrefs={{ calls: base, applications: `${base}/applications`, inbox: `${base}/inbox`, profile: `${base}/profile`, notifications: `${base}/notifications` }}
       unread={{ inbox: true, notifications: true }}
     >
       <ArtistProfile copy={copy} lang={lang} profile={profile} gigs={gigs} today={today} hrefs={{ edit: "#", settings: "#" }} />

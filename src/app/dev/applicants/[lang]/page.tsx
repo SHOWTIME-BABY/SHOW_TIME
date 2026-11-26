@@ -5,6 +5,9 @@ import { venueAppCopy } from "@/i18n/app/venue-app";
 import { sampleWaiting } from "@/app/dev/fixtures/waiting";
 import { applicantsCopy } from "@/i18n/app/applicants";
 import { VenueAppShell } from "@/components/venue-app/venue-app-shell";
+import { VenueNotifications } from "@/components/notifications/venue-notifications";
+import { notificationsCopy } from "@/i18n/app/notifications";
+import { sampleVenueNotifications } from "@/app/dev/fixtures/notifications";
 import { CallsRail } from "@/components/venue-app/calls-rail";
 import { ReviewApplicants } from "@/components/applicants/review-applicants";
 import { sampleApplications, sampleCall, sampleRail } from "@/app/dev/fixtures/applicants";
@@ -35,6 +38,7 @@ export default async function ApplicantsPage({ params }: { params: Promise<{ lan
       rail={<CallsRail copy={copy.rail} calls={sampleRail(lang)} activeId="indie-15" newCallHref={`/dev/post-call/${lang}`} />}
       venue={{ name: "La Dame de Canton", details: lang === "fr" ? "Paris 13e · jauge 250" : "Paris 13e · 250 cap.", coverSrc: "/photos/at-the-mic.jpg" }}
       counts={{ applicants: 12, inbox: 2 }}
+      bell={<VenueNotifications copy={notificationsCopy(lang)} lang={lang} notifications={sampleVenueNotifications(lang, new Date(), `/dev/applicants/${lang}`)} now={new Date().toISOString()} settingsHref="#" />}
       waiting={{ copy: venueAppCopy(lang).waiting, items: sampleWaiting(lang, `/dev/applicants/${lang}`), notificationsHref: "#" }}
       hrefs={{ calendar: `/dev/calendar/${lang}`, applicants: "#", inbox: "#", profile: `/dev/venue-onboarding/${lang}`, settings: "#" }}
     >
