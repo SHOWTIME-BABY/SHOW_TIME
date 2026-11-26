@@ -1,6 +1,12 @@
 @import "tailwindcss";
 /* Showtime tokens, generated from design-system/tokens by design-system/scripts/build-tokens.mjs. */
 @import "../../design-system/build/globals.css";
+/* Enter/exit animations used by the shadcn/ui primitives (Dialog, Sheet, Popover...). */
+@import "tw-animate-css";
+
+/* The app is dark-only (ADR 0002) and its pages carry the `dark` class, so shadcn's
+   `dark:` styles apply there. The pink website has no `dark` class and stays as it is. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --font-sans: var(--font-instrument-sans), system-ui, sans-serif;
@@ -22,12 +28,16 @@ body {
   color: var(--st-color-brand-paper);
 }
 
-:focus-visible {
-  outline: 3px solid var(--st-color-brand-ink);
-  outline-offset: 3px;
-}
-.on-ink :focus-visible {
-  outline-color: var(--st-color-brand-paper);
+/* In the base layer, so a component's own focus style (outline-none + ring) wins over it;
+   anything without one (links, plain buttons) still gets this outline. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--st-color-brand-ink);
+    outline-offset: 3px;
+  }
+  .on-ink :focus-visible {
+    outline-color: var(--st-color-brand-paper);
+  }
 }
 
 /* ---------- Motion ---------- */
@@ -399,4 +409,38 @@ body {
   .hero-name, .drift { animation: none; }
   .lights-swing, .hero-name { transition: none; }
   * { transition-duration: 0ms !important; }
+}
+
+/* ---------- App (dark) ---------- */
+
+/* Tailwind v4 draws borders in the text colour; shadcn/ui expects the border token.
+   In a layer, so `border-primary` and friends still win. The website keeps its own borders. */
+@layer base {
+  .dark *,
+  .dark ::before,
+  .dark ::after {
+    border-color: var(--border);
+  }
+}
+
+/* The website's pink body (above) stops at the app's `dark` class. */
+.dark body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* The browser's own parts of fields (clock and calendar icons, date pickers, scrollbars) are
+   drawn for a dark page, so they don't come out black on black. */
+.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  .dark :focus-visible {
+    outline-color: var(--ring);
+  }
+}
+.dark ::selection {
+  background: var(--primary);
+  color: var(--primary-foreground);
 }

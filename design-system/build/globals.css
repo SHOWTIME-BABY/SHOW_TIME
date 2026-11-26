@@ -41,8 +41,8 @@
   --st-space-gap-md: 16px;
   --st-space-gap-lg: 32px;
   --st-space-gap-xl: 64px;
-  --st-radius-control: 6px;
-  --st-radius-card: 10px;
+  --st-radius-control: 12px;
+  --st-radius-card: 16px;
   --st-font-family-sans: "Instrument Sans", system-ui, sans-serif;
   --st-font-family-mono: "Geist Mono", ui-monospace, monospace;
   --st-font-size-caption: 12px;
@@ -132,6 +132,11 @@
   --spacing-md: var(--st-space-gap-md);
   --spacing-lg: var(--st-space-gap-lg);
   --spacing-xl: var(--st-space-gap-xl);
+  --max-width-xs: 20rem;
+  --max-width-sm: 24rem;
+  --max-width-md: 28rem;
+  --max-width-lg: 32rem;
+  --max-width-xl: 36rem;
   --text-caption: var(--st-font-size-caption);
   --text-caption--line-height: var(--st-font-line-height-title);
   --text-label: var(--st-font-size-label);
@@ -153,8 +158,8 @@
   --font-weight-strong: var(--st-font-weight-strong);
   --radius-control: var(--st-radius-control);
   --radius-card: var(--st-radius-card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--st-radius-control) - 4px);
+  --radius-md: var(--st-radius-control);
   --radius-lg: var(--radius);
   --font-sans: var(--st-font-family-sans);
   --font-mono: var(--st-font-family-mono);
