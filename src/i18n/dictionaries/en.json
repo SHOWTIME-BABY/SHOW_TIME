@@ -1,11 +1,11 @@
 {
   "meta": {
     "homeTitle": "Showtime · Venues post dates, artists play them",
-    "homeDescription": "Venues post the dates they need filled. Artists apply to play them. Join the waitlist.",
+    "homeDescription": "Venues post the nights that need music. Artists apply to the ones that fit, with the pay and the stage shown first. Opening across France. Join the waitlist.",
     "artistsTitle": "Showtime for artists · Find gigs to play locally",
-    "artistsDescription": "See the pay before you apply, and who's already on the bill. Join the artist waitlist.",
+    "artistsDescription": "Find nights to play across France. See the pay and the stage before you apply, and never pay to play. Join the artist waitlist.",
     "venuesTitle": "Showtime for venues · Fill your free dates",
-    "venuesDescription": "Post the dates you need filled and meet the artists who apply, one by one. Join the venue waitlist."
+    "venuesDescription": "Post the nights that need music and choose from artists who already know your stage. Free while we open. Join the venue waitlist."
   },
   "nav": {
     "artists": "For artists",
@@ -16,20 +16,20 @@
     "switchShort": "FR"
   },
   "home": {
-    "sentence": "Venues post the dates they need filled. Artists apply to play them.",
+    "sentence": "Venues post the nights that need music. Artists apply to the ones that fit.",
     "cta": "Join the waitlist",
     "city": "France · venues and artists"
   },
   "artistsPage": {
-    "sentence": "Find nights to play in France. See the pay before you apply, and who’s already on the bill.",
+    "sentence": "Find nights to play across France. See the pay and the stage before you apply.",
     "cta": "Sign up early",
-    "photoCaption": "Sat 10 Oct · 3 acts wanted · €100 each",
+    "photoCaption": "Sat 10 Oct · 3 artists wanted · €100 each",
     "photoAlt": "At the mic, on a stage lit pink",
-    "waitlistHeading": "Get on the list before the first Call",
-    "waitlistParagraph": "Venues post their dates the week we open. Artists on the list hear first."
+    "waitlistHeading": "Get the first Calls",
+    "waitlistParagraph": "Venues post their nights the week we open. Artists on the list hear first."
   },
   "venuesPage": {
-    "sentence": "Post the dates you need filled. Meet the artists who apply, one by one. Fill the bill. Starting in France.",
+    "sentence": "Post the nights that need music. Choose from artists who already know your stage.",
     "cta": "Join as a venue",
     "city": "France · for venues",
     "lampParagraph": "You know the feeling: a free Saturday, a dozen emails, three bands who never answer. Post the date once, let the right artists come to you, and keep the whole lineup in one place."
@@ -37,12 +37,11 @@
   "lamp": {
     "headingOne": "Two lights.",
     "headingTwo": "One stage.",
-    "paragraph": "On one side, a venue with a free Saturday. On the other, a band with a set ready. Showtime is where the two beams cross. Pick your side and we’ll keep you a spot.",
+    "paragraph": "Showtime puts the nights that need music where every artist can see them, with the stage attached. Pick your side and we’ll keep you a spot.",
     "venueTitle": "venues",
     "venueSub": "post the date",
     "artistTitle": "artists",
     "artistSub": "play the night",
-    "caption": "where the beams cross: the gig",
     "printAlt": "Two stage lights crossing their beams on a black square"
   },
   "form": {
@@ -96,59 +95,149 @@
       "XX": "Another country"
     }
   },
-  "how": {
-    "heading": "Fill your lineup",
-    "paragraph": "A venue posts a Call for a date it needs to fill. Artists who match apply. The venue shortlists, both sides talk, and the lineup locks in, one act at a time.",
-    "stages": [
-      {
-        "title": "Post a date",
-        "text": "Pick the nights you need filled, say what you’re looking for and what it pays. Fixed fee, door split, or just drinks: artists see it before they apply."
+  "dark": {
+    "home": {
+      "heading": "Too many stages are dark",
+      "lead": "People want to play. People want to listen. The bar that wants a band and the band that wants a night just can’t see each other.",
+      "play": {
+        "title": "If you play",
+        "text": "You write to twelve venues. Two read it. None answer. Nobody told you the bar down the road wanted a band on Thursdays."
       },
-      {
-        "title": "Artists apply",
-        "text": "Artists who play that kind of night apply in a tap, with their music, who’s coming and what they need on stage."
+      "book": {
+        "title": "If you book",
+        "text": "Five inboxes, DMs, people walking in mid-service. You book whoever got through, not whoever fit the night."
       },
-      {
-        "title": "Shortlist and talk",
-        "text": "The venue shortlists the acts it likes. Both sides can ask questions before anyone commits."
+      "photoAlt": "A bassist on stage, seen from behind, facing a crowd in the haze"
+    },
+    "venues": {
+      "heading": "Five inboxes, one free Thursday",
+      "lead": "You want live music. You just don’t have time to chase it between making sure tonight’s gig runs smoothly and answering a constant stream of requests.",
+      "play": {
+        "title": "Finding artists",
+        "text": "Emails, DMs, people walking in mid-service. You book whoever got through, not whoever fit the night."
       },
-      {
-        "title": "Lineup complete",
-        "text": "Each act is confirmed by both sides. When every spot is filled, the night is on the calendar, with the whole bill."
-      }
-    ],
-    "example": {
-      "date": "Sat 10 Oct · doors 20:00",
-      "title": "Indie weekend",
-      "meta": "Rock, Indie · €100 per act · looking for 3 acts"
+      "book": {
+        "title": "Running the night",
+        "text": "Who arrives when, who brings the bass amp, who’s on first. It all lives in a group chat and in your head."
+      },
+      "photoAlt": "A bassist on stage, seen from behind, facing a crowd in the haze"
     }
   },
-  "artistsHow": {
-    "heading": "How you get a gig",
-    "stages": [
-      {
-        "title": "Find a night",
-        "text": "Browse Calls by date, style and pay, or follow the venues you love and see their dates first. Every Call says how many acts it needs."
-      },
-      {
-        "title": "Apply in a tap",
-        "text": "Send your music and say how you’ll play: full band, solo or a smaller lineup."
-      },
-      {
-        "title": "Talk with the venue",
-        "text": "If they shortlist you, you can talk before anyone commits: set length, soundcheck, backline."
-      },
-      {
-        "title": "Play the night",
-        "text": "Once you both confirm, the gig is yours, with the rest of the bill on one page."
-      }
-    ]
+  "proof": {
+    "home": {
+      "heading": "From a free Thursday to showtime",
+      "paragraph": "One night from start to finish, in the app as we’re building it.",
+      "steps": [
+        {
+          "title": "The venue posts the night",
+          "caption": "The venue’s screen: posting a Call.",
+          "text": "Date, style, what it pays, how many artists. Fixed fee, door split or perks: it’s on the Call before anyone applies.",
+          "alts": [
+            "The venue app: posting a Call, with the calendar, the times and a preview of what artists see"
+          ]
+        },
+        {
+          "title": "Artists see the stage first",
+          "caption": "Behind, the venue ticks its gear. In front, the artist sees it on the Call.",
+          "text": "The venue ticks what’s on its stage once. Every artist sees it on the Call: the PA, the drum kit, the amp they’ll actually plug into, and what to bring.",
+          "alts": [
+            "The venue app: the stage gear checklist with models filled in, and two Fender Twin Reverb amps being added",
+            "The artist app: a Call with set length, load-in time and how much of your gear the venue has"
+          ]
+        },
+        {
+          "title": "The booker chooses",
+          "caption": "The venue’s screen: one applicant at a time.",
+          "text": "Every artist with their music, who’s coming and what they need, in one place instead of five inboxes. Nothing is matched for you: you listen, you choose.",
+          "alts": [
+            "The venue app: a night’s applicants one by one, with each artist’s music and needs"
+          ]
+        },
+        {
+          "title": "It’s showtime",
+          "caption": "The artist’s gig page, and what’s on stage.",
+          "text": "Arrival times, soundcheck and the running order, shared with everyone on the bill. No more group chat at 6 pm.",
+          "alts": [
+            "The artist app: the gig page with set time, load-in, soundcheck and address",
+            "The artist app: the gear on stage and what to bring"
+          ]
+        }
+      ]
+    },
+    "artists": {
+      "heading": "Know the night before you go",
+      "paragraph": "What you’ll see in the app, as we’re building it.",
+      "steps": [
+        {
+          "title": "Find a night",
+          "caption": "Your feed: nights near you.",
+          "text": "Nights near you that need an artist, with the date, the style and what it pays on every card. Follow the venues you like and see their nights first.",
+          "alts": [
+            "The artist app: this week’s Calls in Paris, with venue, style and pay"
+          ]
+        },
+        {
+          "title": "See the stage before you apply",
+          "caption": "A Call, with how much of your gear the venue has.",
+          "text": "Set length, load-in, the size of the room, and how much of your gear the venue already has. If there’s no bass amp, you know before you say yes.",
+          "alts": [
+            "The artist app: a Call with set length, load-in, capacity and the gear available"
+          ]
+        },
+        {
+          "title": "Know when you’re on",
+          "caption": "Your gig page, and what’s on stage.",
+          "text": "Once you’re on the bill: your set time, when to arrive, soundcheck, the running order and who to call on the night.",
+          "alts": [
+            "The artist app: the gig page with set time, load-in, soundcheck and address",
+            "The artist app: the gear on stage and what to bring"
+          ]
+        }
+      ]
+    },
+    "venues": {
+      "heading": "One place for the whole night",
+      "paragraph": "What you’ll see in the app, as we’re building it.",
+      "steps": [
+        {
+          "title": "Post the night once",
+          "caption": "Posting a Call.",
+          "text": "Pick the dates, say what you’re looking for and what it pays. Your stage gear is added for you, and you see the card exactly as artists will.",
+          "alts": [
+            "The venue app: posting a Call, with the calendar, the times and a preview of what artists see"
+          ]
+        },
+        {
+          "title": "Your stage, set once",
+          "caption": "Your stage gear, down to the model.",
+          "text": "Tick what’s on your stage, down to the model if you like. Artists see whether it works for them before they apply: fewer questions, fewer surprises.",
+          "alts": [
+            "The venue app: the stage gear checklist with models filled in, and two Fender Twin Reverb amps being added"
+          ]
+        },
+        {
+          "title": "Applicants, one at a time",
+          "caption": "One applicant at a time.",
+          "text": "Each artist with their music, who’s coming, what they need and how they fit your night. Shortlist, message or pass. Nothing is matched for you.",
+          "alts": [
+            "The venue app: a night’s applicants one by one, with each artist’s music and needs"
+          ]
+        },
+        {
+          "title": "Everyone knows the plan",
+          "caption": "What each artist sees on their gig page.",
+          "text": "Once the bill is set, every artist gets their set time, load-in, soundcheck and the running order. No more group chat at 6 pm.",
+          "alts": [
+            "The artist app: the gig page with set time, load-in, soundcheck and address",
+            "The artist app: the gear on stage and what to bring"
+          ]
+        }
+      ]
+    }
   },
   "showcase": {
-    "heading": "Every night starts as a Call",
-    "paragraph": "A date, a style, what it pays, how many acts. Artists flip through them like flyers on a wall and apply to the ones that fit.",
-    "artistsHeading": "Calls look like this",
-    "artistsParagraph": "The date, the style, the pay and how many acts. No guessing, no cold emails.",
+    "artistsHeading": "Find the gig that’s right for you",
+    "artistsParagraph": "The date, the style, the pay and how many artists. No guessing, no cold emails.",
     "photoAlt": "A bass player seen from behind, facing the crowd in red light",
     "slips": [
       {
@@ -157,23 +246,23 @@
         "title": "Garage night",
         "genres": "Garage, Punk",
         "pay": "Door split 70/30",
-        "count": "looking for 2 acts"
+        "count": "looking for 2 artists"
       },
       {
         "venue": "Le Hangar · Pantin",
         "date": "Fri 18 Sept · doors 21:00",
         "title": "Post-punk double bill",
         "genres": "Post-punk",
-        "pay": "€150 per act",
-        "count": "looking for 2 acts"
+        "pay": "€150 per artist",
+        "count": "looking for 2 artists"
       },
       {
         "venue": "Chez Mireille · 20e",
         "date": "Sun 20 Sept · doors 18:00",
         "title": "Folk on Sunday",
         "genres": "Folk, Acoustic",
-        "pay": "€80 per act + dinner",
-        "count": "looking for 1 act"
+        "pay": "€80 per artist + dinner",
+        "count": "looking for 1 artist"
       },
       {
         "venue": "La Cave · 18e",
@@ -181,77 +270,46 @@
         "title": "Jazz jam",
         "genres": "Jazz",
         "pay": "Door split 60/40",
-        "count": "looking for 3 acts"
+        "count": "looking for 3 artists"
       },
       {
         "venue": "Le Quai · 13e",
         "date": "Sat 3 Oct · doors 21:00",
         "title": "Rock night",
         "genres": "Rock, Metal",
-        "pay": "€100 per act",
-        "count": "looking for 3 acts"
+        "pay": "€100 per artist",
+        "count": "looking for 3 artists"
       },
       {
         "venue": "Studio Ménil · 20e",
         "date": "Sat 10 Oct · doors 20:00",
         "title": "Indie weekend",
         "genres": "Rock, Indie",
-        "pay": "€100 per act",
-        "count": "looking for 3 acts"
-      }
-    ],
-    "venuesHeading": "Applicants, one at a time",
-    "venuesParagraph": "Every artist arrives with their music, who’s coming and what they need on stage. Shortlist, talk, confirm. Your calendar fills itself in.",
-    "applicants": [
-      {
-        "venue": "Kiko & the Tides",
-        "date": "Surf rock · 3 people",
-        "title": "Full band",
-        "genres": "Uses your PA and drums",
-        "pay": "24 gigs played",
-        "count": "applied 2 h ago"
-      },
-      {
-        "venue": "The Low End",
-        "date": "Indie rock · 4 people",
-        "title": "Full band, 45 min",
-        "genres": "Brings their own bass amp",
-        "pay": "38 gigs played",
-        "count": "applied 2 days ago"
-      },
-      {
-        "venue": "Mira Sol",
-        "date": "Indie folk · solo",
-        "title": "Solo, acoustic",
-        "genres": "Needs one mic",
-        "pay": "Recommended by Les Marées",
-        "count": "applied 3 days ago"
-      },
-      {
-        "venue": "Rue Oberkampf",
-        "date": "Post-punk · 4 people",
-        "title": "Full band",
-        "genres": "Uses your backline",
-        "pay": "12 gigs played",
-        "count": "applied yesterday"
-      },
-      {
-        "venue": "Velours",
-        "date": "Garage rock · 3 people",
-        "title": "Shortlisted",
-        "genres": "Talking about soundcheck",
-        "pay": "51 gigs played",
-        "count": "waiting on them"
-      },
-      {
-        "venue": "Les Marées",
-        "date": "Dream pop · 5 people",
-        "title": "Confirmed",
-        "genres": "Headlining, 60 min",
-        "pay": "On the bill",
-        "count": "1 of 3 acts confirmed"
+        "pay": "€100 per artist",
+        "count": "looking for 3 artists"
       }
     ]
+  },
+  "promises": {
+    "home": {
+      "heading": "What we’ll never do",
+      "statement": "Nobody pays to get on a stage here. Nobody’s music gets stars. And the booker still chooses every artist: we just take care of the admin.",
+      "record": "What we will keep track of: who turned up, who played their set, and who paid what was agreed."
+    },
+    "artists": {
+      "heading": "What we’ll never do",
+      "statement": "You’ll never pay to apply or to play. Nobody gives your music stars. And nobody will sell you “exposure”.",
+      "record": "What we will keep track of: the gigs you played, and that you showed up. That’s what the next venue wants to know."
+    },
+    "venues": {
+      "heading": "Your booker still chooses",
+      "statement": "Showtime doesn’t pick artists for you and never books on your behalf. You keep the taste and the choice; we take the admin.",
+      "record": "And for everyone’s peace of mind: no artist pays to play here, and nobody’s music gets stars."
+    }
+  },
+  "founder": {
+    "quote": "“When I started my first projects, it was always complicated to find places to play, especially at the start, when you just want to get on a stage. I’ve seen a lot of places in Paris stop doing concerts because it got too hard. Every stage that isn’t lit is a shame.”",
+    "signature": "Mía, musician and founder of Showtime"
   },
   "faq": {
     "heading": "FAQ",
@@ -261,16 +319,20 @@
         "a": "Joining the waitlist is free, and so is applying and posting Calls when we open. If we ever charge for something, we’ll say so before you use it."
       },
       {
+        "q": "Do artists pay to apply?",
+        "a": "No, never. No artist pays to get on a stage."
+      },
+      {
         "q": "Who sets the pay?",
-        "a": "The venue, on every Call: a fixed fee per act, a door split, or unpaid with perks like drinks and dinner. Artists see it before they apply, never after."
+        "a": "The venue, on every Call: a fixed fee per artist, a door split, or unpaid with perks like drinks and dinner. Artists see it before they apply, never after."
       },
       {
-        "q": "Why France first?",
-        "a": "A marketplace only works when there are enough dates and enough bands in the same place. We’d rather fill France properly than spread thin. Other countries will follow."
+        "q": "Where does it open?",
+        "a": "All of France at once. The team is in Paris, but a bar in Lille or Marseille needs music just as much. Other European countries later."
       },
       {
-        "q": "Can a band and a solo set apply to the same night?",
-        "a": "Yes. You choose how you play each time: full band, solo, or a smaller lineup. The venue sees exactly who is coming and what they need on stage."
+        "q": "Band or solo?",
+        "a": "You choose each time you apply: full band, solo, or a smaller lineup. The venue sees exactly who is coming and what they need on stage."
       },
       {
         "q": "What happens to my email?",
@@ -280,15 +342,23 @@
     "artists": [
       {
         "q": "Do I pay to apply?",
-        "a": "No. Applying is free, and so is your profile."
+        "a": "No, never. Applying is free, and so is your profile."
       },
       {
         "q": "Who sets the pay?",
-        "a": "The venue, on every Call: a fee per act, a door split, or unpaid with perks. You see it before you apply."
+        "a": "The venue, on every Call: a fee per artist, a door split, or unpaid with perks. You see it before you apply."
       },
       {
         "q": "Solo or full band?",
         "a": "You choose each time. The venue sees who’s coming and what you need on stage."
+      },
+      {
+        "q": "Where does it open?",
+        "a": "All of France at once. The team is in Paris, but a bar in Lille or Marseille needs music just as much. Other European countries later."
+      },
+      {
+        "q": "What happens to my email?",
+        "a": "We use it to tell you when Showtime opens, and for nothing else unless you ask. It stays in Europe, and one click removes it."
       }
     ],
     "venues": [
@@ -298,15 +368,15 @@
       },
       {
         "q": "Do we have to take anyone?",
-        "a": "No. You choose every act. “Not selected” is one click, can be undone, and artists never see a reason."
+        "a": "No. You choose every artist. “Not selected” is one click, can be undone, and artists never see a reason."
       },
       {
-        "q": "Why France first?",
-        "a": "A marketplace only works when there are enough dates and enough bands in the same place. We’d rather fill France properly than spread thin. Other countries will follow."
+        "q": "Where does it open?",
+        "a": "All of France at once. The team is in Paris, but a bar in Lille or Marseille needs music just as much. Other European countries later."
       },
       {
-        "q": "What if an act drops out?",
-        "a": "Raise the number of acts back up and the Call reopens, with the rest of the lineup still on it. New applicants see who’s already confirmed."
+        "q": "What if an artist drops out?",
+        "a": "Raise the number of artists back up and the Call reopens, with the rest of the lineup still on it. New applicants see who’s already confirmed."
       },
       {
         "q": "What happens to my email?",
