@@ -243,7 +243,10 @@ export function sampleProfile(lang: Locale): ArtistProfileView {
       { provider: "spotify", url: "https://open.spotify.com/", title: "Night Shift" },
       { provider: "bandcamp", url: "https://bandcamp.com/", title: fr ? "Static Room (live)" : "Static Room (live)" },
     ],
-    videos: [{ provider: "youtube", url: "https://www.youtube.com/", title: fr ? "Live au Supersonic" : "Live at Supersonic" }],
+    videos: [
+      { provider: "youtube", url: "https://www.youtube.com/", title: fr ? "Live au Supersonic" : "Live at Supersonic" },
+      { provider: "vimeo", url: "https://vimeo.com/", title: "Live at La Mécanique Ondulatoire" },
+    ],
     backline: artist.backline,
     technicalRiderUrl: "#",
     previousGigs: ["Supersonic", "Les Disquaires", "La Mécanique Ondulatoire"],

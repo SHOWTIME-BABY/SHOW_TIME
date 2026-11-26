@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { enGB, fr } from "date-fns/locale";
-import { ChevronRightIcon, EyeIcon, FileTextIcon, PlayIcon, SettingsIcon, VideoIcon } from "lucide-react";
+import { ChevronRightIcon, EyeIcon, FileTextIcon, PlayIcon, SettingsIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { ArtistAppCopy } from "@/i18n/app/artist-app";
 import { Badge } from "@/components/ui/badge";
@@ -155,22 +155,30 @@ export function ArtistProfile({ copy, lang, profile, gigs, today, hrefs }: Artis
 
       {profile.videos.length ? (
         <Section title={t.videos}>
-          <ul className="flex flex-col divide-y rounded-card bg-card">
-            {profile.videos.map((v) => (
-              <li key={v.url + v.title}>
-                <a href={v.url} target="_blank" rel="noreferrer" className="flex items-center gap-sm px-inset-md py-3 outline-none hover:bg-overlay-hover focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                  <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary">
-                    <VideoIcon className="size-4" />
-                  </span>
-                  <span className="flex min-w-0 flex-col">
+          {/* Thumbnails in a row you swipe (review 26 Nov 2026): they show the band live. */}
+          <ul className="-mx-inset-md flex snap-x gap-sm overflow-x-auto px-inset-md [scrollbar-width:none] md:mx-0 md:px-0">
+            {profile.videos.map((v) => {
+              const thumb = videoThumbnail(v);
+              return (
+                <li key={v.url + v.title} className="w-64 flex-none snap-start">
+                  <a href={v.url} target="_blank" rel="noreferrer" className="group flex flex-col gap-1.5 rounded-card outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                    <span aria-hidden className="relative flex aspect-video items-center justify-center overflow-hidden rounded-card bg-gradient-to-br from-secondary to-muted">
+                      {thumb ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={thumb} alt="" className="absolute inset-0 size-full object-cover" />
+                      ) : null}
+                      <span className="relative flex size-11 items-center justify-center rounded-full bg-background/80 group-hover:bg-background">
+                        <PlayIcon className="size-4 fill-current" />
+                      </span>
+                    </span>
                     <span className="truncate text-body">{v.title ?? providers[v.provider]}</span>
                     <span className="text-caption text-muted-foreground">
                       {providers[v.provider]} <span className="sr-only">{t.newTab}</span>
                     </span>
-                  </span>
-                </a>
-              </li>
-            ))}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </Section>
       ) : null}
@@ -256,6 +264,14 @@ export function ArtistProfile({ copy, lang, profile, gigs, today, hrefs }: Artis
       ) : null}
     </div>
   );
+}
+
+// YouTube serves a still for any video id; Vimeo needs an API call, so it gets the plain tile until
+// the server stores a thumbnail with the link.
+function videoThumbnail(video: ArtistProfileView["videos"][number]) {
+  if (video.provider !== "youtube") return undefined;
+  const id = video.url.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/)?.[1];
+  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : undefined;
 }
 
 function Section({ title, aside, children }: { title: string; aside?: string; children: React.ReactNode }) {

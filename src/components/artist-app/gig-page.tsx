@@ -201,6 +201,22 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
               <span className="sr-only"> {t.newTab}</span>
             </a>
           </div>
+          {gig.nightContact && !dropped ? (
+            <div className="flex items-center justify-between gap-md p-inset-md">
+              <div className="flex flex-col gap-0.5">
+                <span className="text-caption text-muted-foreground">{t.onTheNight}</span>
+                <span className="text-body">{[gig.nightContact.name, gig.nightContact.role].filter(Boolean).join(", ")}</span>
+              </div>
+              {gig.nightContact.phone && upcoming ? (
+                <Button asChild variant="outline" size="sm">
+                  <a href={`tel:${gig.nightContact.phone.replace(/\s/g, "")}`}>
+                    <PhoneIcon aria-hidden />
+                    {fill(t.call, { name: gig.nightContact.name })}
+                  </a>
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
           <div className="flex flex-col gap-1 p-inset-md">
             <span className="text-body">
               {[pay ? `${copy.feed.payTypes[call.payType]} · ${pay}` : copy.feed.payTypes[call.payType], call.payTiming && call.payType !== "other" ? (call.payTiming === "on_the_night" ? t.paidOnTheNight : t.paidAfter) : null].filter(Boolean).join(", ")}
@@ -283,23 +299,6 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
             ))}
           </dl>
         </section>
-
-        {gig.nightContact && !dropped ? (
-          <section aria-label={t.onTheNight} className="flex items-center justify-between gap-md rounded-card bg-card p-inset-md">
-            <div className="flex flex-col gap-0.5">
-              <span className="text-caption text-muted-foreground">{t.onTheNight}</span>
-              <span className="text-body">{[gig.nightContact.name, gig.nightContact.role].filter(Boolean).join(", ")}</span>
-            </div>
-            {gig.nightContact.phone && upcoming ? (
-              <Button asChild variant="outline" size="sm">
-                <a href={`tel:${gig.nightContact.phone.replace(/\s/g, "")}`}>
-                  <PhoneIcon aria-hidden />
-                  {fill(t.call, { name: gig.nightContact.name })}
-                </a>
-              </Button>
-            ) : null}
-          </section>
-        ) : null}
 
         {upcoming ? (
           <button type="button" onClick={() => setDropOpen(true)} className="self-center text-label text-muted-foreground underline underline-offset-4 hover:text-foreground">
