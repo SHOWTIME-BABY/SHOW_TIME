@@ -17,7 +17,7 @@ The waitlist site's text in English and French, section by section, matching the
 
 ## Home (`/`): *vous*
 
-Order (decided 26 Nov 2026, `docs/landing-challenge.md`): hero, the dark stage, two lights and the form (lamps left, form right on desktop), a night proved with real app screens, what we'll never do, questions, artist or venue, footer. Wording (26 Nov): say *artists*, not *acts*, and *apply*, not *answer*.
+Order (decided 26 Nov 2026, `docs/landing-challenge.md`): hero, the dark stage, two lights and the form (lamps left, form right on desktop), a night proved with pieces of the app, what we'll never do, questions, artist or venue, footer. Wording (26 Nov): say *artists*, not *acts*, and *apply*, not *answer*.
 
 ### Hero
 
@@ -107,30 +107,24 @@ Order (decided 26 Nov 2026, `docs/landing-challenge.md`): hero, the dark stage, 
 
 ### From a free Thursday to showtime
 
-Screens: `src/components/site/proof-screens.ts`, captured from the `/dev` app screens into `public/screens/landing/`. Real venue names only for partners (Le Truskel, La Dame de Canton).
+Proof figures (decided 26 Nov 2026, review round 4): each step shows one or two pieces of the app, rendered live from the app's components over a grey concert photo, not a whole screenshot (`src/components/site/spotlight.tsx`; which piece per step in `proof-screens.ts`). The text inside the pieces is sample app content in `spotlight-words.ts`, not in this doc or the sheet: artist-side pieces say *tu*, venue-side *vous*. Real venue names only for partners (Le Truskel, La Dame de Canton).
 
 | Key | English | Français |
 | --- | --- | --- |
 | `proof.home.heading` | From a free Thursday to showtime | Du jeudi libre au soir du concert |
 | `proof.home.paragraph` | One night from start to finish, in the app as we’re building it. | Une soirée du début à la fin, dans l’appli telle qu’on la construit. |
 | `proof.home.steps.0.title` | The venue posts the night | Le lieu publie la soirée |
-| `proof.home.steps.0.caption` | The venue’s screen: posting a Call. | L’écran du lieu : publier une Date. |
+| `proof.home.steps.0.caption` | The Call as artists will see it, and how many artists you want. | La Date telle que les artistes la verront, et combien de groupes vous cherchez. |
 | `proof.home.steps.0.text` | Date, style, what it pays, how many artists. Fixed fee, door split or perks: it’s on the Call before anyone applies. | Le jour, le style, le cachet, le nombre de groupes. Cachet fixe, billetterie ou avantages : c’est sur la Date, avant toute candidature. |
-| `proof.home.steps.0.alts.0` | The venue app: posting a Call, with the calendar, the times and a preview of what artists see | L’appli lieu : publier une Date, avec le calendrier, les horaires et l’aperçu vu par les artistes |
 | `proof.home.steps.1.title` | Artists see the stage first | Les artistes voient la scène d’abord |
 | `proof.home.steps.1.caption` | Behind, the venue ticks its gear. In front, the artist sees it on the Call. | Derrière, le lieu coche son matériel. Devant, l’artiste le voit sur la Date. |
 | `proof.home.steps.1.text` | The venue ticks what’s on its stage once. Every artist sees it on the Call: the PA, the drum kit, the amp they’ll actually plug into, and what to bring. | Le lieu coche une fois ce qu’il y a sur sa scène. Chaque artiste le voit sur la Date : la sono, la batterie, l’ampli sur lequel on va vraiment se brancher, et ce qu’il faut apporter. |
-| `proof.home.steps.1.alts.0` | The venue app: the stage gear checklist with models filled in, and two Fender Twin Reverb amps being added | L’appli lieu : la liste du matériel de scène avec les modèles renseignés, et deux amplis Fender Twin Reverb en cours d’ajout |
-| `proof.home.steps.1.alts.1` | The artist app: a Call with set length, load-in time and how much of your gear the venue has | L’appli artiste : une Date avec l’horaire de passage, l’arrivée et le matériel disponible |
 | `proof.home.steps.2.title` | The booker chooses | Le lieu choisit |
-| `proof.home.steps.2.caption` | The venue’s screen: one applicant at a time. | L’écran du lieu : les candidatures, une par une. |
+| `proof.home.steps.2.caption` | The applications, and how the bill is filling up. | Les candidatures, et où en est l’affiche. |
 | `proof.home.steps.2.text` | Every artist with their music, who’s coming and what they need, in one place instead of five inboxes. Nothing is matched for you: you listen, you choose. | Chaque groupe avec sa musique, qui vient et ce dont il a besoin, au même endroit plutôt que dans cinq boîtes mail. Rien n’est choisi à votre place : vous écoutez, vous décidez. |
-| `proof.home.steps.2.alts.0` | The venue app: a night’s applicants one by one, with each artist’s music and needs | L’appli lieu : les candidatures d’une soirée, une par une, avec la musique et les besoins de chaque groupe |
 | `proof.home.steps.3.title` | It’s showtime | C’est showtime |
-| `proof.home.steps.3.caption` | The artist’s gig page, and what’s on stage. | La page concert de l’artiste, et ce qu’il y a sur scène. |
+| `proof.home.steps.3.caption` | The running order, and what to bring. | L’ordre de passage, et ce qu’il faut apporter. |
 | `proof.home.steps.3.text` | Arrival times, soundcheck and the running order, shared with everyone on the bill. No more group chat at 6 pm. | Les horaires d’arrivée, les balances et l’ordre de passage, partagés avec tout le monde à l’affiche. Fini le groupe WhatsApp à 18h. |
-| `proof.home.steps.3.alts.0` | The artist app: the gig page with set time, load-in, soundcheck and address | L’appli artiste : la page du concert avec l’horaire du set, l’arrivée, les balances et l’adresse |
-| `proof.home.steps.3.alts.1` | The artist app: the gear on stage and what to bring | L’appli artiste : le matériel sur scène et ce qu’il faut apporter |
 
 ### What we'll never do
 
@@ -140,7 +134,7 @@ The founder quote is in Mía's own words, from her brand answers (25 Nov 2026).
 | --- | --- | --- |
 | `promises.home.heading` | What we’ll never do | Ce qu’on ne fera jamais |
 | `promises.home.statement` | Nobody pays to get on a stage here. Nobody’s music gets stars. And the booker still chooses every artist: we just take care of the admin. | Ici, personne ne paie pour monter sur scène. Aucune musique n’est notée. Et c’est toujours le lieu qui choisit : on s’occupe seulement de l’admin. |
-| `promises.home.record` | What we will keep track of: who turned up, who played their set, and who paid what was agreed. | Ce qu’on gardera en mémoire, c’est le reste : qui est venu, qui a joué son set, qui a payé ce qui était prévu. |
+| `promises.home.record` | *(hidden 26 Nov 2026; was: “What we will keep track of: who turned up, who played their set, and who paid what was agreed.”)* | *(masqué le 26 nov. 2026 ; c’était : « Ce qu’on gardera en mémoire, c’est le reste : qui est venu, qui a joué son set, qui a payé ce qui était prévu. »)* |
 | `founder.quote` | “When I started my first projects, it was always complicated to find places to play, especially at the start, when you just want to get on a stage. I’ve seen a lot of places in Paris stop doing concerts because it got too hard. Every stage that isn’t lit is a shame.” | « Quand j’ai commencé à monter des projets, c’était toujours compliqué de trouver où jouer, surtout au début, quand on veut juste monter sur une scène. J’ai vu plein de lieux à Paris arrêter les concerts parce que c’était devenu trop dur. Chaque scène éteinte, c’est dommage. » |
 | `founder.signature` | Mía, musician and founder of Showtime | Mía, musicienne et fondatrice de Showtime |
 
@@ -156,7 +150,7 @@ The founder quote is in Mía's own words, from her brand answers (25 Nov 2026).
 | `faq.home.2.q` | Who sets the pay? | Qui fixe le cachet ? |
 | `faq.home.2.a` | The venue, on every Call: a fixed fee per artist, a door split, or unpaid with perks like drinks and dinner. Artists see it before they apply, never after. | Le lieu, sur chaque Date : un cachet fixe par groupe, un partage de la billetterie, ou non rémunéré avec boissons et repas. Les artistes le voient avant de postuler, jamais après. |
 | `faq.home.3.q` | Where does it open? | Ça ouvre où ? |
-| `faq.home.3.a` | All of France at once. The team is in Paris, but a bar in Lille or Marseille needs music just as much. Other European countries later. | Partout en France d’un coup. L’équipe est à Paris, mais un bar à Lille ou à Marseille a autant besoin de musique. D’autres pays d’Europe suivront. |
+| `faq.home.3.a` | All of France at once. The team is in Paris, but a bar in Lille or a venue in Marseille needs music just as much. Other European countries later. | Partout en France d’un coup. L’équipe est à Paris, mais un bar à Lille ou une salle à Marseille a autant besoin de musique. D’autres pays d’Europe suivront. |
 | `faq.home.4.q` | Band or solo? | En groupe ou en solo ? |
 | `faq.home.4.a` | You choose each time you apply: full band, solo, or a smaller lineup. The venue sees exactly who is coming and what they need on stage. | Vous choisissez à chaque candidature : en groupe, en solo ou en formation réduite. Le lieu voit exactement qui vient et ce dont vous avez besoin sur scène. |
 | `faq.home.5.q` | What happens to my email? | Que devient mon e-mail ? |
@@ -194,7 +188,7 @@ The founder quote is in Mía's own words, from her brand answers (25 Nov 2026).
 
 ## Artists (`/artistes`, `/en/artists`): *tu*
 
-Order: hero, the form, three phone screens, the flyer wall, what we'll never do, questions, footer.
+Order: hero (the same animated hero as Home and Venues, also on phones; the photo was dropped 26 Nov 2026), the form, the proof steps, the flyer wall, what we'll never do, questions, footer.
 
 ### Hero and form
 
@@ -202,8 +196,6 @@ Order: hero, the form, three phone screens, the flyer wall, what we'll never do,
 | --- | --- | --- |
 | `artistsPage.sentence` | Find nights to play across France. See the pay and the stage before you apply. | Trouve des concerts où jouer partout en France. Vois le cachet et la scène avant de postuler. |
 | `artistsPage.cta` | Sign up early | Me préinscrire |
-| `artistsPage.photoCaption` | Sat 10 Oct · 3 artists wanted · €100 each | sam. 10 oct. · 3 groupes · 100 € chacun |
-| `artistsPage.photoAlt` | At the mic, on a stage lit pink | Au micro, sur une scène éclairée en rose |
 | `artistsPage.waitlistHeading` | Get the first Calls | Reçois les premières Dates |
 | `artistsPage.waitlistParagraph` | Venues post their nights the week we open. Artists on the list hear first. | Les salles et bars publient leurs concerts dès la semaine d’ouverture. Les artistes inscrit·es sont prévenu·es en premier. |
 
@@ -216,16 +208,12 @@ Order: hero, the form, three phone screens, the flyer wall, what we'll never do,
 | `proof.artists.steps.0.title` | Find a night | Trouve un concert |
 | `proof.artists.steps.0.caption` | Your feed: nights near you. | Ton fil : les concerts près de chez toi. |
 | `proof.artists.steps.0.text` | Nights near you that need an artist, with the date, the style and what it pays on every card. Follow the venues you like and see their nights first. | Les concerts près de chez toi qui cherchent un groupe, avec le jour, le style et le cachet sur chaque carte. Suis tes lieux préférés pour voir leurs concerts en premier. |
-| `proof.artists.steps.0.alts.0` | The artist app: this week’s Calls in Paris, with venue, style and pay | L’appli artiste : les Dates de la semaine à Paris, avec le lieu, le style et le cachet |
 | `proof.artists.steps.1.title` | See the stage before you apply | Vois la scène avant de postuler |
 | `proof.artists.steps.1.caption` | A Call, with how much of your gear the venue has. | Une Date, avec ce que le lieu a de ton matériel. |
 | `proof.artists.steps.1.text` | Set length, load-in, the size of the room, and how much of your gear the venue already has. If there’s no bass amp, you know before you say yes. | La durée du set, l’heure d’arrivée, le public, et ce que le lieu a déjà de ton matériel. S’il n’a pas d’ampli basse, tu le sais avant de dire oui. |
-| `proof.artists.steps.1.alts.0` | The artist app: a Call with set length, load-in, capacity and the gear available | L’appli artiste : une Date avec la durée du set, l’arrivée, la jauge et le matériel disponible |
 | `proof.artists.steps.2.title` | Know when you’re on | Sache quand tu joues |
-| `proof.artists.steps.2.caption` | Your gig page, and what’s on stage. | Ta page concert, et ce qu’il y a sur scène. |
+| `proof.artists.steps.2.caption` | Your gig page: your set, the times, who to call. | Ta page concert : ton set, les horaires, qui appeler. |
 | `proof.artists.steps.2.text` | Once you’re on the bill: your set time, when to arrive, soundcheck, the running order and who to call on the night. | Une fois à l’affiche : l’heure de ton set, l’arrivée, les balances, l’ordre de passage et qui appeler le soir même. |
-| `proof.artists.steps.2.alts.0` | The artist app: the gig page with set time, load-in, soundcheck and address | L’appli artiste : la page du concert avec l’horaire du set, l’arrivée, les balances et l’adresse |
-| `proof.artists.steps.2.alts.1` | The artist app: the gear on stage and what to bring | L’appli artiste : le matériel sur scène et ce qu’il faut apporter |
 
 ### Find the gig that's right for you
 
@@ -277,7 +265,7 @@ Order: hero, the form, three phone screens, the flyer wall, what we'll never do,
 | --- | --- | --- |
 | `promises.artists.heading` | What we’ll never do | Ce qu’on ne fera jamais |
 | `promises.artists.statement` | You’ll never pay to apply or to play. Nobody gives your music stars. And nobody will sell you “exposure”. | Tu ne paieras jamais pour postuler ni pour jouer. Personne ne note ta musique. Et personne ne te vendra de la « visibilité ». |
-| `promises.artists.record` | What we will keep track of: the gigs you played, and that you showed up. That’s what the next venue wants to know. | Ce qu’on gardera en mémoire : les concerts que tu as joués, et que tu étais là. C’est ce que le prochain lieu veut savoir. |
+| `promises.artists.record` | *(hidden 26 Nov 2026; was: “What we will keep track of: the gigs you played, and that you showed up. That’s what the next venue wants to know.”)* | *(masqué le 26 nov. 2026 ; c’était : « Ce qu’on gardera en mémoire : les concerts que tu as joués, et que tu étais là. C’est ce que le prochain lieu veut savoir. »)* |
 
 ### Questions
 
@@ -290,7 +278,7 @@ Order: hero, the form, three phone screens, the flyer wall, what we'll never do,
 | `faq.artists.2.q` | Solo or full band? | En solo ou en groupe ? |
 | `faq.artists.2.a` | You choose each time. The venue sees who’s coming and what you need on stage. | Tu choisis à chaque fois. Le lieu voit qui vient et ce dont tu as besoin sur scène. |
 | `faq.artists.3.q` | Where does it open? | Ça ouvre où ? |
-| `faq.artists.3.a` | All of France at once. The team is in Paris, but a bar in Lille or Marseille needs music just as much. Other European countries later. | Partout en France d’un coup. L’équipe est à Paris, mais un bar à Lille ou à Marseille a autant besoin de musique. D’autres pays d’Europe suivront. |
+| `faq.artists.3.a` | All of France at once. The team is in Paris, but a bar in Lille or a venue in Marseille needs music just as much. Other European countries later. | Partout en France d’un coup. L’équipe est à Paris, mais un bar à Lille ou une salle à Marseille a autant besoin de musique. D’autres pays d’Europe suivront. |
 | `faq.artists.4.q` | What happens to my email? | Que devient mon e-mail ? |
 | `faq.artists.4.a` | We use it to tell you when Showtime opens, and for nothing else unless you ask. It stays in Europe, and one click removes it. | Il sert à te prévenir de l’ouverture, et à rien d’autre sauf si tu le demandes. Il reste en Europe, et un clic suffit pour le supprimer. |
 
@@ -328,22 +316,17 @@ Order: hero, five inboxes, the app screens, the form, your booker still chooses,
 | `proof.venues.heading` | One place for the whole night | Toute la soirée au même endroit |
 | `proof.venues.paragraph` | What you’ll see in the app, as we’re building it. | Ce que vous verrez dans l’appli, telle qu’on la construit. |
 | `proof.venues.steps.0.title` | Post the night once | Publiez la soirée une fois |
-| `proof.venues.steps.0.caption` | Posting a Call. | Publier une Date. |
+| `proof.venues.steps.0.caption` | Your Call as artists will see it. | Votre Date telle que les artistes la verront. |
 | `proof.venues.steps.0.text` | Pick the dates, say what you’re looking for and what it pays. Your stage gear is added for you, and you see the card exactly as artists will. | Choisissez les dates, dites ce que vous cherchez et ce que ça paie. Votre matériel de scène s’ajoute tout seul, et vous voyez la carte comme les artistes la verront. |
-| `proof.venues.steps.0.alts.0` | The venue app: posting a Call, with the calendar, the times and a preview of what artists see | L’appli lieu : publier une Date, avec le calendrier, les horaires et l’aperçu vu par les artistes |
 | `proof.venues.steps.1.title` | Your stage, set once | Votre scène, une fois pour toutes |
-| `proof.venues.steps.1.caption` | Your stage gear, down to the model. | Votre matériel de scène, jusqu’au modèle. |
+| `proof.venues.steps.1.caption` | Your gear, down to the model. And what the artist sees. | Votre matériel, jusqu’au modèle. Et ce qu’en voit l’artiste. |
 | `proof.venues.steps.1.text` | Tick what’s on your stage, down to the model if you like. Artists see whether it works for them before they apply: fewer questions, fewer surprises. | Cochez ce qu’il y a sur votre scène, jusqu’au modèle si vous voulez. Les artistes voient si ça leur convient avant de postuler : moins de questions, moins de surprises. |
-| `proof.venues.steps.1.alts.0` | The venue app: the stage gear checklist with models filled in, and two Fender Twin Reverb amps being added | L’appli lieu : la liste du matériel de scène avec les modèles renseignés, et deux amplis Fender Twin Reverb en cours d’ajout |
 | `proof.venues.steps.2.title` | Applicants, one at a time | Les candidatures, une par une |
-| `proof.venues.steps.2.caption` | One applicant at a time. | Une candidature à la fois. |
+| `proof.venues.steps.2.caption` | The applications, and how your bill is filling up. | Les candidatures, et où en est votre affiche. |
 | `proof.venues.steps.2.text` | Each artist with their music, who’s coming, what they need and how they fit your night. Shortlist, message or pass. Nothing is matched for you. | Chaque groupe avec sa musique, qui vient, ce dont il a besoin et ce qui colle à votre soirée. Retenez, écrivez ou passez. Rien n’est choisi à votre place. |
-| `proof.venues.steps.2.alts.0` | The venue app: a night’s applicants one by one, with each artist’s music and needs | L’appli lieu : les candidatures d’une soirée, une par une, avec la musique et les besoins de chaque groupe |
 | `proof.venues.steps.3.title` | Everyone knows the plan | Tout le monde connaît le programme |
 | `proof.venues.steps.3.caption` | What each artist sees on their gig page. | Ce que chaque groupe voit sur sa page concert. |
 | `proof.venues.steps.3.text` | Once the bill is set, every artist gets their set time, load-in, soundcheck and the running order. No more group chat at 6 pm. | Une fois l’affiche complète, chaque groupe reçoit l’heure de son set, l’arrivée, les balances et l’ordre de passage. Fini le groupe WhatsApp à 18h. |
-| `proof.venues.steps.3.alts.0` | The artist app: the gig page with set time, load-in, soundcheck and address | L’appli artiste : la page du concert avec l’horaire du set, l’arrivée, les balances et l’adresse |
-| `proof.venues.steps.3.alts.1` | The artist app: the gear on stage and what to bring | L’appli artiste : le matériel sur scène et ce qu’il faut apporter |
 
 ### Your booker still chooses
 
@@ -362,7 +345,7 @@ Order: hero, five inboxes, the app screens, the form, your booker still chooses,
 | `faq.venues.1.q` | Do we have to take anyone? | Doit-on accepter tout le monde ? |
 | `faq.venues.1.a` | No. You choose every artist. “Not selected” is one click, can be undone, and artists never see a reason. | Non. Vous choisissez chaque groupe. « Non retenue » se fait en un clic, peut être annulé, et l’artiste ne voit jamais de motif. |
 | `faq.venues.2.q` | Where does it open? | Ça ouvre où ? |
-| `faq.venues.2.a` | All of France at once. The team is in Paris, but a bar in Lille or Marseille needs music just as much. Other European countries later. | Partout en France d’un coup. L’équipe est à Paris, mais un bar à Lille ou à Marseille a autant besoin de musique. D’autres pays d’Europe suivront. |
+| `faq.venues.2.a` | All of France at once. The team is in Paris, but a bar in Lille or a venue in Marseille needs music just as much. Other European countries later. | Partout en France d’un coup. L’équipe est à Paris, mais un bar à Lille ou une salle à Marseille a autant besoin de musique. D’autres pays d’Europe suivront. |
 | `faq.venues.3.q` | What if an artist drops out? | Et si un groupe se désiste ? |
 | `faq.venues.3.a` | Raise the number of artists back up and the Call reopens, with the rest of the lineup still on it. New applicants see who’s already confirmed. | Remontez le nombre de groupes recherchés : la Date rouvre, avec le reste de la programmation déjà dessus. Les nouveaux candidat·es voient qui est confirmé. |
 | `faq.venues.4.q` | What happens to my email? | Que devient mon e-mail ? |

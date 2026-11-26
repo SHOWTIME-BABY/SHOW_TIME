@@ -1,6 +1,6 @@
 # Landing page challenge (26 Nov 2026)
 
-**Status: Built (26 Nov 2026).** The three pages follow this proposal; the copy lives in the dictionaries and the Website Text sheet. Built on `POSITIONING.md`, `VOICE.md`, `MANIFESTO.md` and a design check of the live pages (`.taste-skill/before/`). Kept as asked: the hero light animation and the waitlist form. Everything else was up for challenge.
+**Status: Built (26 Nov 2026).** The three pages follow this proposal; the copy lives in the dictionaries and the Website Text sheet. Built on `POSITIONING.md`, `VOICE.md`, `MANIFESTO.md` and a design check of the live pages (`.taste-skill/before/`). Kept as asked: the hero light animation and the waitlist form. Everything else was up for challenge. Update (26 Nov, review round 4): the proof steps no longer show whole screenshots, which were unreadable on phones; each step lifts out one or two live pieces of the app over a concert photo (`src/components/site/spotlight.tsx`).
 
 ---
 

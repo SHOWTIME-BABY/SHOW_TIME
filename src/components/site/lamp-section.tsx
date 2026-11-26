@@ -244,13 +244,14 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
           )}
         </div>
 
-        <div data-reveal className="mx-auto flex w-full max-w-[440px] flex-col md:order-1 md:justify-self-center">
+        {/* The lamps support the form on desktop; on phones they only pushed it down (26 Nov 2026). */}
+        <div data-reveal className="mx-auto hidden w-full max-w-[440px] flex-col md:order-1 md:flex md:justify-self-center">
           <div className="flex justify-between">
             <LampTag side="left" lit={role === "venue"} title={l.venueTitle} sub={l.venueSub} />
             <LampTag side="right" lit={role === "artist"} title={l.artistTitle} sub={l.artistSub} />
           </div>
           <div className="relative mt-6 aspect-[881/900] w-full md:mt-8">
-            <Image src="/brand/spotlights.png" alt={l.printAlt} fill sizes="(min-width: 768px) 440px, 100vw" className="object-contain" />
+            <Image src="/brand/spotlights.png" alt={l.printAlt} fill sizes="440px" className="object-contain" />
           </div>
         </div>
       </div>

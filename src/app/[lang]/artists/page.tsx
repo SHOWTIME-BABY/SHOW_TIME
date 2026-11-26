@@ -37,7 +37,6 @@ export default async function ArtistsPage() {
         sentence={a.sentence}
         cta={a.cta}
         city={dict.home.city}
-        picture={{ src: photos.band, alt: a.photoAlt, caption: a.photoCaption }}
       />
       <LampSection dict={dict} lang={lang} defaultRole="artist" paragraph={a.waitlistParagraph} privacyHref={href("privacy", lang)} heading={a.waitlistHeading} familiar />
       <ProofSteps copy={proofFor("artists", dict, lang)} />

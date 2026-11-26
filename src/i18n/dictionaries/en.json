@@ -23,8 +23,6 @@
   "artistsPage": {
     "sentence": "Find nights to play across France. See the pay and the stage before you apply.",
     "cta": "Sign up early",
-    "photoCaption": "Sat 10 Oct · 3 artists wanted · €100 each",
-    "photoAlt": "At the mic, on a stage lit pink",
     "waitlistHeading": "Get the first Calls",
     "waitlistParagraph": "Venues post their nights the week we open. Artists on the list hear first."
   },
@@ -130,37 +128,23 @@
       "steps": [
         {
           "title": "The venue posts the night",
-          "caption": "The venue’s screen: posting a Call.",
-          "text": "Date, style, what it pays, how many artists. Fixed fee, door split or perks: it’s on the Call before anyone applies.",
-          "alts": [
-            "The venue app: posting a Call, with the calendar, the times and a preview of what artists see"
-          ]
+          "caption": "The Call as artists will see it, and how many artists you want.",
+          "text": "Date, style, what it pays, how many artists. Fixed fee, door split or perks: it’s on the Call before anyone applies."
         },
         {
           "title": "Artists see the stage first",
           "caption": "Behind, the venue ticks its gear. In front, the artist sees it on the Call.",
-          "text": "The venue ticks what’s on its stage once. Every artist sees it on the Call: the PA, the drum kit, the amp they’ll actually plug into, and what to bring.",
-          "alts": [
-            "The venue app: the stage gear checklist with models filled in, and two Fender Twin Reverb amps being added",
-            "The artist app: a Call with set length, load-in time and how much of your gear the venue has"
-          ]
+          "text": "The venue ticks what’s on its stage once. Every artist sees it on the Call: the PA, the drum kit, the amp they’ll actually plug into, and what to bring."
         },
         {
           "title": "The booker chooses",
-          "caption": "The venue’s screen: one applicant at a time.",
-          "text": "Every artist with their music, who’s coming and what they need, in one place instead of five inboxes. Nothing is matched for you: you listen, you choose.",
-          "alts": [
-            "The venue app: a night’s applicants one by one, with each artist’s music and needs"
-          ]
+          "caption": "The applications, and how the bill is filling up.",
+          "text": "Every artist with their music, who’s coming and what they need, in one place instead of five inboxes. Nothing is matched for you: you listen, you choose."
         },
         {
           "title": "It’s showtime",
-          "caption": "The artist’s gig page, and what’s on stage.",
-          "text": "Arrival times, soundcheck and the running order, shared with everyone on the bill. No more group chat at 6 pm.",
-          "alts": [
-            "The artist app: the gig page with set time, load-in, soundcheck and address",
-            "The artist app: the gear on stage and what to bring"
-          ]
+          "caption": "The running order, and what to bring.",
+          "text": "Arrival times, soundcheck and the running order, shared with everyone on the bill. No more group chat at 6 pm."
         }
       ]
     },
@@ -171,27 +155,17 @@
         {
           "title": "Find a night",
           "caption": "Your feed: nights near you.",
-          "text": "Nights near you that need an artist, with the date, the style and what it pays on every card. Follow the venues you like and see their nights first.",
-          "alts": [
-            "The artist app: this week’s Calls in Paris, with venue, style and pay"
-          ]
+          "text": "Nights near you that need an artist, with the date, the style and what it pays on every card. Follow the venues you like and see their nights first."
         },
         {
           "title": "See the stage before you apply",
           "caption": "A Call, with how much of your gear the venue has.",
-          "text": "Set length, load-in, the size of the room, and how much of your gear the venue already has. If there’s no bass amp, you know before you say yes.",
-          "alts": [
-            "The artist app: a Call with set length, load-in, capacity and the gear available"
-          ]
+          "text": "Set length, load-in, the size of the room, and how much of your gear the venue already has. If there’s no bass amp, you know before you say yes."
         },
         {
           "title": "Know when you’re on",
-          "caption": "Your gig page, and what’s on stage.",
-          "text": "Once you’re on the bill: your set time, when to arrive, soundcheck, the running order and who to call on the night.",
-          "alts": [
-            "The artist app: the gig page with set time, load-in, soundcheck and address",
-            "The artist app: the gear on stage and what to bring"
-          ]
+          "caption": "Your gig page: your set, the times, who to call.",
+          "text": "Once you’re on the bill: your set time, when to arrive, soundcheck, the running order and who to call on the night."
         }
       ]
     },
@@ -201,36 +175,23 @@
       "steps": [
         {
           "title": "Post the night once",
-          "caption": "Posting a Call.",
-          "text": "Pick the dates, say what you’re looking for and what it pays. Your stage gear is added for you, and you see the card exactly as artists will.",
-          "alts": [
-            "The venue app: posting a Call, with the calendar, the times and a preview of what artists see"
-          ]
+          "caption": "Your Call as artists will see it.",
+          "text": "Pick the dates, say what you’re looking for and what it pays. Your stage gear is added for you, and you see the card exactly as artists will."
         },
         {
           "title": "Your stage, set once",
-          "caption": "Your stage gear, down to the model.",
-          "text": "Tick what’s on your stage, down to the model if you like. Artists see whether it works for them before they apply: fewer questions, fewer surprises.",
-          "alts": [
-            "The venue app: the stage gear checklist with models filled in, and two Fender Twin Reverb amps being added"
-          ]
+          "caption": "Your gear, down to the model. And what the artist sees.",
+          "text": "Tick what’s on your stage, down to the model if you like. Artists see whether it works for them before they apply: fewer questions, fewer surprises."
         },
         {
           "title": "Applicants, one at a time",
-          "caption": "One applicant at a time.",
-          "text": "Each artist with their music, who’s coming, what they need and how they fit your night. Shortlist, message or pass. Nothing is matched for you.",
-          "alts": [
-            "The venue app: a night’s applicants one by one, with each artist’s music and needs"
-          ]
+          "caption": "The applications, and how your bill is filling up.",
+          "text": "Each artist with their music, who’s coming, what they need and how they fit your night. Shortlist, message or pass. Nothing is matched for you."
         },
         {
           "title": "Everyone knows the plan",
           "caption": "What each artist sees on their gig page.",
-          "text": "Once the bill is set, every artist gets their set time, load-in, soundcheck and the running order. No more group chat at 6 pm.",
-          "alts": [
-            "The artist app: the gig page with set time, load-in, soundcheck and address",
-            "The artist app: the gear on stage and what to bring"
-          ]
+          "text": "Once the bill is set, every artist gets their set time, load-in, soundcheck and the running order. No more group chat at 6 pm."
         }
       ]
     }
@@ -294,12 +255,12 @@
     "home": {
       "heading": "What we’ll never do",
       "statement": "Nobody pays to get on a stage here. Nobody’s music gets stars. And the booker still chooses every artist: we just take care of the admin.",
-      "record": "What we will keep track of: who turned up, who played their set, and who paid what was agreed."
+      "record": ""
     },
     "artists": {
       "heading": "What we’ll never do",
       "statement": "You’ll never pay to apply or to play. Nobody gives your music stars. And nobody will sell you “exposure”.",
-      "record": "What we will keep track of: the gigs you played, and that you showed up. That’s what the next venue wants to know."
+      "record": ""
     },
     "venues": {
       "heading": "Your booker still chooses",
@@ -328,7 +289,7 @@
       },
       {
         "q": "Where does it open?",
-        "a": "All of France at once. The team is in Paris, but a bar in Lille or Marseille needs music just as much. Other European countries later."
+        "a": "All of France at once. The team is in Paris, but a bar in Lille or a venue in Marseille needs music just as much. Other European countries later."
       },
       {
         "q": "Band or solo?",
@@ -354,7 +315,7 @@
       },
       {
         "q": "Where does it open?",
-        "a": "All of France at once. The team is in Paris, but a bar in Lille or Marseille needs music just as much. Other European countries later."
+        "a": "All of France at once. The team is in Paris, but a bar in Lille or a venue in Marseille needs music just as much. Other European countries later."
       },
       {
         "q": "What happens to my email?",
@@ -372,7 +333,7 @@
       },
       {
         "q": "Where does it open?",
-        "a": "All of France at once. The team is in Paris, but a bar in Lille or Marseille needs music just as much. Other European countries later."
+        "a": "All of France at once. The team is in Paris, but a bar in Lille or a venue in Marseille needs music just as much. Other European countries later."
       },
       {
         "q": "What if an artist drops out?",
