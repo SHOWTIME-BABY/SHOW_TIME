@@ -9,7 +9,8 @@ export function Promises({ copy }: { copy: PromisesCopy }) {
         <div data-reveal className="flex flex-col gap-8 lg:col-span-7">
           <h2 id="promises-heading" className="text-[40px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[60px]">{copy.heading}</h2>
           <p className="max-w-[38ch] text-[24px] leading-[1.25] font-semibold md:text-[36px] md:leading-[1.2]">{copy.statement}</p>
-          <p className="max-w-[48ch] text-[18px] leading-[1.5] md:text-[20px]">{copy.record}</p>
+          {/* An empty record is hidden (Home and Artists, 26 Nov 2026: the "keep track" lines are on hold). */}
+          {copy.record ? <p className="max-w-[48ch] text-[18px] leading-[1.5] md:text-[20px]">{copy.record}</p> : null}
         </div>
         {copy.quote ? (
           <figure data-reveal className="flex flex-col justify-end gap-5 lg:col-span-4 lg:col-start-9">

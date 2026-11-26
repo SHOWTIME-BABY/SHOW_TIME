@@ -23,8 +23,6 @@
   "artistsPage": {
     "sentence": "Trouve des concerts où jouer partout en France. Vois le cachet et la scène avant de postuler.",
     "cta": "Me préinscrire",
-    "photoCaption": "sam. 10 oct. · 3 groupes · 100 € chacun",
-    "photoAlt": "Au micro, sur une scène éclairée en rose",
     "waitlistHeading": "Reçois les premières Dates",
     "waitlistParagraph": "Les salles et bars publient leurs concerts dès la semaine d’ouverture. Les artistes inscrit·es sont prévenu·es en premier."
   },
@@ -130,37 +128,23 @@
       "steps": [
         {
           "title": "Le lieu publie la soirée",
-          "caption": "L’écran du lieu : publier une Date.",
-          "text": "Le jour, le style, le cachet, le nombre de groupes. Cachet fixe, billetterie ou avantages : c’est sur la Date, avant toute candidature.",
-          "alts": [
-            "L’appli lieu : publier une Date, avec le calendrier, les horaires et l’aperçu vu par les artistes"
-          ]
+          "caption": "La Date telle que les artistes la verront, et combien de groupes vous cherchez.",
+          "text": "Le jour, le style, le cachet, le nombre de groupes. Cachet fixe, billetterie ou avantages : c’est sur la Date, avant toute candidature."
         },
         {
           "title": "Les artistes voient la scène d’abord",
           "caption": "Derrière, le lieu coche son matériel. Devant, l’artiste le voit sur la Date.",
-          "text": "Le lieu coche une fois ce qu’il y a sur sa scène. Chaque artiste le voit sur la Date : la sono, la batterie, l’ampli sur lequel on va vraiment se brancher, et ce qu’il faut apporter.",
-          "alts": [
-            "L’appli lieu : la liste du matériel de scène avec les modèles renseignés, et deux amplis Fender Twin Reverb en cours d’ajout",
-            "L’appli artiste : une Date avec l’horaire de passage, l’arrivée et le matériel disponible"
-          ]
+          "text": "Le lieu coche une fois ce qu’il y a sur sa scène. Chaque artiste le voit sur la Date : la sono, la batterie, l’ampli sur lequel on va vraiment se brancher, et ce qu’il faut apporter."
         },
         {
           "title": "Le lieu choisit",
-          "caption": "L’écran du lieu : les candidatures, une par une.",
-          "text": "Chaque groupe avec sa musique, qui vient et ce dont il a besoin, au même endroit plutôt que dans cinq boîtes mail. Rien n’est choisi à votre place : vous écoutez, vous décidez.",
-          "alts": [
-            "L’appli lieu : les candidatures d’une soirée, une par une, avec la musique et les besoins de chaque groupe"
-          ]
+          "caption": "Les candidatures, et où en est l’affiche.",
+          "text": "Chaque groupe avec sa musique, qui vient et ce dont il a besoin, au même endroit plutôt que dans cinq boîtes mail. Rien n’est choisi à votre place : vous écoutez, vous décidez."
         },
         {
           "title": "C’est showtime",
-          "caption": "La page concert de l’artiste, et ce qu’il y a sur scène.",
-          "text": "Les horaires d’arrivée, les balances et l’ordre de passage, partagés avec tout le monde à l’affiche. Fini le groupe WhatsApp à 18h.",
-          "alts": [
-            "L’appli artiste : la page du concert avec l’horaire du set, l’arrivée, les balances et l’adresse",
-            "L’appli artiste : le matériel sur scène et ce qu’il faut apporter"
-          ]
+          "caption": "L’ordre de passage, et ce qu’il faut apporter.",
+          "text": "Les horaires d’arrivée, les balances et l’ordre de passage, partagés avec tout le monde à l’affiche. Fini le groupe WhatsApp à 18h."
         }
       ]
     },
@@ -171,27 +155,17 @@
         {
           "title": "Trouve un concert",
           "caption": "Ton fil : les concerts près de chez toi.",
-          "text": "Les concerts près de chez toi qui cherchent un groupe, avec le jour, le style et le cachet sur chaque carte. Suis tes lieux préférés pour voir leurs concerts en premier.",
-          "alts": [
-            "L’appli artiste : les Dates de la semaine à Paris, avec le lieu, le style et le cachet"
-          ]
+          "text": "Les concerts près de chez toi qui cherchent un groupe, avec le jour, le style et le cachet sur chaque carte. Suis tes lieux préférés pour voir leurs concerts en premier."
         },
         {
           "title": "Vois la scène avant de postuler",
           "caption": "Une Date, avec ce que le lieu a de ton matériel.",
-          "text": "La durée du set, l’heure d’arrivée, le public, et ce que le lieu a déjà de ton matériel. S’il n’a pas d’ampli basse, tu le sais avant de dire oui.",
-          "alts": [
-            "L’appli artiste : une Date avec la durée du set, l’arrivée, la jauge et le matériel disponible"
-          ]
+          "text": "La durée du set, l’heure d’arrivée, le public, et ce que le lieu a déjà de ton matériel. S’il n’a pas d’ampli basse, tu le sais avant de dire oui."
         },
         {
           "title": "Sache quand tu joues",
-          "caption": "Ta page concert, et ce qu’il y a sur scène.",
-          "text": "Une fois à l’affiche : l’heure de ton set, l’arrivée, les balances, l’ordre de passage et qui appeler le soir même.",
-          "alts": [
-            "L’appli artiste : la page du concert avec l’horaire du set, l’arrivée, les balances et l’adresse",
-            "L’appli artiste : le matériel sur scène et ce qu’il faut apporter"
-          ]
+          "caption": "Ta page concert : ton set, les horaires, qui appeler.",
+          "text": "Une fois à l’affiche : l’heure de ton set, l’arrivée, les balances, l’ordre de passage et qui appeler le soir même."
         }
       ]
     },
@@ -201,36 +175,23 @@
       "steps": [
         {
           "title": "Publiez la soirée une fois",
-          "caption": "Publier une Date.",
-          "text": "Choisissez les dates, dites ce que vous cherchez et ce que ça paie. Votre matériel de scène s’ajoute tout seul, et vous voyez la carte comme les artistes la verront.",
-          "alts": [
-            "L’appli lieu : publier une Date, avec le calendrier, les horaires et l’aperçu vu par les artistes"
-          ]
+          "caption": "Votre Date telle que les artistes la verront.",
+          "text": "Choisissez les dates, dites ce que vous cherchez et ce que ça paie. Votre matériel de scène s’ajoute tout seul, et vous voyez la carte comme les artistes la verront."
         },
         {
           "title": "Votre scène, une fois pour toutes",
-          "caption": "Votre matériel de scène, jusqu’au modèle.",
-          "text": "Cochez ce qu’il y a sur votre scène, jusqu’au modèle si vous voulez. Les artistes voient si ça leur convient avant de postuler : moins de questions, moins de surprises.",
-          "alts": [
-            "L’appli lieu : la liste du matériel de scène avec les modèles renseignés, et deux amplis Fender Twin Reverb en cours d’ajout"
-          ]
+          "caption": "Votre matériel, jusqu’au modèle. Et ce qu’en voit l’artiste.",
+          "text": "Cochez ce qu’il y a sur votre scène, jusqu’au modèle si vous voulez. Les artistes voient si ça leur convient avant de postuler : moins de questions, moins de surprises."
         },
         {
           "title": "Les candidatures, une par une",
-          "caption": "Une candidature à la fois.",
-          "text": "Chaque groupe avec sa musique, qui vient, ce dont il a besoin et ce qui colle à votre soirée. Retenez, écrivez ou passez. Rien n’est choisi à votre place.",
-          "alts": [
-            "L’appli lieu : les candidatures d’une soirée, une par une, avec la musique et les besoins de chaque groupe"
-          ]
+          "caption": "Les candidatures, et où en est votre affiche.",
+          "text": "Chaque groupe avec sa musique, qui vient, ce dont il a besoin et ce qui colle à votre soirée. Retenez, écrivez ou passez. Rien n’est choisi à votre place."
         },
         {
           "title": "Tout le monde connaît le programme",
           "caption": "Ce que chaque groupe voit sur sa page concert.",
-          "text": "Une fois l’affiche complète, chaque groupe reçoit l’heure de son set, l’arrivée, les balances et l’ordre de passage. Fini le groupe WhatsApp à 18h.",
-          "alts": [
-            "L’appli artiste : la page du concert avec l’horaire du set, l’arrivée, les balances et l’adresse",
-            "L’appli artiste : le matériel sur scène et ce qu’il faut apporter"
-          ]
+          "text": "Une fois l’affiche complète, chaque groupe reçoit l’heure de son set, l’arrivée, les balances et l’ordre de passage. Fini le groupe WhatsApp à 18h."
         }
       ]
     }
@@ -294,12 +255,12 @@
     "home": {
       "heading": "Ce qu’on ne fera jamais",
       "statement": "Ici, personne ne paie pour monter sur scène. Aucune musique n’est notée. Et c’est toujours le lieu qui choisit : on s’occupe seulement de l’admin.",
-      "record": "Ce qu’on gardera en mémoire, c’est le reste : qui est venu, qui a joué son set, qui a payé ce qui était prévu."
+      "record": ""
     },
     "artists": {
       "heading": "Ce qu’on ne fera jamais",
       "statement": "Tu ne paieras jamais pour postuler ni pour jouer. Personne ne note ta musique. Et personne ne te vendra de la « visibilité ».",
-      "record": "Ce qu’on gardera en mémoire : les concerts que tu as joués, et que tu étais là. C’est ce que le prochain lieu veut savoir."
+      "record": ""
     },
     "venues": {
       "heading": "C’est vous qui choisissez",
@@ -328,7 +289,7 @@
       },
       {
         "q": "Ça ouvre où ?",
-        "a": "Partout en France d’un coup. L’équipe est à Paris, mais un bar à Lille ou à Marseille a autant besoin de musique. D’autres pays d’Europe suivront."
+        "a": "Partout en France d’un coup. L’équipe est à Paris, mais un bar à Lille ou une salle à Marseille a autant besoin de musique. D’autres pays d’Europe suivront."
       },
       {
         "q": "En groupe ou en solo ?",
@@ -354,7 +315,7 @@
       },
       {
         "q": "Ça ouvre où ?",
-        "a": "Partout en France d’un coup. L’équipe est à Paris, mais un bar à Lille ou à Marseille a autant besoin de musique. D’autres pays d’Europe suivront."
+        "a": "Partout en France d’un coup. L’équipe est à Paris, mais un bar à Lille ou une salle à Marseille a autant besoin de musique. D’autres pays d’Europe suivront."
       },
       {
         "q": "Que devient mon e-mail ?",
@@ -372,7 +333,7 @@
       },
       {
         "q": "Ça ouvre où ?",
-        "a": "Partout en France d’un coup. L’équipe est à Paris, mais un bar à Lille ou à Marseille a autant besoin de musique. D’autres pays d’Europe suivront."
+        "a": "Partout en France d’un coup. L’équipe est à Paris, mais un bar à Lille ou une salle à Marseille a autant besoin de musique. D’autres pays d’Europe suivront."
       },
       {
         "q": "Et si un groupe se désiste ?",
