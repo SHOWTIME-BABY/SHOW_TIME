@@ -14,6 +14,9 @@
     "check:meta": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON design-system/scripts/check-component-meta.mts"
   },
   "dependencies": {
+    "@fullcalendar/core": "6.1.22",
+    "@fullcalendar/daygrid": "6.1.22",
+    "@fullcalendar/react": "6.1.22",
     "@supabase/supabase-js": "^2.119.1",
     "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",

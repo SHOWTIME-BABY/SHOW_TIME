@@ -507,6 +507,30 @@
       ]
     },
     {
+      "name": "BookingCalendar",
+      "layer": "showtime",
+      "category": "organisms",
+      "type": "interactive",
+      "priority": "medium",
+      "description": "The venue's month of Calls on FullCalendar's day grid: each day is one button named with its Call (title, doors, count line, new applications); open Calls show as a dashed amber chip, complete lineups as a solid pink one, with a legend. Cancelled Calls are left out.",
+      "import": "@/components/showtime/booking-calendar",
+      "exports": [
+        "BookingCalendar",
+        "CalendarCall",
+        "BookingCalendarCopy"
+      ],
+      "meta": "src/components/showtime/booking-calendar.meta.ts",
+      "story": "Showtime/BookingCalendar",
+      "keywords": [
+        "calendar",
+        "month view",
+        "schedule",
+        "bookings",
+        "venue calendar",
+        "fullcalendar"
+      ]
+    },
+    {
       "name": "ChoiceChips",
       "layer": "showtime",
       "category": "molecules",
