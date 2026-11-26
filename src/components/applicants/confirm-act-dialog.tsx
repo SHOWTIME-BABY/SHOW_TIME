@@ -2,6 +2,7 @@
 
 import { AlertTriangleIcon, CheckIcon, ClockIcon, EuroIcon, MicIcon, SpeakerIcon } from "lucide-react";
 import type { ApplicantsCopy } from "@/i18n/app/applicants";
+import { Notice } from "@/components/showtime/notice";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -117,10 +118,7 @@ export function ConfirmActDialog({ open, onOpenChange, application, call, copy, 
           </ul>
 
           {full ? (
-            <p role="alert" className="flex gap-2 rounded-card border border-warning/40 bg-warning/10 p-3 text-label">
-              <AlertTriangleIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
-              {fill(t.full, { n: call.desiredArtistCount, name })}
-            </p>
+            <Notice tone="warning" role="alert">{fill(t.full, { n: call.desiredArtistCount, name })}</Notice>
           ) : null}
 
           <div className="mt-auto flex flex-col gap-2 pt-md">

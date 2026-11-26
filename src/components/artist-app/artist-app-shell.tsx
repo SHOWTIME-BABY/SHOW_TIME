@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BellIcon, ClipboardListIcon, MessageCircleIcon, NewspaperIcon, UserIcon, type LucideIcon } from "lucide-react";
+import { AppLogo } from "@/components/showtime/app-logo";
 import type { ArtistAppCopy } from "@/i18n/app/artist-app";
 
 export type ArtistNavKey = "calls" | "applications" | "inbox" | "profile";
@@ -33,9 +34,7 @@ export function ArtistAppShell({ copy, active, actName, hrefs, unread = {}, hide
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-20 hidden h-16 items-center gap-xl border-b bg-background px-inset-lg md:flex">
-        <span className="text-title-md font-strong tracking-tight text-primary">
-          showtime
-        </span>
+        <AppLogo />
         <nav aria-label={copy.main}>
           <ul className="flex items-center gap-lg">
             {nav.map((key) => (

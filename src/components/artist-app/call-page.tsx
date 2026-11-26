@@ -20,6 +20,8 @@ import {
 import type { Locale } from "@/i18n/config";
 import type { ArtistAppCopy } from "@/i18n/app/artist-app";
 import { plural } from "@/i18n/app/venue-app";
+import { ListCard, ListCardItem } from "@/components/showtime/list-card";
+import { SectionHeading } from "@/components/showtime/section-heading";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -123,9 +125,9 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
         </section>
 
         <Section icon={UsersIcon} title={t.whosPlaying} aside={fill(t.ofTotal, { n: call.lineup.length, total: call.desiredArtistCount })}>
-          <ul className="flex flex-col divide-y rounded-card bg-card px-inset-md">
+          <ListCard>
             {call.lineup.map((act) => (
-              <li key={act.name} className="flex items-center gap-sm py-md">
+              <ListCardItem key={act.name}>
                 {act.photoSrc ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={act.photoSrc} alt="" className="size-10 shrink-0 rounded-full object-cover" />
@@ -137,15 +139,15 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
                   <span className="truncate text-caption text-muted-foreground">{act.meta}</span>
                 </span>
                 <span className="text-caption">{t.confirmedAct}</span>
-              </li>
+              </ListCardItem>
             ))}
             {Array.from({ length: openSlots }, (_, i) => (
-              <li key={i} className="flex items-center gap-sm py-md text-muted-foreground">
+              <ListCardItem key={i} className="text-muted-foreground">
                 <span aria-hidden className="size-10 shrink-0 rounded-full border border-dashed" />
-                <span className="text-body">{t.openSlot}</span>
-              </li>
+                {t.openSlot}
+              </ListCardItem>
             ))}
-          </ul>
+          </ListCard>
         </Section>
 
         <Section icon={MegaphoneIcon} title={t.lookingFor}>
@@ -214,7 +216,7 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
 
         {call.venue.equipment.length ? (
           <Section icon={SpeakerIcon} title={t.backline}>
-            <ul className="flex flex-col divide-y rounded-card bg-card">
+            <ListCard>
               {call.venue.equipment.map((group) => {
                 const mine = group.items.filter((i) => needs.some((n) => n.slug === i.slug)).length;
                 return (
@@ -242,7 +244,7 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
                   </li>
                 );
               })}
-            </ul>
+            </ListCard>
           </Section>
         ) : null}
       </div>
@@ -304,16 +306,12 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
   );
 }
 
-function Section({ icon: Icon, title, aside, children }: { icon: LucideIcon; title: string; aside?: string; children: React.ReactNode }) {
+function Section({ icon, title, aside, children }: { icon: LucideIcon; title: string; aside?: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-sm">
-      <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-title-sm font-title">
-          <Icon aria-hidden className="size-4.5 text-muted-foreground" />
-          {title}
-        </h2>
-        {aside ? <span className="text-label text-muted-foreground">{aside}</span> : null}
-      </div>
+      <SectionHeading icon={icon} trailing={aside ? <span className="text-label text-muted-foreground">{aside}</span> : undefined}>
+        {title}
+      </SectionHeading>
       {children}
     </section>
   );

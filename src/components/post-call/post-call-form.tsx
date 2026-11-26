@@ -15,6 +15,7 @@ import { ChoiceChips } from "@/components/showtime/choice-chips";
 import { Field, fieldIds } from "@/components/showtime/field";
 import { GenreSelect, type GenreOption } from "@/components/showtime/genre-select";
 import { NumberStepper } from "@/components/showtime/number-stepper";
+import { SectionHeading } from "@/components/showtime/section-heading";
 import type { Locale } from "@/i18n/config";
 import { plural, type PostCallCopy } from "@/i18n/app/venue-app";
 
@@ -440,10 +441,9 @@ function Section({ title, hint, children }: { title?: string; hint?: string; chi
   return (
     <section className="flex flex-col gap-md rounded-card border bg-card p-inset-lg">
       {title && (
-        <div className="flex flex-wrap items-baseline justify-between gap-sm">
-          <h2 className="text-title-sm font-title">{title}</h2>
-          {hint && <p className="text-label text-muted-foreground">{hint}</p>}
-        </div>
+        <SectionHeading trailing={hint ? <p className="text-label text-muted-foreground">{hint}</p> : undefined} className="flex-wrap">
+          {title}
+        </SectionHeading>
       )}
       {children}
     </section>

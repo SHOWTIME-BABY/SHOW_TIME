@@ -4,10 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { addMinutes, differenceInCalendarDays, format, parseISO } from "date-fns";
 import { enGB, fr } from "date-fns/locale";
-import { AlertTriangleIcon, ArrowLeftIcon, CalendarPlusIcon, CheckIcon, MapPinIcon, MessageCircleIcon, PhoneIcon, SearchIcon, ShareIcon } from "lucide-react";
+import { ArrowLeftIcon, CalendarPlusIcon, CheckIcon, MapPinIcon, MessageCircleIcon, PhoneIcon, SearchIcon, ShareIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { ArtistAppCopy } from "@/i18n/app/artist-app";
 import { plural } from "@/i18n/app/venue-app";
+import { GroupHeading } from "@/components/showtime/group-heading";
+import { ListCard, ListCardItem } from "@/components/showtime/list-card";
+import { Notice } from "@/components/showtime/notice";
+import { SectionHeading } from "@/components/showtime/section-heading";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -135,9 +139,7 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
         </header>
 
         {cancelled || dropped ? (
-          <p role="status" className="rounded-card bg-secondary px-4 py-3 text-label text-muted-foreground">
-            {fill(cancelled ? t.cancelledBanner : t.droppedBanner, { venue })}
-          </p>
+          <Notice role="status">{fill(cancelled ? t.cancelledBanner : t.droppedBanner, { venue })}</Notice>
         ) : null}
 
         {/* Gig guide (benchmark: Shazam's concert guide). */}
@@ -227,13 +229,12 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
 
         {/* Running order: the whole bill (one shared Booking), open slots as dashed rows. */}
         <section className="flex flex-col gap-sm">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-title-sm font-title">{t.runningOrder}</h2>
-            <span className="text-label text-muted-foreground">{fill(t.confirmedCount, { n: bill.length, total: bill.length + openSlots })}</span>
-          </div>
-          <ol aria-label={t.runningOrder} className="flex flex-col divide-y overflow-hidden rounded-card bg-card">
+          <SectionHeading trailing={<span className="text-label text-muted-foreground">{fill(t.confirmedCount, { n: bill.length, total: bill.length + openSlots })}</span>}>
+            {t.runningOrder}
+          </SectionHeading>
+          <ListCard as="ol" aria-label={t.runningOrder}>
             {bill.map((act, i) => (
-              <li key={act.name} className={cn("flex items-center gap-sm px-inset-md py-3", act.you && "bg-primary/10")}>
+              <ListCardItem key={act.name} current={act.you}>
                 <span className={cn("w-4 text-label tabular-nums", act.you ? "text-primary" : "text-muted-foreground")}>{i + 1}</span>
                 {act.photoSrc ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -251,10 +252,10 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
                   <span className="truncate text-caption text-muted-foreground">{act.meta}</span>
                 </span>
                 {act.setTime ? <span className={cn("text-label tabular-nums", act.you ? "font-title" : "text-muted-foreground")}>{act.setTime}</span> : null}
-              </li>
+              </ListCardItem>
             ))}
             {Array.from({ length: openSlots }, (_, i) => (
-              <li key={`open-${i}`} className="flex items-center gap-sm px-inset-md py-3">
+              <ListCardItem key={`open-${i}`}>
                 <span className="w-4 text-label text-muted-foreground tabular-nums">{bill.length + i + 1}</span>
                 <span aria-hidden className="size-10 shrink-0 rounded-full border border-dashed border-muted-foreground/60" />
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -270,9 +271,9 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
                     </Button>
                   )
                 ) : null}
-              </li>
+              </ListCardItem>
             ))}
-          </ol>
+          </ListCard>
           {recommended ? (
             <p role="status" className="text-label text-primary">
               {fill(t.recommendSheet.done, { venue, name: recommended })}
@@ -281,14 +282,9 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
         </section>
 
         <section className="flex flex-col gap-sm">
-          <h2 className="text-title-sm font-title">{t.onStage}</h2>
+          <SectionHeading>{t.onStage}</SectionHeading>
           {missing.length && !dropped ? (
-            <p className="flex items-start gap-2 rounded-card bg-status-availability-open/12 px-4 py-3 text-label">
-              <AlertTriangleIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-status-availability-open" />
-              <span>
-                {fill(missing.length === 1 ? t.bring : t.bringMany, { items: missing.map((m) => m.label.toLowerCase()).join(", "), venue })}
-              </span>
-            </p>
+            <Notice tone="warning">{fill(missing.length === 1 ? t.bring : t.bringMany, { items: missing.map((m) => m.label.toLowerCase()).join(", "), venue })}</Notice>
           ) : null}
           <dl className="flex flex-col divide-y rounded-card bg-card">
             {call.venue.equipment.map((group) => (
@@ -441,7 +437,7 @@ function RecommendDialog({ copy, venue, following, acts, onRecommend }: { copy: 
       <div className="flex min-h-40 flex-col gap-sm">
         {shown.length ? (
           <>
-            <h3 className="text-caption text-muted-foreground uppercase">{words ? t.results : t.from}</h3>
+            <GroupHeading as="h3">{words ? t.results : t.from}</GroupHeading>
             <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
               {shown.map((a) => (
                 <li key={a.id}>

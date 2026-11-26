@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
+import { PillTab, PillTabsList } from "@/components/showtime/pill-tabs";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import { ApplicantRow } from "@/components/showtime/applicant-row";
 import { LineupSlots } from "@/components/showtime/lineup-slots";
@@ -189,20 +190,13 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
 
       {/* Stage pills (Wonder: Stage Filter Row), Radix Tabs underneath: arrow keys move between them. */}
       <TabsPrimitive.Root value={stage} onValueChange={(value) => setStage(value as ReviewStatus)} className="flex flex-1 flex-col">
-        <TabsPrimitive.List aria-label={t.stages.label} className="flex w-full gap-2 overflow-x-auto border-b px-inset-lg py-3">
+        <PillTabsList aria-label={t.stages.label} className="w-full border-b px-inset-lg py-3">
           {stages.map((s) => (
-            <TabsPrimitive.Trigger
-              key={s}
-              value={s}
-              className="flex h-8 flex-none items-center gap-2 rounded-full border px-3 text-label font-title whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=active]:border-foreground data-[state=active]:bg-secondary data-[state=active]:text-foreground"
-            >
+            <PillTab key={s} value={s} count={s === "accepted" ? `${confirmed}/${call.desiredArtistCount}` : count(s)}>
               {t.stages[s]}
-              <span className="text-caption font-normal text-muted-foreground">
-                {s === "accepted" ? `${confirmed}/${call.desiredArtistCount}` : count(s)}
-              </span>
-            </TabsPrimitive.Trigger>
+            </PillTab>
           ))}
-        </TabsPrimitive.List>
+        </PillTabsList>
 
         {stages.map((s) => (
           <TabsPrimitive.Content key={s} value={s} forceMount className="flex flex-1 flex-col data-[state=inactive]:hidden md:flex-row">

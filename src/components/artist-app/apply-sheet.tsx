@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangleIcon, InfoIcon, UserIcon, UserPlusIcon, UsersIcon, type LucideIcon } from "lucide-react";
+import { InfoIcon, UserIcon, UserPlusIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import type { Locale } from "@/i18n/config";
 import type { ArtistAppCopy } from "@/i18n/app/artist-app";
 import { plural } from "@/i18n/app/venue-app";
+import { Notice } from "@/components/showtime/notice";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -135,10 +136,7 @@ export function ApplySheet({ open, onOpenChange, copy: t, lang, availabilityId, 
           </div>
 
           {missing.length ? (
-            <p className="flex gap-2 rounded-card border border-warning/40 bg-warning/10 p-3 text-label">
-              <AlertTriangleIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
-              {fill(t.missing, { items: new Intl.ListFormat(lang, { type: "conjunction" }).format(missing.map((m) => m.label.toLowerCase())) })}
-            </p>
+            <Notice tone="warning">{fill(t.missing, { items: new Intl.ListFormat(lang, { type: "conjunction" }).format(missing.map((m) => m.label.toLowerCase())) })}</Notice>
           ) : null}
 
           <p className="flex gap-2 text-caption text-muted-foreground">

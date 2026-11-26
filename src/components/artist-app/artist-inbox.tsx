@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { StatusBadge } from "@/components/showtime/status-badge";
+import { GroupHeading } from "@/components/showtime/group-heading";
 import { ThreadRow } from "@/components/showtime/thread-row";
 import { ConfirmSideDialog } from "./confirm-side-dialog";
 import { fill, shortDate } from "./format";
@@ -65,10 +66,9 @@ export function ArtistInbox({ copy, lang, today, selectedId, hrefs, ...props }: 
             .filter((g) => g.items.length)
             .map((g) => (
               <section key={g.heading} aria-label={g.heading} className="flex flex-col gap-1 px-2 pt-md md:px-3">
-                <h2 className="flex justify-between px-3 text-caption font-title tracking-[0.3px] text-muted-foreground uppercase">
+                <GroupHeading count={g.items.length} highlight={g.accent} className="px-3">
                   {g.heading}
-                  <span className={g.accent ? "text-primary" : undefined}>{g.items.length}</span>
-                </h2>
+                </GroupHeading>
                 <ul className="flex flex-col">
                   {g.items.map((x) => {
                     const a = x.application;

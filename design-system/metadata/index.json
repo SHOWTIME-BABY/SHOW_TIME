@@ -439,6 +439,27 @@
       ]
     },
     {
+      "name": "AppLogo",
+      "layer": "showtime",
+      "category": "atoms",
+      "type": "display",
+      "priority": "low",
+      "description": "The logo in the app headers: the app icon beside the name, on one line (artist) or stacked show / time (venue), or the icon alone in the compact sidebar.",
+      "import": "@/components/showtime/app-logo",
+      "exports": [
+        "AppLogo"
+      ],
+      "meta": "src/components/showtime/app-logo.meta.ts",
+      "story": "Showtime/AppLogo",
+      "keywords": [
+        "logo",
+        "wordmark",
+        "brand",
+        "header logo",
+        "app icon"
+      ]
+    },
+    {
       "name": "AvailabilityCard",
       "layer": "showtime",
       "category": "organisms",
@@ -610,6 +631,27 @@
       ]
     },
     {
+      "name": "GroupHeading",
+      "layer": "showtime",
+      "category": "atoms",
+      "type": "display",
+      "priority": "medium",
+      "description": "Small uppercase label over a group of rows, with an optional count on the right (pink when the group needs the person).",
+      "import": "@/components/showtime/group-heading",
+      "exports": [
+        "GroupHeading"
+      ],
+      "meta": "src/components/showtime/group-heading.meta.ts",
+      "story": "Showtime/GroupHeading",
+      "keywords": [
+        "group label",
+        "overline",
+        "eyebrow",
+        "list group",
+        "month header"
+      ]
+    },
+    {
       "name": "LineupSlots",
       "layer": "showtime",
       "category": "molecules",
@@ -629,6 +671,53 @@
         "progress",
         "fill bar",
         "count line"
+      ]
+    },
+    {
+      "name": "ListCard",
+      "layer": "showtime",
+      "category": "molecules",
+      "type": "container",
+      "priority": "high",
+      "description": "A card of rows split by hairlines: music, lineup, gigs, a Call's lineup and backline, the running order. ListCardItem is one row, plain or a whole-row link.",
+      "import": "@/components/showtime/list-card",
+      "exports": [
+        "ListCard",
+        "ListCardItem"
+      ],
+      "meta": "src/components/showtime/list-card.meta.ts",
+      "story": "Showtime/ListCard",
+      "keywords": [
+        "list",
+        "rows",
+        "card list",
+        "divided list",
+        "settings list",
+        "running order"
+      ]
+    },
+    {
+      "name": "Notice",
+      "layer": "showtime",
+      "category": "molecules",
+      "type": "display",
+      "priority": "high",
+      "description": "A short message in the flow of a screen: a warning before acting, what just happened, or the mode the screen is in. Icon by tone, optional action on the right.",
+      "import": "@/components/showtime/notice",
+      "exports": [
+        "Notice",
+        "NoticeTone"
+      ],
+      "meta": "src/components/showtime/notice.meta.ts",
+      "story": "Showtime/Notice",
+      "keywords": [
+        "banner",
+        "alert",
+        "callout",
+        "warning",
+        "message",
+        "inline notification",
+        "status message"
       ]
     },
     {
@@ -678,6 +767,48 @@
         "cover",
         "reorder",
         "drag and drop"
+      ]
+    },
+    {
+      "name": "PillTabs",
+      "layer": "showtime",
+      "category": "molecules",
+      "type": "navigation",
+      "priority": "medium",
+      "description": "Rounded tabs with a count, splitting one list by where things stand (Applications, applicants by stage). PillTabsList + PillTab over Radix Tabs.",
+      "import": "@/components/showtime/pill-tabs",
+      "exports": [
+        "PillTabsList",
+        "PillTab"
+      ],
+      "meta": "src/components/showtime/pill-tabs.meta.ts",
+      "story": "Showtime/PillTabs",
+      "keywords": [
+        "tabs",
+        "filter pills",
+        "segmented",
+        "status tabs",
+        "stage filter"
+      ]
+    },
+    {
+      "name": "SectionHeading",
+      "layer": "showtime",
+      "category": "atoms",
+      "type": "display",
+      "priority": "high",
+      "description": "The title over a part of a screen (Music, Lineup, Running order, On stage), with an optional icon, a short fact after it, and something on the right.",
+      "import": "@/components/showtime/section-heading",
+      "exports": [
+        "SectionHeading"
+      ],
+      "meta": "src/components/showtime/section-heading.meta.ts",
+      "story": "Showtime/SectionHeading",
+      "keywords": [
+        "section title",
+        "heading",
+        "h2",
+        "subheading"
       ]
     },
     {

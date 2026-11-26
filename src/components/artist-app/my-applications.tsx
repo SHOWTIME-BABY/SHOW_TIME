@@ -7,6 +7,9 @@ import type { Locale } from "@/i18n/config";
 import type { ArtistAppCopy } from "@/i18n/app/artist-app";
 import { Button } from "@/components/ui/button";
 import { ApplicationRow } from "@/components/showtime/application-row";
+import { GroupHeading } from "@/components/showtime/group-heading";
+import { Notice } from "@/components/showtime/notice";
+import { PillTab, PillTabsList } from "@/components/showtime/pill-tabs";
 import { closeDay, countLine, fill, shortDate, subtitle } from "./format";
 import { ConfirmSideDialog } from "./confirm-side-dialog";
 import type { ArtistApplication } from "./types";
@@ -89,22 +92,16 @@ export function MyApplications({ copy, lang, today, hrefs, ...props }: MyApplica
       <h1 className="text-display-sm font-title">{t.title}</h1>
 
       <TabsPrimitive.Root value={tab} onValueChange={(value) => setTab(value as Tab)} className="flex flex-col gap-lg">
-        <TabsPrimitive.List aria-label={t.tabsLabel} className="-mx-inset-md flex gap-2 overflow-x-auto px-inset-md [scrollbar-width:none] md:mx-0 md:px-0">
+        <PillTabsList aria-label={t.tabsLabel} className="-mx-inset-md px-inset-md md:mx-0 md:px-0">
           {tabs.map((key) => (
-            <TabsPrimitive.Trigger
-              key={key}
-              value={key}
-              className="flex h-9 flex-none items-center gap-2 rounded-full border px-4 text-label font-title whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=active]:border-foreground data-[state=active]:bg-secondary data-[state=active]:text-foreground"
-            >
+            <PillTab key={key} value={key} count={counts[key]}>
               {t.tabs[key]}
-              <span className="text-caption text-muted-foreground tabular-nums">{counts[key]}</span>
-            </TabsPrimitive.Trigger>
+            </PillTab>
           ))}
-        </TabsPrimitive.List>
+        </PillTabsList>
 
-        <p role="status" className={done ? "rounded-card border border-status-application-accepted/40 px-4 py-3 text-label text-status-application-accepted" : "sr-only"}>
-          {done}
-        </p>
+        {/* The live region stays on the page so the message is announced when it appears. */}
+        <div role="status">{done ? <Notice tone="success">{done}</Notice> : null}</div>
 
         {tabs.map((key) => (
           <TabsPrimitive.Content key={key} value={key} className="flex flex-col gap-lg outline-none">
@@ -123,10 +120,9 @@ export function MyApplications({ copy, lang, today, hrefs, ...props }: MyApplica
                 .map((group, i) => (
                   <section key={group.heading ?? i} aria-label={group.heading} className="flex flex-col gap-sm">
                     {group.heading ? (
-                      <h2 className="flex justify-between text-caption font-title tracking-[0.3px] text-muted-foreground uppercase">
+                      <GroupHeading count={group.items.length} highlight={group.heading === t.groups.yourMove}>
                         {group.heading}
-                        <span className={group.heading === t.groups.yourMove ? "text-primary" : undefined}>{group.items.length}</span>
-                      </h2>
+                      </GroupHeading>
                     ) : null}
                     <ul className="flex flex-col gap-1">
                       {group.items.map((a) => {

@@ -24,6 +24,7 @@ The name sits above the square, between the two lights. The lights' beams cross 
 | Vertical lockup + tagline | The same, with a tagline under the square (section 6). | Posters, social posts. The tagline isn't chosen yet. |
 | One-line name | "showtime" on one line, the lights above it. | Website hero only, where the name spans the page |
 | App icon | The beams crossing, cropped from the print, no name. | `public/brand/app-icon.png`, home screen icon |
+| App header | The app icon beside the name: "showtime" on one line (artist app) or "show / time" stacked and left-aligned (venue app); the icon alone in the compact sidebar. **Decided** (26 Nov 2026) | App screens' headers only, through `AppLogo` (`src/components/showtime/app-logo.tsx`). The header is far under the print's minimum size, so the print isn't used there. |
 
 ### Tones
 
@@ -148,7 +149,7 @@ Exports of each are in `design-system/brand/taglines/` (`en/`, `fr/`).
 - Don't recolour the logo, add a third colour or use gradients.
 - Don't redraw, smooth or vectorise the lamps, or remove the grain.
 - Don't move the lamps away from the square or change their angle (the beams must still cross).
-- Don't separate the name from the lamps and square, except in the website hero and the app icon.
+- Don't separate the name from the lamps and square, except in the website hero, the app icon and the app header (app icon beside the name).
 - Don't stretch, rotate or outline the lockup, or add shadows or glows.
 - Don't put the logo on a photo or a busy background. Use a flat pink or ink field.
 - Don't set the name in another font or weight.

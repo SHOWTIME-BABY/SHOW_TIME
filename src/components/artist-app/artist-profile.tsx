@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { enGB, fr } from "date-fns/locale";
-import { ChevronRightIcon, EyeIcon, FileTextIcon, PlayIcon, SettingsIcon } from "lucide-react";
+import { ChevronRightIcon, FileTextIcon, PlayIcon, SettingsIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { ArtistAppCopy } from "@/i18n/app/artist-app";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,9 @@ import { Button } from "@/components/ui/button";
 import { plural } from "@/i18n/app/venue-app";
 import { applicantsCopy } from "@/i18n/app/applicants";
 import { ApplicantDetail } from "@/components/applicants/applicant-detail";
+import { ListCard, ListCardItem } from "@/components/showtime/list-card";
+import { Notice } from "@/components/showtime/notice";
+import { SectionHeading } from "@/components/showtime/section-heading";
 import { fill } from "./format";
 import type { ArtistProfileView } from "./types";
 
@@ -47,15 +50,17 @@ export function ArtistProfile({ copy, lang, profile, gigs, today, hrefs }: Artis
     const meta = [profile.genres.slice(0, 2).map((g) => g.label).join(", "), size].filter(Boolean).join(" · ");
     return (
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-lg px-inset-md py-inset-md md:px-inset-lg md:py-xl">
-        <div role="status" className="flex flex-wrap items-center justify-between gap-sm rounded-card border border-primary/40 px-4 py-3">
-          <p className="flex items-start gap-2 text-label text-primary">
-            <EyeIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-            {t.venueView}
-          </p>
-          <Button size="sm" variant="outline" onClick={() => setAsVenue(false)}>
-            {t.backToMine}
-          </Button>
-        </div>
+        <Notice
+          tone="info"
+          role="status"
+          action={
+            <Button size="sm" variant="outline" onClick={() => setAsVenue(false)}>
+              {t.backToMine}
+            </Button>
+          }
+        >
+          {t.venueView}
+        </Notice>
         <h1 className="sr-only">{profile.actName}</h1>
         <ApplicantDetail
           copy={venueCopy}
@@ -131,10 +136,9 @@ export function ArtistProfile({ copy, lang, profile, gigs, today, hrefs }: Artis
 
       <Section title={t.music}>
         {profile.music.length ? (
-          <ul className="flex flex-col divide-y rounded-card bg-card">
+          <ListCard>
             {profile.music.map((m) => (
-              <li key={m.url + m.title}>
-                <a href={m.url} target="_blank" rel="noreferrer" className="flex items-center gap-sm px-inset-md py-3 outline-none hover:bg-overlay-hover focus-visible:ring-[3px] focus-visible:ring-ring/50">
+              <ListCardItem key={m.url + m.title} href={m.url}>
                   <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary">
                     <PlayIcon className="size-4 fill-current" />
                   </span>
@@ -144,10 +148,9 @@ export function ArtistProfile({ copy, lang, profile, gigs, today, hrefs }: Artis
                       {providers[m.provider]} <span className="sr-only">{t.newTab}</span>
                     </span>
                   </span>
-                </a>
-              </li>
+              </ListCardItem>
             ))}
-          </ul>
+          </ListCard>
         ) : (
           <p className="rounded-card bg-card px-inset-md py-3 text-body text-muted-foreground">{t.emptyMusic}</p>
         )}
@@ -184,14 +187,14 @@ export function ArtistProfile({ copy, lang, profile, gigs, today, hrefs }: Artis
       ) : null}
 
       <Section title={t.lineup} aside={plural(t.people, people)}>
-        <ul className="flex flex-col divide-y rounded-card bg-card">
+        <ListCard>
           {profile.lineup.map((row) => (
-            <li key={row.instrument} className="flex items-center justify-between px-inset-md py-3 text-body">
+            <ListCardItem key={row.instrument} className="justify-between">
               {row.instrument}
               <span className="text-muted-foreground tabular-nums">{row.count}</span>
-            </li>
+            </ListCardItem>
           ))}
-        </ul>
+        </ListCard>
       </Section>
 
       <Section title={t.needs}>
@@ -223,22 +226,20 @@ export function ArtistProfile({ copy, lang, profile, gigs, today, hrefs }: Artis
       {gigs.length || profile.previousGigs.length ? (
         <Section title={t.gigs}>
           {gigs.length ? (
-            <ul className="flex flex-col divide-y rounded-card bg-card">
+            <ListCard>
               {[...upcoming, ...played].map((g) => {
                 const soon = g.date >= today;
                 return (
-                  <li key={g.id}>
-                    <Link href={g.href} className="flex items-center justify-between gap-sm px-inset-md py-3 outline-none hover:bg-overlay-hover focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                  <ListCardItem key={g.id} href={g.href} className="justify-between">
                       <span className="flex flex-col">
                         <span className="text-body">{g.venueName}</span>
                         <span className={soon ? "text-caption text-primary" : "text-caption text-muted-foreground"}>{longDay(g.date)}</span>
                       </span>
                       <span className="text-caption text-muted-foreground">{soon ? t.upcoming : t.played}</span>
-                    </Link>
-                  </li>
+                  </ListCardItem>
                 );
               })}
-            </ul>
+            </ListCard>
           ) : null}
           {profile.previousGigs.length ? (
             <p className="text-label text-muted-foreground">
@@ -277,10 +278,7 @@ function videoThumbnail(video: ArtistProfileView["videos"][number]) {
 function Section({ title, aside, children }: { title: string; aside?: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-sm">
-      <h2 className="text-title-sm font-title text-muted-foreground">
-        {aside ? `${title} · ` : title}
-        {aside ? <span className="font-normal">{aside}</span> : null}
-      </h2>
+      <SectionHeading aside={aside}>{title}</SectionHeading>
       {children}
     </section>
   );

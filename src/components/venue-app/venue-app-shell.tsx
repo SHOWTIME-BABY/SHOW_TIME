@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BellIcon, Building2Icon, CalendarDaysIcon, InboxIcon, SettingsIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AppLogo } from "@/components/showtime/app-logo";
 import { WaitingOnYou, type WaitingItem, type WaitingOnYouCopy } from "@/components/showtime/waiting-on-you";
 
 export type VenueNavKey = "calendar" | "applicants" | "inbox" | "profile";
@@ -47,7 +48,7 @@ export function VenueAppShell({ copy, active, venue, counts = {}, hrefs, compact
       ) : (
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-lg border-r p-inset-md lg:flex">
         <div className="flex items-center justify-between">
-          <Wordmark />
+          <AppLogo layout="stacked" />
           <Link href={hrefs.settings} aria-label={copy.nav.notifications} className="rounded-md p-2 text-muted-foreground hover:bg-overlay-hover hover:text-foreground">
             <BellIcon aria-hidden className="size-5" />
           </Link>
@@ -104,7 +105,7 @@ export function VenueAppShell({ copy, active, venue, counts = {}, hrefs, compact
       {rail}
 
       <header className="flex items-center justify-between border-b px-inset-md py-3 lg:hidden">
-        <Wordmark />
+        <AppLogo layout="stacked" />
         <span className="text-label text-muted-foreground">{venue.name}</span>
       </header>
 
@@ -118,7 +119,7 @@ function CompactMenu({ copy, active, venue, counts = {}, hrefs, waiting }: Omit<
   const nav: VenueNavKey[] = ["calendar", "applicants", "inbox", "profile"];
   return (
     <aside className="sticky top-0 hidden h-dvh w-18 shrink-0 flex-col items-center gap-lg border-r py-inset-md lg:flex">
-      <Wordmark small />
+      <AppLogo layout="icon" />
       <Link href={hrefs.settings} aria-label={copy.nav.notifications} className="rounded-md p-2 text-muted-foreground hover:bg-overlay-hover hover:text-foreground">
         <BellIcon aria-hidden className="size-5" />
       </Link>
@@ -165,15 +166,5 @@ function CompactMenu({ copy, active, venue, counts = {}, hrefs, waiting }: Omit<
         <span className="sr-only">{copy.nav.settings}</span>
       </Link>
     </aside>
-  );
-}
-
-function Wordmark({ small }: { small?: boolean }) {
-  return (
-    <span className={cn("flex w-fit flex-col leading-[0.8] font-strong tracking-tight text-foreground", small ? "text-label" : "text-title-md")}>
-      <span className="sr-only">Showtime</span>
-      <span aria-hidden>show</span>
-      <span aria-hidden>time</span>
-    </span>
   );
 }
