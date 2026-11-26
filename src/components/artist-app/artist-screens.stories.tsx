@@ -48,10 +48,10 @@ export const FeedFrench: Story = { args: { copy: artistAppCopy("fr"), lang: "fr"
 export const FeedFilters: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Following" }));
-    await expect(canvas.queryByText("Le Hasard Ludique")).toBeNull();
-    await expect(canvas.getByText("Supersonic")).toBeVisible();
+    await expect(canvas.queryByText("La Fabrique Sonore")).toBeNull();
+    await expect(canvas.getByText("La Dame de Canton")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Clear" }));
-    await expect(canvas.getByText("Le Hasard Ludique")).toBeVisible();
+    await expect(canvas.getByText("La Fabrique Sonore")).toBeVisible();
   },
 };
 
@@ -60,10 +60,10 @@ export const FeedCalendar: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "View calendar" }));
     await expect(canvas.getByRole("heading", { name: /Tuesday 15 September/ })).toBeVisible();
-    await expect(canvas.getByText("Supersonic")).toBeVisible();
+    await expect(canvas.getByText("La Dame de Canton")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: /17 September/ }));
     await expect(canvas.getByRole("heading", { name: /Thursday 17 September/ })).toBeVisible();
-    await expect(canvas.getByText("Le Hasard Ludique")).toBeVisible();
+    await expect(canvas.getByText("La Fabrique Sonore")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "View feed" }));
     await expect(canvas.getByRole("heading", { name: "This week" })).toBeVisible();
   },
@@ -122,21 +122,21 @@ export const Applications: Story = {
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("heading", { name: /Waiting on you/ })).toBeVisible();
     // Offered slot first, then the plain shortlist.
-    const yours = canvas.getAllByRole("link").filter((l) => /Le Pop-Up du Label|Le Truskel/.test(l.textContent ?? ""));
-    await expect(yours[0]).toHaveTextContent("Le Pop-Up du Label");
+    const yours = canvas.getAllByRole("link").filter((l) => /L’Atelier du Label|Le Truskel/.test(l.textContent ?? ""));
+    await expect(yours[0]).toHaveTextContent("L’Atelier du Label");
     await userEvent.click(canvas.getByRole("tab", { name: /Dropped out/ }));
-    await expect(canvas.getByText("Point Éphémère")).toBeVisible();
+    await expect(canvas.getByText("Point Bascule")).toBeVisible();
     await userEvent.click(canvas.getByRole("tab", { name: /Active/ }));
     await expect(canvas.getAllByRole("button", { name: "Confirm availability" })).toHaveLength(2);
-    const popUp = canvas.getByRole("link", { name: /Le Pop-Up du Label/ }).closest("li")!;
+    const popUp = canvas.getByRole("link", { name: /L’Atelier du Label/ }).closest("li")!;
     await userEvent.click(within(popUp).getByRole("button", { name: "Confirm availability" }));
     const dialog = await screen.findByRole("dialog");
     await waitFor(() => expect(dialog).toBeVisible());
     await expect(dialog).toHaveTextContent("already offered you the slot");
     await userEvent.click(within(dialog).getByRole("button", { name: "Confirm availability" }));
-    await expect(canvas.getByRole("status")).toHaveTextContent("You're on the bill at Le Pop-Up du Label.");
+    await expect(canvas.getByRole("status")).toHaveTextContent("You're on the bill at L’Atelier du Label.");
     await userEvent.click(canvas.getByRole("tab", { name: /Confirmed/ }));
-    await expect(canvas.getByText("Le Pop-Up du Label")).toBeVisible();
+    await expect(canvas.getByText("L’Atelier du Label")).toBeVisible();
     await expect(canvas.getByRole("heading", { name: /Played/ })).toBeVisible();
   },
 };
@@ -162,7 +162,7 @@ export const Inbox: Story = {
   ),
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("region", { name: "Waiting on you" })).toHaveTextContent("Le Truskel");
-    await expect(canvas.getByRole("region", { name: "Waiting on the venue" })).toHaveTextContent("Le Hasard Ludique");
+    await expect(canvas.getByRole("region", { name: "Waiting on the venue" })).toHaveTextContent("La Fabrique Sonore");
     await expect(canvas.getByText("You're shortlisted. Le Truskel hasn't confirmed yet.")).toBeVisible();
     await userEvent.type(canvas.getByRole("textbox", { name: "Message Le Truskel" }), "45 minutes is perfect.{Enter}");
     await expect(canvas.getByText("45 minutes is perfect.")).toBeVisible();
@@ -208,7 +208,7 @@ export const Profile: Story = {
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByText("Four-piece band · Paris")).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "Lineup , 4 people" })).toBeVisible();
-    await expect(canvas.getByText("Also played at Supersonic, Les Disquaires, La Mécanique Ondulatoire")).toBeVisible();
+    await expect(canvas.getByText("Also played at La Dame de Canton, Les Vinyles, La Mécanique Douce")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "See as a venue" }));
     await expect(canvas.getByRole("status")).toHaveTextContent("This is how venues see your profile");
     await expect(canvas.queryByRole("link", { name: "Edit profile" })).toBeNull();
@@ -250,7 +250,7 @@ export const Gig: Story = {
     await userEvent.type(within(dialog).getByRole("searchbox"), "salt");
     await userEvent.click(within(dialog).getByRole("button", { name: /Salt Flats/ }));
     await userEvent.click(within(dialog).getByRole("button", { name: "Recommend Salt Flats" }));
-    await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("La Boule Noire will review Salt Flats"));
+    await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("Le Grand Ampli will review Salt Flats"));
   },
 };
 

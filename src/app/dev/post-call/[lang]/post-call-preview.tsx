@@ -17,7 +17,7 @@ export function PostCallPreview(props: Props) {
       <PostCallForm
         {...props}
         popularGenres={["rock", "indie", "folk", "electronic", "jazz", "hip-hop", "metal"]}
-        venue={{ name: "Supersonic", coverSrc: "/photos/bass-in-the-haze.jpg" }}
+        venue={{ name: "La Dame de Canton", coverSrc: "/photos/bass-in-the-haze.jpg" }}
         editBacklineHref={`/dev/venue-onboarding/${props.lang}/stage`}
         closeHref="/dev/components"
         onPublish={setSent}

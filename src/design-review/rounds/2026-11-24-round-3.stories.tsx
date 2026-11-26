@@ -33,7 +33,7 @@ function CardSample({ card, id }: { card: string; id: string }) {
         </TabsContent>
       </Tabs>
       <Field label="Venue name" htmlFor={`${id}-name`}>
-        <Input id={`${id}-name`} defaultValue="Supersonic" />
+        <Input id={`${id}-name`} defaultValue="La Dame de Canton" />
       </Field>
       <div className="flex justify-end gap-sm">
         <Button variant="outline" size="lg">

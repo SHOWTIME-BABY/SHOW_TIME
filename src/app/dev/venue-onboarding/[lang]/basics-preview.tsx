@@ -12,7 +12,7 @@ export function BasicsPreview({ copy, nextHref }: { copy: VenueOnboardingCopy; n
     <BasicsStep
       copy={copy}
       // What the waitlist signup gives us: venue name and type (docs/context.md, 23 Nov 2026).
-      defaultValues={{ name: "Supersonic", venueType: "bar" }}
+      defaultValues={{ name: "La Dame de Canton", venueType: "bar" }}
       onContinue={() => router.push(nextHref)}
     />
   );

@@ -11,7 +11,7 @@ export type ApplicationRowData = {
   status: ApplicationStatus;
   /** Secondary line: "Applied Mon 23 Nov · applications close Sat 28 Nov". */
   note?: string;
-  /** What happens next, when it's the artist's move: "Supersonic offered you the slot…". Pink. */
+  /** What happens next, when it's the artist's move: "La Dame de Canton offered you the slot…". Pink. */
   nextStep?: string;
 };
 

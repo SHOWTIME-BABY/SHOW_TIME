@@ -22,7 +22,7 @@ const before = (now: Date, hours: number) => new Date(now.getTime() - hours * 3_
 export function sampleCall(lang: Locale): ReviewCall {
   return {
     title: lang === "fr" ? "Soirée indé" : "Indie night",
-    line: lang === "fr" ? "Soirée indé · Mar 15 septembre · Supersonic" : "Indie night · Tue 15 September · Supersonic",
+    line: lang === "fr" ? "Soirée indé · Mar 15 septembre · La Dame de Canton" : "Indie night · Tue 15 September · La Dame de Canton",
     setLengthMinutes: 45,
     loadIn: "18:00",
     doors: "20:00",
@@ -54,7 +54,7 @@ export function sampleApplications(lang: Locale, now: Date): ReviewApplication[]
         photos: ["/photos/bass-in-the-haze.jpg"],
         genres: [genre("rock", lang), genre("garage", lang)],
         homeCity: "Montreuil",
-        previousGigs: ["Le Pop-Up du Label", "Supersonic"],
+        previousGigs: ["L’Atelier du Label", "La Dame de Canton"],
         musicEmbeds: [{ provider: "bandcamp", url: "https://bandcamp.com" }],
         socialLinks: [{ platform: "Instagram", url: "https://instagram.com" }],
         backline: [gear("full-drum-kit", lang), gear("guitar-combo-amp", lang)],
@@ -87,14 +87,14 @@ export function sampleApplications(lang: Locale, now: Date): ReviewApplication[]
       note:
         lang === "fr"
           ? "On a joué au Pop-Up du Label en juin. Partants pour ouvrir la soirée, notre set fait 45 min. On vient avec des amis de Pantin, on attire environ 60 personnes."
-          : "We played Le Pop-Up du Label in June. Happy to open the night, our set fits 45 min. We can bring friends from Pantin, we usually pull around 60 people.",
+          : "We played L’Atelier du Label in June. Happy to open the night, our set fits 45 min. We can bring friends from Pantin, we usually pull around 60 people.",
       lineup: [instrument("Vocals + guitar", "Chant + guitare", lang), instrument("Guitar", "Guitare", lang), instrument("Bass", "Basse", lang), instrument("Drums", "Batterie", lang)],
       artist: {
         name: "The Low End",
         photos: ["/photos/at-the-mic.jpg", "/photos/bass-in-the-haze.jpg"],
         genres: [genre("indie", lang), genre("rock", lang)],
         homeCity: "Paris",
-        previousGigs: ["Le Pop-Up du Label", "La Boule Noire", "Supersonic", "Le Truskel"],
+        previousGigs: ["L’Atelier du Label", "Le Grand Ampli", "La Dame de Canton", "Le Truskel"],
         musicEmbeds: [
           { provider: "bandcamp", url: "https://bandcamp.com" },
           { provider: "spotify", url: "https://open.spotify.com" },
@@ -121,7 +121,7 @@ export function sampleApplications(lang: Locale, now: Date): ReviewApplication[]
         photos: [],
         genres: [genre("folk", lang), genre("singer-songwriter", lang)],
         homeCity: "Lyon",
-        previousGigs: ["Le Sonic"],
+        previousGigs: ["Le Voltage"],
         musicEmbeds: [{ provider: "soundcloud", url: "https://soundcloud.com" }],
         socialLinks: [],
         backline: [gear("vocal-mic-dynamic", lang)],
@@ -177,7 +177,7 @@ export function sampleApplications(lang: Locale, now: Date): ReviewApplication[]
         photos: [],
         genres: [genre("indie", lang)],
         homeCity: "Paris",
-        previousGigs: ["Supersonic"],
+        previousGigs: ["La Dame de Canton"],
         musicEmbeds: [],
         socialLinks: [],
         backline: [gear("full-drum-kit", lang)],

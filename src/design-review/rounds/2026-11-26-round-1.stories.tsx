@@ -16,7 +16,7 @@ import { ReviewRound, type Proposal } from "../review-round";
 // keep the banner; acts rarely preview themselves as a venue, so a constant switch is load for nothing.
 
 const videos = [
-  { title: "Live at La Boule Noire", provider: "YouTube" },
+  { title: "Live at Le Grand Ampli", provider: "YouTube" },
   { title: "Sleepwalker (session)", provider: "Vimeo" },
 ];
 

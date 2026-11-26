@@ -15,7 +15,7 @@ import { ReviewRound, type Proposal } from "../review-round";
 
 const t = venueOnboardingCopy("en").review;
 const rows = [
-  { done: true, text: "Supersonic · Bar · Paris 12e · 250 capacity" },
+  { done: true, text: "La Dame de Canton · Bar · Paris 12e · 250 capacity" },
   { done: true, text: "2 photos, cover chosen" },
   { done: true, text: "7 items on stage, 3 with exact models" },
   { done: false, text: t.links },

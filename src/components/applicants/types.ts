@@ -36,7 +36,7 @@ export type ReviewApplication = {
 
 export type ReviewCall = {
   title: string;
-  /** "Indie night · Tue 15 September · Supersonic", for the confirm dialog. */
+  /** "Indie night · Tue 15 September · La Dame de Canton", for the confirm dialog. */
   line: string;
   setLengthMinutes?: number;
   /** "18:00" */

@@ -93,7 +93,7 @@ await db.exec(`
 console.log('\nSign-up and profiles');
 await expectRows('profile created with role from sign-up', VENUE, `select role, locale from profiles`, [], (r) => r.length === 1 && r[0].role === 'venue' && r[0].locale === 'fr');
 await expectRows('you only see your own profile row', A, `select id from profiles`, [], (r) => r.length === 1 && r[0].id === A);
-await expectRows('venue creates its venue profile', VENUE, `insert into venue_profiles (user_id, name, city, capacity) values ($1, 'Supersonic', 'Paris', 250) returning id`, [VENUE], (r) => r.length === 1);
+await expectRows('venue creates its venue profile', VENUE, `insert into venue_profiles (user_id, name, city, capacity) values ($1, 'La Dame de Canton', 'Paris', 250) returning id`, [VENUE], (r) => r.length === 1);
 await expectError('an artist cannot create a venue profile', A, `insert into venue_profiles (user_id, name) values ($1, 'Fake venue')`, [A], 'row-level security');
 await expectError('nobody can create a profile for someone else', VENUE, `insert into venue_profiles (user_id, name) values ($1, 'Squat')`, [A], 'row-level security');
 for (const [u, name] of [[A, 'The Low End'], [B, 'Rue Oberkampf'], [C, 'Mira Sol'], [D, 'Les Marées']]) {

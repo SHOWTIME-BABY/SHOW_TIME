@@ -10,7 +10,7 @@ const meta = {
   parameters: { layout: "fullscreen" },
   args: {
     copy: venueOnboardingCopy("en"),
-    defaultValues: { name: "Supersonic", venueType: "bar" },
+    defaultValues: { name: "La Dame de Canton", venueType: "bar" },
     onContinue: fn(),
   },
   decorators: [
@@ -54,7 +54,7 @@ export const Continues: Story = {
     await userEvent.type(canvas.getByLabelText("Capacity"), "250");
     await userEvent.click(canvas.getByRole("button", { name: "Continue to photos" }));
     await expect(args.onContinue).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "Supersonic", venueType: "bar", capacity: "250" }),
+      expect.objectContaining({ name: "La Dame de Canton", venueType: "bar", capacity: "250" }),
     );
   },
 };

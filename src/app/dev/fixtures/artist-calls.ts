@@ -68,10 +68,10 @@ export function sampleCalls(lang: Locale, today: string): ArtistCall[] {
       application: "pending",
       lineup: [{ name: "Les Marées", photoSrc: "/photos/bass-in-the-haze.jpg", meta: fr ? "Dream pop · tête d'affiche, 60 min" : "Dream pop · Headlining, 60 min" }],
       venue: {
-        name: "Supersonic",
+        name: "La Dame de Canton",
         coverSrc: "/photos/bass-in-the-haze.jpg",
         city: "Paris",
-        address: "9 Rue Biscornet, 75012 Paris",
+        address: "Port de la Gare, 75013 Paris",
         capacity: 200,
         followed: true,
         distanceKm: 2,
@@ -88,7 +88,7 @@ export function sampleCalls(lang: Locale, today: string): ArtistCall[] {
       genres: [genre("post-punk", lang)],
       payType: "fixed_rate",
       payAmount: 150,
-      venue: { name: "Le Hasard Ludique", coverSrc: "/photos/at-the-mic.jpg", city: "Paris", address: "128 Avenue de Saint-Ouen, 75018 Paris", capacity: 300, followed: false, distanceKm: 6, equipment: equipment(["main-pa-speakers", "vocal-mic-dynamic", "full-drum-kit", "bass-combo-amp"], lang) },
+      venue: { name: "La Fabrique Sonore", coverSrc: "/photos/at-the-mic.jpg", city: "Paris", address: "31 rue des Lilas, 75019 Paris", capacity: 300, followed: false, distanceKm: 6, equipment: equipment(["main-pa-speakers", "vocal-mic-dynamic", "full-drum-kit", "bass-combo-amp"], lang) },
     },
     {
       ...base,
@@ -117,7 +117,7 @@ export function sampleCalls(lang: Locale, today: string): ArtistCall[] {
         { name: "Velours", meta: "Garage" },
         { name: "Night Tram", meta: "Indie" },
       ],
-      venue: { name: "La Boule Noire", coverSrc: "/photos/bass-in-the-haze.jpg", city: "Paris", address: "120 Boulevard de Rochechouart, 75018 Paris", capacity: 200, followed: false, distanceKm: 4, equipment: equipment(supersonicGear, lang) },
+      venue: { name: "Le Grand Ampli", coverSrc: "/photos/bass-in-the-haze.jpg", city: "Paris", address: "48 rue des Vinaigriers, 75010 Paris", capacity: 200, followed: false, distanceKm: 4, equipment: equipment(supersonicGear, lang) },
     },
     {
       ...base,
@@ -128,7 +128,7 @@ export function sampleCalls(lang: Locale, today: string): ArtistCall[] {
       payType: "fixed_rate",
       payAmount: 80,
       desiredArtistCount: 1,
-      venue: { name: "Chez Mireille", city: "Paris", address: "4 Rue de la Fontaine au Roi, 75011 Paris", capacity: 60, followed: false, distanceKm: 1, equipment: equipment(["vocal-mic-dynamic", "main-pa-speakers"], lang) },
+      venue: { name: "Chez Mireille", city: "Paris", address: "14 rue Saint-Maur, 75011 Paris", capacity: 60, followed: false, distanceKm: 1, equipment: equipment(["vocal-mic-dynamic", "main-pa-speakers"], lang) },
     },
     {
       ...base,
@@ -138,7 +138,7 @@ export function sampleCalls(lang: Locale, today: string): ArtistCall[] {
       genres: [genre("indie", lang)],
       payType: "other",
       perks: fr ? ["Repas", "Hébergement"] : ["Catering", "A bed for the night"],
-      venue: { name: "Le Sonic", city: "Lyon", address: "4 Quai des Étroits, 69005 Lyon", capacity: 150, followed: false, equipment: equipment(supersonicGear, lang) },
+      venue: { name: "Le Voltage", city: "Lyon", address: "22 rue de la Charité, 69002 Lyon", capacity: 150, followed: false, equipment: equipment(supersonicGear, lang) },
     },
   ];
 }
@@ -167,15 +167,15 @@ export function sampleApplications(lang: Locale, today: string): ArtistApplicati
   });
   const band = { performingAs: "full_band" as const, people: 4 };
   return [
-    { id: "a-popup", status: "retained", appliedOn: day(-6), shortlistedOn: day(-1), venueConfirmed: true, artistConfirmed: false, ...band, call: other("popup-label", 20, "Le Pop-Up du Label", "/photos/at-the-mic.jpg", fr ? "Soirée label" : "Label night", ["indie"], "retained") },
+    { id: "a-popup", status: "retained", appliedOn: day(-6), shortlistedOn: day(-1), venueConfirmed: true, artistConfirmed: false, ...band, call: other("popup-label", 20, "L’Atelier du Label", "/photos/at-the-mic.jpg", fr ? "Soirée label" : "Label night", ["indie"], "retained") },
     { id: "a-truskel", status: "retained", appliedOn: day(-4), shortlistedOn: day(-2), note: fr ? "Trio post-punk de Montreuil, on peut ouvrir la soirée." : "Post-punk four-piece from Montreuil, happy to open the night.", venueConfirmed: false, artistConfirmed: false, ...band, call: call("truskel-rock") },
     { id: "a-hasard", status: "retained", appliedOn: day(-5), shortlistedOn: day(-3), venueConfirmed: false, artistConfirmed: true, ...band, call: call("hasard-postpunk") },
     { id: "a-supersonic", status: "pending", appliedOn: day(-1), venueConfirmed: false, artistConfirmed: false, ...band, call: call("supersonic-indie") },
     { id: "a-boule", status: "accepted", appliedOn: day(-9), decidedOn: day(-2), venueConfirmed: true, artistConfirmed: true, ...band, call: call("boule-garage") },
-    { id: "a-petitbain", status: "accepted", appliedOn: day(-40), decidedOn: day(-30), venueConfirmed: true, artistConfirmed: true, ...band, call: other("petit-bain", -18, "Petit Bain", "/photos/bass-in-the-haze.jpg", undefined, ["indie", "rock"], "accepted") },
-    { id: "a-disquaires", status: "declined", appliedOn: day(-12), decidedOn: day(-3), venueConfirmed: false, artistConfirmed: false, ...band, call: other("disquaires", 6, "Les Disquaires", undefined, undefined, ["post-punk"], "declined") },
-    { id: "a-ephemere", status: "dropped_out", appliedOn: day(-20), decidedOn: day(-4), venueConfirmed: true, artistConfirmed: true, ...band, call: other("point-ephemere", 8, "Point Éphémère", "/photos/bass-in-the-haze.jpg", fr ? "Soirée canal" : "Canal night", ["indie", "rock"], "dropped_out") },
-    { id: "a-danse", status: "withdrawn", appliedOn: day(-15), decidedOn: day(-10), venueConfirmed: false, artistConfirmed: false, performingAs: "individual", people: 1, call: other("cafe-danse", 2, "Café de la Danse", "/photos/at-the-mic.jpg", fr ? "Scène ouverte" : "Open stage", ["folk"], "withdrawn") },
+    { id: "a-petitbain", status: "accepted", appliedOn: day(-40), decidedOn: day(-30), venueConfirmed: true, artistConfirmed: true, ...band, call: other("petit-bain", -18, "Péniche Lune", "/photos/bass-in-the-haze.jpg", undefined, ["indie", "rock"], "accepted") },
+    { id: "a-disquaires", status: "declined", appliedOn: day(-12), decidedOn: day(-3), venueConfirmed: false, artistConfirmed: false, ...band, call: other("disquaires", 6, "Les Vinyles", undefined, undefined, ["post-punk"], "declined") },
+    { id: "a-ephemere", status: "dropped_out", appliedOn: day(-20), decidedOn: day(-4), venueConfirmed: true, artistConfirmed: true, ...band, call: other("point-ephemere", 8, "Point Bascule", "/photos/bass-in-the-haze.jpg", fr ? "Soirée canal" : "Canal night", ["indie", "rock"], "dropped_out") },
+    { id: "a-danse", status: "withdrawn", appliedOn: day(-15), decidedOn: day(-10), venueConfirmed: false, artistConfirmed: false, performingAs: "individual", people: 1, call: other("cafe-danse", 2, "Café des Ondes", "/photos/at-the-mic.jpg", fr ? "Scène ouverte" : "Open stage", ["folk"], "withdrawn") },
   ];
 }
 
@@ -244,12 +244,12 @@ export function sampleProfile(lang: Locale): ArtistProfileView {
       { provider: "bandcamp", url: "https://bandcamp.com/", title: fr ? "Static Room (live)" : "Static Room (live)" },
     ],
     videos: [
-      { provider: "youtube", url: "https://www.youtube.com/", title: fr ? "Live au Supersonic" : "Live at Supersonic" },
-      { provider: "vimeo", url: "https://vimeo.com/", title: "Live at La Mécanique Ondulatoire" },
+      { provider: "youtube", url: "https://www.youtube.com/", title: fr ? "Live à la Dame de Canton" : "Live at La Dame de Canton" },
+      { provider: "vimeo", url: "https://vimeo.com/", title: "Live at La Mécanique Douce" },
     ],
     backline: artist.backline,
     technicalRiderUrl: "#",
-    previousGigs: ["Supersonic", "Les Disquaires", "La Mécanique Ondulatoire"],
+    previousGigs: ["La Dame de Canton", "Les Vinyles", "La Mécanique Douce"],
     socialLinks: [
       { platform: "Instagram", url: "https://instagram.com/" },
       { platform: "Bandcamp", url: "https://bandcamp.com/" },
@@ -258,7 +258,7 @@ export function sampleProfile(lang: Locale): ArtistProfileView {
   };
 }
 
-/** Confirmed gigs (Gig page), keyed by application id: La Boule Noire coming up, Petit Bain played. */
+/** Confirmed gigs (Gig page), keyed by application id: Le Grand Ampli coming up, Péniche Lune played. */
 export function sampleGig(lang: Locale, today: string, applicationId: string): ArtistGig | undefined {
   const fr = lang === "fr";
   const application = sampleApplications(lang, today).find((a) => a.id === applicationId && a.status === "accepted");
@@ -274,7 +274,7 @@ export function sampleGig(lang: Locale, today: string, applicationId: string): A
     return {
       application: {
         ...application,
-        call: { ...application.call, venue: { ...application.call.venue, loadInNotes: fr ? "Entrée artistes par la cour, 2 rue Briquet" : "Artists' entrance through the courtyard, 2 rue Briquet" }, payTiming: "on_the_night", title: fr ? "Soirée garage" : "Garage night", loadIn: "18:00", setLengthMinutes: 45, perks: fr ? ["2 tickets boisson par personne", "Repas"] : ["2 drink tickets each", "Catering"], lineup: [...application.call.lineup, { name: you.name, meta: you.meta }], desiredArtistCount: 4 },
+        call: { ...application.call, venue: { ...application.call.venue, loadInNotes: fr ? "Entrée artistes par la cour, à gauche du bar" : "Artists' entrance through the courtyard, left of the bar" }, payTiming: "on_the_night", title: fr ? "Soirée garage" : "Garage night", loadIn: "18:00", setLengthMinutes: 45, perks: fr ? ["2 tickets boisson par personne", "Repas"] : ["2 drink tickets each", "Catering"], lineup: [...application.call.lineup, { name: you.name, meta: you.meta }], desiredArtistCount: 4 },
       },
       setTime: "21:30",
       soundcheck: "18:30",

@@ -33,7 +33,7 @@ export default async function ApplicantsPage({ params }: { params: Promise<{ lan
       active="applicants"
       compact
       rail={<CallsRail copy={copy.rail} calls={sampleRail(lang)} activeId="indie-15" newCallHref={`/dev/post-call/${lang}`} />}
-      venue={{ name: "Supersonic", details: lang === "fr" ? "Paris 12e · jauge 250" : "Paris 12e · 250 cap.", coverSrc: "/photos/at-the-mic.jpg" }}
+      venue={{ name: "La Dame de Canton", details: lang === "fr" ? "Paris 13e · jauge 250" : "Paris 13e · 250 cap.", coverSrc: "/photos/at-the-mic.jpg" }}
       counts={{ applicants: 12, inbox: 2 }}
       waiting={{ copy: venueAppCopy(lang).waiting, items: sampleWaiting(lang, `/dev/applicants/${lang}`), notificationsHref: "#" }}
       hrefs={{ calendar: "#", applicants: "#", inbox: "#", profile: `/dev/venue-onboarding/${lang}`, settings: "#" }}

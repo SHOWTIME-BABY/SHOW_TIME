@@ -273,7 +273,7 @@ function countBy<T>(items: T[], key: (t: T) => string) {
 // Local preview only, when Supabase keys aren't on this machine.
 function sampleSignups(): Signup[] {
   const sources = [null, "instagram", "newsletter", "flyer-supersonic", null];
-  const venueNames = ["Le Supersonic", "La Boule Noire", "Le Point Éphémère", null];
+  const venueNames = ["La Dame de Canton", "Le Grand Ampli", "Le Point Bascule", null];
   const places: [string | null, string | null][] = [["Paris", "FR"], ["Lyon", "FR"], ["paris", "FR"], ["Bruxelles", "BE"], ["Marseille", "FR"], [null, null], ["Montréal", "CA"]];
   return Array.from({ length: 64 }, (_, i) => ({
     role: i % 3 === 0 ? "venue" : "artist",

@@ -16,7 +16,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   render: (args) => (
     <Field {...args}>
-      <Input id="story-field" defaultValue="Supersonic" />
+      <Input id="story-field" defaultValue="La Dame de Canton" />
     </Field>
   ),
 };

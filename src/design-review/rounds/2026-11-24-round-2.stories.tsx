@@ -22,7 +22,7 @@ function RadiusSample({ radius, id }: { radius: string; id: string }) {
     // The sample sits in a card (radius.card, 10px), as forms do on most screens.
     <div className="flex flex-col gap-md rounded-card border bg-background p-inset-md">
       <Field label="Venue name" htmlFor={`${id}-name`}>
-        <Input id={`${id}-name`} defaultValue="Supersonic" className={radius} />
+        <Input id={`${id}-name`} defaultValue="La Dame de Canton" className={radius} />
       </Field>
       <Field label="In a few words" htmlFor={`${id}-about`}>
         <Textarea id={`${id}-about`} defaultValue="Free-entry rock bar near Bastille." className={radius} />
@@ -68,7 +68,7 @@ const proposals: Proposal[] = [
     before: (
       <>
         <Field label="Venue name" htmlFor="b-before-name">
-          <Input id="b-before-name" defaultValue="Supersonic" />
+          <Input id="b-before-name" defaultValue="La Dame de Canton" />
         </Field>
         <div className="flex justify-end">
           <Button className="h-12 px-8 text-body">Continue to photos</Button>
@@ -78,7 +78,7 @@ const proposals: Proposal[] = [
     after: (
       <>
         <Field label="Venue name" htmlFor="b-after-name">
-          <Input id="b-after-name" defaultValue="Supersonic" />
+          <Input id="b-after-name" defaultValue="La Dame de Canton" />
         </Field>
         <div className="flex justify-end">
           <Button size="lg">Continue to photos</Button>

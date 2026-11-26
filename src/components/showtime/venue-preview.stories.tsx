@@ -11,8 +11,8 @@ const meta = {
   args: {
     copy,
     venue: {
-      name: "Supersonic",
-      details: "Bar · Paris 12e · 250 capacity",
+      name: "La Dame de Canton",
+      details: "Bar · Paris 13e · 250 capacity",
       description: "Free-entry rock bar near Bastille, live music six nights a week.",
       coverSrc: "/photos/bass-in-the-haze.jpg",
       onStage: ["Main PA speakers (tops)", "Behringer X32", "Shure SM58 ×6", "Wedge monitors", "Fender Twin Reverb ×2", "Full drum kit", "Mic stands"],
@@ -26,5 +26,5 @@ type Story = StoryObj<typeof meta>;
 
 export const Full: Story = {};
 export const NoPhotoNoStage: Story = {
-  args: { venue: { name: "Le Petit Bain", details: "Concert hall · Paris 13e", onStage: [] } },
+  args: { venue: { name: "La Péniche Lune", details: "Concert hall · Paris 13e", onStage: [] } },
 };

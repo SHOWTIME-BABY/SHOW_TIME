@@ -142,7 +142,7 @@ export default function ComponentsPage() {
         <div className="grid gap-md sm:grid-cols-2">
           <div className="flex flex-col gap-sm">
             <Label htmlFor="venue-name">Venue name</Label>
-            <Input id="venue-name" placeholder="Le Petit Bain" />
+            <Input id="venue-name" placeholder="La Péniche Lune" />
           </div>
           <div className="flex flex-col gap-sm">
             <Label htmlFor="capacity">Capacity</Label>
@@ -236,7 +236,7 @@ export default function ComponentsPage() {
             <SheetContent>
               <SheetHeader>
                 <SheetTitle>Apply to this Call</SheetTitle>
-                <SheetDescription>Le Petit Bain · Fri 12 Dec</SheetDescription>
+                <SheetDescription>La Péniche Lune · Fri 12 Dec</SheetDescription>
               </SheetHeader>
               <div className="flex flex-col gap-sm px-4">
                 <Label htmlFor="sheet-message">Message</Label>

@@ -27,9 +27,9 @@ export default async function ReviewPreviewPage({ params }: { params: Promise<{ 
   };
 
   const venue: ReviewData = {
-    name: "Supersonic",
+    name: "La Dame de Canton",
     venueTypeLabel: copy.venueTypes.bar,
-    city: "Paris 12e",
+    city: "Paris 13e",
     capacity: 250,
     description:
       lang === "fr"

@@ -62,7 +62,7 @@ const proposals: Proposal[] = [
     before: (
       <>
         <Field label="Venue name" htmlFor="before-size-name">
-          <Input id="before-size-name" defaultValue="Supersonic" className="h-9 bg-transparent px-3 text-label" />
+          <Input id="before-size-name" defaultValue="La Dame de Canton" className="h-9 bg-transparent px-3 text-label" />
         </Field>
         <div className="flex justify-end">
           <Button className="h-10 px-6 text-label">Continue to photos</Button>
@@ -72,7 +72,7 @@ const proposals: Proposal[] = [
     after: (
       <>
         <Field label="Venue name" htmlFor="after-size-name">
-          <Input id="after-size-name" defaultValue="Supersonic" />
+          <Input id="after-size-name" defaultValue="La Dame de Canton" />
         </Field>
         <div className="flex justify-end">
           <Button size="lg">Continue to photos</Button>

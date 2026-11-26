@@ -43,7 +43,7 @@ Rough entity sketch to align on before building. Field lists are starting points
 - lineup: [{instrument, count}] — e.g. 2 guitars, 1 vocals, 1 bass
 - backline_requirements: [equipment_tag] — strict must-haves, quick-scan tags (e.g. "needs a PA", "needs a bass amp")
 - technical_rider: file/document — the fuller stage plot & requirements doc; distinct from the quick tags above
-- previous_gigs: [string] — self-reported, e.g. "Supersonic", "Les Disquaires" (not derived from real Bookings yet, since there's no booking history at launch). Shown as names only, with no Gig page. Later: a date and proof the team can check before linking one to a venue on Showtime (open question)
+- previous_gigs: [string] — self-reported, e.g. "La Dame de Canton", "Les Vinyles" (not derived from real Bookings yet, since there's no booking history at launch). Shown as names only, with no Gig page. Later: a date and proof the team can check before linking one to a venue on Showtime (open question)
 - social_links: [{platform, url}]
 - home_base location (for distance/travel filtering)
 

@@ -6,7 +6,7 @@ const meta = {
   component: AvailabilityCard,
   args: {
     call: {
-      venueName: "Supersonic",
+      venueName: "La Dame de Canton",
       coverSrc: "/photos/bass-in-the-haze.jpg",
       payType: "Fixed rate",
       payAmount: "€100",
@@ -41,7 +41,7 @@ export const Row: Story = {
     layout: "row",
     href: "#",
     call: {
-      venueName: "Supersonic",
+      venueName: "La Dame de Canton",
       coverSrc: "/photos/bass-in-the-haze.jpg",
       payType: "Fixed rate",
       payAmount: "€100",

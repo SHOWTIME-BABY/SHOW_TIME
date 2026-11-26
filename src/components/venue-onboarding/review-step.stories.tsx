@@ -5,9 +5,9 @@ import { OnboardingShell } from "./onboarding-shell";
 import { ReviewPreview, ReviewStep, type ReviewData } from "./review-step";
 
 const complete: ReviewData = {
-  name: "Supersonic",
+  name: "La Dame de Canton",
   venueTypeLabel: "Bar",
-  city: "Paris 12e",
+  city: "Paris 13e",
   capacity: 250,
   description: "Free-entry rock bar near Bastille, live music six nights a week.",
   photos: [{ src: "/photos/bass-in-the-haze.jpg" }, { src: "/photos/at-the-mic.jpg" }],
@@ -60,7 +60,7 @@ export const Complete: Story = {
 
 // Only the name is required: the optional parts say so and can still be published.
 export const OnlyTheBasics: Story = {
-  args: { venue: { name: "Le Petit Bain", photos: [], ticked: [], gear: {} } },
+  args: { venue: { name: "La Péniche Lune", photos: [], ticked: [], gear: {} } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("No photos yet (you can add them later)")).toBeVisible();
     await expect(canvas.getByText("Nothing ticked on stage yet (you can add it later)")).toBeVisible();

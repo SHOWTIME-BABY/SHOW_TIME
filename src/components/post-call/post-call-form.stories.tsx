@@ -18,7 +18,7 @@ const meta = {
     genres: genreTags.map((g) => ({ value: g.slug, label: g.label_en })),
     popularGenres: ["folk", "electronic", "jazz", "hip-hop", "metal"],
     existingCallDates: ["2026-10-03"],
-    venue: { name: "Supersonic", coverSrc: "/photos/bass-in-the-haze.jpg" },
+    venue: { name: "La Dame de Canton", coverSrc: "/photos/bass-in-the-haze.jpg" },
     backline: "Drum kit, 4 mics, PA 2 kW, guitar amp. No bass amp.",
     editBacklineHref: "#",
     closeHref: "#",

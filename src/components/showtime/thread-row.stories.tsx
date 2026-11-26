@@ -29,5 +29,5 @@ export const Unread: Story = {
   },
 };
 export const Selected: Story = {
-  args: { selected: true, thread: { venueName: "Le Hasard Ludique", line: "Mon 30 Nov · Shortlisted · You confirmed", preview: "You: 40 minutes works for us, see you at soundcheck.", time: "Yesterday" } },
+  args: { selected: true, thread: { venueName: "La Fabrique Sonore", line: "Mon 30 Nov · Shortlisted · You confirmed", preview: "You: 40 minutes works for us, see you at soundcheck.", time: "Yesterday" } },
 };
