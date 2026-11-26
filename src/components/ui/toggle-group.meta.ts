@@ -9,6 +9,7 @@ export default {
     description: "Joined buttons for switching a view or picking days (Radix): Month / List, Mon…Sun.",
     path: "src/components/ui/toggle-group.tsx",
     exports: ["ToggleGroup", "ToggleGroupItem"],
+    story: "Primitives/ToggleGroup",
   },
 
   props: {

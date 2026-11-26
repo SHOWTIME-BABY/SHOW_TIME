@@ -6,6 +6,7 @@ import { Tabs as TabsPrimitive } from "radix-ui";
 import type { Locale } from "@/i18n/config";
 import type { ArtistAppCopy } from "@/i18n/app/artist-app";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/showtime/empty-state";
 import { ApplicationRow } from "@/components/showtime/application-row";
 import { GroupHeading } from "@/components/showtime/group-heading";
 import { Notice } from "@/components/showtime/notice";
@@ -106,14 +107,17 @@ export function MyApplications({ copy, lang, today, hrefs, ...props }: MyApplica
         {tabs.map((key) => (
           <TabsPrimitive.Content key={key} value={key} className="flex flex-col gap-lg outline-none">
             {counts[key] === 0 ? (
-              <div className="flex flex-col items-center gap-md py-xl text-center">
-                <p className="max-w-80 text-body text-muted-foreground">{t.empty[key]}</p>
-                {key === "active" ? (
-                  <Button asChild variant="outline">
-                    <Link href={hrefs.calls}>{t.browse}</Link>
-                  </Button>
-                ) : null}
-              </div>
+              <EmptyState
+                action={
+                  key === "active" ? (
+                    <Button asChild variant="outline">
+                      <Link href={hrefs.calls}>{t.browse}</Link>
+                    </Button>
+                  ) : undefined
+                }
+              >
+                {t.empty[key]}
+              </EmptyState>
             ) : (
               groups[key]
                 .filter((group) => group.items.length)

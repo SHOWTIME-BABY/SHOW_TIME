@@ -9,7 +9,7 @@ export default {
     description: "Single-line text input, 48px with the surface fill and 16px text (Showtime sizes set on the primitive).",
     path: "src/components/ui/input.tsx",
     exports: ["Input"],
-    story: "Showtime/Field",
+    story: "Primitives/Input",
   },
 
   props: {

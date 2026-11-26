@@ -9,6 +9,7 @@ export default {
     description: "Searchable list (cmdk). Inside a Popover it is the combobox for long lists; on its own, a command palette.",
     path: "src/components/ui/command.tsx",
     exports: ["Command", "CommandInput", "CommandList", "CommandEmpty", "CommandGroup", "CommandItem", "CommandSeparator", "CommandDialog"],
+    story: "Primitives/Command",
   },
 
   props: {

@@ -9,7 +9,7 @@ export default {
     description: "shadcn/ui Checkbox (Radix): one yes/no among a list, like a piece of equipment the venue has.",
     path: "src/components/ui/checkbox.tsx",
     exports: ["Checkbox"],
-    story: "Showtime/EquipmentChecklist",
+    story: "Primitives/Checkbox",
   },
 
   props: {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BellIcon, Building2Icon, CalendarDaysIcon, InboxIcon, SettingsIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Avatar } from "@/components/showtime/avatar";
 import { AppLogo } from "@/components/showtime/app-logo";
 import { WaitingOnYou, type WaitingItem, type WaitingOnYouCopy } from "@/components/showtime/waiting-on-you";
 
@@ -55,12 +56,7 @@ export function VenueAppShell({ copy, active, venue, counts = {}, hrefs, compact
         </div>
 
         <Link href={hrefs.profile} className="flex items-center gap-sm rounded-card border p-inset-sm hover:bg-overlay-hover">
-          {venue.coverSrc ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={venue.coverSrc} alt="" className="size-10 shrink-0 rounded-md object-cover" />
-          ) : (
-            <span aria-hidden className="size-10 shrink-0 rounded-md bg-secondary" />
-          )}
+          <Avatar kind="venue" name={venue.name} src={venue.coverSrc} />
           <span className="flex min-w-0 flex-col">
             <span className="truncate text-label font-title">{venue.name}</span>
             <span className="truncate text-caption text-muted-foreground">{venue.details}</span>
@@ -124,12 +120,7 @@ function CompactMenu({ copy, active, venue, counts = {}, hrefs, waiting }: Omit<
         <BellIcon aria-hidden className="size-5" />
       </Link>
       <Link href={hrefs.profile} aria-label={venue.name} className="rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-        {venue.coverSrc ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={venue.coverSrc} alt="" className="size-9 rounded-sm object-cover" />
-        ) : (
-          <span aria-hidden className="block size-9 rounded-sm bg-secondary" />
-        )}
+        <Avatar kind="venue" size="xs" name={venue.name} src={venue.coverSrc} />
       </Link>
       <nav aria-label={copy.nav.main}>
         <ul className="flex flex-col gap-xs">

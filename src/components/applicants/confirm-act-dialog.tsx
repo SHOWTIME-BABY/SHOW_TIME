@@ -2,6 +2,7 @@
 
 import { AlertTriangleIcon, CheckIcon, ClockIcon, EuroIcon, MicIcon, SpeakerIcon } from "lucide-react";
 import type { ApplicantsCopy } from "@/i18n/app/applicants";
+import { Avatar } from "@/components/showtime/avatar";
 import { Notice } from "@/components/showtime/notice";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -59,12 +60,7 @@ export function ConfirmActDialog({ open, onOpenChange, application, call, copy, 
           </div>
 
           <div className="flex items-center gap-sm rounded-card bg-card p-3">
-            {application.artist.photos[0] ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={application.artist.photos[0]} alt="" className="size-12 shrink-0 rounded-sm object-cover" />
-            ) : (
-              <span aria-hidden className="size-12 shrink-0 rounded-sm bg-secondary" />
-            )}
+            <Avatar kind="act" size="lg" name={name} src={application.artist.photos[0]} />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-body font-title">{name}</span>
               <span className="truncate text-caption text-muted-foreground">{meta}</span>

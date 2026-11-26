@@ -9,6 +9,7 @@ export default {
     description: "Form label (Radix). Field already renders one: use Label directly only outside a Field.",
     path: "src/components/ui/label.tsx",
     exports: ["Label"],
+    story: "Primitives/Label",
   },
 
   props: { htmlFor: { type: "string", required: true, description: "id of the control it names." } },

@@ -9,7 +9,7 @@ export default {
     description: "shadcn/ui Calendar (react-day-picker): pick one day, several days or a range in a month grid. For date fields, not for the venue's booking calendar.",
     path: "src/components/ui/calendar.tsx",
     exports: ["Calendar"],
-    story: "Screens/Post a Call",
+    story: "Primitives/Calendar",
   },
 
   props: {
@@ -50,6 +50,7 @@ export default {
       useCases: ["Post a Call dates", "Pick a date for the application deadline"],
       commonPatterns: [{ name: "Multi-day picker", composition: "<Calendar mode=\"multiple\" selected={dates} onSelect={setDates} disabled={{ before: today }} modifiers={{ hasCall }} /> + chips of the picked days." }],
       antiPatterns: [
+        { scenario: "No locale prop.", reason: "react-day-picker's default US labels ('December 4th') fail the label-in-name accessibility check and aren't how French or British users read dates.", alternative: "locale={enGB} or locale={fr}, from the page language." },
         { scenario: "Using it as the venue's booking calendar.", reason: "Roadmap: FullCalendar for the calendar screens, shadcn Calendar for simple date fields only.", alternative: "FullCalendar." },
         { scenario: "English month names on the French screen.", reason: "Dates must follow the UI language.", alternative: "Pass locale={fr} from date-fns." },
       ],

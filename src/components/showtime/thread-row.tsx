@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Avatar } from "@/components/showtime/avatar";
 import { cn } from "@/lib/utils";
 
 export type ThreadRowData = {
@@ -38,14 +39,7 @@ export function ThreadRow({ thread, href, selected, unreadLabel, className }: Th
         className,
       )}
     >
-      {thread.coverSrc ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={thread.coverSrc} alt="" className="size-12 shrink-0 rounded-sm object-cover" />
-      ) : (
-        <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-sm bg-secondary text-label font-title text-muted-foreground">
-          {thread.venueName.charAt(0)}
-        </span>
-      )}
+      <Avatar kind="venue" size="lg" name={thread.venueName} src={thread.coverSrc} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-baseline justify-between gap-2">
           <span className="truncate text-body font-title">{thread.venueName}</span>

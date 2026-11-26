@@ -9,6 +9,7 @@ export default {
     description: "Panel that slides in from an edge (Radix Dialog). For a task done without leaving the page: apply to a Call, review applicants one by one.",
     path: "src/components/ui/sheet.tsx",
     exports: ["Sheet", "SheetTrigger", "SheetContent", "SheetHeader", "SheetTitle", "SheetDescription", "SheetFooter", "SheetClose"],
+    story: "Primitives/Sheet",
     wonder: ["Artist Apply Sheet", "Artist Drop Out Sheet"],
   },
 

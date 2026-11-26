@@ -49,6 +49,14 @@ import {
   type AvailabilityStatus,
 } from "@/components/showtime/status-badge";
 import { StepList } from "@/components/showtime/step-list";
+import { AppLogo } from "@/components/showtime/app-logo";
+import { Avatar } from "@/components/showtime/avatar";
+import { EmptyState } from "@/components/showtime/empty-state";
+import { GroupHeading } from "@/components/showtime/group-heading";
+import { ListCard, ListCardItem } from "@/components/showtime/list-card";
+import { Notice } from "@/components/showtime/notice";
+import { PillTab, PillTabsList } from "@/components/showtime/pill-tabs";
+import { SectionHeading } from "@/components/showtime/section-heading";
 import { ChipsDemo, FieldDemo } from "./demos";
 
 // Every design-system component on one page, in the app's dark theme.
@@ -71,9 +79,74 @@ export default function ComponentsPage() {
           <Link href="/dev/venue-onboarding/en" className="text-primary underline underline-offset-2">
             venue onboarding
           </Link>
-          .
+          . This page shows a selection; every component, with its states, is in Storybook (<code>npm run storybook</code>), and
+          the list with what each is for is <code>design-system/metadata/index.json</code>.
         </p>
       </header>
+
+      <Section title="App logo" source="components/showtime/app-logo.tsx · brand GUIDELINES.md §1">
+        <Row label="inline (artist) · stacked (venue) · icon (compact)">
+          <AppLogo />
+          <AppLogo layout="stacked" />
+          <AppLogo layout="icon" />
+        </Row>
+      </Section>
+
+      <Section title="Avatar" source="components/showtime/avatar.tsx">
+        <Row label="Acts round, venues square; initials without a photo">
+          <Avatar kind="act" size="lg" name="Kiko & the Tides" src="/photos/at-the-mic.jpg" />
+          <Avatar kind="act" size="lg" name="Velours" />
+          <Avatar kind="venue" size="lg" name="Le Grand Ampli" />
+        </Row>
+      </Section>
+
+      <Section title="Notice" source="components/showtime/notice.tsx">
+        <Notice tone="warning">Bring your own drum kit: the venue doesn&apos;t have one.</Notice>
+        <Notice tone="success">You&apos;re on the bill.</Notice>
+        <Notice tone="info">This is how venues see you when you apply.</Notice>
+        <Notice>The venue cancelled this night.</Notice>
+      </Section>
+
+      <Section title="Section, list card and group headings" source="section-heading.tsx · list-card.tsx · group-heading.tsx">
+        <div className="flex max-w-90 flex-col gap-sm">
+          <SectionHeading aside="4 people">Lineup</SectionHeading>
+          <ListCard>
+            <ListCardItem className="justify-between">
+              Vocals + guitar <span className="text-muted-foreground">1</span>
+            </ListCardItem>
+            <ListCardItem className="justify-between">
+              Drums <span className="text-muted-foreground">1</span>
+            </ListCardItem>
+          </ListCard>
+          <GroupHeading count={2} highlight>
+            Waiting on you
+          </GroupHeading>
+        </div>
+      </Section>
+
+      <Section title="Pill tabs" source="components/showtime/pill-tabs.tsx">
+        <Tabs defaultValue="active">
+          <PillTabsList aria-label="Applications by status">
+            <PillTab value="active" count={4}>
+              Active
+            </PillTab>
+            <PillTab value="confirmed" count={2}>
+              Confirmed
+            </PillTab>
+          </PillTabsList>
+          <TabsContent value="active" className="text-label text-muted-foreground">
+            Active applications
+          </TabsContent>
+          <TabsContent value="confirmed" className="text-label text-muted-foreground">
+            Confirmed gigs
+          </TabsContent>
+        </Tabs>
+      </Section>
+
+      <Section title="Empty state" source="components/showtime/empty-state.tsx">
+        <EmptyState action={<Button variant="outline">Browse Calls</Button>}>No applications yet.</EmptyState>
+        <EmptyState size="inline">No act matches “salt”.</EmptyState>
+      </Section>
 
       <Section title="Status badge" source="components/showtime/status-badge.tsx · ADR 0004">
         <Row label="Availability (a Call)">

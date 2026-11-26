@@ -20,6 +20,7 @@ import {
 import type { Locale } from "@/i18n/config";
 import type { ArtistAppCopy } from "@/i18n/app/artist-app";
 import { plural } from "@/i18n/app/venue-app";
+import { Avatar } from "@/components/showtime/avatar";
 import { ListCard, ListCardItem } from "@/components/showtime/list-card";
 import { SectionHeading } from "@/components/showtime/section-heading";
 import { cn } from "@/lib/utils";
@@ -128,12 +129,7 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
           <ListCard>
             {call.lineup.map((act) => (
               <ListCardItem key={act.name}>
-                {act.photoSrc ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={act.photoSrc} alt="" className="size-10 shrink-0 rounded-full object-cover" />
-                ) : (
-                  <span aria-hidden className="size-10 shrink-0 rounded-full bg-secondary" />
-                )}
+                <Avatar kind="act" name={act.name} src={act.photoSrc} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-body font-title">{act.name}</span>
                   <span className="truncate text-caption text-muted-foreground">{act.meta}</span>
@@ -177,9 +173,7 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
         <Section icon={Building2Icon} title={t.venue}>
           <div className="flex flex-col gap-md rounded-card bg-card p-inset-md">
             <div className="flex items-center gap-sm">
-              <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-label font-title">
-                {initials(call.venue.name)}
-              </span>
+              <Avatar kind="venue" name={call.venue.name} />
               <span className="flex-1 text-body font-title">{call.venue.name}</span>
               <Button
                 variant={following ? "outline" : "secondary"}
@@ -324,13 +318,4 @@ function Fact({ label, value }: { label: string; value: string }) {
       <dt className="text-caption text-muted-foreground">{label}</dt>
     </div>
   );
-}
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter((w) => /\p{L}/u.test(w[0] ?? ""))
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join("");
 }

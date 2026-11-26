@@ -1,4 +1,5 @@
 import { SparklesIcon } from "lucide-react";
+import { Avatar } from "@/components/showtime/avatar";
 import { cn } from "@/lib/utils";
 
 export type ApplicantRowData = {
@@ -27,12 +28,6 @@ type ApplicantRowProps = {
 // genre and size, "recommended by" when another act on the bill suggested them, and when they
 // applied. Pressing it shows their application beside the list.
 export function ApplicantRow({ applicant, selected, unseenLabel, onSelect, className }: ApplicantRowProps) {
-  const initials = applicant.name
-    .split(/\s+/)
-    .filter((word) => /\p{L}/u.test(word[0] ?? ""))
-    .slice(0, 2)
-    .map((word) => word[0]!.toUpperCase())
-    .join("");
 
   return (
     <button
@@ -46,14 +41,7 @@ export function ApplicantRow({ applicant, selected, unseenLabel, onSelect, class
         className,
       )}
     >
-      {applicant.photoSrc ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={applicant.photoSrc} alt="" className="size-11 shrink-0 rounded-sm object-cover" />
-      ) : (
-        <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-sm bg-secondary text-label font-title text-muted-foreground">
-          {initials}
-        </span>
-      )}
+      <Avatar kind="act" size="md" name={applicant.name} src={applicant.photoSrc} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-2">
           <span className="truncate text-label font-title">{applicant.name}</span>

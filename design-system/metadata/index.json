@@ -14,7 +14,7 @@
         "badgeVariants"
       ],
       "meta": "src/components/ui/badge.meta.ts",
-      "story": null,
+      "story": "Primitives/Badge",
       "keywords": [
         "badge",
         "tag",
@@ -60,7 +60,7 @@
         "Calendar"
       ],
       "meta": "src/components/ui/calendar.meta.ts",
-      "story": "Screens/Post a Call",
+      "story": "Primitives/Calendar",
       "keywords": [
         "calendar",
         "date picker",
@@ -81,7 +81,7 @@
         "Checkbox"
       ],
       "meta": "src/components/ui/checkbox.meta.ts",
-      "story": "Showtime/EquipmentChecklist",
+      "story": "Primitives/Checkbox",
       "keywords": [
         "checkbox",
         "tick",
@@ -109,7 +109,7 @@
         "CommandDialog"
       ],
       "meta": "src/components/ui/command.meta.ts",
-      "story": null,
+      "story": "Primitives/Command",
       "keywords": [
         "combobox",
         "search",
@@ -164,7 +164,7 @@
         "DropdownMenuLabel"
       ],
       "meta": "src/components/ui/dropdown-menu.meta.ts",
-      "story": null,
+      "story": "Primitives/DropdownMenu",
       "keywords": [
         "menu",
         "more",
@@ -186,7 +186,7 @@
         "Input"
       ],
       "meta": "src/components/ui/input.meta.ts",
-      "story": "Showtime/Field",
+      "story": "Primitives/Input",
       "keywords": [
         "input",
         "text field",
@@ -228,7 +228,7 @@
         "Label"
       ],
       "meta": "src/components/ui/label.meta.ts",
-      "story": null,
+      "story": "Primitives/Label",
       "keywords": [
         "label"
       ]
@@ -247,7 +247,7 @@
         "PopoverContent"
       ],
       "meta": "src/components/ui/popover.meta.ts",
-      "story": null,
+      "story": "Primitives/Popover",
       "keywords": [
         "popover",
         "dropdown panel",
@@ -275,7 +275,7 @@
         "SheetClose"
       ],
       "meta": "src/components/ui/sheet.meta.ts",
-      "story": null,
+      "story": "Primitives/Sheet",
       "keywords": [
         "sheet",
         "drawer",
@@ -300,7 +300,7 @@
         "TabsContent"
       ],
       "meta": "src/components/ui/tabs.meta.ts",
-      "story": null,
+      "story": "Primitives/Tabs",
       "keywords": [
         "tabs",
         "segments",
@@ -322,7 +322,7 @@
         "Textarea"
       ],
       "meta": "src/components/ui/textarea.meta.ts",
-      "story": "Showtime/Field",
+      "story": "Primitives/Textarea",
       "keywords": [
         "textarea",
         "message",
@@ -343,7 +343,7 @@
         "toggleVariants"
       ],
       "meta": "src/components/ui/toggle.meta.ts",
-      "story": null,
+      "story": "Primitives/Toggle",
       "keywords": [
         "toggle",
         "on off",
@@ -363,7 +363,7 @@
         "ToggleGroupItem"
       ],
       "meta": "src/components/ui/toggle-group.meta.ts",
-      "story": null,
+      "story": "Primitives/ToggleGroup",
       "keywords": [
         "segmented control",
         "view switch",
@@ -483,6 +483,30 @@
       ]
     },
     {
+      "name": "Avatar",
+      "layer": "showtime",
+      "category": "atoms",
+      "type": "display",
+      "priority": "medium",
+      "description": "The photo of an act (round) or a venue (square, small corners), with initials when there's no photo. Decorative: the name is always written next to it.",
+      "import": "@/components/showtime/avatar",
+      "exports": [
+        "Avatar",
+        "AvatarSize",
+        "initials"
+      ],
+      "meta": "src/components/showtime/avatar.meta.ts",
+      "story": "Showtime/Avatar",
+      "keywords": [
+        "avatar",
+        "profile photo",
+        "thumbnail",
+        "initials",
+        "venue photo",
+        "band photo"
+      ]
+    },
+    {
       "name": "ChoiceChips",
       "layer": "showtime",
       "category": "molecules",
@@ -528,6 +552,27 @@
         "character count",
         "counter",
         "limit"
+      ]
+    },
+    {
+      "name": "EmptyState",
+      "layer": "showtime",
+      "category": "molecules",
+      "type": "display",
+      "priority": "medium",
+      "description": "What a screen, tab or list says when there's nothing in it: one sentence on why and what to do next, with an optional button on whole-page empties.",
+      "import": "@/components/showtime/empty-state",
+      "exports": [
+        "EmptyState"
+      ],
+      "meta": "src/components/showtime/empty-state.meta.ts",
+      "story": "Showtime/EmptyState",
+      "keywords": [
+        "empty",
+        "no results",
+        "nothing here",
+        "zero state",
+        "blank slate"
       ]
     },
     {

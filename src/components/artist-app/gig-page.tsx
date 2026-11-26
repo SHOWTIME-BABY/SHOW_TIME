@@ -8,6 +8,8 @@ import { ArrowLeftIcon, CalendarPlusIcon, CheckIcon, MapPinIcon, MessageCircleIc
 import type { Locale } from "@/i18n/config";
 import type { ArtistAppCopy } from "@/i18n/app/artist-app";
 import { plural } from "@/i18n/app/venue-app";
+import { EmptyState } from "@/components/showtime/empty-state";
+import { Avatar } from "@/components/showtime/avatar";
 import { GroupHeading } from "@/components/showtime/group-heading";
 import { ListCard, ListCardItem } from "@/components/showtime/list-card";
 import { Notice } from "@/components/showtime/notice";
@@ -236,14 +238,7 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
             {bill.map((act, i) => (
               <ListCardItem key={act.name} current={act.you}>
                 <span className={cn("w-4 text-label tabular-nums", act.you ? "text-primary" : "text-muted-foreground")}>{i + 1}</span>
-                {act.photoSrc ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={act.photoSrc} alt="" className="size-10 shrink-0 rounded-full object-cover" />
-                ) : (
-                  <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-caption font-title text-muted-foreground">
-                    {act.name.charAt(0)}
-                  </span>
-                )}
+                <Avatar kind="act" name={act.name} src={act.photoSrc} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-body">
                     {act.name}
@@ -458,7 +453,7 @@ function RecommendDialog({ copy, venue, following, acts, onRecommend }: { copy: 
             </ul>
           </>
         ) : (
-          <p className="py-md text-center text-label text-muted-foreground">{words ? fill(t.noMatch, { q: query.trim() }) : t.none}</p>
+          <EmptyState size="inline" className="text-center">{words ? fill(t.noMatch, { q: query.trim() }) : t.none}</EmptyState>
         )}
       </div>
       <div className="flex flex-col-reverse gap-sm sm:flex-row sm:justify-end">

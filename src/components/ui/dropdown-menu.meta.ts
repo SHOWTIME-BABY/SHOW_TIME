@@ -9,6 +9,7 @@ export default {
     description: "Menu of actions behind a trigger (Radix), usually the '…' button on a row or card.",
     path: "src/components/ui/dropdown-menu.tsx",
     exports: ["DropdownMenu", "DropdownMenuTrigger", "DropdownMenuContent", "DropdownMenuItem", "DropdownMenuSeparator", "DropdownMenuLabel"],
+    story: "Primitives/DropdownMenu",
   },
 
   props: { "DropdownMenuItem.variant": { type: '"default" | "destructive"', default: "default", description: "destructive for Cancel the Call, Remove." } },

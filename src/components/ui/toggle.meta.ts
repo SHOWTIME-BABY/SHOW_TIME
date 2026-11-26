@@ -9,6 +9,7 @@ export default {
     description: "A single on/off button (Radix), e.g. 'Show cancelled' in a toolbar.",
     path: "src/components/ui/toggle.tsx",
     exports: ["Toggle", "toggleVariants"],
+    story: "Primitives/Toggle",
   },
 
   props: {

@@ -3,6 +3,8 @@
 import { useId } from "react";
 import Link from "next/link";
 import { ChevronRightIcon, ClockIcon, InboxIcon, ListChecksIcon, MessageCircleIcon, UserCheckIcon, UsersIcon, XIcon, type LucideIcon } from "lucide-react";
+import { GroupHeading } from "@/components/showtime/group-heading";
+import { EmptyState } from "@/components/showtime/empty-state";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Popover as PopoverPrimitive } from "radix-ui";
@@ -136,15 +138,15 @@ export function WaitingOnYou({ copy: t, items, notificationsHref, trigger }: Wai
         </div>
 
         <div className="flex flex-col gap-md overflow-y-auto p-inset-md">
-          {count === 0 ? <p className="text-label text-muted-foreground">{t.empty}</p> : null}
+          {count === 0 ? <EmptyState size="inline" className="py-0">{t.empty}</EmptyState> : null}
           {(["urgent", "review", "reply"] as const).map((group) => {
             const list = items.filter((item) => item.group === group);
             if (!list.length) return null;
             return (
               <section key={group} aria-labelledby={`waiting-${group}`} className="flex flex-col gap-md">
-                <h3 id={`waiting-${group}`} className="text-caption font-title tracking-[0.3px] text-muted-foreground uppercase">
+                <GroupHeading as="h3" id={`waiting-${group}`}>
                   {t.groups[group]}
-                </h3>
+                </GroupHeading>
                 <ul className="flex flex-col gap-lg">
                   {list.map((item) => (
                     <li key={item.id} className="flex items-start gap-sm">

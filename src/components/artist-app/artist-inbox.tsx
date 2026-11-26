@@ -10,6 +10,8 @@ import type { ArtistAppCopy } from "@/i18n/app/artist-app";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { EmptyState } from "@/components/showtime/empty-state";
+import { Avatar } from "@/components/showtime/avatar";
 import { StatusBadge } from "@/components/showtime/status-badge";
 import { GroupHeading } from "@/components/showtime/group-heading";
 import { ThreadRow } from "@/components/showtime/thread-row";
@@ -60,7 +62,7 @@ export function ArtistInbox({ copy, lang, today, selectedId, hrefs, ...props }: 
       <aside className={cn("w-full flex-col md:flex md:w-96 md:shrink-0 md:overflow-y-auto md:border-r", selectedId ? "hidden" : "flex")}>
         <h1 className="px-inset-md pt-inset-md pb-sm text-display-sm font-title md:px-inset-lg md:pt-lg md:text-title-lg">{t.title}</h1>
         {listed.length === 0 ? (
-          <p className="px-inset-md py-xl text-center text-body text-muted-foreground">{t.empty}</p>
+          <EmptyState>{t.empty}</EmptyState>
         ) : (
           groups
             .filter((g) => g.items.length)
@@ -186,10 +188,7 @@ function Thread({ copy, lang, today, thread, hrefs, onSend, onConfirm }: ThreadP
         <Link href={hrefs.inboxBase} aria-label={t.back} className="-ml-2 flex size-10 items-center justify-center rounded-full hover:bg-overlay-hover md:hidden">
           <ChevronLeftIcon aria-hidden className="size-5" />
         </Link>
-        {a.call.venue.coverSrc ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={a.call.venue.coverSrc} alt="" className="size-10 shrink-0 rounded-sm object-cover" />
-        ) : null}
+        <Avatar kind="venue" name={venue} src={a.call.venue.coverSrc} />
         <div className="flex min-w-0 flex-1 flex-col">
           <h2 className="truncate text-body font-title">{venue}</h2>
           <p className="truncate text-caption text-muted-foreground">

@@ -9,6 +9,7 @@ export default {
     description: "Small label for non-status tags: a genre on a card, 'New', a count of new applications.",
     path: "src/components/ui/badge.tsx",
     exports: ["Badge", "badgeVariants"],
+    story: "Primitives/Badge",
   },
 
   props: {

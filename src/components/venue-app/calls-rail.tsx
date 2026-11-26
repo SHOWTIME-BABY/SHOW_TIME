@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { PlusIcon, SearchIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/showtime/empty-state";
 import { GroupHeading } from "@/components/showtime/group-heading";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { ApplicantsCopy } from "@/i18n/app/applicants";
@@ -65,7 +66,7 @@ export function CallsRail({ copy: t, calls, activeId, newCallHref }: CallsRailPr
           const months = [...new Set(list.map((c) => c.month))];
           return (
             <TabsContent key={tab} value={tab} className="flex flex-col gap-md">
-              {list.length === 0 ? <p className="text-label text-muted-foreground">{t.noMatch}</p> : null}
+              {list.length === 0 ? <EmptyState size="inline" className="py-0">{t.noMatch}</EmptyState> : null}
               {months.map((month) => (
                 <section key={month} aria-label={month} className="flex flex-col gap-1">
                   <GroupHeading as="h3" className="px-2">

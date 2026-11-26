@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { GroupHeading } from "@/components/showtime/group-heading";
+import { EmptyState } from "@/components/showtime/empty-state";
 import { AvailabilityCard } from "@/components/showtime/availability-card";
 import { ChoiceChips } from "@/components/showtime/choice-chips";
 import { countLine, fill, longDate, monthName, payAmount, shortDate, subtitle } from "./format";
@@ -202,18 +204,16 @@ export function CallFeed({ copy, lang, calls, today, cities, hrefs, unreadNotifi
                 </ul>
               </>
             ) : (
-              <p className="py-xl text-center text-body text-muted-foreground">{filters.length || query ? t.empty : fill(t.emptyAll, { city })}</p>
+              <EmptyState>{filters.length || query ? t.empty : fill(t.emptyAll, { city })}</EmptyState>
             )}
           </section>
         </div>
       ) : groups.length === 0 ? (
-        <p className="py-xl text-center text-body text-muted-foreground">{filters.length || query ? t.empty : fill(t.emptyAll, { city })}</p>
+        <EmptyState>{filters.length || query ? t.empty : fill(t.emptyAll, { city })}</EmptyState>
       ) : (
         groups.map((group) => (
           <section key={group.heading} aria-labelledby={`feed-${group.heading}`} className="flex flex-col gap-sm">
-            <h2 id={`feed-${group.heading}`} className="text-caption font-title tracking-[0.3px] text-muted-foreground uppercase">
-              {group.heading}
-            </h2>
+            <GroupHeading id={`feed-${group.heading}`}>{group.heading}</GroupHeading>
             <ul className="grid gap-sm lg:grid-cols-2">
               {group.calls.map((c) => (
                 <li key={c.id}>{card(c)}</li>

@@ -9,7 +9,7 @@ export default {
     description: "Multi-line text that grows with its content. Same look as Input.",
     path: "src/components/ui/textarea.tsx",
     exports: ["Textarea"],
-    story: "Showtime/Field",
+    story: "Primitives/Textarea",
   },
 
   props: {

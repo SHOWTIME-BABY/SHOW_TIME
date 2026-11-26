@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
+import { EmptyState } from "@/components/showtime/empty-state";
 import { PillTab, PillTabsList } from "@/components/showtime/pill-tabs";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import { ApplicantRow } from "@/components/showtime/applicant-row";
@@ -247,9 +248,9 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
                       ))}
                     </ul>
                   ) : (
-                    <p className="px-1 py-md text-label text-muted-foreground">
+                    <EmptyState size="inline" className="px-1">
                       {query.trim() ? t.list.noMatch.replace("{query}", query.trim()) : t.list.empty[s]}
-                    </p>
+                    </EmptyState>
                   )}
                 </div>
 

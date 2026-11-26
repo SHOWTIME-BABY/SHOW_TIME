@@ -9,6 +9,7 @@ export default {
     description: "Switches between views of the same thing (Radix): applicant stages, Upcoming / Past / Cancelled gigs.",
     path: "src/components/ui/tabs.tsx",
     exports: ["Tabs", "TabsList", "TabsTrigger", "TabsContent"],
+    story: "Primitives/Tabs",
   },
 
   props: {

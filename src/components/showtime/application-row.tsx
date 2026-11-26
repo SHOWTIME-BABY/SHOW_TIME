@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
+import { Avatar } from "@/components/showtime/avatar";
 import { cn } from "@/lib/utils";
 import { StatusBadge, type ApplicationStatus } from "./status-badge";
 
@@ -30,12 +31,6 @@ type ApplicationRowProps = {
 // where it stands. Shortlisted rows add their next step in pink and the buttons under it: that's
 // the only status where the artist has something to do.
 export function ApplicationRow({ application, lang, href, actions, className }: ApplicationRowProps) {
-  const initials = application.venueName
-    .split(/\s+/)
-    .filter((word) => /\p{L}/u.test(word[0] ?? ""))
-    .slice(0, 2)
-    .map((word) => word[0]!.toUpperCase())
-    .join("");
 
   return (
     <div className={cn("flex flex-col rounded-card", actions ? "bg-card" : null, className)}>
@@ -43,14 +38,7 @@ export function ApplicationRow({ application, lang, href, actions, className }: 
         href={href}
         className="flex items-start gap-sm rounded-card p-3 outline-none hover:bg-overlay-hover focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
-        {application.coverSrc ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={application.coverSrc} alt="" className="size-14 shrink-0 rounded-sm object-cover" />
-        ) : (
-          <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-sm bg-secondary text-label font-title text-muted-foreground">
-            {initials}
-          </span>
-        )}
+        <Avatar kind="venue" size="xl" name={application.venueName} src={application.coverSrc} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-start justify-between gap-2">
             <span className="line-clamp-2 text-body font-title">{application.venueName}</span>

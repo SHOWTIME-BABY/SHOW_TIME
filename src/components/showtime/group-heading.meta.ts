@@ -15,6 +15,7 @@ export default {
 
   props: {
     as: { type: '"h2" | "h3"', description: "h2 when the groups are the screen's sections, h3 inside a titled section. Default h2." },
+    id: { type: "string", description: "For aria-labelledby on the group's section." },
     count: { type: "number", description: "Items in the group." },
     highlight: { type: "boolean", description: "Pink count: the group waits on the person." },
     className: { type: "string", description: "Indent to line up with the rows (px-3)." },
