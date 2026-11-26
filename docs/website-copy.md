@@ -200,22 +200,22 @@ Order: hero, the form, three phone screens, the flyer wall, what we'll never do,
 
 | Key | English | Français |
 | --- | --- | --- |
-| `artistsPage.sentence` | Find nights to play across France. See the pay and the stage before you apply. | Trouve des soirées où jouer partout en France. Vois le cachet et la scène avant de postuler. |
+| `artistsPage.sentence` | Find nights to play across France. See the pay and the stage before you apply. | Trouve des concerts où jouer partout en France. Vois le cachet et la scène avant de postuler. |
 | `artistsPage.cta` | Sign up early | Me préinscrire |
 | `artistsPage.photoCaption` | Sat 10 Oct · 3 artists wanted · €100 each | sam. 10 oct. · 3 groupes · 100 € chacun |
 | `artistsPage.photoAlt` | At the mic, on a stage lit pink | Au micro, sur une scène éclairée en rose |
 | `artistsPage.waitlistHeading` | Get the first Calls | Reçois les premières Dates |
-| `artistsPage.waitlistParagraph` | Venues post their nights the week we open. Artists on the list hear first. | Les salles et bars publient leurs soirées dès la semaine d’ouverture. Les artistes inscrit·es sont prévenu·es en premier. |
+| `artistsPage.waitlistParagraph` | Venues post their nights the week we open. Artists on the list hear first. | Les salles et bars publient leurs concerts dès la semaine d’ouverture. Les artistes inscrit·es sont prévenu·es en premier. |
 
 ### Know the night before you go
 
 | Key | English | Français |
 | --- | --- | --- |
-| `proof.artists.heading` | Know the night before you go | Connais la soirée avant d’y aller |
+| `proof.artists.heading` | Know the night before you go | Connais le concert avant d’y aller |
 | `proof.artists.paragraph` | What you’ll see in the app, as we’re building it. | Ce que tu verras dans l’appli, telle qu’on la construit. |
-| `proof.artists.steps.0.title` | Find a night | Trouve une soirée |
-| `proof.artists.steps.0.caption` | Your feed: nights near you. | Ton fil : les soirées près de chez toi. |
-| `proof.artists.steps.0.text` | Nights near you that need an artist, with the date, the style and what it pays on every card. Follow the venues you like and see their nights first. | Les soirées près de chez toi qui cherchent un groupe, avec le jour, le style et le cachet sur chaque carte. Suis tes lieux préférés pour voir leurs soirées en premier. |
+| `proof.artists.steps.0.title` | Find a night | Trouve un concert |
+| `proof.artists.steps.0.caption` | Your feed: nights near you. | Ton fil : les concerts près de chez toi. |
+| `proof.artists.steps.0.text` | Nights near you that need an artist, with the date, the style and what it pays on every card. Follow the venues you like and see their nights first. | Les concerts près de chez toi qui cherchent un groupe, avec le jour, le style et le cachet sur chaque carte. Suis tes lieux préférés pour voir leurs concerts en premier. |
 | `proof.artists.steps.0.alts.0` | The artist app: this week’s Calls in Paris, with venue, style and pay | L’appli artiste : les Dates de la semaine à Paris, avec le lieu, le style et le cachet |
 | `proof.artists.steps.1.title` | See the stage before you apply | Vois la scène avant de postuler |
 | `proof.artists.steps.1.caption` | A Call, with how much of your gear the venue has. | Une Date, avec ce que le lieu a de ton matériel. |
@@ -236,7 +236,7 @@ Order: hero, the form, three phone screens, the flyer wall, what we'll never do,
 | `showcase.photoAlt` | A bass player seen from behind, facing the crowd in red light | Un·e bassiste vu·e de dos, face au public dans une lumière rouge |
 | `showcase.slips.0.venue` | La Boîte Bleue · 11e | La Boîte Bleue · 11e |
 | `showcase.slips.0.date` | Sat 12 Sept · doors 20:30 | sam. 12 sept. · ouverture 20h30 |
-| `showcase.slips.0.title` | Garage night | Soirée garage |
+| `showcase.slips.0.title` | Garage night | Concert garage |
 | `showcase.slips.0.genres` | Garage, Punk | Garage, punk |
 | `showcase.slips.0.pay` | Door split 70/30 | Billetterie 70/30 |
 | `showcase.slips.0.count` | looking for 2 artists | 2 groupes recherchés |
@@ -260,7 +260,7 @@ Order: hero, the form, three phone screens, the flyer wall, what we'll never do,
 | `showcase.slips.3.count` | looking for 3 artists | 3 groupes recherchés |
 | `showcase.slips.4.venue` | Le Quai · 13e | Le Quai · 13e |
 | `showcase.slips.4.date` | Sat 3 Oct · doors 21:00 | sam. 3 oct. · ouverture 21h |
-| `showcase.slips.4.title` | Rock night | Soirée rock |
+| `showcase.slips.4.title` | Rock night | Concert rock |
 | `showcase.slips.4.genres` | Rock, Metal | Rock, métal |
 | `showcase.slips.4.pay` | €100 per artist | 100 € par groupe |
 | `showcase.slips.4.count` | looking for 3 artists | 3 groupes recherchés |

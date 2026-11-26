@@ -3,7 +3,7 @@
     "homeTitle": "Showtime · Les salles et bars publient des soirées, les artistes les jouent",
     "homeDescription": "Les salles et bars publient les soirées qui cherchent de la musique. Les artistes postulent à celles qui leur correspondent, avec le cachet et la scène affichés. Ouverture partout en France. Rejoignez la liste d’attente.",
     "artistsTitle": "Showtime pour les artistes · Trouve des dates pour jouer",
-    "artistsDescription": "Trouve des soirées où jouer partout en France. Vois le cachet et la scène avant de postuler, sans jamais payer pour jouer. Inscris-toi sur la liste des artistes.",
+    "artistsDescription": "Trouve des concerts où jouer partout en France. Vois le cachet et la scène avant de postuler, sans jamais payer pour jouer. Inscris-toi sur la liste des artistes.",
     "venuesTitle": "Showtime pour les salles et bars · Remplissez vos soirées libres",
     "venuesDescription": "Publiez les soirées qui cherchent de la musique et choisissez parmi des artistes qui connaissent déjà votre scène. Gratuit pendant l’ouverture. Inscrivez votre lieu sur la liste d’attente."
   },
@@ -21,12 +21,12 @@
     "city": "France · salles, bars et artistes"
   },
   "artistsPage": {
-    "sentence": "Trouve des soirées où jouer partout en France. Vois le cachet et la scène avant de postuler.",
+    "sentence": "Trouve des concerts où jouer partout en France. Vois le cachet et la scène avant de postuler.",
     "cta": "Me préinscrire",
     "photoCaption": "sam. 10 oct. · 3 groupes · 100 € chacun",
     "photoAlt": "Au micro, sur une scène éclairée en rose",
     "waitlistHeading": "Reçois les premières Dates",
-    "waitlistParagraph": "Les salles et bars publient leurs soirées dès la semaine d’ouverture. Les artistes inscrit·es sont prévenu·es en premier."
+    "waitlistParagraph": "Les salles et bars publient leurs concerts dès la semaine d’ouverture. Les artistes inscrit·es sont prévenu·es en premier."
   },
   "venuesPage": {
     "sentence": "Publiez les soirées qui cherchent de la musique. Choisissez parmi des artistes qui connaissent déjà votre scène.",
@@ -165,13 +165,13 @@
       ]
     },
     "artists": {
-      "heading": "Connais la soirée avant d’y aller",
+      "heading": "Connais le concert avant d’y aller",
       "paragraph": "Ce que tu verras dans l’appli, telle qu’on la construit.",
       "steps": [
         {
-          "title": "Trouve une soirée",
-          "caption": "Ton fil : les soirées près de chez toi.",
-          "text": "Les soirées près de chez toi qui cherchent un groupe, avec le jour, le style et le cachet sur chaque carte. Suis tes lieux préférés pour voir leurs soirées en premier.",
+          "title": "Trouve un concert",
+          "caption": "Ton fil : les concerts près de chez toi.",
+          "text": "Les concerts près de chez toi qui cherchent un groupe, avec le jour, le style et le cachet sur chaque carte. Suis tes lieux préférés pour voir leurs concerts en premier.",
           "alts": [
             "L’appli artiste : les Dates de la semaine à Paris, avec le lieu, le style et le cachet"
           ]
@@ -243,7 +243,7 @@
       {
         "venue": "La Boîte Bleue · 11e",
         "date": "sam. 12 sept. · ouverture 20h30",
-        "title": "Soirée garage",
+        "title": "Concert garage",
         "genres": "Garage, punk",
         "pay": "Billetterie 70/30",
         "count": "2 groupes recherchés"
@@ -275,7 +275,7 @@
       {
         "venue": "Le Quai · 13e",
         "date": "sam. 3 oct. · ouverture 21h",
-        "title": "Soirée rock",
+        "title": "Concert rock",
         "genres": "Rock, métal",
         "pay": "100 € par groupe",
         "count": "3 groupes recherchés"
