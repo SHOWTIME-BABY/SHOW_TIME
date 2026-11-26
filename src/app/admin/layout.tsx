@@ -18,7 +18,13 @@ export const metadata: Metadata = {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`dark ${instrumentSans.variable}`}>
-      <body className="min-h-dvh bg-background text-foreground antialiased">{children}</body>
+      {/* Inline so the website's pink `body` rule in globals.css can't win over the dark theme. */}
+      <body
+        className="min-h-dvh antialiased"
+        style={{ background: "var(--st-color-bg-page)", color: "var(--st-color-text-default)" }}
+      >
+        {children}
+      </body>
     </html>
   );
 }
