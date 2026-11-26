@@ -4,21 +4,24 @@
 
 The vertical Showtime logo ("show / time" above the two lamps and the square), with a tagline under the square. It is the same lockup as the website footer (`src/components/site/footer.tsx`, desktop size), plus the tagline.
 
-Status (24 Nov 2026): tagline in SemiBold decided. "Live ain't dead" dropped. The tagline itself is still to choose, in English and French.
+Status (25 Nov 2026): tagline in SemiBold decided. Shortlist of two pairs; the tagline itself is still to choose.
 
-| English | French |
-| --- | --- |
-| Live the stage. | Vis la scène. |
-| Play the night. | Joue la nuit. |
-| Light the stage. | Allume la scène. |
-| Light the night. | Allume la nuit. |
+**Shortlist (25 Nov 2026):**
+
+| English | French | Note |
+| --- | --- | --- |
+| Light the night. | Allume la nuit. | Lights the stage and the night of someone who didn't expect a gig. French uses *tu*. |
+| Lights up. | Pleins feux. | The theatre cue for the show starting: the second half of "house lights down, stage lights up". No *tu*/*vous*. |
+
+Dropped: "Live the stage." / "Vis la scène.", "Play the night." / "Joue la nuit.", "Light the stage." / "Allume la scène.", "Live ain't dead." Also considered and dropped on 25 Nov: "Light it up." / "Mets le feu." (fire imagery is a PR risk for venues) and "Go on." / "En scène." (too vague).
 
 ## Files
 
 | Folder | What it holds |
 | --- | --- |
 | `en/`, `fr/` | One PNG per tagline: full size (2880 × 3800 px) and `-1080` (1080 × 1425 px, for social posts). Pink background. |
-| `compare-en-fr.png` | The four pairs side by side, English on top. |
+| `compare-shortlist.png` | The two shortlisted pairs side by side, English on top. |
+| `compare-en-fr.png` | The first four pairs (24 Nov), English on top. |
 | `source/lockup.html` | The page the PNGs are rendered from. Change the tagline text, open it in Chrome at 2880 × 3800, screenshot. |
 
 ## Typography

@@ -133,16 +133,16 @@ One typeface: **Instrument Sans** (ADR 0003). **Decided**
 - **2x** below the square, twice the name-to-square gap (section 3, spacing map). **Decided**
 - Never wider than the square.
 - Short, imperative, ends with a full stop. **Decided**
-- The tagline itself isn't chosen. Candidates, English and French:
+- The tagline itself isn't chosen. Shortlist (25 Nov 2026), English and French:
 
 | English | French |
 | --- | --- |
-| Live the stage. | Vis la scène. |
-| Play the night. | Joue la nuit. |
-| Light the stage. | Allume la scène. |
 | Light the night. | Allume la nuit. |
+| Lights up. | Pleins feux. |
 
-Exports of each are in `design-system/brand/taglines/` (`en/`, `fr/`).
+Dropped: Live the stage, Play the night, Light the stage, Live ain't dead, Light it up / Mets le feu (fire imagery), Go on / En scène (too vague). See `taglines/README.md`.
+
+Exports of each are in `design-system/brand/taglines/` (`en/`, `fr/`); the shortlist side by side is `compare-shortlist.png`.
 
 ## 7. Don'ts
 
