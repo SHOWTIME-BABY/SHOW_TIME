@@ -22,6 +22,8 @@ const meta = {
     backline: "Drum kit, 4 mics, PA 2 kW, guitar amp. No bass amp.",
     editBacklineHref: "#",
     closeHref: "#",
+    contacts: [{ id: "tom", name: "Tom", role: "Sound engineer", phone: "+33 6 12 34 56 78" }],
+    loadInNotes: "Side door on rue Lacuée, ring the bell",
     onPublish: fn(),
   },
 } satisfies Meta<typeof PostCallForm>;
@@ -45,7 +47,7 @@ export const PublishTwoCalls: Story = {
     await expect(args.onPublish).toHaveBeenCalledWith([
       expect.objectContaining({ date: "2026-10-24", desired_artist_count: 3, pay_amount: 100, pay_type: "fixed_rate" }),
       expect.objectContaining({ date: "2026-10-25", desired_artist_count: 3 }),
-    ]);
+    ], { load_in_notes: "Side door on rue Lacuée, ring the bell" });
   },
 };
 
@@ -60,7 +62,7 @@ export const DeadlineTooClose: Story = {
     await expect(canvas.getByText(/Too close to Mon 5 Oct/)).toBeVisible();
     await userEvent.type(canvas.getByLabelText("€ per act"), "80");
     await userEvent.click(canvas.getByRole("button", { name: "Publish 1 Call" }));
-    await expect(args.onPublish).toHaveBeenCalledWith([expect.objectContaining({ date: "2026-10-05", applications_close_at: null })]);
+    await expect(args.onPublish).toHaveBeenCalledWith([expect.objectContaining({ date: "2026-10-05", applications_close_at: null })], expect.anything());
   },
 };
 
@@ -72,5 +74,35 @@ export const PickADateLimits: Story = {
     const input = canvas.getByLabelText("Close applications on");
     await expect(input).toHaveAttribute("min", "2026-10-01");
     await expect(input).toHaveAttribute("max", "2026-10-04");
+  },
+};
+
+// From an empty day on the Calendar: the day is already picked, and the calendar opens on its month.
+export const FromTheCalendar: Story = {
+  args: { initialDates: ["2026-11-14"] },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: /Saturday, 14 November.*selected/ })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Publish 1 Call" })).toBeEnabled();
+  },
+};
+
+// When acts get paid, and who they call on the night: a saved contact by default, or a new one
+// that must have a name and a phone number.
+export const OnTheNight: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /Saturday, 24 October/ }));
+    await userEvent.type(canvas.getByLabelText("€ per act"), "120");
+    await userEvent.click(canvas.getByRole("radio", { name: "On the night" }));
+    await expect(canvas.getByRole("radio", { name: "Tom · Sound engineer" })).toBeChecked();
+    await userEvent.click(canvas.getByRole("radio", { name: "Someone else" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Publish 1 Call" }));
+    await expect(canvas.getByText("Enter the contact's name.", { selector: "[role=alert]" })).toBeVisible();
+    await userEvent.type(canvas.getByLabelText("Name"), "Inès");
+    await userEvent.type(canvas.getByLabelText("Phone"), "06 98 76 54 32");
+    await userEvent.click(canvas.getByRole("button", { name: "Publish 1 Call" }));
+    await expect(args.onPublish).toHaveBeenCalledWith(
+      [expect.objectContaining({ pay_timing: "on_the_night", night_contact: { name: "Inès", role: null, phone: "06 98 76 54 32" } })],
+      { load_in_notes: "Side door on rue Lacuée, ring the bell" },
+    );
   },
 };

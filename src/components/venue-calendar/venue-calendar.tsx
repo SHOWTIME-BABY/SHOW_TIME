@@ -189,7 +189,7 @@ function DayPanel({ copy: t, lang, date, today, call, hrefs }: { copy: VenueCale
         </EmptyState>
         {date >= today ? (
           <Button asChild variant="outline">
-            <Link href={hrefs.postCall}>
+            <Link href={`${hrefs.postCall}?date=${date}`}>
               <PlusIcon aria-hidden />
               {t.day.postOnDay}
             </Link>

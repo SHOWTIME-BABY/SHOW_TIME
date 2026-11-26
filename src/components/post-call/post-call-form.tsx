@@ -20,6 +20,10 @@ import type { Locale } from "@/i18n/config";
 import { plural, type PostCallCopy } from "@/i18n/app/venue-app";
 
 type PayType = "fixed_rate" | "door_split" | "other";
+type PayTiming = "on_the_night" | "after_the_night";
+
+/** A person the venue keeps on file (venue_contacts). */
+export type VenueContact = { id: string; name: string; role?: string; phone: string };
 type Deadline = "none" | "week" | "twoWeeks" | "date";
 
 /** One row for `availabilities` (+ its genres), as the form would insert it. */
@@ -32,6 +36,9 @@ export type NewCall = {
   pay_type: PayType;
   pay_amount: number | null;
   door_split_artist_percent: number | null;
+  pay_timing: PayTiming | null;
+  /** A saved contact, a new one to save to venue_contacts first, or none. */
+  night_contact: { id: string } | { name: string; role: string | null; phone: string } | null;
   perks: string[];
   desired_artist_count: number;
   description: string | null;
@@ -48,13 +55,22 @@ type PostCallFormProps = {
   popularGenres: string[];
   /** Days the venue already has a Call ("YYYY-MM-DD"): an amber dot in the calendar. */
   existingCallDates: string[];
+  /** Days to start with ("YYYY-MM-DD"), e.g. the empty day the venue picked on its Calendar. */
+  initialDates?: string[];
+  /** venue_contacts, for the contact on the night. */
+  contacts: VenueContact[];
+  /** venue_profiles.load_in_notes, edited here and saved back to the profile. */
+  loadInNotes?: string;
   venue: { name: string; coverSrc?: string };
   /** The equipment line from the venue profile ("Drum kit, 4 mics, PA 2 kW…"). */
   backline: string;
   editBacklineHref: string;
   closeHref: string;
-  onPublish: (calls: NewCall[]) => void;
+  /** The Calls to insert, and the venue profile's load-in note (saved back when it changed). */
+  onPublish: (calls: NewCall[], venue: { load_in_notes: string | null }) => void;
 };
+
+const PHONE = /^\+?[\d\s.()-]{6,}$/;
 
 // Post a Call (Wonder: Venue Desktop Post A Call; benchmark venues.md §2): one page, several dates
 // at once (one Call per day, no recurrence), the same times for all, a −/+ for acts wanted that
@@ -65,7 +81,10 @@ export function PostCallForm(props: PostCallFormProps) {
   const today = parseISO(props.today);
 
   const [title, setTitle] = useState("");
-  const [dates, setDates] = useState<Date[]>([]);
+  // A Call per day at most: a pre-filled day is dropped if it's past or already has one.
+  const [dates, setDates] = useState<Date[]>(() =>
+    (props.initialDates ?? []).map((d) => parseISO(d)).filter((d) => d >= today && !props.existingCallDates.includes(formatDate(d, "yyyy-MM-dd"))),
+  );
   const [loadIn, setLoadIn] = useState("18:00");
   const [doors, setDoors] = useState("20:00");
   const [setLength, setSetLength] = useState("45");
@@ -78,6 +97,10 @@ export function PostCallForm(props: PostCallFormProps) {
   const [amount, setAmount] = useState("");
   const [split, setSplit] = useState("70");
   const [perks, setPerks] = useState("");
+  const [payTiming, setPayTiming] = useState<PayTiming | "">("");
+  const [loadInNotes, setLoadInNotes] = useState(props.loadInNotes ?? "");
+  const [contactChoice, setContactChoice] = useState<string>(props.contacts[0]?.id ?? "none");
+  const [newContact, setNewContact] = useState({ name: "", role: "", phone: "" });
   const [submitted, setSubmitted] = useState(false);
 
   const sorted = [...dates].sort((a, b) => a.getTime() - b.getTime());
@@ -139,6 +162,8 @@ export function PostCallForm(props: PostCallFormProps) {
     doors: !doors ? t.errors.doors : undefined,
     amount: payType === "fixed_rate" && !/^\d+([.,]\d{1,2})?$/.test(amount.trim()) ? t.errors.amount : undefined,
     split: payType === "door_split" && !(/^\d+$/.test(split) && Number(split) <= 100) ? t.errors.split : undefined,
+    contactName: contactChoice === "new" && !newContact.name.trim() ? t.errors.contactName : undefined,
+    contactPhone: contactChoice === "new" && !PHONE.test(newContact.phone.trim()) ? t.errors.contactPhone : undefined,
   };
   // Errors show once the venue tries to publish, then update as it fixes them.
   const shown: Partial<typeof errors> = submitted ? errors : { deadline: errors.deadline };
@@ -167,6 +192,13 @@ export function PostCallForm(props: PostCallFormProps) {
           pay_type: payType,
           pay_amount: payType === "fixed_rate" ? Number(amount.replace(",", ".")) : null,
           door_split_artist_percent: payType === "door_split" ? Number(split) : null,
+          pay_timing: payType !== "other" && payTiming ? payTiming : null,
+          night_contact:
+            contactChoice === "new"
+              ? { name: newContact.name.trim(), role: newContact.role.trim() || null, phone: newContact.phone.trim() }
+              : contactChoice === "none"
+                ? null
+                : { id: contactChoice },
           perks: perks.split(",").map((perk) => perk.trim()).filter(Boolean),
           desired_artist_count: acts,
           description: about.trim() || null,
@@ -175,6 +207,7 @@ export function PostCallForm(props: PostCallFormProps) {
           genres,
         };
       }),
+      { load_in_notes: loadInNotes.trim() || null },
     );
   }
 
@@ -218,7 +251,8 @@ export function PostCallForm(props: PostCallFormProps) {
                   onSelect={(next) => setDates(next ?? [])}
                   locale={dateLocale}
                   weekStartsOn={1}
-                  defaultMonth={today}
+                  // Opens on the pre-filled night when there is one (from the Calendar), else this month.
+                  defaultMonth={dates[0] ?? today}
                   disabled={{ before: today }}
                   modifiers={{ hasCall: existing }}
                   modifiersClassNames={{
@@ -372,9 +406,78 @@ export function PostCallForm(props: PostCallFormProps) {
               )}
               {payType === "other" && <p className="self-center text-label text-muted-foreground">{t.unpaidNote}</p>}
             </div>
+            {payType !== "other" && (
+              <Field label={`${t.payTiming} ${t.optional}`} group>
+                <ChoiceChips
+                  type="single"
+                  aria-label={t.payTiming}
+                  value={payTiming}
+                  onValueChange={(value) => setPayTiming(value as PayTiming | "")}
+                  options={(["on_the_night", "after_the_night"] as const).map((value) => ({ value, label: t.payTimings[value] }))}
+                />
+              </Field>
+            )}
             <Field label={`${t.perks} ${t.optional}`} htmlFor="call-perks">
               <Input id="call-perks" value={perks} placeholder={t.perksPlaceholder} onChange={(event) => setPerks(event.target.value)} />
             </Field>
+          </Section>
+
+          {/* On the night: shown to confirmed acts on their Gig page (decision 25 Nov 2026). */}
+          <Section title={t.onTheNight} hint={t.onTheNightHint}>
+            <Field label={`${t.loadInNotes} ${t.optional}`} htmlFor="call-load-in-notes" hint={t.loadInNotesHint}>
+              <Input
+                id="call-load-in-notes"
+                maxLength={300}
+                value={loadInNotes}
+                placeholder={t.loadInNotesPlaceholder}
+                onChange={(event) => setLoadInNotes(event.target.value)}
+                aria-describedby={fieldIds("call-load-in-notes").message}
+              />
+            </Field>
+            <Field label={t.contact} group>
+              <ChoiceChips
+                type="single"
+                aria-label={t.contact}
+                value={contactChoice}
+                onValueChange={(value) => value && setContactChoice(value)}
+                options={[
+                  ...props.contacts.map((c) => ({ value: c.id, label: c.role ? `${c.name} · ${c.role}` : c.name })),
+                  { value: "new", label: t.contactNew },
+                  { value: "none", label: t.contactNone },
+                ]}
+              />
+            </Field>
+            {contactChoice === "new" && (
+              <div className="flex flex-col gap-sm">
+                <div className="grid gap-md sm:grid-cols-3">
+                  <Field label={t.contactName} htmlFor="contact-name" error={shown.contactName}>
+                    <Input
+                      id="contact-name"
+                      autoComplete="off"
+                      value={newContact.name}
+                      onChange={(event) => setNewContact((c) => ({ ...c, name: event.target.value }))}
+                      aria-invalid={!!shown.contactName}
+                      aria-describedby={fieldIds("contact-name").message}
+                    />
+                  </Field>
+                  <Field label={`${t.contactRole} ${t.optional}`} htmlFor="contact-role">
+                    <Input id="contact-role" value={newContact.role} placeholder={t.contactRolePlaceholder} onChange={(event) => setNewContact((c) => ({ ...c, role: event.target.value }))} />
+                  </Field>
+                  <Field label={t.contactPhone} htmlFor="contact-phone" error={shown.contactPhone}>
+                    <Input
+                      id="contact-phone"
+                      type="tel"
+                      autoComplete="off"
+                      value={newContact.phone}
+                      onChange={(event) => setNewContact((c) => ({ ...c, phone: event.target.value }))}
+                      aria-invalid={!!shown.contactPhone}
+                      aria-describedby={fieldIds("contact-phone").message}
+                    />
+                  </Field>
+                </div>
+                <p className="text-label text-muted-foreground">{t.contactSaved}</p>
+              </div>
+            )}
           </Section>
         </div>
 
