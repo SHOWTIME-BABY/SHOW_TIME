@@ -1,11 +1,11 @@
 {
   "meta": {
     "homeTitle": "Showtime · Les salles et bars publient des soirées, les artistes les jouent",
-    "homeDescription": "Les salles et bars publient les concerts qu’ils veulent remplir. Les artistes postulent pour y jouer. Rejoignez la liste d’attente.",
+    "homeDescription": "Les salles et bars publient les soirées qui cherchent de la musique. Les artistes postulent à celles qui leur correspondent, avec le cachet et la scène affichés. Ouverture partout en France. Rejoignez la liste d’attente.",
     "artistsTitle": "Showtime pour les artistes · Trouve des dates pour jouer",
-    "artistsDescription": "Vois le cachet avant de postuler, et qui est déjà à l’affiche. Inscris-toi sur la liste des artistes.",
+    "artistsDescription": "Trouve des soirées où jouer partout en France. Vois le cachet et la scène avant de postuler, sans jamais payer pour jouer. Inscris-toi sur la liste des artistes.",
     "venuesTitle": "Showtime pour les salles et bars · Remplissez vos soirées libres",
-    "venuesDescription": "Publiez les soirées à remplir et découvrez les artistes qui postulent, un par un. Inscrivez votre lieu sur la liste d’attente."
+    "venuesDescription": "Publiez les soirées qui cherchent de la musique et choisissez parmi des artistes qui connaissent déjà votre scène. Gratuit pendant l’ouverture. Inscrivez votre lieu sur la liste d’attente."
   },
   "nav": {
     "artists": "Artistes",
@@ -16,20 +16,20 @@
     "switchShort": "EN"
   },
   "home": {
-    "sentence": "Les salles et bars publient les soirées qu’ils veulent remplir. Les artistes postulent pour y jouer.",
+    "sentence": "Les salles et bars publient les soirées qui cherchent de la musique. Les artistes postulent à celles qui leur correspondent.",
     "cta": "Rejoindre la waitlist",
     "city": "France · salles, bars et artistes"
   },
   "artistsPage": {
-    "sentence": "Trouve des soirées où jouer en France. Vois le cachet avant de postuler, et qui est déjà à l’affiche.",
+    "sentence": "Trouve des soirées où jouer partout en France. Vois le cachet et la scène avant de postuler.",
     "cta": "Me préinscrire",
     "photoCaption": "sam. 10 oct. · 3 groupes · 100 € chacun",
     "photoAlt": "Au micro, sur une scène éclairée en rose",
-    "waitlistHeading": "Sois sur la liste avant la première Date",
-    "waitlistParagraph": "Les salles et bars publient leurs Dates dès la semaine d’ouverture. Les artistes inscrits sont prévenus en premier."
+    "waitlistHeading": "Reçois les premières Dates",
+    "waitlistParagraph": "Les salles et bars publient leurs soirées dès la semaine d’ouverture. Les artistes inscrit·es sont prévenu·es en premier."
   },
   "venuesPage": {
-    "sentence": "Publiez les soirées à remplir. Découvrez les artistes qui postulent, un par un. Complétez l’affiche. On commence par la France.",
+    "sentence": "Publiez les soirées qui cherchent de la musique. Choisissez parmi des artistes qui connaissent déjà votre scène.",
     "cta": "Inscrire mon lieu",
     "city": "France · pour les salles et bars",
     "lampParagraph": "Vous connaissez la scène : un samedi libre, une dizaine de mails, trois groupes qui ne répondent jamais. Publiez la soirée une fois, laissez venir les bons artistes, et gardez toute la programmation au même endroit."
@@ -37,12 +37,11 @@
   "lamp": {
     "headingOne": "Deux lumières.",
     "headingTwo": "Une scène.",
-    "paragraph": "D’un côté, un lieu avec un samedi libre. De l’autre, un groupe avec un set prêt. Showtime, c’est là où les deux faisceaux se croisent. Choisissez votre côté, on vous garde une place.",
+    "paragraph": "Showtime met les soirées qui cherchent de la musique là où tous les artistes peuvent les voir, avec la scène qui va avec. Choisissez votre côté, on vous garde une place.",
     "venueTitle": "salles",
     "venueSub": "publient la soirée",
     "artistTitle": "artistes",
     "artistSub": "jouent le concert",
-    "caption": "là où les faisceaux se croisent : le concert",
     "printAlt": "Deux projecteurs de scène qui croisent leurs faisceaux sur un carré noir"
   },
   "form": {
@@ -96,58 +95,148 @@
       "XX": "Autre pays"
     }
   },
-  "how": {
-    "heading": "Remplissez votre programmation",
-    "paragraph": "Une salle / bar publie une Date pour un concert à remplir. Les artistes qui jouent ce style postulent. La salle présélectionne, chacun pose ses questions, et l’affiche se complète, un groupe après l’autre.",
-    "stages": [
-      {
-        "title": "Publier une Date",
-        "text": "Choisissez les soirées à remplir, dites ce que vous cherchez et ce que ça paie. Cachet fixe, partage de la billetterie ou juste les boissons : les artistes le voient avant de postuler."
+  "dark": {
+    "home": {
+      "heading": "Trop de scènes restent éteintes",
+      "lead": "Des gens veulent jouer, d’autres veulent écouter. Mais le bar qui cherche un groupe et le groupe qui cherche une date ne se voient pas.",
+      "play": {
+        "title": "Si vous jouez",
+        "text": "Vous écrivez à douze lieux. Deux lisent. Aucun ne répond. Personne ne vous a dit que le bar d’à côté cherchait un groupe pour le jeudi."
       },
-      {
-        "title": "Les artistes postulent",
-        "text": "Les artistes qui jouent ce style postulent en un geste, avec leur musique, qui vient et ce dont ils ont besoin sur scène."
+      "book": {
+        "title": "Si vous programmez",
+        "text": "Cinq boîtes mail, des DM, des groupes qui passent en plein service. Vous programmez celles et ceux qui ont réussi à passer, pas forcément les bons pour la soirée."
       },
-      {
-        "title": "Présélection et échanges",
-        "text": "Le lieu retient les groupes qui lui plaisent. Chacun peut poser ses questions avant de s’engager."
+      "photoAlt": "Un bassiste sur scène, de dos, face à un public dans la fumée"
+    },
+    "venues": {
+      "heading": "Cinq boîtes mail, un jeudi libre",
+      "lead": "Vous voulez de la musique live. Vous n’avez juste pas le temps de courir après, entre le concert de ce soir qui doit bien se passer et les demandes qui arrivent sans arrêt.",
+      "play": {
+        "title": "Trouver les groupes",
+        "text": "Des mails, des DM, des groupes qui passent en plein service. Vous programmez celles et ceux qui ont réussi à passer, pas forcément les bons pour la soirée."
       },
-      {
-        "title": "Programmation complète",
-        "text": "Chaque groupe est confirmé des deux côtés. Quand toutes les places sont prises, la soirée est au calendrier, avec toute l’affiche."
-      }
-    ],
-    "example": {
-      "date": "sam. 10 oct. · ouverture 20h",
-      "title": "Week-end indé",
-      "meta": "Rock, indé · 100 € par groupe · 3 groupes recherchés"
+      "book": {
+        "title": "Faire tourner la soirée",
+        "text": "Qui arrive à quelle heure, qui apporte l’ampli basse, qui joue en premier. Tout vit dans un groupe WhatsApp et dans votre tête."
+      },
+      "photoAlt": "Un bassiste sur scène, de dos, face à un public dans la fumée"
     }
   },
-  "artistsHow": {
-    "heading": "Comment décrocher un concert",
-    "stages": [
-      {
-        "title": "Trouver une soirée",
-        "text": "Parcours les Dates par jour, style et cachet, ou suis tes salles et bars préférés pour voir leurs Dates en premier. Chaque Date dit combien de groupes elle cherche."
-      },
-      {
-        "title": "Postuler en un geste",
-        "text": "Envoie ta musique et dis comment tu joues : en groupe, en solo ou en formation réduite."
-      },
-      {
-        "title": "Échanger avec le lieu",
-        "text": "Si le lieu te retient, vous pouvez en parler avant de vous engager : durée du set, balance, backline."
-      },
-      {
-        "title": "Jouer le concert",
-        "text": "Une fois confirmé des deux côtés, le concert est à toi, avec le reste de l’affiche sur une seule page."
-      }
-    ]
+  "proof": {
+    "home": {
+      "heading": "Du jeudi libre au soir du concert",
+      "paragraph": "Une soirée du début à la fin, dans l’appli telle qu’on la construit.",
+      "steps": [
+        {
+          "title": "Le lieu publie la soirée",
+          "caption": "L’écran du lieu : publier une Date.",
+          "text": "Le jour, le style, le cachet, le nombre de groupes. Cachet fixe, billetterie ou avantages : c’est sur la Date, avant toute candidature.",
+          "alts": [
+            "L’appli lieu : publier une Date, avec le calendrier, les horaires et l’aperçu vu par les artistes"
+          ]
+        },
+        {
+          "title": "Les artistes voient la scène d’abord",
+          "caption": "Derrière, le lieu coche son matériel. Devant, l’artiste le voit sur la Date.",
+          "text": "Le lieu coche une fois ce qu’il y a sur sa scène. Chaque artiste le voit sur la Date : la sono, la batterie, l’ampli sur lequel on va vraiment se brancher, et ce qu’il faut apporter.",
+          "alts": [
+            "L’appli lieu : la liste du matériel de scène avec les modèles renseignés, et deux amplis Fender Twin Reverb en cours d’ajout",
+            "L’appli artiste : une Date avec l’horaire de passage, l’arrivée et le matériel disponible"
+          ]
+        },
+        {
+          "title": "Le lieu choisit",
+          "caption": "L’écran du lieu : les candidatures, une par une.",
+          "text": "Chaque groupe avec sa musique, qui vient et ce dont il a besoin, au même endroit plutôt que dans cinq boîtes mail. Rien n’est choisi à votre place : vous écoutez, vous décidez.",
+          "alts": [
+            "L’appli lieu : les candidatures d’une soirée, une par une, avec la musique et les besoins de chaque groupe"
+          ]
+        },
+        {
+          "title": "C’est showtime",
+          "caption": "La page concert de l’artiste, et ce qu’il y a sur scène.",
+          "text": "Les horaires d’arrivée, les balances et l’ordre de passage, partagés avec tout le monde à l’affiche. Fini le groupe WhatsApp à 18h.",
+          "alts": [
+            "L’appli artiste : la page du concert avec l’horaire du set, l’arrivée, les balances et l’adresse",
+            "L’appli artiste : le matériel sur scène et ce qu’il faut apporter"
+          ]
+        }
+      ]
+    },
+    "artists": {
+      "heading": "Connais la soirée avant d’y aller",
+      "paragraph": "Ce que tu verras dans l’appli, telle qu’on la construit.",
+      "steps": [
+        {
+          "title": "Trouve une soirée",
+          "caption": "Ton fil : les soirées près de chez toi.",
+          "text": "Les soirées près de chez toi qui cherchent un groupe, avec le jour, le style et le cachet sur chaque carte. Suis tes lieux préférés pour voir leurs soirées en premier.",
+          "alts": [
+            "L’appli artiste : les Dates de la semaine à Paris, avec le lieu, le style et le cachet"
+          ]
+        },
+        {
+          "title": "Vois la scène avant de postuler",
+          "caption": "Une Date, avec ce que le lieu a de ton matériel.",
+          "text": "La durée du set, l’heure d’arrivée, le public, et ce que le lieu a déjà de ton matériel. S’il n’a pas d’ampli basse, tu le sais avant de dire oui.",
+          "alts": [
+            "L’appli artiste : une Date avec la durée du set, l’arrivée, la jauge et le matériel disponible"
+          ]
+        },
+        {
+          "title": "Sache quand tu joues",
+          "caption": "Ta page concert, et ce qu’il y a sur scène.",
+          "text": "Une fois à l’affiche : l’heure de ton set, l’arrivée, les balances, l’ordre de passage et qui appeler le soir même.",
+          "alts": [
+            "L’appli artiste : la page du concert avec l’horaire du set, l’arrivée, les balances et l’adresse",
+            "L’appli artiste : le matériel sur scène et ce qu’il faut apporter"
+          ]
+        }
+      ]
+    },
+    "venues": {
+      "heading": "Toute la soirée au même endroit",
+      "paragraph": "Ce que vous verrez dans l’appli, telle qu’on la construit.",
+      "steps": [
+        {
+          "title": "Publiez la soirée une fois",
+          "caption": "Publier une Date.",
+          "text": "Choisissez les dates, dites ce que vous cherchez et ce que ça paie. Votre matériel de scène s’ajoute tout seul, et vous voyez la carte comme les artistes la verront.",
+          "alts": [
+            "L’appli lieu : publier une Date, avec le calendrier, les horaires et l’aperçu vu par les artistes"
+          ]
+        },
+        {
+          "title": "Votre scène, une fois pour toutes",
+          "caption": "Votre matériel de scène, jusqu’au modèle.",
+          "text": "Cochez ce qu’il y a sur votre scène, jusqu’au modèle si vous voulez. Les artistes voient si ça leur convient avant de postuler : moins de questions, moins de surprises.",
+          "alts": [
+            "L’appli lieu : la liste du matériel de scène avec les modèles renseignés, et deux amplis Fender Twin Reverb en cours d’ajout"
+          ]
+        },
+        {
+          "title": "Les candidatures, une par une",
+          "caption": "Une candidature à la fois.",
+          "text": "Chaque groupe avec sa musique, qui vient, ce dont il a besoin et ce qui colle à votre soirée. Retenez, écrivez ou passez. Rien n’est choisi à votre place.",
+          "alts": [
+            "L’appli lieu : les candidatures d’une soirée, une par une, avec la musique et les besoins de chaque groupe"
+          ]
+        },
+        {
+          "title": "Tout le monde connaît le programme",
+          "caption": "Ce que chaque groupe voit sur sa page concert.",
+          "text": "Une fois l’affiche complète, chaque groupe reçoit l’heure de son set, l’arrivée, les balances et l’ordre de passage. Fini le groupe WhatsApp à 18h.",
+          "alts": [
+            "L’appli artiste : la page du concert avec l’horaire du set, l’arrivée, les balances et l’adresse",
+            "L’appli artiste : le matériel sur scène et ce qu’il faut apporter"
+          ]
+        }
+      ]
+    }
   },
   "showcase": {
-    "heading": "Chaque soirée commence par une Date",
-    "paragraph": "Un soir, un style, un cachet, un nombre de groupes. Les artistes les parcourent comme des affiches sur un mur et postulent à celles qui leur vont.",
-    "artistsHeading": "À quoi ressemble une Date",
+    "artistsHeading": "Trouve le concert qui te correspond",
     "artistsParagraph": "Le jour, le style, le cachet et le nombre de groupes. Pas de devinettes, pas de mails dans le vide.",
     "photoAlt": "Un·e bassiste vu·e de dos, face au public dans une lumière rouge",
     "slips": [
@@ -199,59 +288,28 @@
         "pay": "100 € par groupe",
         "count": "3 groupes recherchés"
       }
-    ],
-    "venuesHeading": "Les candidatures, une par une",
-    "venuesParagraph": "Chaque artiste arrive avec sa musique, qui vient et ce qu’il lui faut sur scène. Présélectionnez, échangez, confirmez. Votre calendrier se remplit tout seul.",
-    "applicants": [
-      {
-        "venue": "Kiko & the Tides",
-        "date": "Surf rock · 3 personnes",
-        "title": "En groupe",
-        "genres": "Utilise votre sono et batterie",
-        "pay": "24 concerts joués",
-        "count": "candidature il y a 2 h"
-      },
-      {
-        "venue": "The Low End",
-        "date": "Rock indé · 4 personnes",
-        "title": "En groupe, 45 min",
-        "genres": "Apporte son ampli basse",
-        "pay": "38 concerts joués",
-        "count": "candidature il y a 2 jours"
-      },
-      {
-        "venue": "Mira Sol",
-        "date": "Folk indé · solo",
-        "title": "Solo, acoustique",
-        "genres": "Un micro suffit",
-        "pay": "Recommandée par Les Marées",
-        "count": "candidature il y a 3 jours"
-      },
-      {
-        "venue": "Rue Oberkampf",
-        "date": "Post-punk · 4 personnes",
-        "title": "En groupe",
-        "genres": "Utilise votre backline",
-        "pay": "12 concerts joués",
-        "count": "candidature hier"
-      },
-      {
-        "venue": "Velours",
-        "date": "Rock garage · 3 personnes",
-        "title": "Retenue",
-        "genres": "Échange sur la balance",
-        "pay": "51 concerts joués",
-        "count": "en attente de leur réponse"
-      },
-      {
-        "venue": "Les Marées",
-        "date": "Dream pop · 5 personnes",
-        "title": "Confirmée",
-        "genres": "Tête d’affiche, 60 min",
-        "pay": "À l’affiche",
-        "count": "1 groupe sur 3 confirmé"
-      }
     ]
+  },
+  "promises": {
+    "home": {
+      "heading": "Ce qu’on ne fera jamais",
+      "statement": "Ici, personne ne paie pour monter sur scène. Aucune musique n’est notée. Et c’est toujours le lieu qui choisit : on s’occupe seulement de l’admin.",
+      "record": "Ce qu’on gardera en mémoire, c’est le reste : qui est venu, qui a joué son set, qui a payé ce qui était prévu."
+    },
+    "artists": {
+      "heading": "Ce qu’on ne fera jamais",
+      "statement": "Tu ne paieras jamais pour postuler ni pour jouer. Personne ne note ta musique. Et personne ne te vendra de la « visibilité ».",
+      "record": "Ce qu’on gardera en mémoire : les concerts que tu as joués, et que tu étais là. C’est ce que le prochain lieu veut savoir."
+    },
+    "venues": {
+      "heading": "C’est vous qui choisissez",
+      "statement": "Showtime ne choisit pas les groupes à votre place et ne programme jamais pour vous. Vous gardez le goût et le choix ; on s’occupe de l’admin.",
+      "record": "Et pour la tranquillité de tout le monde : ici, aucun artiste ne paie pour jouer, et aucune musique n’est notée."
+    }
+  },
+  "founder": {
+    "quote": "« Quand j’ai commencé à monter des projets, c’était toujours compliqué de trouver où jouer, surtout au début, quand on veut juste monter sur une scène. J’ai vu plein de lieux à Paris arrêter les concerts parce que c’était devenu trop dur. Chaque scène éteinte, c’est dommage. »",
+    "signature": "Mía, musicienne et fondatrice de Showtime"
   },
   "faq": {
     "heading": "FAQ",
@@ -261,12 +319,16 @@
         "a": "La liste d’attente est gratuite, tout comme postuler et publier des Dates à l’ouverture. Si quelque chose devient payant un jour, on vous le dira avant que vous l’utilisiez."
       },
       {
+        "q": "Les artistes paient pour postuler ?",
+        "a": "Non, jamais. Aucun artiste ne paie pour monter sur scène."
+      },
+      {
         "q": "Qui fixe le cachet ?",
         "a": "Le lieu, sur chaque Date : un cachet fixe par groupe, un partage de la billetterie, ou non rémunéré avec boissons et repas. Les artistes le voient avant de postuler, jamais après."
       },
       {
-        "q": "Pourquoi la France d’abord ?",
-        "a": "Une plateforme ne marche que s’il y a assez de soirées et assez de groupes au même endroit. On préfère bien remplir la France que s’éparpiller. D’autres pays suivront."
+        "q": "Ça ouvre où ?",
+        "a": "Partout en France d’un coup. L’équipe est à Paris, mais un bar à Lille ou à Marseille a autant besoin de musique. D’autres pays d’Europe suivront."
       },
       {
         "q": "En groupe ou en solo ?",
@@ -280,7 +342,7 @@
     "artists": [
       {
         "q": "Postuler, c’est payant ?",
-        "a": "Non. Postuler est gratuit, ton profil aussi."
+        "a": "Non, jamais. Postuler est gratuit, ton profil aussi."
       },
       {
         "q": "Qui fixe le cachet ?",
@@ -289,6 +351,14 @@
       {
         "q": "En solo ou en groupe ?",
         "a": "Tu choisis à chaque fois. Le lieu voit qui vient et ce dont tu as besoin sur scène."
+      },
+      {
+        "q": "Ça ouvre où ?",
+        "a": "Partout en France d’un coup. L’équipe est à Paris, mais un bar à Lille ou à Marseille a autant besoin de musique. D’autres pays d’Europe suivront."
+      },
+      {
+        "q": "Que devient mon e-mail ?",
+        "a": "Il sert à te prévenir de l’ouverture, et à rien d’autre sauf si tu le demandes. Il reste en Europe, et un clic suffit pour le supprimer."
       }
     ],
     "venues": [
@@ -301,12 +371,12 @@
         "a": "Non. Vous choisissez chaque groupe. « Non retenue » se fait en un clic, peut être annulé, et l’artiste ne voit jamais de motif."
       },
       {
-        "q": "Pourquoi la France d’abord ?",
-        "a": "Une plateforme ne marche que s’il y a assez de soirées et assez de groupes au même endroit. On préfère bien remplir la France que s’éparpiller. D’autres pays suivront."
+        "q": "Ça ouvre où ?",
+        "a": "Partout en France d’un coup. L’équipe est à Paris, mais un bar à Lille ou à Marseille a autant besoin de musique. D’autres pays d’Europe suivront."
       },
       {
         "q": "Et si un groupe se désiste ?",
-        "a": "Remontez le nombre de groupes recherchés : la Date rouvre, avec le reste de la programmation déjà dessus. Les nouveaux candidats voient qui est confirmé."
+        "a": "Remontez le nombre de groupes recherchés : la Date rouvre, avec le reste de la programmation déjà dessus. Les nouveaux candidat·es voient qui est confirmé."
       },
       {
         "q": "Que devient mon e-mail ?",

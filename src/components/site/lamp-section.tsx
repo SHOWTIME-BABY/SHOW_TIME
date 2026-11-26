@@ -77,8 +77,8 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
 
   return (
     <section id="waitlist" aria-labelledby="waitlist-heading" className="on-ink scroll-mt-4 bg-brand-ink px-4 py-20 text-brand-paper md:px-6 md:py-[120px]">
-      <div className="mx-auto flex max-w-[1392px] flex-col gap-12 md:flex-row md:items-center md:gap-10">
-        <div data-reveal className="flex flex-col gap-8 md:w-[480px] md:shrink-0">
+      <div className="mx-auto grid max-w-[1392px] gap-12 md:grid-cols-2 md:items-center md:gap-10">
+        <div data-reveal className="flex w-full max-w-[520px] flex-col gap-8 md:order-2 md:justify-self-center">
           <h2 id="waitlist-heading" className="flex flex-col text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[64px]">
             {heading ? (
               <span>{heading}</span>
@@ -89,14 +89,14 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
               </>
             )}
           </h2>
-          <p className="text-[18px] leading-[1.5] md:text-[20px]">{paragraph}</p>
+          <p className="max-w-[46ch] text-[18px] leading-[1.5] md:text-[20px]">{paragraph}</p>
 
           {done ? (
-            <p role="status" className="bg-brand-paper p-5 text-[18px] leading-[1.45] font-semibold text-brand-ink">
+            <p role="status" className="max-w-[560px] bg-brand-paper p-5 text-[18px] leading-[1.45] font-semibold text-brand-ink">
               {state.status === "already" ? f.already : f.success}
             </p>
           ) : (
-            <form action={action} className="flex flex-col gap-3" noValidate={false}>
+            <form action={action} className="flex w-full max-w-[560px] flex-col gap-3" noValidate={false}>
               <fieldset className="flex flex-col gap-2">
                 <legend className="sr-only">{f.sideLabel}</legend>
                 <div className="flex bg-[color-mix(in_srgb,var(--st-color-brand-paper)_14%,var(--st-color-brand-ink))] p-1">
@@ -244,15 +244,14 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
           )}
         </div>
 
-        <div data-reveal className="mx-auto flex w-full max-w-[742px] flex-1 flex-col">
+        <div data-reveal className="mx-auto flex w-full max-w-[440px] flex-col md:order-1 md:justify-self-center">
           <div className="flex justify-between">
             <LampTag side="left" lit={role === "venue"} title={l.venueTitle} sub={l.venueSub} />
             <LampTag side="right" lit={role === "artist"} title={l.artistTitle} sub={l.artistSub} />
           </div>
-          <div className="relative -mt-2 aspect-[881/900] w-full">
-            <Image src="/brand/spotlights.png" alt={l.printAlt} fill sizes="(min-width: 768px) 742px, 100vw" className="object-contain" />
+          <div className="relative mt-6 aspect-[881/900] w-full md:mt-8">
+            <Image src="/brand/spotlights.png" alt={l.printAlt} fill sizes="(min-width: 768px) 440px, 100vw" className="object-contain" />
           </div>
-          <p className="mt-2 text-center text-[16px]">{l.caption}</p>
         </div>
       </div>
     </section>

@@ -42,11 +42,11 @@ export function Hero({ dict, lang, page, sentence, cta, city, picture }: HeroPro
     </>
   );
   return (
-    <header className="hero relative flex min-h-dvh flex-col bg-brand-paper px-4 pt-4 pb-6 text-brand-ink md:h-dvh md:min-h-[720px] md:justify-between md:px-6 md:py-6">
+    <header className="hero relative flex overflow-x-clip min-h-dvh flex-col bg-brand-paper px-4 pt-4 pb-6 text-brand-ink md:h-dvh md:min-h-[720px] md:justify-between md:px-6 md:py-6">
       <script dangerouslySetInnerHTML={{ __html: introScript(stacked) }} />
       <div className="hero-ui flex items-start justify-between gap-6">
-        <div className="hidden w-[420px] flex-col gap-4 md:flex">
-          <p className="text-[20px] leading-[1.4] font-medium">{sentence}</p>
+        <div className="hidden w-[600px] flex-col gap-5 md:flex">
+          <p className="text-[30px] leading-[1.15] font-semibold tracking-[-0.01em] text-balance">{sentence}</p>
           <PrimaryLink href="#waitlist">{cta}</PrimaryLink>
         </div>
         <nav aria-label="Showtime" className="flex w-full items-center justify-between gap-6 md:w-auto md:justify-end md:gap-8 md:pt-1">
@@ -68,7 +68,7 @@ export function Hero({ dict, lang, page, sentence, cta, city, picture }: HeroPro
       </div>
 
       <div className="mt-6 flex flex-col gap-5 md:hidden">
-        <p className="text-[19px] leading-[1.4] font-medium">{sentence}</p>
+        <p className="text-[23px] leading-[1.2] font-semibold">{sentence}</p>
         <PrimaryLink href="#waitlist" full>{cta}</PrimaryLink>
       </div>
 

@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { href, routes } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { Hero } from "@/components/site/hero";
+import { DarkStage } from "@/components/site/dark-stage";
+import { ProofSteps } from "@/components/site/proof-steps";
+import { proofFor } from "@/components/site/proof-screens";
 import { LampSection } from "@/components/site/lamp-section";
-import { Stages } from "@/components/site/stages";
-import { Showcase } from "@/components/site/showcase";
+import { Promises } from "@/components/site/promises";
 import { Questions } from "@/components/site/questions";
 import { Closing } from "@/components/site/closing";
 import { Footer } from "@/components/site/footer";
@@ -21,7 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Desktop-first: venues run their calendar from a back-office computer.
+// Venues are the colder audience: the proof comes before the form, and the
+// hero button jumps straight to the form for anyone already convinced.
 export default async function VenuesPage() {
   const dict = await getDictionary();
   const lang = await getLocale();
@@ -29,9 +32,10 @@ export default async function VenuesPage() {
   return (
     <main>
       <Hero dict={dict} lang={lang} page="venues" sentence={v.sentence} cta={v.cta} city={v.city} />
+      <DarkStage copy={dict.dark.venues} photo={photos.crowd} />
+      <ProofSteps copy={proofFor("venues", dict, lang)} />
       <LampSection dict={dict} lang={lang} defaultRole="venue" paragraph={v.lampParagraph} privacyHref={href("privacy", lang)} />
-      <Stages heading={dict.how.heading} paragraph={dict.how.paragraph} stages={dict.how.stages} example={dict.how.example} />
-      <Showcase heading={dict.showcase.venuesHeading} paragraph={dict.showcase.venuesParagraph} slips={dict.showcase.applicants} photo={photos.crowd} photoAlt={dict.showcase.photoAlt} />
+      <Promises copy={{ ...dict.promises.venues, ...dict.founder }} />
       <Questions heading={dict.faq.heading} items={dict.faq.venues} />
       <Closing
         one={dict.closing.venuesOne}

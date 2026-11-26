@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { href, routes } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { Hero } from "@/components/site/hero";
+import { DarkStage } from "@/components/site/dark-stage";
 import { LampSection } from "@/components/site/lamp-section";
-import { Stages } from "@/components/site/stages";
-import { Showcase } from "@/components/site/showcase";
+import { ProofSteps } from "@/components/site/proof-steps";
+import { proofFor } from "@/components/site/proof-screens";
+import { Promises } from "@/components/site/promises";
 import { Questions } from "@/components/site/questions";
 import { Closing } from "@/components/site/closing";
 import { Footer } from "@/components/site/footer";
@@ -21,15 +23,18 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+// The argument in order (docs/landing-challenge.md): the dark stage, the two
+// lights and the form, a night proved with real app screens, what we refuse.
 export default async function Home() {
   const dict = await getDictionary();
   const lang = await getLocale();
   return (
     <main>
       <Hero dict={dict} lang={lang} page="home" sentence={dict.home.sentence} cta={dict.home.cta} city={dict.home.city} />
+      <DarkStage copy={dict.dark.home} photo={photos.crowd} />
       <LampSection dict={dict} lang={lang} defaultRole="artist" paragraph={dict.lamp.paragraph} privacyHref={href("privacy", lang)} />
-      <Stages heading={dict.how.heading} paragraph={dict.how.paragraph} stages={dict.how.stages} example={dict.how.example} />
-      <Showcase heading={dict.showcase.heading} paragraph={dict.showcase.paragraph} slips={dict.showcase.slips} photo={photos.crowd} photoAlt={dict.showcase.photoAlt} />
+      <ProofSteps copy={proofFor("home", dict, lang)} />
+      <Promises copy={{ ...dict.promises.home, ...dict.founder }} />
       <Questions heading={dict.faq.heading} items={dict.faq.home} />
       <Closing
         one={dict.closing.homeOne}
