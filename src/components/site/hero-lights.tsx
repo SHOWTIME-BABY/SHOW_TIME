@@ -175,7 +175,7 @@ export function HeroLights({ name, nameClassName, skipLabel }: { name: string; n
       root.classList.remove("intro-pending");
       followMouse();
     };
-    const timer = window.setTimeout(finish, 5900);
+    const timer = window.setTimeout(finish, 5015);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") finish();
     };
