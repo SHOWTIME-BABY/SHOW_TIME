@@ -222,8 +222,8 @@ body {
       intro-in 400ms ease-out var(--intro-shift) both,
       intro-out 350ms ease-out calc(var(--intro-shift) + 3.89s) forwards;
   }
-  html.intro-pending .lights-swing-l { animation: intro-tilt-l 1.1s cubic-bezier(0.65, 0, 0.25, 1.12) calc(var(--intro-shift) + 0.5s) both; }
-  html.intro-pending .lights-swing-r { animation: intro-tilt-r 1.1s cubic-bezier(0.65, 0, 0.25, 1.12) calc(var(--intro-shift) + 0.5s) both; }
+  html.intro-pending .lights-swing-l { animation: intro-tilt 1.1s cubic-bezier(0.65, 0, 0.25, 1.12) calc(var(--intro-shift) + 0.5s) both; }
+  html.intro-pending .lights-swing-r { animation: intro-tilt 1.1s cubic-bezier(0.65, 0, 0.25, 1.12) calc(var(--intro-shift) + 0.5s) both; }
   html.intro-pending .intro-trace {
     display: block;
     z-index: 4;
@@ -334,8 +334,8 @@ body {
       intro-in 300ms ease-out var(--intro-shift) both,
       intro-out 300ms ease-out calc(var(--intro-shift) + 2.25s) forwards;
   }
-  html.intro-pending-m .mlights-swing-l { animation: intro-tilt-l 0.7s cubic-bezier(0.65, 0, 0.25, 1.12) calc(var(--intro-shift) + 0.25s) both; }
-  html.intro-pending-m .mlights-swing-r { animation: intro-tilt-r 0.7s cubic-bezier(0.65, 0, 0.25, 1.12) calc(var(--intro-shift) + 0.25s) both; }
+  html.intro-pending-m .mlights-swing-l { animation: intro-tilt 0.7s cubic-bezier(0.65, 0, 0.25, 1.12) calc(var(--intro-shift) + 0.25s) both; }
+  html.intro-pending-m .mlights-swing-r { animation: intro-tilt 0.7s cubic-bezier(0.65, 0, 0.25, 1.12) calc(var(--intro-shift) + 0.25s) both; }
   html.intro-pending-m .intro-trace-m {
     display: block;
     z-index: 4;
@@ -386,8 +386,9 @@ body {
 @keyframes intro-out { to { opacity: 0; visibility: hidden; } }
 @keyframes intro-skip-ink { to { color: var(--st-color-brand-ink); } }
 /* From pointing straight down (Mía's frame 1) to the lit pose (frame 2). */
-@keyframes intro-tilt-l { from { rotate: 45.39deg; } to { rotate: 0deg; } }
-@keyframes intro-tilt-r { from { rotate: -41.41deg; } to { rotate: 0deg; } }
+/* From straight down to the lit pose. Each swing sets --tilt-from from its lens axis
+   (light-beams.ts downTilt), so desktop and phone both start pointing down. */
+@keyframes intro-tilt { from { rotate: var(--tilt-from); } to { rotate: 0deg; } }
 /* On with a stutter, hold, flicker off, dark, on again (frames 2 → 3 → 4). */
 @keyframes intro-lights {
   0% { opacity: 0; }
