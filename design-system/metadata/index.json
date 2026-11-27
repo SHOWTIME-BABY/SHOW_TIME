@@ -905,6 +905,28 @@
       ]
     },
     {
+      "name": "SectionNav",
+      "layer": "showtime",
+      "category": "molecules",
+      "type": "navigation",
+      "priority": "medium",
+      "description": "The sections of a profile editor, visited in any order: each shows a tick when complete (or a dashed circle) and a one-line summary of what's there or what's missing. Vertical Radix tabs.",
+      "import": "@/components/showtime/section-nav",
+      "exports": [
+        "SectionNav",
+        "SectionNavItem"
+      ],
+      "meta": "src/components/showtime/section-nav.meta.ts",
+      "story": "Showtime/SectionNav",
+      "keywords": [
+        "section list",
+        "settings nav",
+        "profile sections",
+        "vertical tabs",
+        "completion"
+      ]
+    },
+    {
       "name": "StatusBadge",
       "layer": "showtime",
       "category": "atoms",

@@ -1,0 +1,394 @@
+"use client";
+
+import { useState } from "react";
+import { EyeIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { Tabs as TabsPrimitive } from "radix-ui";
+import type { Locale } from "@/i18n/config";
+import type { VenueProfileCopy } from "@/i18n/app/venue-profile";
+import { format as fill, venueTypes, type VenueOnboardingCopy, type VenueType } from "@/i18n/app/venue-onboarding";
+import { plural } from "@/i18n/app/venue-app";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ChoiceChips } from "@/components/showtime/choice-chips";
+import { CountedTextarea, Field, fieldIds } from "@/components/showtime/field";
+import { EmptyState } from "@/components/showtime/empty-state";
+import { EquipmentChecklist, type EquipmentGroup } from "@/components/showtime/equipment-checklist";
+import { GearDetailsSheet, summarizeGear, type GearItem, type GearModelOption } from "@/components/showtime/gear-details-sheet";
+import { ListCard, ListCardItem } from "@/components/showtime/list-card";
+import { Notice } from "@/components/showtime/notice";
+import { SectionHeading } from "@/components/showtime/section-heading";
+import { SectionNav, type SectionNavItem } from "@/components/showtime/section-nav";
+import { VenuePreview } from "@/components/showtime/venue-preview";
+import { PhotoEditor, PhotoTips, type EditablePhoto } from "@/components/venue-onboarding/photos-step";
+import type { VenueContact } from "@/components/post-call/post-call-form";
+
+export type VenueProfileValues = {
+  name: string;
+  venueType: VenueType | "";
+  description: string;
+  photos: EditablePhoto[];
+  ticked: string[];
+  gear: Record<string, GearItem[]>;
+  address: string;
+  city: string;
+  capacity: string;
+  loadInNotes: string;
+  contacts: VenueContact[];
+  links: { platform: string; url: string }[];
+};
+
+type Section = "basics" | "photos" | "equipment" | "place" | "night" | "links";
+const sections: Section[] = ["basics", "photos", "equipment", "place", "night", "links"];
+
+type VenueProfileEditorProps = {
+  copy: VenueProfileCopy;
+  /** Onboarding's copy, for the fields the venue first filled in there. */
+  onboarding: VenueOnboardingCopy;
+  lang: Locale;
+  groups: EquipmentGroup[];
+  models: Record<string, GearModelOption[]>;
+  profile: VenueProfileValues;
+  /** Gear applicants needed this month that the venue hasn't ticked (Wonder: the amber hint). */
+  demand?: { item: string; count: number };
+  /** Every change, as it happens (autosave). */
+  onChange?: (profile: VenueProfileValues) => void;
+  initialSection?: Section;
+};
+
+const PHONE = /^\+?[\d\s.()-]{6,}$/;
+
+// The venue's profile, edited after onboarding (Wonder: Venue Desktop Profile Edit; benchmark
+// venues.md §1: a step list on the left, each section saving on its own). Sections in any order,
+// each ticked when complete, a completeness card that says what to add next, and "See it as an
+// artist". Fields reuse the onboarding pieces; "On the night" holds the load-in note and the
+// contacts a Call can attach (decision 25 Nov 2026).
+export function VenueProfileEditor({ copy: t, onboarding: o, lang, groups, models, demand, onChange, initialSection = "basics", ...props }: VenueProfileEditorProps) {
+  const [profile, setProfile] = useState(props.profile);
+  const [section, setSection] = useState<Section>(initialSection);
+  const [saved, setSaved] = useState(false);
+  const [asArtist, setAsArtist] = useState(false);
+
+  function update(patch: Partial<VenueProfileValues>) {
+    const next = { ...profile, ...patch };
+    setProfile(next);
+    setSaved(true);
+    onChange?.(next);
+  }
+
+  const done: Record<Section, boolean> = {
+    basics: !!(profile.name.trim() && profile.venueType && profile.description.trim()),
+    photos: profile.photos.length >= 3,
+    equipment: profile.ticked.length > 0,
+    place: !!(profile.address.trim() && profile.capacity),
+    night: !!(profile.loadInNotes.trim() || profile.contacts.length),
+    links: profile.links.length > 0,
+  };
+  const summaries: Record<Section, string> = {
+    basics: profile.name && profile.venueType ? `${profile.name} · ${o.venueTypes[profile.venueType]}` : t.sections.basics.empty,
+    photos: profile.photos.length ? plural(t.summaries.photos, profile.photos.length) : t.sections.photos.empty,
+    equipment: profile.ticked.length ? plural(t.summaries.equipment, profile.ticked.length) : t.sections.equipment.empty,
+    place: [profile.capacity ? fill(t.summaries.capacity, { n: profile.capacity }) : null, profile.city || null].filter(Boolean).join(" · ") || t.sections.place.empty,
+    night: [profile.loadInNotes.trim() ? t.summaries.loadIn : null, profile.contacts.length ? plural(t.summaries.contacts, profile.contacts.length) : null].filter(Boolean).join(" · ") || t.sections.night.empty,
+    links: profile.links.length ? plural(t.summaries.links, profile.links.length) : t.sections.links.empty,
+  };
+  const items: SectionNavItem[] = sections.map((s) => ({ value: s, title: t.sections[s].title, summary: summaries[s], done: done[s] }));
+  const percent = Math.round((sections.filter((s) => done[s]).length / sections.length) * 100);
+  const nextMissing = sections.find((s) => !done[s]);
+  const onStage = groups.flatMap((g) => g.items.filter((i) => profile.ticked.includes(i.id)).map((i) => i.label));
+
+  return (
+    <div className="flex w-full flex-col gap-lg px-inset-md py-inset-md lg:px-inset-lg lg:py-lg">
+      <header className="flex flex-wrap items-start justify-between gap-md">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-display-sm font-title">{t.title}</h1>
+          <p role="status" className="text-label text-muted-foreground">
+            {saved ? t.savedJustNow : t.saved}
+          </p>
+        </div>
+        <Button variant="outline" onClick={() => setAsArtist(!asArtist)} aria-pressed={asArtist}>
+          <EyeIcon aria-hidden />
+          {asArtist ? t.backToEditing : t.seeAsArtist}
+        </Button>
+      </header>
+
+      {asArtist ? (
+        <div className="flex max-w-2xl flex-col gap-md">
+          <Notice tone="info">{t.asArtist}</Notice>
+          <VenuePreview
+            venue={{
+              name: profile.name,
+              details: [o.venueTypes[profile.venueType as VenueType] ?? null, profile.city || null, profile.capacity ? fill(o.review.capacity, { n: profile.capacity }) : null].filter(Boolean).join(" · "),
+              description: profile.description,
+              coverSrc: profile.photos[0]?.src,
+              onStage,
+            }}
+            copy={{ label: o.review.preview, onStage: o.review.onStage, more: o.review.more, noPhoto: o.review.noPhoto }}
+          />
+        </div>
+      ) : (
+        <TabsPrimitive.Root value={section} onValueChange={(v) => setSection(v as Section)} orientation="vertical" className="grid items-start gap-lg lg:grid-cols-[17rem_minmax(0,1fr)]">
+          <div className="flex flex-col gap-md">
+            <SectionNav items={items} aria-label={t.sectionsLabel} doneLabel={t.doneLabel} />
+            <div className="flex flex-col gap-sm rounded-card bg-card p-inset-md">
+              <p className="text-label font-title">{fill(t.complete, { n: percent })}</p>
+              <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-secondary">
+                <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+              </span>
+              <p className="text-caption text-muted-foreground">{nextMissing ? t.nextHints[nextMissing] : t.nextHints.done}</p>
+            </div>
+          </div>
+
+          <div className="rounded-card border bg-card p-inset-md lg:p-inset-lg">
+            <TabsPrimitive.Content value="basics" className="flex flex-col gap-md outline-none">
+              <SectionHeading>{t.sections.basics.title}</SectionHeading>
+              <Field label={o.basics.name} htmlFor="profile-name" error={profile.name.trim() ? undefined : o.basics.nameRequired}>
+                <Input id="profile-name" maxLength={120} value={profile.name} onChange={(e) => update({ name: e.target.value })} aria-invalid={!profile.name.trim()} aria-describedby={fieldIds("profile-name").message} />
+              </Field>
+              <Field label={o.basics.type} group>
+                <ChoiceChips type="single" options={venueTypes.map((value) => ({ value, label: o.venueTypes[value] }))} value={profile.venueType} onValueChange={(v) => update({ venueType: v as VenueType | "" })} />
+              </Field>
+              <Field label={o.basics.description} htmlFor="profile-description">
+                <CountedTextarea id="profile-description" maxLength={2000} placeholder={o.basics.descriptionPlaceholder} value={profile.description} onChange={(e) => update({ description: e.target.value })} />
+              </Field>
+            </TabsPrimitive.Content>
+
+            <TabsPrimitive.Content value="photos" className="flex flex-col gap-md outline-none">
+              <SectionHeading>{t.sections.photos.title}</SectionHeading>
+              <p className="text-body text-muted-foreground">{o.photos.intro}</p>
+              <div className="grid items-start gap-lg xl:grid-cols-[minmax(0,1fr)_16rem]">
+                <PhotoEditor copy={o} photos={profile.photos} onChange={(photos) => update({ photos })} />
+                <PhotoTips copy={o} />
+              </div>
+            </TabsPrimitive.Content>
+
+            <TabsPrimitive.Content value="equipment" className="outline-none">
+              <EquipmentEditor copy={t} onboarding={o} groups={groups} models={models} ticked={profile.ticked} gear={profile.gear} demand={demand} onChange={(patch) => update(patch)} />
+            </TabsPrimitive.Content>
+
+            <TabsPrimitive.Content value="place" className="flex flex-col gap-md outline-none">
+              <SectionHeading>{t.sections.place.title}</SectionHeading>
+              <div className="grid gap-md sm:grid-cols-[minmax(0,1fr)_11rem]">
+                <Field label={o.basics.address} htmlFor="profile-address">
+                  <Input id="profile-address" autoComplete="street-address" maxLength={300} value={profile.address} onChange={(e) => update({ address: e.target.value })} />
+                </Field>
+                <Field label={o.basics.capacity} htmlFor="profile-capacity" hint={o.basics.capacityHint}>
+                  <Input id="profile-capacity" inputMode="numeric" value={profile.capacity} onChange={(e) => update({ capacity: e.target.value.replace(/\D/g, "") })} aria-describedby={fieldIds("profile-capacity").message} />
+                </Field>
+              </div>
+            </TabsPrimitive.Content>
+
+            <TabsPrimitive.Content value="night" className="outline-none">
+              <NightEditor copy={t} loadInNotes={profile.loadInNotes} contacts={profile.contacts} onChange={(patch) => update(patch)} />
+            </TabsPrimitive.Content>
+
+            <TabsPrimitive.Content value="links" className="outline-none">
+              <LinksEditor copy={t} links={profile.links} onChange={(links) => update({ links })} lang={lang} />
+            </TabsPrimitive.Content>
+          </div>
+        </TabsPrimitive.Root>
+      )}
+    </div>
+  );
+}
+
+function EquipmentEditor({
+  copy: t,
+  onboarding: o,
+  groups,
+  models,
+  ticked,
+  gear,
+  demand,
+  onChange,
+}: {
+  copy: VenueProfileCopy;
+  onboarding: VenueOnboardingCopy;
+  groups: EquipmentGroup[];
+  models: Record<string, GearModelOption[]>;
+  ticked: string[];
+  gear: Record<string, GearItem[]>;
+  demand?: { item: string; count: number };
+  onChange: (patch: Partial<VenueProfileValues>) => void;
+}) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const total = groups.reduce((sum, g) => sum + g.items.length, 0);
+  const editingGroup = groups.find((g) => g.items.some((i) => i.id === editing));
+  const editingItem = editingGroup?.items.find((i) => i.id === editing);
+  const demandItem = demand ? groups.flatMap((g) => g.items).find((i) => i.id === demand.item) : undefined;
+
+  function changeTicked(next: string[]) {
+    // Unticking an item drops its details, as the database does (venue_gear cascades).
+    onChange({ ticked: next, gear: Object.fromEntries(Object.entries(gear).filter(([id]) => next.includes(id))) });
+  }
+
+  return (
+    <div className="flex flex-col gap-md">
+      <SectionHeading trailing={<span className="text-label text-muted-foreground">{fill(o.stage.count, { n: ticked.length, total })}</span>}>{o.stage.title}</SectionHeading>
+      <p className="text-body text-muted-foreground">{o.stage.intro}</p>
+      {demand && demandItem && !ticked.includes(demandItem.id) ? (
+        <Notice
+          tone="warning"
+          icon={false}
+          action={
+            <Button size="sm" variant="outline" onClick={() => changeTicked([...ticked, demandItem.id])}>
+              {fill(t.tickIt, { item: demandItem.label })}
+            </Button>
+          }
+        >
+          {fill(t.demand, { n: demand.count, item: demandItem.label.toLowerCase() })}
+        </Notice>
+      ) : null}
+      <EquipmentChecklist
+        groups={groups}
+        value={ticked}
+        onChange={changeTicked}
+        onEditDetails={setEditing}
+        detailSummaries={Object.fromEntries(Object.entries(gear).map(([id, items]) => [id, summarizeGear(items)]))}
+        addDetailsLabel={o.stage.addModel}
+      />
+      {editingGroup && editingItem ? (
+        <GearDetailsSheet
+          open
+          onOpenChange={(open) => !open && setEditing(null)}
+          item={{ id: editingItem.id, label: editingItem.label, categoryLabel: editingGroup.label }}
+          models={models[editingItem.id] ?? []}
+          value={gear[editingItem.id] ?? []}
+          onChange={(items) => onChange({ gear: { ...gear, [editingItem.id]: items } })}
+          copy={o.stage.gear}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function NightEditor({ copy: t, loadInNotes, contacts, onChange }: { copy: VenueProfileCopy; loadInNotes: string; contacts: VenueContact[]; onChange: (patch: Partial<VenueProfileValues>) => void }) {
+  const n = t.night;
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState({ name: "", role: "", phone: "" });
+  const [tried, setTried] = useState(false);
+  const errors = { name: draft.name.trim() ? undefined : n.nameRequired, phone: PHONE.test(draft.phone.trim()) ? undefined : n.phoneRequired };
+
+  function save() {
+    setTried(true);
+    if (errors.name || errors.phone) return;
+    onChange({ contacts: [...contacts, { id: crypto.randomUUID(), name: draft.name.trim(), role: draft.role.trim() || undefined, phone: draft.phone.trim() }] });
+    setDraft({ name: "", role: "", phone: "" });
+    setTried(false);
+    setAdding(false);
+  }
+
+  return (
+    <div className="flex flex-col gap-md">
+      <SectionHeading>{n.title}</SectionHeading>
+      <p className="text-body text-muted-foreground">{n.intro}</p>
+      <Field label={n.loadInNotes} htmlFor="profile-load-in" hint={n.loadInNotesHint}>
+        <Input id="profile-load-in" maxLength={300} placeholder={n.loadInNotesPlaceholder} value={loadInNotes} onChange={(e) => onChange({ loadInNotes: e.target.value })} aria-describedby={fieldIds("profile-load-in").message} />
+      </Field>
+
+      <div className="flex flex-col gap-sm">
+        <SectionHeading as="h3">{n.contacts}</SectionHeading>
+        <p className="text-label text-muted-foreground">{n.contactsHint}</p>
+        {contacts.length ? (
+          <ListCard aria-label={n.contacts} className="bg-background">
+            {contacts.map((c) => (
+              <ListCardItem key={c.id} className="justify-between">
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate">{[c.name, c.role].filter(Boolean).join(" · ")}</span>
+                  <span className="text-caption text-muted-foreground tabular-nums">{c.phone}</span>
+                </span>
+                <Button variant="ghost" size="icon" aria-label={fill(n.remove, { name: c.name })} onClick={() => onChange({ contacts: contacts.filter((x) => x.id !== c.id) })}>
+                  <Trash2Icon aria-hidden />
+                </Button>
+              </ListCardItem>
+            ))}
+          </ListCard>
+        ) : (
+          <EmptyState size="inline" className="py-0">
+            {n.noContacts}
+          </EmptyState>
+        )}
+        {adding ? (
+          <div className="flex flex-col gap-sm rounded-card border p-inset-md">
+            <div className="grid gap-md sm:grid-cols-3">
+              <Field label={n.name} htmlFor="new-contact-name" error={tried ? errors.name : undefined}>
+                <Input id="new-contact-name" autoComplete="off" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} aria-invalid={tried && !!errors.name} aria-describedby={fieldIds("new-contact-name").message} />
+              </Field>
+              <Field label={n.role} htmlFor="new-contact-role">
+                <Input id="new-contact-role" placeholder={n.rolePlaceholder} value={draft.role} onChange={(e) => setDraft({ ...draft, role: e.target.value })} />
+              </Field>
+              <Field label={n.phone} htmlFor="new-contact-phone" error={tried ? errors.phone : undefined}>
+                <Input id="new-contact-phone" type="tel" autoComplete="off" value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} aria-invalid={tried && !!errors.phone} aria-describedby={fieldIds("new-contact-phone").message} />
+              </Field>
+            </div>
+            <div className="flex justify-end gap-sm">
+              <Button variant="ghost" onClick={() => setAdding(false)}>
+                {n.cancel}
+              </Button>
+              <Button onClick={save}>{n.save}</Button>
+            </div>
+          </div>
+        ) : (
+          <Button variant="outline" className="w-fit" onClick={() => setAdding(true)}>
+            <PlusIcon aria-hidden />
+            {n.add}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function LinksEditor({ copy: t, links, onChange }: { copy: VenueProfileCopy; links: VenueProfileValues["links"]; onChange: (links: VenueProfileValues["links"]) => void; lang: Locale }) {
+  const l = t.links;
+  const [draft, setDraft] = useState({ platform: "", url: "" });
+  const [tried, setTried] = useState(false);
+  const urlError = /^https?:\/\/\S+\.\S+/.test(draft.url.trim()) ? undefined : l.urlInvalid;
+
+  function add() {
+    setTried(true);
+    if (urlError) return;
+    const url = draft.url.trim();
+    const platform = draft.platform.trim() || new URL(url).hostname.replace(/^www\./, "");
+    onChange([...links, { platform, url }]);
+    setDraft({ platform: "", url: "" });
+    setTried(false);
+  }
+
+  return (
+    <div className="flex flex-col gap-md">
+      <SectionHeading>{l.title}</SectionHeading>
+      <p className="text-body text-muted-foreground">{l.intro}</p>
+      {links.length ? (
+        <ListCard aria-label={l.title} className="bg-background">
+          {links.map((link) => (
+            <ListCardItem key={link.url} className="justify-between">
+              <span className="flex min-w-0 flex-col">
+                <span>{link.platform}</span>
+                <span className="truncate text-caption text-muted-foreground">{link.url}</span>
+              </span>
+              <Button variant="ghost" size="icon" aria-label={fill(l.remove, { platform: link.platform })} onClick={() => onChange(links.filter((x) => x.url !== link.url))}>
+                <Trash2Icon aria-hidden />
+              </Button>
+            </ListCardItem>
+          ))}
+        </ListCard>
+      ) : (
+        <EmptyState size="inline" className="py-0">
+          {l.none}
+        </EmptyState>
+      )}
+      <div className="grid items-start gap-md sm:grid-cols-[10rem_minmax(0,1fr)_auto]">
+        <Field label={l.platform} htmlFor="new-link-platform">
+          <Input id="new-link-platform" placeholder="Instagram" value={draft.platform} onChange={(e) => setDraft({ ...draft, platform: e.target.value })} />
+        </Field>
+        <Field label={l.url} htmlFor="new-link-url" error={tried ? urlError : undefined}>
+          <Input id="new-link-url" type="url" placeholder="https://" value={draft.url} onChange={(e) => setDraft({ ...draft, url: e.target.value })} aria-invalid={tried && !!urlError} aria-describedby={fieldIds("new-link-url").message} />
+        </Field>
+        <Button variant="outline" className="sm:mt-7" onClick={add}>
+          <PlusIcon aria-hidden />
+          {l.add}
+        </Button>
+      </div>
+    </div>
+  );
+}

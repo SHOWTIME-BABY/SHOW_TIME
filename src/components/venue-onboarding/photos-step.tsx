@@ -13,18 +13,46 @@ type PhotosStepProps = {
   defaultPhotos?: GridPhoto[];
   backHref: string;
   /** Called with the photos in order; new ones carry their File for upload. */
-  onContinue: (photos: (GridPhoto & { file?: File })[]) => void;
+  onContinue: (photos: EditablePhoto[]) => void;
 };
 
 // Step 2 of the venue onboarding (Wonder: "Venue Onboarding Photos"). Photos are optional:
 // a venue can continue without any and add them later from its profile.
 export function PhotosStep({ copy, defaultPhotos = [], backHref, onContinue }: PhotosStepProps) {
   const t = copy.photos;
-  const [photos, setPhotos] = useState<(GridPhoto & { file?: File })[]>(defaultPhotos);
+  const [photos, setPhotos] = useState<EditablePhoto[]>(defaultPhotos);
+
+  return (
+    <div className="flex flex-1 flex-col gap-6">
+      <div className="flex flex-col gap-sm">
+        <h1 className="text-title-lg font-title">{t.title}</h1>
+        <p className="text-body text-muted-foreground">{t.intro}</p>
+      </div>
+
+      <PhotoEditor copy={copy} photos={photos} onChange={setPhotos} />
+
+      <StepActions className="flex items-center justify-between gap-sm">
+        <Button asChild variant="ghost" size="lg">
+          <Link href={backHref}>{t.back}</Link>
+        </Button>
+        <Button size="lg" onClick={() => onContinue(photos)}>
+          {t.next}
+        </Button>
+      </StepActions>
+    </div>
+  );
+}
+
+export type EditablePhoto = GridPhoto & { file?: File };
+
+// The photo grid with what goes around it: file checks (type, size), local previews, the formats
+// line, errors and screen-reader announcements. Used by onboarding and the venue profile editor.
+export function PhotoEditor({ copy, photos, onChange }: { copy: VenueOnboardingCopy; photos: EditablePhoto[]; onChange: (photos: EditablePhoto[]) => void }) {
+  const t = copy.photos;
   const [errors, setErrors] = useState<string[]>([]);
   const [announcement, setAnnouncement] = useState("");
 
-  // Local previews are blob: URLs; free them when they're removed or the step closes.
+  // Local previews are blob: URLs; free them when they're removed or the editor closes.
   const previews = useRef(new Set<string>());
   useEffect(() => {
     const urls = previews.current;
@@ -48,18 +76,13 @@ export function PhotosStep({ copy, defaultPhotos = [], backHref, onContinue }: P
     });
     setErrors(problems);
     if (added.length) {
-      setPhotos((current) => [...current, ...added]);
+      onChange([...photos, ...added]);
       setAnnouncement(added.length === 1 ? t.addedOne : format(t.added, { n: added.length }));
     }
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-6">
-      <div className="flex flex-col gap-sm">
-        <h1 className="text-title-lg font-title">{t.title}</h1>
-        <p className="text-body text-muted-foreground">{t.intro}</p>
-      </div>
-
+    <div className="flex flex-col gap-sm">
       <PhotoGrid
         photos={photos}
         copy={t.grid}
@@ -70,7 +93,7 @@ export function PhotosStep({ copy, defaultPhotos = [], backHref, onContinue }: P
             URL.revokeObjectURL(removed.src);
             previews.current.delete(removed.src);
           }
-          setPhotos(next);
+          onChange(next);
           setAnnouncement(
             change.kind === "removed" ? t.removed : change.kind === "cover" ? t.nowCover : format(t.moved, { n: change.position }),
           );
@@ -88,15 +111,6 @@ export function PhotosStep({ copy, defaultPhotos = [], backHref, onContinue }: P
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
-
-      <StepActions className="flex items-center justify-between gap-sm">
-        <Button asChild variant="ghost" size="lg">
-          <Link href={backHref}>{t.back}</Link>
-        </Button>
-        <Button size="lg" onClick={() => onContinue(photos)}>
-          {t.next}
-        </Button>
-      </StepActions>
     </div>
   );
 }
