@@ -3,7 +3,7 @@
 import { useEffect, type CSSProperties } from "react";
 import { INTRO_SEEN_KEY } from "./hero-lights";
 import { IntroTrace } from "./intro-trace";
-import { downTilt } from "./light-beams";
+import { beamHalves, downTilt } from "./light-beams";
 
 // Phones: the two stage lights over the name stacked like the logo
 // ("show" over "time"). Same pieces as desktop, no mouse following.
@@ -71,10 +71,20 @@ export function HeroLightsMobile({ stageName, skipLabel }: { stageName: React.Re
     return (
       <div className={`mlights-swing mlights-swing-${key}`} style={{ transformOrigin: `${m(side.knob[0])} ${m(side.knob[1])}`, ["--tilt-from" as string]: `${downTilt(name, side, ART_SCALE).toFixed(2)}deg` }}>
         {part === "beam" ? (
-          // The logo's half-beams as they are: on phones the lights don't follow anything,
-          // so the hero matches the logo (desktop draws the whole cone, light-beams.ts).
-          // eslint-disable-next-line @next/next/no-img-element -- small decorative layers, animated with CSS
-          <img className="mlights-piece mlights-beam" style={box(side.beam)} src={src(`beam-${name}`)} alt="" />
+          // One half-beam per can at the logo's angle, matched like desktop's (light-beams.ts):
+          // the same art for both lights, starting at the lens tip.
+          (() => {
+            const half = beamHalves(name, side, ART_SCALE, true)[0];
+            return (
+              // eslint-disable-next-line @next/next/no-img-element -- small decorative layers, animated with CSS
+              <img
+                className="mlights-piece mlights-beam"
+                style={{ ...box(half.box), transform: half.transform, transformOrigin: `${m(half.origin[0])} ${m(half.origin[1])}` }}
+                src={src(half.src)}
+                alt=""
+              />
+            );
+          })()
         ) : (
           <div
             className="mlights-piece"
