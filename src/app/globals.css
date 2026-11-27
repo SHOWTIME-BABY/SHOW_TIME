@@ -118,6 +118,9 @@ body {
   }
   .lights-swing-l { transform: rotate(var(--aim-l, 0deg)); }
   .lights-swing-r { transform: rotate(var(--aim-r, 0deg)); }
+  /* The beams at 75% of their art, in the arrival and after (Mía, 27 Nov 2026). On the
+     wrappers that hold only beams: the layers' own opacity is animated. */
+  .lights-back .lights-swing { opacity: 0.75; }
   .lights-piece { position: absolute; max-width: none; }
   .lights-fill { position: absolute; inset: 0; width: 100%; height: 100%; }
 
@@ -256,6 +259,7 @@ body {
   /* The beams sit behind the name, so it stays ink, lighter pink and faint:
      once the page is pink they're barely there. */
   .mlights-back { z-index: 0; mix-blend-mode: screen; opacity: 0.32; animation: mlights-faint 900ms ease both; }
+  .mlights-back .mlights-swing { opacity: 0.75; } /* as on desktop */
   .mlights-front { z-index: 3; }
   .hero-name { position: relative; z-index: 1; }
   /* Like desktop: the name stays ink, and fades to pink where the beams
