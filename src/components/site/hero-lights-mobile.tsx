@@ -58,7 +58,7 @@ export function HeroLightsMobile({ stageName, skipLabel }: { stageName: React.Re
       done = true;
       root.classList.remove("intro-pending-m");
     };
-    const timer = window.setTimeout(finish, 3800);
+    const timer = window.setTimeout(finish, 3230);
     document.addEventListener("intro-skip", finish);
     return () => {
       window.clearTimeout(timer);
