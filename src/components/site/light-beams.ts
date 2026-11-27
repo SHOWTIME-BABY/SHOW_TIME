@@ -2,7 +2,8 @@
 //
 // The beam art (beam-left.png, beam-right.png) is half a cone: one hard edge from a
 // single point, fading towards the inside. On the logo that half is enough; in the
-// hero each light shows the whole cone, so the half is drawn twice:
+// desktop hero each light shows the whole cone (phones keep the logo's half), so the
+// half is drawn twice:
 //   - as it is, starting at one end of the lens rim;
 //   - mirrored across the lens's axis, starting at the other end of the rim.
 // Both layouts (desktop and phone) use the same art at different scales, so the
