@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { IntroTrace } from "./intro-trace";
+import { beamHalves, downTilt } from "./light-beams";
 
 // The two stage lights hanging over the hero name (desktop only).
 //
@@ -186,10 +187,19 @@ export function HeroLights({ name, nameClassName, skipLabel }: { name: string; n
     const name = key === "l" ? "left" : "right";
     const origin = `${u(side.knob[0])} ${u(side.knob[1])}`;
     return (
-      <div className={`lights-swing lights-swing-${key}`} style={{ transformOrigin: origin }}>
+      <div className={`lights-swing lights-swing-${key}`} style={{ transformOrigin: origin, ["--tilt-from" as string]: `${downTilt(name, side, 0.5).toFixed(2)}deg` }}>
         {part === "beam" ? (
-          // eslint-disable-next-line @next/next/no-img-element -- small decorative layers, animated with CSS
-          <img className="lights-piece lights-beam" style={box(side.beam)} src={src(`beam-${name}`)} alt="" />
+          // The whole cone: the art's half from one end of the lens, and its mirror from the other.
+          beamHalves(name, side, 0.5).map((half, i) => (
+            // eslint-disable-next-line @next/next/no-img-element -- small decorative layers, animated with CSS
+            <img
+              key={i}
+              className="lights-piece lights-beam"
+              style={{ ...box(half.box), ...(half.transform ? { transform: half.transform, transformOrigin: `${u(half.origin![0])} ${u(half.origin![1])}` } : {}) }}
+              src={src(`beam-${name}`)}
+              alt=""
+            />
+          ))
         ) : (
           <div
             className="lights-piece"

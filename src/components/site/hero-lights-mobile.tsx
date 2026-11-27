@@ -3,6 +3,7 @@
 import { useEffect, type CSSProperties } from "react";
 import { INTRO_SEEN_KEY } from "./hero-lights";
 import { IntroTrace } from "./intro-trace";
+import { beamHalves, downTilt } from "./light-beams";
 
 // Phones: the two stage lights over the name stacked like the logo
 // ("show" over "time"). Same pieces as desktop, no mouse following.
@@ -36,6 +37,8 @@ const RIGHT: Side = {
   pivotInCan: [44.2, 41.2],
   litDeg: 0,
 };
+// Frame units per pixel of the light art (the logo frame is 600 wide, the art is drawn at 2×).
+const ART_SCALE = (358 / 600) * 0.5;
 // The name starts 110 down the frame: hero.tsx pads the name by that much.
 
 const m = (n: number) => `calc(var(--m) * ${n})`;
@@ -66,10 +69,19 @@ export function HeroLightsMobile({ stageName, skipLabel }: { stageName: React.Re
   const swing = (side: Side, key: "l" | "r", part: "beam" | "can") => {
     const name = key === "l" ? "left" : "right";
     return (
-      <div className={`mlights-swing mlights-swing-${key}`} style={{ transformOrigin: `${m(side.knob[0])} ${m(side.knob[1])}` }}>
+      <div className={`mlights-swing mlights-swing-${key}`} style={{ transformOrigin: `${m(side.knob[0])} ${m(side.knob[1])}`, ["--tilt-from" as string]: `${downTilt(name, side, ART_SCALE).toFixed(2)}deg` }}>
         {part === "beam" ? (
-          // eslint-disable-next-line @next/next/no-img-element -- small decorative layers, animated with CSS
-          <img className="mlights-piece mlights-beam" style={box(side.beam)} src={src(`beam-${name}`)} alt="" />
+          // The whole cone, as on desktop (light-beams.ts).
+          beamHalves(name, side, ART_SCALE).map((half, i) => (
+            // eslint-disable-next-line @next/next/no-img-element -- small decorative layers, animated with CSS
+            <img
+              key={i}
+              className="mlights-piece mlights-beam"
+              style={{ ...box(half.box), ...(half.transform ? { transform: half.transform, transformOrigin: `${m(half.origin![0])} ${m(half.origin![1])}` } : {}) }}
+              src={src(`beam-${name}`)}
+              alt=""
+            />
+          ))
         ) : (
           <div
             className="mlights-piece"
