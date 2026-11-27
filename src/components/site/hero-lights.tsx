@@ -56,7 +56,6 @@ const RIGHT: Side = {
 };
 const FRAME_W = 1392;
 const NAME_TOP = 249.11;
-const MAX_SWING = 38; // degrees either side of the lit pose
 const DROP = 60; // how much closer to the name the cans may hang on short windows
 
 const u = (n: number) => `calc(var(--u) * ${n})`;
@@ -113,14 +112,18 @@ export function HeroLights({ name, nameClassName, skipLabel }: { name: string; n
     const followMouse = () => {
       if (!matchMedia("(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
       let frame = 0;
-      const aim = (side: Side, x: number, y: number, rect: DOMRect, unit: number) => {
+      // The cans follow the pointer all the way round, behind them too (Mía, 27 Nov 2026;
+      // they used to stop 38° either side). The angle is kept continuous, so when the
+      // pointer passes behind a can it keeps turning the short way instead of spinning back.
+      const last = { l: 0, r: 0 };
+      const aim = (side: Side, key: "l" | "r", x: number, y: number, rect: DOMRect, unit: number) => {
         const kx = rect.left + side.knob[0] * unit;
         const ky = rect.top + side.knob[1] * unit;
         const deg = (Math.atan2(y - ky, x - kx) * 180) / Math.PI;
-        let delta = deg - side.aimDeg;
-        if (delta > 180) delta -= 360;
-        if (delta < -180) delta += 360;
-        return Math.max(-MAX_SWING, Math.min(MAX_SWING, delta));
+        let step = deg - side.aimDeg - last[key];
+        step -= 360 * Math.round(step / 360); // shortest turn, within ±180°
+        last[key] += step;
+        return last[key];
       };
       const onMove = (e: PointerEvent) => {
         cancelAnimationFrame(frame);
@@ -128,8 +131,8 @@ export function HeroLights({ name, nameClassName, skipLabel }: { name: string; n
           const rect = el.getBoundingClientRect();
           if (rect.bottom < 0) return; // scrolled past the hero
           const unit = rect.width / FRAME_W;
-          header.style.setProperty("--aim-l", `${aim(LEFT, e.clientX, e.clientY, rect, unit)}deg`);
-          header.style.setProperty("--aim-r", `${aim(RIGHT, e.clientX, e.clientY, rect, unit)}deg`);
+          header.style.setProperty("--aim-l", `${aim(LEFT, "l", e.clientX, e.clientY, rect, unit).toFixed(2)}deg`);
+          header.style.setProperty("--aim-r", `${aim(RIGHT, "r", e.clientX, e.clientY, rect, unit).toFixed(2)}deg`);
           const gx = ((e.clientX - rect.left) / rect.width) * 100;
           header.style.setProperty("--gx", `${Math.max(8, Math.min(92, gx))}%`);
           const hr = header.getBoundingClientRect();
@@ -139,8 +142,11 @@ export function HeroLights({ name, nameClassName, skipLabel }: { name: string; n
         });
       };
       const reset = () => {
-        header.style.removeProperty("--aim-l");
-        header.style.removeProperty("--aim-r");
+        // Back to the lit pose by the short way: the nearest whole turn to where each can is.
+        for (const key of ["l", "r"] as const) {
+          last[key] = 360 * Math.round(last[key] / 360);
+          header.style.setProperty(`--aim-${key}`, `${last[key]}deg`);
+        }
         header.style.removeProperty("--gx");
         header.classList.remove("lights-follow");
       };
@@ -189,14 +195,14 @@ export function HeroLights({ name, nameClassName, skipLabel }: { name: string; n
     return (
       <div className={`lights-swing lights-swing-${key}`} style={{ transformOrigin: origin, ["--tilt-from" as string]: `${downTilt(name, side, 0.5).toFixed(2)}deg` }}>
         {part === "beam" ? (
-          // The whole cone: the art's half from one end of the lens, and its mirror from the other.
+          // The whole cone, the same for both lights (light-beams.ts).
           beamHalves(name, side, 0.5).map((half, i) => (
             // eslint-disable-next-line @next/next/no-img-element -- small decorative layers, animated with CSS
             <img
               key={i}
               className="lights-piece lights-beam"
-              style={{ ...box(half.box), ...(half.transform ? { transform: half.transform, transformOrigin: `${u(half.origin![0])} ${u(half.origin![1])}` } : {}) }}
-              src={src(`beam-${name}`)}
+              style={{ ...box(half.box), transform: half.transform, transformOrigin: `${u(half.origin[0])} ${u(half.origin[1])}` }}
+              src={src(half.src)}
               alt=""
             />
           ))
