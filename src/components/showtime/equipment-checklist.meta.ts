@@ -7,7 +7,7 @@ export default {
     category: "organisms",
     type: "input",
     description:
-      "What a venue has, ticked from Showtime's fixed equipment list (44 tags in 10 categories), one labelled group per category.",
+      "What a venue has, ticked from Showtime's fixed equipment list (47 tags in 10 categories; the drum kit split into parts on 28 Nov), one labelled group per category.",
     path: "src/components/showtime/equipment-checklist.tsx",
     exports: ["EquipmentChecklist", "EquipmentGroup"],
     story: "Showtime/EquipmentChecklist",
@@ -27,7 +27,7 @@ export default {
   variants: { axes: {}, purpose: {} },
 
   relationships: {
-    commonPartners: ["StageStep", "venue profile edit", "a count line ('5 of 44 ticked', aria-live) owned by the caller"],
+    commonPartners: ["StageStep", "venue profile edit", "a count line ('5 of 47 ticked', aria-live) owned by the caller"],
     triggers: ["onChange"],
     role: "One <fieldset> per category with a <legend>; each tag is a Checkbox with a <label htmlFor> (the whole text is clickable).",
     keyboardSupport: "Tab moves through the boxes in reading order; Space toggles.",

@@ -101,7 +101,7 @@ for (const [u, name] of [[A, 'The Low End'], [B, 'Rue Oberkampf'], [C, 'Mira Sol
 }
 await expectRows('choose_role sets a missing role once', NOROLE, `select choose_role('artist')`, [], () => true);
 await expectError('choose_role cannot change it afterwards', NOROLE, `select choose_role('venue')`, [], 'role_already_set');
-await expectRows('equipment tags are seeded (44)', A, `select count(*)::int as n from equipment_tags`, [], (r) => r[0].n === 44);
+await expectRows('equipment tags are seeded (47, drum parts since 28 Nov)', A, `select count(*)::int as n from equipment_tags`, [], (r) => r[0].n === 47);
 await expectRows('genre tags are seeded (20)', 'anon', `select count(*)::int as n from genre_tags`, [], (r) => r[0].n === 20);
 
 const [{ id: venueId }] = await q(`select id from venue_profiles`);
@@ -217,7 +217,7 @@ await expectRows('D confirms → confirmed act, Call filled', D, `select confirm
 console.log('\nStorage: photos and riders');
 await as(VENUE2, () => q(`insert into venue_profiles (user_id, name) values ($1, 'Le Truskel')`, [VENUE2]));
 const put = (bucket, path) => [`insert into storage.objects (bucket_id, name) values ($1, $2) returning id`, [bucket, path]];
-await expectRows('three buckets exist, only venue photos are public', A, `select id, public from storage.buckets order by id`, [], (r) => r.length === 3 && r.find((b) => b.id === 'venue-photos').public && !r.find((b) => b.id === 'riders').public);
+await expectRows('four buckets exist (posters since 28 Nov), only venue photos are public', A, `select id, public from storage.buckets order by id`, [], (r) => r.length === 4 && r.find((b) => b.id === 'venue-photos').public && !r.find((b) => b.id === 'riders').public);
 await expectRows('venue uploads a photo to its folder', VENUE, ...put('venue-photos', `${venueId}/stage.jpg`), (r) => r.length === 1);
 await expectError('venue cannot upload into another venue\'s folder', VENUE2, ...put('venue-photos', `${venueId}/fake.jpg`), 'row-level security');
 await expectError('an artist cannot upload venue photos', A, ...put('venue-photos', `${venueId}/a.jpg`), 'row-level security');
@@ -317,6 +317,80 @@ await expectRows('"applications closed" reaches the venue, once', VENUE, `select
 await q(`update notifications set created_at = now() - interval '31 days' where recipient_user_id = $1 and kind = 'new_call'`, [A]);
 await q(`select run_daily_notifications()`);
 await expectRows('notifications older than 30 days are deleted', A, `select id from notifications where kind = 'new_call'`, [], (r) => r.length === 0);
+
+console.log('\nLineup per member');
+const tagId = async (slug) => (await q(`select id from equipment_tags where slug = $1`, [slug]))[0].id;
+const [pa, bassAmp, drumKit, guitarAmp] = await Promise.all(['main-pa-speakers', 'bass-combo-amp', 'full-drum-kit', 'guitar-combo-amp'].map(tagId));
+const addMember = (u, name, instruments, position) => as(u, () => q(`insert into artist_members (artist_id, name, instruments, position) values ($1, $2, $3, $4) returning id`, [art[A], name, instruments, position]));
+const [{ id: sam }] = await addMember(A, 'Sam', ['Vocals', 'Guitar'], 0);
+const [{ id: jo }] = await addMember(A, 'Jo', ['Bass'], 1);
+const [{ id: lou }] = await addMember(A, 'Lou', ['Drums'], 2);
+await expectRows('A describes three members', B, `select name from artist_members where artist_id = $1 order by position`, [art[A]], (r) => r.map((m) => m.name).join() === 'Sam,Jo,Lou');
+await expectError('B cannot add a member to A', B, `insert into artist_members (artist_id, name, instruments) values ($1, 'Fake', '{Kazoo}')`, [art[A]], 'row-level security');
+await expectError('a member plays at least one instrument', A, `insert into artist_members (artist_id, name, instruments) values ($1, 'Nobody', '{}')`, [art[A]], 'check constraint');
+await as(A, () => q(`delete from artist_backline_requirements where artist_id = $1`, [art[A]]));
+const need = (tag, member) => [`insert into artist_backline_requirements (artist_id, equipment_tag_id, member_id) values ($1, $2, $3) returning id`, [art[A], tag, member]];
+await expectRows('the act needs a PA (no member)', A, ...need(pa, null), (r) => r.length === 1);
+await expectRows('Jo needs a bass amp', A, ...need(bassAmp, jo), (r) => r.length === 1);
+await expectRows('Lou needs a drum kit', A, ...need(drumKit, lou), (r) => r.length === 1);
+await expectRows('Sam needs a guitar amp', A, ...need(guitarAmp, sam), (r) => r.length === 1);
+await expectError('the act can\'t list the PA twice', A, ...need(pa, null), 'duplicate key');
+await expectError('B cannot attach a need to A\'s member', B, `insert into artist_backline_requirements (artist_id, equipment_tag_id, member_id) values ($1, $2, $3)`, [art[B], pa, sam], 'foreign key');
+const needsOf = (u, app) => as(u, () => q(`select equipment_tag_id as t from application_needs($1) order by 1`, [app]));
+const ids = (rows) => rows.map((r) => r.t).sort((a, b) => a - b).join();
+let n = await needsOf(A, a3);
+if (ids(n) === [pa, bassAmp, drumKit, guitarAmp].sort((a, b) => a - b).join()) ok('with no lineup set, a Call needs everything'); else fail('with no lineup set, a Call needs everything', JSON.stringify(n));
+await expectRows('A says Sam and Lou play this Call', A, `insert into application_members (application_id, artist_id, member_id) values ($1, $2, $3), ($1, $2, $4) returning member_id`, [a3, art[A], sam, lou], (r) => r.length === 2);
+n = await needsOf(VENUE, a3);
+if (ids(n) === [pa, drumKit, guitarAmp].sort((a, b) => a - b).join()) ok('…so the venue sees no bass amp for that Call'); else fail('…so the venue sees no bass amp for that Call', JSON.stringify(n));
+await expectRows('the venue sees who\'s coming', VENUE, `select member_id from application_members where application_id = $1`, [a3], (r) => r.length === 2);
+await expectRows('another act does not', B, `select member_id from application_members where application_id = $1`, [a3], (r) => r.length === 0);
+await expectError('B cannot change A\'s lineup', B, `insert into application_members (application_id, artist_id, member_id) values ($1, $2, $3)`, [a3, art[A], jo], 'row-level security');
+await expectError('no lineup changes on a cancelled Call', A, `insert into application_members (application_id, artist_id, member_id) values ($1, $2, $3)`, [appId[A], art[A], jo], 'row-level security');
+await expectRows('A moves the guitar amp from Sam to the whole act', A, `update artist_backline_requirements set member_id = null where member_id = $1 returning id`, [sam], (r) => r.length === 1);
+await expectRows('Jo leaves the band', A, `delete from artist_members where id = $1 returning id`, [jo], (r) => r.length === 1);
+await expectRows('…and Jo\'s bass amp goes with them', A, `select id from artist_backline_requirements where equipment_tag_id = $1 and artist_id = $2`, [bassAmp, art[A]], (r) => r.length === 0);
+
+console.log('\nNeeds for one night');
+const [kickPedal, cymbalsTag] = await Promise.all(['kick-pedal', 'cymbals'].map(tagId));
+await expectRows('the drum kit is split into parts (kick drum, toms, kick pedal…)', A, `select slug from equipment_tags where category = 'backline_drums' order by slug`, [], (r) => ['kick-drum', 'toms', 'kick-pedal', 'cymbals'].every((x) => r.some((t) => t.slug === x)));
+await expectRows('this night, A brings its own guitar amp', A, `insert into application_need_changes (application_id, artist_id, equipment_tag_id, change) values ($1, $2, $3, 'remove') returning change`, [a3, art[A], guitarAmp], (r) => r.length === 1);
+await expectRows('and needs a kick pedal', A, `insert into application_need_changes (application_id, artist_id, equipment_tag_id, change) values ($1, $2, $3, 'add') returning change`, [a3, art[A], kickPedal], (r) => r.length === 1);
+n = await needsOf(VENUE, a3);
+if (ids(n) === [pa, drumKit, kickPedal].sort((a, b) => a - b).join()) ok('the venue sees that night\'s needs, changes applied'); else fail('the venue sees that night\'s needs, changes applied', JSON.stringify(n));
+await expectError('B cannot change A\'s needs for a night', B, `insert into application_need_changes (application_id, artist_id, equipment_tag_id, change) values ($1, $2, $3, 'add')`, [a3, art[A], cymbalsTag], 'row-level security');
+await expectError('a change is add or remove', A, `insert into application_need_changes (application_id, artist_id, equipment_tag_id, change) values ($1, $2, $3, 'maybe')`, [a3, art[A], cymbalsTag], 'check constraint');
+await expectRows('A undoes the guitar amp change', A, `delete from application_need_changes where application_id = $1 and equipment_tag_id = $2 returning 1`, [a3, guitarAmp], (r) => r.length === 1);
+
+console.log('\nPoster for the night');
+await expectRows('the venue adds a poster to a Call', VENUE, ...put('posters', `${call3}/poster.jpg`), (r) => r.length === 1);
+await expectRows('and records it on the Call', VENUE, `update availabilities set poster_path = $1 where id = $2 returning poster_path`, [`${call3}/poster.jpg`, call3], (r) => r.length === 1);
+await expectRows('an act on that bill sees the poster', A, `select name from storage.objects where bucket_id = 'posters'`, [], (r) => r.length === 1);
+await expectRows('an act not on the bill does not', B, `select name from storage.objects where bucket_id = 'posters'`, [], (r) => r.length === 0);
+await expectRows('another venue does not', VENUE2, `select name from storage.objects where bucket_id = 'posters'`, [], (r) => r.length === 0);
+await expectError('an act cannot upload a poster', A, ...put('posters', `${call3}/mine.jpg`), 'row-level security');
+await expectError('another venue cannot upload to this Call', VENUE2, ...put('posters', `${call3}/fake.jpg`), 'row-level security');
+await expectRows('an act cannot delete the poster', A, `delete from storage.objects where bucket_id = 'posters' returning id`, [], (r) => r.length === 0);
+await expectRows('the venue replaces it by deleting the old one', VENUE, `delete from storage.objects where bucket_id = 'posters' returning id`, [], (r) => r.length === 1);
+
+console.log('\nGroup chat for the night');
+const chatErr = (name, u, artist) => expectError(name, u, `insert into gig_chat_messages (availability_id, sender_user_id, sender_artist_id, body) values ($1, $2, $3, 'hi')`, [call3, u, artist], 'row-level security');
+await chatErr('an act on the bill cannot open the chat', A, art[A]);
+await chatErr('another venue cannot write in it', VENUE2, null);
+await expectRows('the venue opens the chat with a first message', VENUE, `insert into gig_chat_messages (availability_id, sender_user_id, body) values ($1, $2, 'Load-in at 18:00 for everyone') returning id`, [call3, VENUE], (r) => r.length === 1);
+await expectRows('acts on the bill see it', D, `select body from gig_chat_messages where availability_id = $1`, [call3], (r) => r.length === 1);
+await expectRows('an act not on the bill does not', B, `select body from gig_chat_messages`, [], (r) => r.length === 0);
+await expectRows('an act on the bill replies', A, `insert into gig_chat_messages (availability_id, sender_user_id, sender_artist_id, body) values ($1, $2, $3, 'We bring the bass amp') returning id`, [call3, A, art[A]], (r) => r.length === 1);
+await chatErr('an act cannot write as another act', A, art[D]);
+await chatErr('an act cannot write as the venue', A, null);
+await chatErr('an act not on the bill cannot write', B, art[B]);
+await expectRows('the others hear about it once a day, not per message', D, `select kind from notifications where kind = 'group_message'`, [], (r) => r.length === 1);
+await expectRows('the writer is not told about their own message', VENUE, `select kind from notifications where kind = 'group_message'`, [], (r) => r.length === 1);
+await expectRows('A heard about the venue\'s message', A, `select kind from notifications where kind = 'group_message'`, [], (r) => r.length === 1);
+await expectRows('D marks the chat read', D, `select mark_gig_chat_read($1)`, [call3], () => true);
+await expectRows('…and sees only its own read marker', D, `select user_id from gig_chat_reads`, [], (r) => r.length === 1 && r[0].user_id === D);
+await expectError('B cannot mark a chat it is not in', B, `select mark_gig_chat_read($1)`, [call3], 'not_in_this_chat');
+await expectError('messages cannot be edited', A, `update gig_chat_messages set body = 'changed'`, [], 'permission denied');
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 process.exit(failures.length ? 1 : 0);

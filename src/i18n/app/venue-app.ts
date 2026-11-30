@@ -11,12 +11,13 @@ const copy = {
       nav: {
         calendar: "Calendar",
         applicants: "Applicants",
-        inbox: "Inbox",
+        inbox: "Messages",
         profile: "Venue profile",
         settings: "Settings",
         notifications: "Notifications",
         main: "Venue",
       },
+      tabs: { profile: "Venue" },
       newCount: "{n} new",
     } satisfies VenueAppCopy,
     waiting: {
@@ -119,6 +120,7 @@ const copy = {
         notifications: "Notifications",
         main: "Lieu",
       },
+      tabs: { profile: "Lieu" },
       newCount: "{n} nouvelles",
     } satisfies VenueAppCopy,
     waiting: {

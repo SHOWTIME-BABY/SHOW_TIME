@@ -48,7 +48,7 @@ function ArtistSide() {
           <ThreadRow
             href="#"
             unreadLabel="unread"
-            thread={{ venueName: "Le Grand Ampli", line: "Thu 24 Sept · Shortlisted", preview: "Could you do a 45-minute set?", time: "14:02", unread: true }}
+            thread={{ name: "Le Grand Ampli", line: "Thu 24 Sept · Shortlisted", preview: "Could you do a 45-minute set?", time: "14:02", unread: true }}
           />
         </li>
       </ul>

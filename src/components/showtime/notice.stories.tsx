@@ -15,7 +15,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Neutral: Story = {};
 export const Warning: Story = { args: { tone: "warning", children: "Bring your own drum kit and bass amp: Le Truskel doesn't have them." } };
-export const Success: Story = { args: { tone: "success", role: "status", children: "You're on the bill at La Boule Noire." } };
+export const Success: Story = { args: { tone: "success", role: "status", children: "You're on the lineup at La Boule Noire." } };
 export const InfoWithAction: Story = {
   args: {
     tone: "info",

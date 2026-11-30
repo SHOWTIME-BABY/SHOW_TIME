@@ -27,3 +27,17 @@ export const CompactOpensPanel: Story = {
     await expect(screen.getByRole("heading", { name: "Reply" })).toBeVisible();
   },
 };
+
+// Phones (Wonder: Venue Mobile Waiting On You): the same button opens the list full screen, Close at the top.
+export const PhoneFullScreen: Story = {
+  args: { trigger: "phone" },
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Waiting on you: 5" }));
+    const dialog = await screen.findByRole("dialog", { name: /Waiting on you/ });
+    await waitFor(() => expect(dialog).toBeVisible());
+    await expect(screen.getByRole("heading", { name: "Urgent" })).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  },
+};

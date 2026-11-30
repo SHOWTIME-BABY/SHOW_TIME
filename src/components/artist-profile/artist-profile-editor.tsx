@@ -1,0 +1,227 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { ChevronLeftIcon, EyeIcon, FileUpIcon } from "lucide-react";
+import { Tabs as TabsPrimitive } from "radix-ui";
+import type { ArtistProfileEditorCopy } from "@/i18n/app/artist-profile-editor";
+import type { ArtistOnboardingCopy } from "@/i18n/app/artist-onboarding";
+import type { VenueOnboardingCopy } from "@/i18n/app/venue-onboarding";
+import { plural } from "@/i18n/app/venue-app";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
+import { ChoiceChips, type ChipOption } from "@/components/showtime/choice-chips";
+import { CountedTextarea, Field, fieldIds } from "@/components/showtime/field";
+import { GenreSelect } from "@/components/showtime/genre-select";
+import { SectionHeading } from "@/components/showtime/section-heading";
+import { SectionNav, type SectionNavItem } from "@/components/showtime/section-nav";
+import { MemberEditor, type Member } from "@/components/artist-onboarding/member-editor";
+import { MusicLinksEditor, playableLinks } from "@/components/artist-onboarding/music-links-editor";
+import { PhotoEditor, type EditablePhoto } from "@/components/venue-onboarding/photos-step";
+import { LinksEditor } from "@/components/venue-profile/venue-profile-editor";
+
+export type ArtistProfileValues = {
+  name: string;
+  city: string;
+  bio: string;
+  photos: EditablePhoto[];
+  /** artist_members with their own needs (decision 28 Nov 2026). */
+  members: Member[];
+  genres: string[];
+  /** Music and video links as typed; saved split into music_embeds and video_links. */
+  links: string[];
+  /** The whole band's needs (no member), slugs. */
+  needs: string[];
+  riderName?: string;
+  socials: { platform: string; url: string }[];
+};
+
+type Section = "basics" | "photos" | "lineup" | "genres" | "music" | "stage" | "links";
+const sections: Section[] = ["basics", "photos", "lineup", "genres", "music", "stage", "links"];
+const RIDER_MAX = 20 * 1024 * 1024;
+
+type ArtistProfileEditorProps = {
+  copy: ArtistProfileEditorCopy;
+  /** Onboarding's copy, for the fields the act first met there. */
+  onboarding: ArtistOnboardingCopy;
+  /** The venue onboarding's photo wording (grid labels, formats, errors) for PhotoEditor. */
+  photoCopy: VenueOnboardingCopy;
+  genres: ChipOption[];
+  popularGenres: string[];
+  /** The genre picker's wording (venueAppCopy(lang).postCall.genres). */
+  genreCopy: { placeholder: string; popular: string; noMatch: string; remove: string };
+  equipment: ChipOption[];
+  profile: ArtistProfileValues;
+  hrefs: { profile: string };
+  onChange?: (profile: ArtistProfileValues) => void;
+  initialSection?: Section;
+};
+
+// The act's profile editor, after onboarding (no Wonder screen yet: built on the venue editor's
+// pattern, Wonder: Venue Desktop Profile Edit). Same sections as onboarding asked, in any order,
+// each ticked when complete, with a completeness card that says what to add next. Genres use
+// react-select here (roadmap: tiles in onboarding, react-select for editing later).
+export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres, popularGenres, genreCopy, equipment, hrefs, onChange, initialSection = "basics", ...props }: ArtistProfileEditorProps) {
+  const [profile, setProfile] = useState(props.profile);
+  const [section, setSection] = useState<Section>(initialSection);
+  // Phones: the list of sections, then one section on its own screen (review 28 Nov 2026).
+  const [phoneSection, setPhoneSection] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [allGear, setAllGear] = useState(false);
+  const [riderError, setRiderError] = useState<string | undefined>();
+
+  function update(patch: Partial<ArtistProfileValues>) {
+    const next = { ...profile, ...patch };
+    setProfile(next);
+    setSaved(true);
+    onChange?.(next);
+  }
+
+  const people = profile.members.length;
+  const playable = playableLinks(profile.links);
+  const done: Record<Section, boolean> = {
+    basics: !!(profile.name.trim() && profile.city.trim() && profile.bio.trim()),
+    photos: profile.photos.length > 0,
+    lineup: profile.members.length > 0 && profile.members.every((m) => m.name.trim() && m.instruments.length),
+    genres: profile.genres.length > 0,
+    music: playable.length > 0,
+    stage: profile.needs.length > 0 || profile.members.some((m) => m.needs.length) || !!profile.riderName,
+    links: profile.socials.length > 0,
+  };
+  const summaries: Record<Section, string> = {
+    basics: profile.name && profile.city ? `${profile.name} · ${profile.city}` : t.sections.basics.empty,
+    photos: profile.photos.length ? plural(t.summaries.photos, profile.photos.length) : t.sections.photos.empty,
+    lineup: profile.members.length ? plural(t.summaries.people, people) : t.sections.lineup.empty,
+    genres: profile.genres.length ? genres.filter((g) => profile.genres.includes(g.value)).map((g) => g.label).slice(0, 3).join(", ") : t.sections.genres.empty,
+    music: playable.length ? plural(t.summaries.music, playable.length) : t.sections.music.empty,
+    stage: [profile.needs.length ? plural(t.summaries.needs, profile.needs.length) : null, profile.riderName ? t.summaries.rider : null].filter(Boolean).join(" · ") || t.sections.stage.empty,
+    links: profile.socials.length ? plural(t.summaries.links, profile.socials.length) : t.sections.links.empty,
+  };
+  const items: SectionNavItem[] = sections.map((s) => ({ value: s, title: t.sections[s].title, summary: summaries[s], done: done[s] }));
+  const percent = Math.round((sections.filter((s) => done[s]).length / sections.length) * 100);
+  const nextMissing = sections.find((s) => !done[s]);
+  const shownGear = allGear ? equipment : equipment.slice(0, 10);
+
+  return (
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-lg px-inset-md py-inset-md md:px-inset-lg md:py-xl">
+      <header className="flex flex-wrap items-start justify-between gap-md">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-display-sm font-title">{t.title}</h1>
+          <p role="status" className="text-label text-muted-foreground">
+            {saved ? t.savedJustNow : t.saved}
+          </p>
+        </div>
+        <Button asChild variant="outline">
+          <Link href={hrefs.profile}>
+            <EyeIcon aria-hidden />
+            {t.viewProfile}
+          </Link>
+        </Button>
+      </header>
+
+      <TabsPrimitive.Root value={section} onValueChange={(v) => setSection(v as Section)} orientation="vertical" activationMode="manual" className="grid items-start gap-lg md:grid-cols-[16rem_minmax(0,1fr)]">
+        <div className={cn("flex flex-col gap-md", phoneSection && "max-md:hidden")} onClick={(e) => (e.target as HTMLElement).closest("[role=tab]") && setPhoneSection(true)}>
+          <SectionNav items={items} aria-label={t.sectionsLabel} doneLabel={t.doneLabel} />
+          <div className="flex flex-col gap-sm rounded-card bg-card p-inset-md">
+            <p className="text-label font-title">{t.complete.replace("{n}", String(percent))}</p>
+            <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-secondary">
+              <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+            </span>
+            <p className="text-caption text-muted-foreground">{nextMissing ? t.nextHints[nextMissing] : t.nextHints.done}</p>
+          </div>
+        </div>
+
+        <div className={cn("flex flex-col gap-sm", !phoneSection && "max-md:hidden")}>
+          <Button variant="ghost" className="w-fit px-0 md:hidden" onClick={() => setPhoneSection(false)}>
+            <ChevronLeftIcon aria-hidden />
+            {t.title}
+          </Button>
+        <div className="rounded-card border bg-card p-inset-md md:p-inset-lg">
+          <TabsPrimitive.Content value="basics" className="flex flex-col gap-md outline-none">
+            <SectionHeading>{t.sections.basics.title}</SectionHeading>
+            <Field label={o.act.name} htmlFor="artist-name" error={profile.name.trim() ? undefined : o.act.nameRequired}>
+              <Input id="artist-name" maxLength={120} value={profile.name} onChange={(e) => update({ name: e.target.value })} aria-invalid={!profile.name.trim()} aria-describedby={fieldIds("artist-name").message} />
+            </Field>
+            <Field label={o.city.label} htmlFor="artist-city">
+              <Input id="artist-city" autoComplete="address-level2" maxLength={120} value={profile.city} onChange={(e) => update({ city: e.target.value })} />
+            </Field>
+            <Field label={t.bio} htmlFor="artist-bio">
+              <CountedTextarea id="artist-bio" maxLength={2000} placeholder={t.bioPlaceholder} value={profile.bio} onChange={(e) => update({ bio: e.target.value })} />
+            </Field>
+          </TabsPrimitive.Content>
+
+          <TabsPrimitive.Content value="photos" className="flex flex-col gap-md outline-none">
+            <SectionHeading>{t.sections.photos.title}</SectionHeading>
+            <p className="text-body text-muted-foreground">{t.photosIntro}</p>
+            <PhotoEditor copy={photoCopy} photos={profile.photos} onChange={(photos) => update({ photos })} />
+          </TabsPrimitive.Content>
+
+          <TabsPrimitive.Content value="lineup" className="flex flex-col gap-md outline-none">
+            <SectionHeading aside={plural(t.summaries.people, people)}>{t.sections.lineup.title}</SectionHeading>
+            <MemberEditor copy={o} members={profile.members} bandNeeds={profile.needs} equipment={equipment} showBand={false} onChange={({ members }) => update({ members })} />
+          </TabsPrimitive.Content>
+
+          <TabsPrimitive.Content value="genres" className="flex flex-col gap-md outline-none">
+            <SectionHeading>{t.sections.genres.title}</SectionHeading>
+            <p className="text-body text-muted-foreground">{t.genresIntro}</p>
+            <GenreSelect
+              inputId="artist-genres"
+              options={genres}
+              popular={popularGenres}
+              value={profile.genres}
+              onChange={(value) => update({ genres: value.slice(0, 5) })}
+              copy={genreCopy}
+            />
+          </TabsPrimitive.Content>
+
+          <TabsPrimitive.Content value="music" className="flex flex-col gap-md outline-none">
+            <SectionHeading>{t.sections.music.title}</SectionHeading>
+            <p className="text-body text-muted-foreground">{t.musicIntro}</p>
+            <MusicLinksEditor copy={o.music} links={profile.links.length ? profile.links : [""]} onChange={(links) => update({ links })} idPrefix="profile-music" />
+          </TabsPrimitive.Content>
+
+          <TabsPrimitive.Content value="stage" className="flex flex-col gap-md outline-none">
+            <SectionHeading>{t.sections.stage.title}</SectionHeading>
+            <p className="text-body text-muted-foreground">{o.stage.intro}</p>
+            <span className="text-label font-title">{o.members.band}</span>
+            <ChoiceChips type="multiple" aria-label={o.members.band} value={profile.needs} onValueChange={(needs) => update({ needs })} options={shownGear} />
+            <Button variant="link" className="w-fit px-0 text-muted-foreground" onClick={() => setAllGear(!allGear)} aria-expanded={allGear}>
+              {allGear ? o.stage.seeFewer : o.stage.seeAll.replace("{n}", String(equipment.length))}
+            </Button>
+            <label className="flex cursor-pointer items-start gap-sm rounded-card border border-dashed p-inset-md hover:bg-overlay-hover has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50">
+              <FileUpIcon aria-hidden className="mt-0.5 size-5 shrink-0" />
+              <span className="flex flex-col gap-1">
+                <span className="text-body font-title">{profile.riderName ? o.stage.riderAdded.replace("{name}", profile.riderName) : o.stage.rider}</span>
+                <span className="text-label text-muted-foreground">{o.stage.riderHint}</span>
+              </span>
+              <input
+                type="file"
+                accept="application/pdf"
+                className="sr-only"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  if (file.type !== "application/pdf" || file.size > RIDER_MAX) return setRiderError(o.stage.riderBadType);
+                  setRiderError(undefined);
+                  update({ riderName: file.name });
+                }}
+              />
+            </label>
+            {riderError ? (
+              <p role="alert" className="text-caption text-error">
+                {riderError}
+              </p>
+            ) : null}
+          </TabsPrimitive.Content>
+
+          <TabsPrimitive.Content value="links" className="outline-none">
+            <LinksEditor copy={t.links} links={profile.socials} onChange={(socials) => update({ socials })} />
+          </TabsPrimitive.Content>
+        </div>
+        </div>
+      </TabsPrimitive.Root>
+    </div>
+  );
+}
+

@@ -5,7 +5,7 @@ import { GroupHeading } from "./group-heading";
 const meta = {
   title: "Showtime/GroupHeading",
   component: GroupHeading,
-  args: { children: "Waiting on the venue", count: 3 },
+  args: { children: "Applied, no messages yet", count: 3 },
   decorators: [(Story) => <div className="max-w-90">{Story()}</div>],
 } satisfies Meta<typeof GroupHeading>;
 

@@ -40,8 +40,8 @@ Rough entity sketch to align on before building. Field lists are starting points
 - music_embeds: [{provider: spotify|soundcloud|bandcamp, url}] — rows show a title (read from the provider) and the provider; no track length
 - video_links: [{provider: youtube|vimeo, url}] — shown before the photos (decided 25 Nov 2026)
 - styles/genres: [genre_tag]
-- lineup: [{instrument, count}] — e.g. 2 guitars, 1 vocals, 1 bass
-- backline_requirements: [equipment_tag] — strict must-haves, quick-scan tags (e.g. "needs a PA", "needs a bass amp")
+- lineup: [{instrument, count}] — *being replaced by `ArtistMember` (28 Nov 2026); kept until the screens read members*
+- backline_requirements: [equipment_tag, member (nullable)] — strict must-haves ("needs a PA", "needs a bass amp"). A need with no member is for the whole act (a PA); a need with a member follows that person (Jo's bass amp), so it disappears from a Call Jo doesn't play. The same tag can be needed by several members (two guitar amps)
 - technical_rider: file/document — the fuller stage plot & requirements doc; distinct from the quick tags above
 - previous_gigs: [string] — self-reported, e.g. "La Dame de Canton", "Les Vinyles" (not derived from real Bookings yet, since there's no booking history at launch). Shown as names only, with no Gig page. Later: a date and proof the team can check before linking one to a venue on Showtime (open question)
 - social_links: [{platform, url}]
@@ -63,6 +63,11 @@ Rough entity sketch to align on before building. Field lists are starting points
 - description/notes
 - **Reopening**: if a venue raises `desired_artist_count` on an already-`filled` Availability, status drops back to `partially_filled` and it becomes visible in feeds/calendar again — same row, not a new one. Its existing Booking (see below) stays attached, so an artist applying to the reopened slot can already see the confirmed lineup before applying.
 
+### ArtistMember (decided 28 Nov 2026)
+- id, artist_id (fk), name, instruments: [text] (1 to 6, "Vocals", "Guitar"), position
+- One row per member of the act. Members' needs live in `backline_requirements` with their `member_id`; deleting a member deletes their needs.
+- **Why per member, not per instrument:** lineups change per gig (the drummer can't make it, a duo version), and the gear follows the people. Knowing who plays what, and who needs what, means a Call's needs follow the lineup the act confirms for it, and later Showtime can generate the technical sheet (input list, backline) without a PDF.
+
 ### Application
 - id, availability_id (fk), artist_id (fk)
 - status: `pending` | `retained` | `accepted` | `declined` | `withdrawn` | `dropped_out` (a confirmed act left the gig; see the drop-out rules below)
@@ -71,7 +76,8 @@ Rough entity sketch to align on before building. Field lists are starting points
 - venue_confirmed, artist_confirmed (booleans) — `retained` is the shortlist (shown as "Shortlisted" in the app). A venue can shortlist more acts than it has slots: it commits to nothing. The artist is told ("Le Truskel shortlisted you for Indie night on 15/09. They might reach out with questions.") and from now on either side can write. Each side confirms on its own, in either order (the venue by offering the slot, the artist by saying yes); status only flips to `accepted` once **both** are true
 - referred_by_artist_id (fk, nullable) — set when another artist recommended this applicant (directly, or via an approved Recommendation)
 - performing_as: `full_band` | `individual` | `partial` — who's actually showing up for *this* Candidature, not a description of the act in general
-- lineup: [{instrument, count}], nullable — overrides `ArtistProfile.lineup` for this Candidature only; null means "the profile's default lineup applies". This is what lets the same ArtistProfile apply solo to one Call and as the full band to another — the profile itself doesn't change, just what's declared per application
+- members: who's coming (`application_members`), set by the act when applying or confirming, while the application is open and before the night; none listed = everyone. `application_needs(application)` returns what that Call needs: the act-wide needs plus those of the members coming, then the act's changes for that night (`application_need_changes`: add or remove a need, e.g. "this time we bring our own amp"). The act changes both while the application is open; everyone is coming by default. Visible to the act and the Call's venue.
+- lineup: [{instrument, count}], nullable — *being replaced by members (28 Nov 2026)*; overrides `ArtistProfile.lineup` for this Candidature only; null means "the profile's default lineup applies". This is what lets the same ArtistProfile apply solo to one Call and as the full band to another — the profile itself doesn't change, just what's declared per application
 - created_at, decided_at
 
 ### Booking (the confirmed gig — shared across everyone playing it)
@@ -90,6 +96,14 @@ Rough entity sketch to align on before building. Field lists are starting points
 - **Who can write first**: the **venue** can message an applicant at any stage, including `pending` (e.g. a quick question before deciding); the artist can reply to that thread. The artist can only *start* a conversation once the Application is `retained`: shortlisting opens the thread both ways. (A venue-initiated Application, from a Recommendation, starts at `retained`, so the same rule applies.)
 - Scoped by `application_id`, not `booking_id` — this is what lets a thread start while the Application is `pending` or `retained`, *before* a Booking even exists, and keep going uninterrupted once that Application is accepted (the Application row doesn't change, `BookingArtist.application_id` just starts pointing at it too). Each artist's thread with the venue stays private; Artist A can't see the venue's messages with Artist B even once both are on the same Booking.
 
+### GigChatMessage (the night's group chat, decided 29 Nov 2026)
+- id, availability_id (fk), sender_user_id (fk → profiles), sender_artist_id (fk, nullable: null = the venue), body, created_at
+- One group chat per Call, next to the private threads: the venue and every act on the bill (`BookingArtist`). It lives on the availability, like the poster, so the venue can open it as soon as one act is confirmed.
+- **Who writes**: the venue's first message opens it; acts on the bill write once it's open (`can_write_gig_chat()`); nobody writes on a cancelled Call. An act confirmed later reads the history; an act that drops out is off the bill, so it leaves the chat. Messages can't be edited.
+- **GigChatRead**: (availability_id, user_id, last_read_at), set by `mark_gig_chat_read()`; unread = messages from others after it. Each person sees only their own.
+- A new message notifies everyone in the chat but the writer (`group_message`), at most once a day per chat: the unread dot and count in Messages carry the rest (review 29 Nov 2026).
+- **Name**: the date, then the Call's `title`, or the acts on the lineup with the headliner (last `set_order`) first when there's no title: “Tue 15 Sept · Indie night”.
+
 ### ArtistFollow (artist-to-artist)
 - id, follower_artist_id (fk), followee_artist_id (fk), created_at
 - Separate from `Follow` (artist → venue) below — different relationship, different purpose. Followed acts are the first suggestions when recommending, but any act on Showtime can be recommended (search) — see `Recommendation`.
@@ -97,8 +111,9 @@ Rough entity sketch to align on before building. Field lists are starting points
 ### Notification (news, not a to-do)
 - id, recipient_user_id (fk → profiles: the signed-in person it's for), kind, availability_id (fk, nullable), application_id (fk, nullable), message_id (fk, nullable), actor_artist_id (fk, nullable: the act it's about), referred_by_artist_id (fk, nullable: who recommended), created_at, read_at (nullable)
 - Created by database triggers when something happens (an application, a status change, a venue message, a new or cancelled Call, a recommendation), never through the API, so nobody can send arbitrary notifications. Each person reads and marks only their own (`read_at` is the only column they can change).
+- **Both sides**: `group_message` (new messages in a night's group chat, at most one a day per chat, see `GigChatMessage`).
 - **Artist kinds**: `shortlisted`, `message` (a venue wrote), `confirmed` (on the bill), `new_call` (a venue they follow posted), `closing_soon` (applications close tomorrow on a Call they could apply to), `proposal` (a venue approved a recommendation, see `Recommendation`), `not_selected`, `cancelled` (a Call they were on or applied to).
-- **Venue kinds**: `applied`, `withdrew`, `recommended` (an act on the bill recommended someone), `act_confirmed`, `dropped_out`, `lineup_complete`, `applications_closed`. Grouped in the panel as Applications (applied, withdrew, recommended), Lineups (act_confirmed, dropped_out, lineup_complete) and Calls (applications_closed).
+- **Venue kinds**: `applied`, `withdrew`, `recommended` (an act on the bill recommended someone), `act_confirmed`, `dropped_out`, `lineup_complete`, `applications_closed`. The panel shows them by day, without category filters (review 28 Nov 2026).
 - **News only**: what needs the venue (an act confirmed before the venue, new applications to review, a message to answer) is in Waiting on you, worked out from the data, not stored here (decision 21 Nov 2026). An unread message to the artist appears both here and in Inbox.
 - Kept 30 days, then deleted (the screens say so). `read_at` is set by "Mark all as read" (`mark_all_notifications_read()`) or when the person opens what it's about.
 - The two deadline kinds and the clean-up come from `run_daily_notifications()`, to schedule once a day with Supabase Cron (service role only); a deadline notice is sent once per person and Call even if the job runs twice. `closing_soon` goes to artists who follow the venue and haven't applied.
@@ -177,12 +192,16 @@ The tables above are written as migrations in `supabase/migrations/` (`…_core_
 - **Who sees what**: profiles and listed Calls are visible to every logged-in user; a cancelled Call only to its venue and the artists who applied; an application only to its artist and the Call's venue; the lineup to the venue, the confirmed acts and anyone looking at a Call that still has open slots; messages only to the two sides of that application. Logged-out visitors can browse open Calls (with their genres) and venue profiles, to encourage signing up; they see nothing about artists, applications, lineups or messages.
 - **Messages** follow the rule above: the venue can write unless the artist withdrew; the artist can write once shortlisted or confirmed, or reply while pending if the venue wrote first. `read_at` is set by `mark_thread_read()`.
 
-Tested with `npm run test:db`: it runs every migration in PGlite (Postgres in Node) with stubs for Supabase's roles and `auth.uid()`, then checks 168 rules as real users would hit them (who can see, write, shortlist, confirm, message, upload and read files, and who gets which notification). PGlite isn't Supabase, so a final check on a Supabase test project is still worth doing before going live.
+Tested with `npm run test:db`: it runs every migration in PGlite (Postgres in Node) with stubs for Supabase's roles and `auth.uid()`, then checks 219 rules as real users would hit them (who can see, write, shortlist, confirm, message, upload and read files, and who gets which notification). PGlite isn't Supabase, so a final check on a Supabase test project is still worth doing before going live.
 
 - **Files** (`…_storage.sql`): three Supabase Storage buckets, each file stored under its owner's profile id (`<profile id>/<file name>`). `venue-photos` is public (visitors can browse venues), 10 MB images. `artist-photos` is for logged-in users only, 10 MB images. `riders` is private, 20 MB PDFs: readable by the artist and by any venue the artist applied to (and hasn't withdrawn from). Only the owner uploads, replaces or deletes. The paths are what `photos` and `technical_rider_path` store.
 
 - **Application deadline** (`…_application_deadline.sql`, 23 Nov): `applications_close_at` on the Call; `apply_to_call` refuses with `applications_closed` once it has passed.
 
+- **Drum parts and needs per night** (`…_drum_parts_and_needs_per_call.sql`, 28 Nov): the kit split into kick drum, snare drum, toms, cymbals, stands, kick pedal and throne (47 equipment tags), so a drummer says which parts they bring; `application_need_changes` for one night's additions and removals.
+- **Group chat** (`…_group_chat.sql`, 29 Nov): `gig_chat_messages`, `gig_chat_reads`, `in_gig_chat()`, `can_write_gig_chat()`, `mark_gig_chat_read()` and the `group_message` notification, as specified in `GigChatMessage`.
+- **Poster** (`…_poster.sql`, 28 Nov): `availabilities.poster_path` and a private `posters` bucket (`<availability id>/<file>`): the venue adds or replaces it, the venue and the acts on the bill read it.
+- **Lineup per member** (`…_lineup_members.sql`, 28 Nov): `artist_members`, needs with an optional member, `application_members` (who's coming on a Call) and `application_needs()`. The screens still use the instrument-count rows until the member editor is designed (review round).
 - **Notifications** (`…_notifications.sql`, 26 Nov): the `notifications` table, the triggers that fill it, "Mark all as read" and the daily job, as specified in `Notification`. Scheduling the daily job in Supabase Cron is still to do once the project is on Supabase.
 
 ## Notes for later phases (not MVP)

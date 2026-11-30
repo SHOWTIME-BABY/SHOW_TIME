@@ -10,12 +10,11 @@ import type { NotificationsCopy } from "@/i18n/app/notifications";
 import { plural } from "@/i18n/app/venue-app";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ChoiceChips } from "@/components/showtime/choice-chips";
 import { EmptyState } from "@/components/showtime/empty-state";
 import { GroupHeading } from "@/components/showtime/group-heading";
 import { NotificationRow } from "@/components/showtime/notification-row";
 import { fill, groupByTime, relativeTime } from "./format";
-import { venueFilterOf, type VenueNotification, type VenueNotificationFilter } from "./types";
+import type { VenueNotification } from "./types";
 
 type VenueNotificationsProps = {
   copy: NotificationsCopy;
@@ -28,19 +27,15 @@ type VenueNotificationsProps = {
   side?: "right" | "bottom";
 };
 
-type Filter = "all" | VenueNotificationFilter;
-
 // The venue's bell (Wonder: Notifications Panel): news that needs nothing from the venue, grouped
-// Today / This week / Earlier, filtered All / Applications / Lineups / Calls as in Wonder (the
-// benchmark advised no filters at launch for artists; venues get many "applied" updates). What
-// needs the venue is in Waiting on you instead (decision 21 Nov 2026). Opens beside the sidebar.
+// Today / This week / Earlier. No category filters (review 28 Nov 2026: as the benchmark advises,
+// artists.md §6, the volume is low at launch; Wonder's All / Applications / Lineups / Calls dropped).
+// What needs the venue is in Waiting on you instead (decision 21 Nov 2026). Opens beside the sidebar.
 export function VenueNotifications({ copy: t, lang, now, settingsHref, side = "right", ...props }: VenueNotificationsProps) {
   const [items, setItems] = useState(props.notifications);
-  const [filter, setFilter] = useState<Filter>("all");
   const titleId = useId();
   const nowDate = parseISO(now);
   const unread = items.filter((n) => !n.read).length;
-  const shown = filter === "all" ? items : items.filter((n) => venueFilterOf[n.kind] === filter);
 
   function row(n: VenueNotification) {
     const extra =
@@ -67,7 +62,7 @@ export function VenueNotifications({ copy: t, lang, now, settingsHref, side = "r
       </PopoverTrigger>
 
       <PopoverContent aria-labelledby={titleId} side={side} align="start" sideOffset={12} className="flex max-h-[calc(100dvh-2rem)] w-100 max-w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden rounded-card p-0">
-        <div className="flex flex-col gap-sm border-b p-inset-md">
+        <div className="border-b p-inset-md">
           <div className="flex items-center justify-between gap-sm">
             <h2 id={titleId} className="text-title-sm font-title">
               {t.title}
@@ -90,22 +85,15 @@ export function VenueNotifications({ copy: t, lang, now, settingsHref, side = "r
               </PopoverPrimitive.Close>
             </div>
           </div>
-          <ChoiceChips
-            type="single"
-            aria-label={t.venue.filtersLabel}
-            value={filter}
-            onValueChange={(value) => setFilter((value || "all") as Filter)}
-            options={(["all", "applications", "lineups", "calls"] as const).map((value) => ({ value, label: t.venue.filters[value] }))}
-          />
         </div>
 
         <div className="flex flex-col gap-sm overflow-y-auto py-sm">
-          {shown.length === 0 ? (
+          {items.length === 0 ? (
             <EmptyState size="inline" className="px-inset-md">
-              {items.length ? t.venue.emptyFilter : t.empty}
+              {t.empty}
             </EmptyState>
           ) : (
-            groupByTime(shown, nowDate).map(({ group, items: list }) => (
+            groupByTime(items, nowDate).map(({ group, items: list }) => (
               <section key={group} aria-labelledby={`${titleId}-${group}`} className="flex flex-col">
                 <GroupHeading as="h3" id={`${titleId}-${group}`} className="px-inset-md pb-1">
                   {t.groups[group]}

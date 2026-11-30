@@ -1,0 +1,105 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { venueGigCopy } from "@/i18n/app/venue-gig";
+import { sampleVenueGig, sampleVenueThreads } from "@/app/dev/fixtures/venue-gig";
+import { sampleVenueGroupChat } from "@/app/dev/fixtures/group-chat";
+import { groupChatCopy } from "@/i18n/app/group-chat";
+import { GigOverview } from "./gig-overview";
+import { GigMessages } from "./gig-messages";
+
+const copy = venueGigCopy("en");
+
+const meta = {
+  title: "Screens/Venue Call page",
+  component: GigOverview,
+  parameters: { layout: "fullscreen" },
+  args: { copy, gig: sampleVenueGig("en", "#"), onReorder: fn(), onConfirmSuggestion: fn() },
+} satisfies Meta<typeof GigOverview>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Overview: Story = {
+  play: async ({ canvas, canvasElement, args }) => {
+    const lineup = canvas.getByRole("list", { name: "Lineup and running order" });
+    await expect(within(lineup).getAllByRole("listitem")[0]).toHaveTextContent("Les Marées");
+    // Keyboard and screen-reader path: the row's ⋯ menu (a mouse drags the row by its handle).
+    await userEvent.click(canvas.getByRole("button", { name: "More for The Low End" }));
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByRole("menuitem", { name: "Move earlier" }));
+    await waitFor(() => expect(body.queryByRole("menu")).toBeNull());
+    await expect(args.onReorder).toHaveBeenCalledWith(["low-end", "les-marees"]);
+    await expect(canvas.getByText("The Low End moved to position 1.")).toBeInTheDocument();
+    // The slot keeps its time: The Low End now plays 20:30.
+    await expect(within(lineup).getAllByRole("listitem")[0]).toHaveTextContent(/The Low End.*20:30/);
+    await expect(canvas.getByRole("region", { name: "Before the night" })).toHaveTextContent("1 left");
+    await expect(canvas.getByRole("region", { name: "What the acts see" })).toHaveTextContent("€100 fixed per act, paid on the night");
+    // No poster yet: the checklist item is a file picker, shared with the acts once added.
+    await expect(canvas.getByRole("region", { name: "What the acts see" })).toHaveTextContent("No poster yet");
+    await expect(canvas.getByLabelText(/Poster for the night/)).toHaveAttribute("type", "file");
+  },
+};
+
+export const DropOut: Story = {
+  args: { gig: sampleVenueGig("en", "#", true) },
+  play: async ({ canvas, args }) => {
+    const notice = canvas.getByRole("region", { name: "The Low End dropped out" });
+    await expect(notice).toHaveTextContent("Illness or injury");
+    await userEvent.click(within(notice).getByRole("button", { name: "Confirm Velours" }));
+    await expect(args.onConfirmSuggestion).toHaveBeenCalled();
+    await expect(within(notice).getByRole("button", { name: "Go with 2 acts" })).toBeVisible();
+  },
+};
+
+export const French: Story = { args: { copy: venueGigCopy("fr"), gig: sampleVenueGig("fr", "#", true) } };
+
+export const Messages: Story = {
+  render: () => <GigMessages copy={copy} lang="en" threads={sampleVenueThreads("en", "#")} noMessages={[{ name: "Mira Sol", href: "#" }]} moreInApplicants={4} />,
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole("list", { name: "Conversations" });
+    await expect(within(list).getAllByRole("listitem")[0]).toHaveTextContent("Velours");
+    // Applicants not written to yet: a strip of photos, one tap to write first.
+    await expect(canvas.getByRole("link", { name: "Write to Mira Sol" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Confirm Velours" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Yes, the kit is yours" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
+    // Answered: Velours stays on top (newest first), no turns.
+    await userEvent.click(canvas.getByRole("link", { name: /Kiko & the Tides/ }));
+    await expect(canvas.getByRole("heading", { name: "Kiko & the Tides" })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: /^Confirm/ })).toBeNull();
+  },
+};
+
+// The night's group chat (decision 29 Nov 2026), pinned above the conversations.
+export const MessagesGroupChat: Story = {
+  render: () => <GigMessages copy={copy} lang="en" threads={sampleVenueThreads("en", "#")} noMessages={[]} moreInApplicants={0} group={sampleVenueGroupChat("en")} groupCopy={groupChatCopy("en")} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("link", { name: /Tue 15 Sept · Indie night/ }));
+    await expect(canvas.getByRole("heading", { name: "Tue 15 Sept · Indie night" })).toBeVisible();
+    await expect(canvas.getByText("Les Marées, The Low End")).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox", { name: "Write to everyone…" }), "Dinner at 19:00.{Enter}");
+    await expect(canvas.getByText("Dinner at 19:00.")).toBeVisible();
+  },
+};
+
+// Before the venue writes: the row offers to start it, the chat explains what it's for.
+export const MessagesGroupChatNotStarted: Story = {
+  render: () => <GigMessages copy={copy} lang="en" threads={sampleVenueThreads("en", "#")} noMessages={[]} moreInApplicants={0} group={sampleVenueGroupChat("en", false)} groupCopy={groupChatCopy("en")} />,
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("link", { name: /Write once to the 2 confirmed acts/ })).toHaveTextContent("Start a group chat");
+    await userEvent.click(canvas.getByRole("link", { name: /Tue 15 Sept · Indie night/ }));
+    await expect(canvas.getByText(/One message for every act on the lineup/)).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "Write the first message to everyone…" })).toBeVisible();
+  },
+};
+
+// Phones (Wonder: Venue Mobile Messages and Thread): the list first, a conversation opens full
+// screen over it with a back arrow. Switch the toolbar's viewport to see it at phone size.
+export const MessagesPhone: Story = {
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  render: () => <GigMessages copy={copy} lang="en" threads={sampleVenueThreads("en", "#")} noMessages={[{ name: "Mira Sol", href: "#" }]} moreInApplicants={4} group={sampleVenueGroupChat("en")} groupCopy={groupChatCopy("en")} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("link", { name: /Kiko & the Tides/ }));
+    await expect(canvas.getByRole("heading", { name: "Kiko & the Tides" })).toBeVisible();
+  },
+};

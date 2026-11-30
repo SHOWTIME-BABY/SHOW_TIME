@@ -13,7 +13,7 @@ export function sampleWaiting(lang: Locale, applicantsHref: string): WaitingItem
       shortTitle: fr ? "Night Tram a confirmé" : "Night Tram confirmed",
       call: fr ? "Soirée indé · mar. 15 sept." : "Indie night · Tue 15 Sept",
       shortLine: fr ? "Soirée indé · à vous" : "Indie night · your turn",
-      detail: fr ? "Confirmez pour les ajouter à l'affiche." : "Confirm to add them to the bill.",
+      detail: fr ? "Confirmez pour les ajouter à la programmation." : "Confirm to add them to the lineup.",
       actions: [
         { label: fr ? "Voir" : "View", href: applicantsHref },
         { label: fr ? "Confirmer" : "Confirm", href: applicantsHref, primary: true },

@@ -15,8 +15,15 @@ const chip =
   "hover:bg-overlay-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 " +
   "data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:font-title data-[state=on]:text-primary-foreground";
 
+const tile =
+  "flex min-h-14 items-center justify-center rounded-card border border-transparent bg-card px-2 py-3 text-center text-label text-foreground transition-colors outline-none " +
+  "hover:bg-overlay-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 " +
+  "data-[state=on]:bg-primary data-[state=on]:font-title data-[state=on]:text-primary-foreground";
+
 type CommonProps = {
   options: ChipOption[];
+  /** pill (default): a wrapping row. tile: a 3-column grid of larger tiles (artist onboarding genres). */
+  variant?: "pill" | "tile";
   /** Names the group for screen readers when no visible legend does (inside a Field group, it's optional). */
   "aria-label"?: string;
   className?: string;
@@ -39,7 +46,7 @@ type MultipleProps = CommonProps & {
 // Pill-shaped choices: venue type (one), genres (several). Arrow keys move between chips.
 // Single choice can be cleared by pressing the chosen chip again, so use it for optional fields.
 export function ChoiceChips(props: SingleProps | MultipleProps) {
-  const { options, className } = props;
+  const { options, className, variant = "pill" } = props;
   const full = props.type === "multiple" && props.max !== undefined && props.value.length >= props.max;
   const isOn = (value: string) => (props.type === "single" ? props.value === value : props.value.includes(value));
 
@@ -48,13 +55,13 @@ export function ChoiceChips(props: SingleProps | MultipleProps) {
       key={option.value}
       value={option.value}
       disabled={option.disabled || (full && !isOn(option.value))}
-      className={chip}
+      className={variant === "tile" ? tile : chip}
     >
       {option.label}
     </ToggleGroupPrimitive.Item>
   ));
 
-  const rootClass = cn("flex flex-wrap gap-sm", className);
+  const rootClass = cn(variant === "tile" ? "grid grid-cols-3 gap-2" : "flex flex-wrap gap-sm", className);
 
   return props.type === "single" ? (
     <ToggleGroupPrimitive.Root

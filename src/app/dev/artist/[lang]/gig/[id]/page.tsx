@@ -32,7 +32,7 @@ export default async function ArtistGigPage({ params }: { params: Promise<{ lang
       unread={{ inbox: true, notifications: true }}
       hideTabsOnPhone
     >
-      <GigPage copy={copy} lang={lang} gig={gig} backline={artist.backline} today={today} hrefs={{ back: `${base}/applications`, message: `${base}/inbox/${id}` }} acts={sampleActs(lang)} />
+      <GigPage copy={copy} lang={lang} gig={gig} backline={artist.backline} today={today} hrefs={{ back: `${base}/applications`, message: `${base}/inbox/${id}`, groupChat: gig.groupChat ? `${base}/inbox/group-${id}` : undefined }} acts={sampleActs(lang)} />
     </ArtistAppShell>
   );
 }

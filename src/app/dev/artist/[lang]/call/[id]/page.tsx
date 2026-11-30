@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
+import { equipmentTags } from "@/app/dev/fixtures/equipment-tags";
 import { format } from "date-fns";
 import { hasLocale } from "@/i18n/config";
 import { artistAppCopy } from "@/i18n/app/artist-app";
@@ -32,7 +33,7 @@ export default async function ArtistCallPage({ params }: { params: Promise<{ lan
       unread={{ inbox: true, notifications: true }}
       hideTabsOnPhone
     >
-      <CallPage copy={copy} lang={lang} call={call} artist={artist} today={today} backHref={base} />
+      <CallPage copy={copy} lang={lang} call={call} artist={artist} today={today} backHref={base} venueHref={`${base}/venue`} equipment={equipmentTags.map((e) => ({ value: e.slug, label: lang === "fr" ? e.label_fr : e.label_en }))} />
     </ArtistAppShell>
   );
 }

@@ -107,7 +107,7 @@ export function VenueCalendar({ copy, lang, calls, today, hrefs }: VenueCalendar
         </div>
       </header>
 
-      <Stats copy={t} lang={lang} calls={upcoming} hrefs={hrefs} onSeeOpen={() => setView("list")} />
+      <Stats copy={t} lang={lang} calls={upcoming} hrefs={hrefs} onSeeOpen={() => setView("list")} onPhones={view === "list"} />
 
       {view === "month" ? (
         <div className="grid items-start gap-lg lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -132,7 +132,7 @@ export function VenueCalendar({ copy, lang, calls, today, hrefs }: VenueCalendar
   );
 }
 
-function Stats({ copy: t, lang, calls, hrefs, onSeeOpen }: { copy: VenueCalendarCopy; lang: Locale; calls: VenueCall[]; hrefs: VenueCalendarProps["hrefs"]; onSeeOpen: () => void }) {
+function Stats({ copy: t, lang, calls, hrefs, onSeeOpen, onPhones }: { copy: VenueCalendarCopy; lang: Locale; calls: VenueCall[]; hrefs: VenueCalendarProps["hrefs"]; onSeeOpen: () => void; onPhones?: boolean }) {
   const withNew = calls.filter((c) => c.newApplications > 0);
   const toReview = withNew.reduce((n, c) => n + c.newApplications, 0);
   const open = calls.filter((c) => !isComplete(c));
@@ -140,8 +140,9 @@ function Stats({ copy: t, lang, calls, hrefs, onSeeOpen }: { copy: VenueCalendar
   const next = open[0];
   const nextDay = next ? format(parseISO(next.date), "EEE d MMM", { locale: lang === "fr" ? fr : enGB }) : "";
   return (
-    // Not on phones: the Wonder phone screen goes straight to the month (Venue Calendar Month).
-    <ul className="grid gap-sm max-md:hidden md:grid-cols-3">
+    // Phones: only in the List, as three compact counts (Wonder: Venue Mobile List); the month goes
+    // straight to the grid (Venue Calendar Month).
+    <ul className={cn("grid grid-cols-3 gap-sm", !onPhones && "max-md:hidden")}>
       <Stat icon={InboxIcon} value={toReview} label={plural(t.stats.toReview, toReview)} detail={plural(t.stats.toReviewDetail, withNew.length, { calls: withNew.length })} action={<Link href={hrefs.applicants}>{t.stats.review}</Link>} />
       <Stat
         icon={MegaphoneIcon}
@@ -161,18 +162,18 @@ function Stats({ copy: t, lang, calls, hrefs, onSeeOpen }: { copy: VenueCalendar
 
 function Stat({ icon: Icon, value, label, detail, action }: { icon: LucideIcon; value: number; label: string; detail: string; action: React.ReactNode }) {
   return (
-    <li className="flex items-center gap-sm rounded-card border bg-card p-inset-md max-md:py-3">
+    <li className="flex items-center gap-sm rounded-card border bg-card p-inset-md max-md:px-3 max-md:py-2.5">
       <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground max-md:hidden">
         <Icon className="size-4.5" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="flex items-baseline gap-2">
-          <span className="text-title-md font-title tabular-nums">{value}</span>
-          <span className="text-body">{label}</span>
+        <span className="flex items-baseline gap-2 max-md:flex-col max-md:gap-0">
+          <span className="text-title-md font-title tabular-nums max-md:text-body">{value}</span>
+          <span className="text-body max-md:text-caption max-md:leading-tight">{label}</span>
         </span>
-        <span className="text-label text-muted-foreground">{detail}</span>
+        <span className="text-label text-muted-foreground max-md:hidden">{detail}</span>
       </span>
-      {value > 0 ? <span className="shrink-0 text-label font-title text-primary [&>*]:outline-none [&>*:focus-visible]:underline [&>*:hover]:underline">{action}</span> : null}
+      {value > 0 ? <span className="shrink-0 text-label font-title text-primary max-md:hidden [&>*]:outline-none [&>*:focus-visible]:underline [&>*:hover]:underline">{action}</span> : null}
     </li>
   );
 }
@@ -391,13 +392,25 @@ function CallRow({ copy: t, lang, call, past }: { copy: VenueCalendarCopy; lang:
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-2">
           <span className="truncate text-body font-title">{call.title}</span>
-          <StatusBadge group="availability" status={call.status} lang={lang} />
+          {/* Phones show the badge only when the Call isn't open (benchmark artists.md §1). */}
+          <span className={cn("flex", call.status === "open" || call.status === "partially_filled" ? "max-md:hidden" : null)}>
+            <StatusBadge group="availability" status={call.status} lang={lang} />
+          </span>
         </span>
-        <span className="truncate text-label text-muted-foreground">
+        <span className="truncate text-label text-muted-foreground max-md:hidden">
           {call.doors} · {call.genres.join(", ")} · {call.pay}
         </span>
+        {/* Phones (Wonder: Venue Mobile List): one line, how full it is and what's new. */}
+        <span className="text-caption text-muted-foreground md:hidden">
+          {[
+            fill(t.day.confirmedOf, { confirmed: confirmed.length, total: call.total }),
+            call.newApplications ? fill(t.list.newCount, { n: call.newApplications }) : call.pending ? fill(t.list.pending, { n: call.pending }) : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
       </span>
-      <span className="flex min-w-0 flex-col gap-1 max-md:col-span-full max-md:row-start-2">
+      <span className="flex min-w-0 flex-col gap-1 max-md:hidden">
         <LineupSlots total={call.total} confirmed={confirmed.length} shortlisted={shortlisted.length} label={fill(t.day.confirmedOf, { confirmed: confirmed.length, total: call.total })} className="items-start" />
         <span className="truncate text-caption text-muted-foreground">{names.length ? names.join(" · ") : t.list.noActs}</span>
       </span>

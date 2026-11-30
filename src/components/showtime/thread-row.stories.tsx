@@ -9,7 +9,7 @@ const meta = {
     href: "#",
     unreadLabel: "unread",
     thread: {
-      venueName: "Le Truskel",
+      name: "Le Truskel",
       coverSrc: "/photos/at-the-mic.jpg",
       line: "Thu 24 Sept · Shortlisted",
       preview: "Could you do a 45-minute set? Soundcheck would be at 18:30.",
@@ -29,5 +29,5 @@ export const Unread: Story = {
   },
 };
 export const Selected: Story = {
-  args: { selected: true, thread: { venueName: "La Fabrique Sonore", line: "Mon 30 Nov · Shortlisted · You confirmed", preview: "You: 40 minutes works for us, see you at soundcheck.", time: "Yesterday" } },
+  args: { selected: true, thread: { name: "La Fabrique Sonore", line: "Mon 30 Nov · Shortlisted · You confirmed", preview: "You: 40 minutes works for us, see you at soundcheck.", time: "Yesterday" } },
 };

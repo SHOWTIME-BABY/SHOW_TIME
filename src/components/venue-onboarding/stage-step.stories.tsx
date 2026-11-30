@@ -40,7 +40,7 @@ export const French: Story = {
 export const TickAndContinue: Story = {
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("checkbox", { name: "Full drum kit" }));
-    await expect(canvas.getByText("3 of 44 ticked")).toBeVisible();
+    await expect(canvas.getByText("3 of 47 ticked")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Continue to review" }));
     await expect(args.onContinue).toHaveBeenCalledWith({ ticked: ["main-pa-speakers", "vocal-mic-dynamic", "full-drum-kit"], gear: {} });
   },

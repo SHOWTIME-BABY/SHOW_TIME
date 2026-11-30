@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { CountedTextarea } from "@/components/showtime/field";
 import { NumberStepper } from "@/components/showtime/number-stepper";
+import type { ChipOption } from "@/components/showtime/choice-chips";
+import { WhoIsPlaying, nightNeeds, type NightLineup } from "./who-is-playing";
 import { fill } from "./format";
 import type { ArtistSummary, NewApplication, Tag } from "./types";
 
@@ -29,6 +31,10 @@ type ApplySheetProps = {
   artist: ArtistSummary;
   /** The act's backline needs the venue doesn't list. */
   missing: Tag[];
+  /** All equipment tags, for who's playing (needs per night). */
+  equipment?: ChipOption[];
+  /** Equipment tag slugs the venue lists, to say what's missing for the night picked. */
+  venueTags?: string[];
   onSubmit: (application: NewApplication) => void;
 };
 
@@ -38,7 +44,14 @@ const NOTE_MAX = 500;
 // coming (the band, solo, or part of the band with a count per instrument), an optional message,
 // the equipment the venue doesn't list, and what the venue will see. No uploads: the profile
 // does the work.
-export function ApplySheet({ open, onOpenChange, copy: t, lang, availabilityId, venueName, line, artist, missing, onSubmit }: ApplySheetProps) {
+export function ApplySheet({ open, onOpenChange, copy: t, lang, availabilityId, venueName, line, artist, missing: profileMissing, equipment, venueTags, onSubmit }: ApplySheetProps) {
+  // With members (decision 28 Nov 2026), the act ticks who's playing and the night's needs follow.
+  const byMember = !!(artist.members?.length && equipment && venueTags);
+  const [night, setNight] = useState<NightLineup>(() => ({ coming: artist.members?.map((m) => m.id) ?? [], changes: [] }));
+  const needsTonight = byMember ? nightNeeds(artist.members!, artist.bandNeeds ?? [], night) : [];
+  const missing: Tag[] = byMember
+    ? needsTonight.filter((slug) => !venueTags!.includes(slug)).map((slug) => ({ slug, label: equipment!.find((e) => e.value === slug)?.label ?? slug }))
+    : profileMissing;
   const members = artist.lineup.reduce((sum, row) => sum + row.count, 0);
   const [performingAs, setPerformingAs] = useState<PerformingAs>(members > 1 ? "full_band" : "individual");
   const [partial, setPartial] = useState<Record<string, number>>(() => Object.fromEntries(artist.lineup.map((row) => [row.instrument, 0])));
@@ -46,7 +59,7 @@ export function ApplySheet({ open, onOpenChange, copy: t, lang, availabilityId, 
   const [tried, setTried] = useState(false);
 
   const coming = Object.values(partial).reduce((sum, n) => sum + n, 0);
-  const partialError = performingAs === "partial" && coming === 0;
+  const partialError = byMember ? night.coming.length === 0 : performingAs === "partial" && coming === 0;
 
   const options: { value: PerformingAs; icon: LucideIcon; title: string; detail: string }[] = [
     ...(members > 1 ? [{ value: "full_band" as const, icon: UsersIcon, title: artist.actName, detail: fill(t.band, { n: members }) }] : []),
@@ -57,6 +70,18 @@ export function ApplySheet({ open, onOpenChange, copy: t, lang, availabilityId, 
   function submit() {
     setTried(true);
     if (partialError) return;
+    if (byMember) {
+      const all = night.coming.length === artist.members!.length;
+      onSubmit({
+        availability_id: availabilityId,
+        performing_as: all ? "full_band" : night.coming.length === 1 ? "individual" : "partial",
+        lineup: null,
+        note: note.trim() || null,
+        members: all ? undefined : night.coming,
+        need_changes: night.changes.length ? night.changes : undefined,
+      });
+      return;
+    }
     onSubmit({
       availability_id: availabilityId,
       performing_as: performingAs,
@@ -80,7 +105,10 @@ export function ApplySheet({ open, onOpenChange, copy: t, lang, availabilityId, 
             <SheetDescription className="text-label text-muted-foreground">{line}</SheetDescription>
           </div>
 
-          <fieldset className="flex flex-col gap-sm">
+          {byMember ? (
+            <WhoIsPlaying copy={t.playing} members={artist.members!} bandNeeds={artist.bandNeeds ?? []} equipment={equipment!} value={night} onChange={setNight} showError={tried} />
+          ) : null}
+          <fieldset className={cn("flex flex-col gap-sm", byMember && "hidden")}>
             <legend className="mb-sm text-label font-title">{t.performingAs}</legend>
             <RadioGroupPrimitive.Root value={performingAs} onValueChange={(v) => setPerformingAs(v as PerformingAs)} className="grid grid-cols-3 gap-sm">
               {options.map((o) => (
@@ -100,7 +128,7 @@ export function ApplySheet({ open, onOpenChange, copy: t, lang, availabilityId, 
             </RadioGroupPrimitive.Root>
           </fieldset>
 
-          {performingAs === "partial" ? (
+          {performingAs === "partial" && !byMember ? (
             <fieldset className="flex flex-col gap-sm rounded-card border p-inset-sm">
               <legend className="px-1 text-label font-title">{t.whoComing}</legend>
               <ul className="flex flex-col gap-sm">

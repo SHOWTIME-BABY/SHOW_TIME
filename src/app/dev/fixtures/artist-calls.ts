@@ -37,6 +37,14 @@ export function sampleArtist(lang: Locale): ArtistSummary {
     ],
     genres: [genre("indie", lang), genre("rock", lang), genre("post-punk", lang)],
     backline: [gear("full-drum-kit", lang), gear("vocal-mic-dynamic", lang), gear("main-pa-speakers", lang), gear("wedge-monitors", lang), gear("bass-combo-amp", lang)],
+    // The same needs, per member (decision 28 Nov 2026).
+    members: [
+      { id: "nadia", name: "Nadia", instruments: [fr ? "Chant" : "Vocals", fr ? "Guitare" : "Guitar"], needs: ["vocal-mic-dynamic"] },
+      { id: "leo", name: "Léo", instruments: [fr ? "Guitare" : "Guitar"], needs: [] },
+      { id: "max", name: "Max", instruments: [fr ? "Basse" : "Bass"], needs: ["bass-combo-amp"] },
+      { id: "ines", name: "Inès", instruments: [fr ? "Batterie" : "Drums"], needs: ["full-drum-kit"] },
+    ],
+    bandNeeds: ["main-pa-speakers", "wedge-monitors"],
   };
 }
 
@@ -270,7 +278,7 @@ export function sampleGig(lang: Locale, today: string, applicationId: string): A
     { id: "kiko", name: "Kiko & the Tides", meta: fr ? "Surf rock · 3 personnes" : "Surf rock · 3 people" },
   ];
   if (applicationId === "a-boule") {
-    // Velours and Night Tram were already on the bill; The Low End plays second of three.
+    // Velours and Night Tram were already on the lineup; The Low End plays second of three.
     return {
       application: {
         ...application,
@@ -285,6 +293,8 @@ export function sampleGig(lang: Locale, today: string, applicationId: string): A
         { name: "Night Tram", meta: fr ? `Indie · ${people(2)}` : `Indie · ${people(2)}`, setOrder: 3, setTime: "22:30" },
       ],
       nightContact: { name: "Tom", role: fr ? "Ingé son" : "Sound engineer", phone: "+33 6 12 34 56 78" },
+      poster: { src: "/photos/stage-mic.jpg", name: fr ? "affiche-soiree-garage.jpg" : "garage-night-poster.jpg" },
+      groupChat: { preview: fr ? "Night Tram : Salut ! Hâte de jouer avec vous." : "Night Tram: Hi! Can't wait to play with you all.", time: "16:40", unread: true },
       gearDetails: { "guitar-combo-amp": "Fender Twin Reverb ×2", "full-drum-kit": "Pearl Export", "vocal-mic-dynamic": "Shure SM58 ×6", "mixing-console": "Behringer X32" },
       following,
     };

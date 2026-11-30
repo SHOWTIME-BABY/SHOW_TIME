@@ -24,6 +24,7 @@ import { Avatar } from "@/components/showtime/avatar";
 import { ListCard, ListCardItem } from "@/components/showtime/list-card";
 import { SectionHeading } from "@/components/showtime/section-heading";
 import { cn } from "@/lib/utils";
+import type { ChipOption } from "@/components/showtime/choice-chips";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StatusBadge, type ApplicationStatus } from "@/components/showtime/status-badge";
@@ -44,13 +45,17 @@ type CallPageProps = {
   onApply?: (application: NewApplication) => void;
   onWithdraw?: () => void;
   onFollow?: (following: boolean) => void;
+  /** The venue's page (Wonder: Artist Venue Profile), opened from its name. */
+  venueHref?: string;
+  /** All equipment tags, for who's playing in the Apply sheet (needs per night). */
+  equipment?: ChipOption[];
 };
 
 // A Call as the artist sees it (Wonder: Artist Call Page; benchmark: Handshake's "at a glance").
 // Facts first (set, load-in, capacity, and how many of the act's backline needs the venue has),
 // then who's already on the bill, what the venue is looking for, pay, the venue and its gear.
 // The apply bar stays at the bottom; once applied, it shows the application's status instead.
-export function CallPage({ copy, lang, call, artist, today, backHref, onApply, onWithdraw, onFollow, ...props }: CallPageProps) {
+export function CallPage({ copy, lang, call, artist, today, backHref, onApply, onWithdraw, onFollow, venueHref, equipment, ...props }: CallPageProps) {
   const t = copy.call;
   const [application, setApplication] = useState(props.application);
   const [following, setFollowing] = useState(call.venue.followed);
@@ -174,7 +179,13 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
           <div className="flex flex-col gap-md rounded-card bg-card p-inset-md">
             <div className="flex items-center gap-sm">
               <Avatar kind="venue" name={call.venue.name} />
-              <span className="flex-1 text-body font-title">{call.venue.name}</span>
+              {venueHref ? (
+                <Link href={venueHref} className="flex-1 text-body font-title underline-offset-4 hover:underline">
+                  {call.venue.name}
+                </Link>
+              ) : (
+                <span className="flex-1 text-body font-title">{call.venue.name}</span>
+              )}
               <Button
                 variant={following ? "outline" : "secondary"}
                 aria-pressed={following}
@@ -290,6 +301,8 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
         line={fill(copy.apply.line, { date: longDate(call.date, lang).replace(/ \d{4}$/, ""), time: call.doors, pay: amount ? payLine : copy.feed.payTypes[call.payType] })}
         artist={artist}
         missing={missing}
+        equipment={equipment}
+        venueTags={[...venueTags]}
         onSubmit={(app) => {
           setApplying(false);
           setApplication({ status: "pending", appliedOn: today });

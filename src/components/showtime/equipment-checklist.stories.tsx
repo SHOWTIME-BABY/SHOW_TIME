@@ -30,11 +30,11 @@ export const SomeTicked: Story = {
 
 export const French: Story = { render: () => <Demo groups={groupsFr} initial={["wedge-monitors"]} /> };
 
-// All 44 tags, in 10 groups; clicking a label ticks its box.
+// All 47 tags (the drum kit split into parts on 28 Nov), in 10 groups; clicking a label ticks its box.
 export const TickByLabel: Story = {
   render: () => <Demo groups={groupsEn} initial={[]} />,
   play: async ({ canvas, userEvent }) => {
-    await expect(canvas.getAllByRole("checkbox")).toHaveLength(44);
+    await expect(canvas.getAllByRole("checkbox")).toHaveLength(47);
     await expect(canvas.getAllByRole("group")).toHaveLength(10);
     await userEvent.click(canvas.getByText("Bass combo amp"));
     await expect(canvas.getByRole("checkbox", { name: "Bass combo amp" })).toBeChecked();

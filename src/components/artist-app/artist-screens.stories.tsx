@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 import { artistAppCopy } from "@/i18n/app/artist-app";
+import { groupChatCopy } from "@/i18n/app/group-chat";
+import { sampleArtistGroupChats } from "@/app/dev/fixtures/group-chat";
 import { sampleActs, sampleApplications, sampleArtist, sampleCalls, sampleGig, sampleProfile, sampleThreads } from "@/app/dev/fixtures/artist-calls";
 import { ArtistAppShell } from "./artist-app-shell";
 import { CallFeed } from "./call-feed";
@@ -134,7 +136,7 @@ export const Applications: Story = {
     await waitFor(() => expect(dialog).toBeVisible());
     await expect(dialog).toHaveTextContent("already offered you the slot");
     await userEvent.click(within(dialog).getByRole("button", { name: "Confirm availability" }));
-    await expect(canvas.getByRole("status")).toHaveTextContent("You're on the bill at L’Atelier du Label.");
+    await expect(canvas.getByRole("status")).toHaveTextContent("You're on the lineup at L’Atelier du Label.");
     await userEvent.click(canvas.getByRole("tab", { name: /Confirmed/ }));
     await expect(canvas.getByText("L’Atelier du Label")).toBeVisible();
     await expect(canvas.getByRole("heading", { name: /Played/ })).toBeVisible();
@@ -161,8 +163,15 @@ export const Inbox: Story = {
     </ArtistAppShell>
   ),
   play: async ({ canvas, userEvent }) => {
-    await expect(canvas.getByRole("region", { name: "Waiting on you" })).toHaveTextContent("Le Truskel");
-    await expect(canvas.getByRole("region", { name: "Waiting on the venue" })).toHaveTextContent("La Fabrique Sonore");
+    // One list, newest first; a shortlist to answer carries the Confirm pill (review 29 Nov 2026).
+    const list = canvas.getByRole("list", { name: "Conversations" });
+    await expect(within(list).getAllByRole("listitem")[0]).toHaveTextContent("Le Truskel");
+    await expect(within(list).getByRole("link", { name: /La Fabrique Sonore/ })).toBeVisible();
+    await expect(within(list).getAllByText("Confirm").length).toBeGreaterThan(0);
+    // Past and closed conversations fold away.
+    await expect(canvas.queryByRole("list", { name: /Past and closed/ })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: /Past and closed/ }));
+    await expect(canvas.getByRole("list", { name: /Past and closed/ })).toHaveTextContent("Péniche Lune");
     await expect(canvas.getByText("You're shortlisted. Le Truskel hasn't confirmed yet.")).toBeVisible();
     await userEvent.type(canvas.getByRole("textbox", { name: "Message Le Truskel" }), "45 minutes is perfect.{Enter}");
     await expect(canvas.getByText("45 minutes is perfect.")).toBeVisible();
@@ -176,6 +185,26 @@ export const InboxFrench: Story = {
       <ArtistInbox copy={artistAppCopy("fr")} lang="fr" threads={sampleThreads("fr", today)} today={today} selectedId="a-popup" hrefs={inboxHrefs} />
     </ArtistAppShell>
   ),
+};
+
+// The night's group chat (decision 29 Nov 2026), pinned on top of the Inbox once the venue opened it.
+export const InboxGroupChat: Story = {
+  render: () => (
+    <ArtistAppShell copy={copy.shell} active="inbox" actName={artist.actName} hrefs={hrefs}>
+      <ArtistInbox copy={copy} lang="en" threads={threads} today={today} selectedId="group-a-boule" hrefs={{ ...inboxHrefs, gigBase: "#" }} groups={sampleArtistGroupChats("en", today)} groupCopy={groupChatCopy("en")} />
+    </ArtistAppShell>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    // Newest first: the group chat, named by its date then the night.
+    await expect(within(canvas.getByRole("list", { name: "Conversations" })).getAllByRole("listitem")[0]).toHaveTextContent(/· Garage night.*Night Tram: Hi!/);
+    await expect(canvas.getByRole("heading", { name: /· Garage night$/ })).toBeVisible();
+    const chat = canvas.getByRole("list", { name: "Group chat" });
+    // Each writer is named, also for screen readers.
+    await expect(within(chat).getAllByText("Velours")[0]).toBeVisible();
+    await expect(within(chat).getByText("Night Tram joined the lineup")).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox", { name: "Write to everyone…" }), "See you at 18:00.{Enter}");
+    await expect(within(chat).getByText("See you at 18:00.")).toBeVisible();
+  },
 };
 
 // A closed application keeps its conversation readable but closes the composer.
@@ -229,7 +258,7 @@ export const ProfileFrench: Story = {
 // Gig page (Wonder: Artist Gig Page): guide card, running order with an open slot, on stage.
 // Recommending an act and dropping out (Wonder: Artist Drop Out Sheet).
 const gigBoule = sampleGig("en", today, "a-boule")!;
-const gigHrefs = { back: "#", message: "#" };
+const gigHrefs = { back: "#", message: "#", groupChat: "#group" };
 
 export const Gig: Story = {
   render: () => (
@@ -238,7 +267,10 @@ export const Gig: Story = {
     </ArtistAppShell>
   ),
   play: async ({ canvas, userEvent }) => {
-    await expect(canvas.getByText("You're on the bill")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Download the poster" })).toHaveAttribute("download", "garage-night-poster.jpg");
+    await expect(canvas.getByRole("region", { name: "Group chat" })).toHaveTextContent("Le Grand Ampli opened a chat with everyone on the lineup.");
+    await expect(canvas.getByRole("link", { name: "Open the group chat" })).toHaveAttribute("href", "#group");
+    await expect(canvas.getByText("You're on the lineup")).toBeVisible();
     await expect(canvas.getByText("21:30 – 22:15")).toBeVisible();
     await expect(canvas.getByText(/Bring your bass combo amp/)).toBeVisible();
     await expect(canvas.getByText("Fixed rate · €120, paid on the night")).toBeVisible();

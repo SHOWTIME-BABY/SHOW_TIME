@@ -38,7 +38,7 @@ export default async function VenueProfilePage({ params }: { params: Promise<{ l
       counts={{ applicants: 9, inbox: 2 }}
       bell={<VenueNotifications copy={notificationsCopy(lang)} lang={lang} notifications={sampleVenueNotifications(lang, new Date(), `/dev/applicants/${lang}`)} now={new Date().toISOString()} settingsHref="#" />}
       waiting={{ copy: venueAppCopy(lang).waiting, items: sampleWaiting(lang, `/dev/applicants/${lang}`), notificationsHref: "#" }}
-      hrefs={{ calendar: `/dev/calendar/${lang}`, applicants: `/dev/applicants/${lang}`, inbox: "#", profile: `/dev/venue-profile/${lang}`, settings: "#" }}
+      hrefs={{ calendar: `/dev/calendar/${lang}`, applicants: `/dev/applicants/${lang}`, inbox: `/dev/messages/${lang}`, profile: `/dev/venue-profile/${lang}`, settings: "#" }}
     >
       <VenueProfileEditor
         copy={venueProfileCopy(lang)}

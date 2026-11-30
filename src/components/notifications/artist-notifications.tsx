@@ -36,6 +36,7 @@ const tones: Record<ArtistNotificationKind, NotificationTone> = {
   proposal: "accent",
   not_selected: "muted",
   cancelled: "muted",
+  group_message: "muted",
 };
 
 // The artist's Notifications (Wonder: Artist Notifications; benchmark artists.md §6: eBay's
@@ -53,7 +54,7 @@ export function ArtistNotifications({ copy: t, lang, now, askPush, hrefs, onTurn
     const detail =
       n.kind === "proposal" && n.text ? fill(t.artist.recommendedBy, { name: n.text }) : n.kind === "confirmed" && n.text ? `${n.call} · ${fill(t.artist.yourSet, { time: n.text })}` : n.call;
     return {
-      title: fill(k.title, { venue: n.venue.name, text: n.text ?? "", date }),
+      title: fill(k.title, { venue: n.venue.name, author: n.author ?? n.venue.name, text: n.text ?? "", date }),
       detail,
       time: relativeTime(n.at, nowDate, t.time, lang),
       unread: !n.read,

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BellIcon, Building2Icon, CalendarDaysIcon, InboxIcon, SettingsIcon, UsersIcon, type LucideIcon } from "lucide-react";
+import { BellIcon, Building2Icon, CalendarDaysIcon, MessageCircleIcon, SettingsIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/showtime/avatar";
 import { AppLogo } from "@/components/showtime/app-logo";
@@ -9,6 +9,8 @@ export type VenueNavKey = "calendar" | "applicants" | "inbox" | "profile";
 
 export type VenueAppCopy = {
   nav: Record<VenueNavKey, string> & { settings: string; notifications: string; main: string };
+  /** Shorter labels for the phone tab bar ("Venue" for "Venue profile"). */
+  tabs?: Partial<Record<VenueNavKey, string>>;
   /** "{n} new" for the badges' screen-reader text. */
   newCount: string;
 };
@@ -28,20 +30,23 @@ type VenueAppShellProps = {
   bell?: React.ReactNode;
   /** A second column after the menu, such as the Calls rail. */
   rail?: React.ReactNode;
+  /** Phones: hide the top bar and tab bar (a full-screen step, such as a conversation). */
+  hidePhoneChrome?: boolean;
   children: React.ReactNode;
 };
 
 const icons: Record<VenueNavKey, LucideIcon> = {
   calendar: CalendarDaysIcon,
   applicants: UsersIcon,
-  inbox: InboxIcon,
+  inbox: MessageCircleIcon,
   profile: Building2Icon,
 };
 
 // The venue app's frame (Wonder: Sidebar Navigation on the Venue Desktop screens): wordmark and
 // notifications, the venue, the four sections with unread counts, Settings at the bottom.
-// Below lg the sidebar gives way to a top bar; the phone navigation comes with the mobile screens.
-export function VenueAppShell({ copy, active, venue, counts = {}, hrefs, compact, waiting, bell, rail, children }: VenueAppShellProps) {
+// Below lg (Wonder: Venue Mobile screens) the sidebar gives way to a top bar (logo, Waiting on you,
+// the bell) and a tab bar at the bottom with the four sections.
+export function VenueAppShell({ copy, active, venue, counts = {}, hrefs, compact, waiting, bell, rail, hidePhoneChrome, children }: VenueAppShellProps) {
   const nav: VenueNavKey[] = ["calendar", "applicants", "inbox", "profile"];
 
   return (
@@ -104,12 +109,49 @@ export function VenueAppShell({ copy, active, venue, counts = {}, hrefs, compact
       )}
       {rail}
 
-      <header className="flex items-center justify-between border-b px-inset-md py-3 lg:hidden">
-        <AppLogo layout="stacked" />
-        <span className="text-label text-muted-foreground">{venue.name}</span>
-      </header>
+      {hidePhoneChrome ? null : (
+        <header className="flex items-center justify-between gap-sm border-b px-inset-md py-2 lg:hidden">
+          <AppLogo layout="stacked" />
+          <div className="flex items-center gap-2">
+            {waiting ? <WaitingOnYou trigger="phone" {...waiting} /> : null}
+            {bell ?? (
+              <Link href={hrefs.settings} aria-label={copy.nav.notifications} className="rounded-md p-2 text-muted-foreground hover:bg-overlay-hover hover:text-foreground">
+                <BellIcon aria-hidden className="size-5" />
+              </Link>
+            )}
+          </div>
+        </header>
+      )}
 
-      <div className={cn("flex min-w-0 flex-1 flex-col")}>{children}</div>
+      <div className={cn("flex min-w-0 flex-1 flex-col", !hidePhoneChrome && "max-lg:pb-16")}>{children}</div>
+
+      {hidePhoneChrome ? null : (
+        <nav aria-label={copy.nav.main} className="fixed inset-x-0 bottom-0 z-30 border-t bg-background pb-[env(safe-area-inset-bottom)] lg:hidden">
+          <ul className="grid grid-cols-4">
+            {nav.map((key) => {
+              const Icon = icons[key];
+              const count = counts[key];
+              return (
+                <li key={key}>
+                  <Link
+                    href={hrefs[key]}
+                    aria-current={key === active ? "page" : undefined}
+                    className="relative flex h-16 flex-col items-center justify-center gap-1 text-caption text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset aria-[current=page]:text-primary"
+                  >
+                    <Icon aria-hidden className="size-5" />
+                    {copy.tabs?.[key] ?? copy.nav[key]}
+                    {count ? (
+                      <span className="absolute top-2.5 left-[calc(50%+0.5rem)] size-2 rounded-full bg-primary">
+                        <span className="sr-only"> ({copy.newCount.replace("{n}", String(count))})</span>
+                      </span>
+                    ) : null}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
     </div>
   );
 }

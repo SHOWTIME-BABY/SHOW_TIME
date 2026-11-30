@@ -531,6 +531,28 @@
       ]
     },
     {
+      "name": "ChoiceCards",
+      "layer": "showtime",
+      "category": "molecules",
+      "type": "input",
+      "priority": "low",
+      "description": "A few big options to pick exactly one from, each with a title and a line on what it means, and a radio dot. Radix RadioGroup.",
+      "import": "@/components/showtime/choice-cards",
+      "exports": [
+        "ChoiceCards",
+        "ChoiceCard"
+      ],
+      "meta": "src/components/showtime/choice-cards.meta.ts",
+      "story": "Showtime/ChoiceCards",
+      "keywords": [
+        "radio cards",
+        "role choice",
+        "plan picker",
+        "big options",
+        "either or"
+      ]
+    },
+    {
       "name": "ChoiceChips",
       "layer": "showtime",
       "category": "molecules",
@@ -605,7 +627,7 @@
       "category": "organisms",
       "type": "input",
       "priority": "high",
-      "description": "What a venue has, ticked from Showtime's fixed equipment list (44 tags in 10 categories), one labelled group per category.",
+      "description": "What a venue has, ticked from Showtime's fixed equipment list (47 tags in 10 categories; the drum kit split into parts on 28 Nov), one labelled group per category.",
       "import": "@/components/showtime/equipment-checklist",
       "exports": [
         "EquipmentChecklist",
@@ -697,6 +719,29 @@
         "tags",
         "react-select",
         "looking for"
+      ]
+    },
+    {
+      "name": "GroupChat",
+      "layer": "showtime",
+      "category": "organisms",
+      "type": "container",
+      "priority": "medium",
+      "description": "The night's group chat: the venue and every act on the bill. Header with the night and who's in, messages with each writer's photo and name, events between them (\"Night Tram joined the bill\"), and a composer that is read-only on a cancelled night.",
+      "import": "@/components/showtime/group-chat",
+      "exports": [
+        "GroupChat",
+        "GroupChatItem",
+        "GroupChatPerson"
+      ],
+      "meta": "src/components/showtime/group-chat.meta.ts",
+      "story": "Showtime/GroupChat",
+      "keywords": [
+        "group chat",
+        "everyone on the bill",
+        "lineup chat",
+        "group message",
+        "night chat"
       ]
     },
     {
@@ -981,6 +1026,27 @@
         "onboarding",
         "setup",
         "save and exit"
+      ]
+    },
+    {
+      "name": "StepProgress",
+      "layer": "showtime",
+      "category": "atoms",
+      "type": "display",
+      "priority": "low",
+      "description": "Where you are in a short phone setup, one question per screen: one segment per step, filled up to the current one, with '1 of 5' under it.",
+      "import": "@/components/showtime/step-progress",
+      "exports": [
+        "StepProgress"
+      ],
+      "meta": "src/components/showtime/step-progress.meta.ts",
+      "story": "Showtime/StepProgress",
+      "keywords": [
+        "progress",
+        "stepper",
+        "steps",
+        "onboarding progress",
+        "segmented bar"
       ]
     },
     {

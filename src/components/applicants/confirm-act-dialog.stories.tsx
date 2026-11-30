@@ -35,7 +35,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// They already said yes: confirming puts them on the bill now.
+// They already said yes: confirming puts them on the lineup now.
 export const TheyAlreadySaidYes: Story = {
   play: async ({ args, userEvent }) => {
     await waitFor(() => expect(screen.getByText("Confirmed on their side")).toBeVisible());

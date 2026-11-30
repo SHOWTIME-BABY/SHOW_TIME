@@ -54,8 +54,7 @@ export const VenuePanel: Story = {
     const body = within(canvasElement.ownerDocument.body);
     const panel = await waitFor(() => body.getByRole("dialog", { name: "Notifications" }));
     await waitFor(() => expect(within(panel).getByRole("link", { name: /Kiko & the Tides applied/ })).toBeVisible());
-    await userEvent.click(within(panel).getByRole("radio", { name: "Lineups" }));
-    await expect(within(panel).queryByText(/applied/)).toBeNull();
+    await expect(within(panel).queryByRole("radio")).toBeNull(); // no filters (review 28 Nov 2026)
     await expect(within(panel).getByText("Lineup complete")).toBeVisible();
     // Close again: while open, Radix hides the page from screen readers.
     await userEvent.keyboard("{Escape}");

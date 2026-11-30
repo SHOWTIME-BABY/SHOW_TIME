@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { addMinutes, differenceInCalendarDays, format, parseISO } from "date-fns";
 import { enGB, fr } from "date-fns/locale";
-import { ArrowLeftIcon, CalendarPlusIcon, CheckIcon, MapPinIcon, MessageCircleIcon, PhoneIcon, SearchIcon, ShareIcon } from "lucide-react";
+import { ArrowLeftIcon, CalendarPlusIcon, CheckIcon, MapPinIcon, MessageCircleIcon, PhoneIcon, SearchIcon, ShareIcon, UsersIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { ArtistAppCopy } from "@/i18n/app/artist-app";
 import { plural } from "@/i18n/app/venue-app";
@@ -34,7 +34,8 @@ type GigPageProps = {
   backline: Tag[];
   /** "YYYY-MM-DD" from the server. */
   today: string;
-  hrefs: { back: string; message: string };
+  /** groupChat: the night's group chat in the Inbox, when the venue opened one. */
+  hrefs: { back: string; message: string; groupChat?: string };
   /** drop_out_of_gig(application, reason, message). */
   onDropOut?: (drop: { applicationId: string; reason: DropOutReason; message: string }) => void;
   /** Recommendation for an open slot. */
@@ -275,6 +276,52 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
             </p>
           ) : null}
         </section>
+
+        {gig.poster && !dropped ? (
+          <section aria-labelledby="gig-poster" className="flex flex-col gap-sm">
+            <SectionHeading id="gig-poster">{t.poster}</SectionHeading>
+            <div className="flex items-center gap-md rounded-card bg-card p-inset-md">
+              {/\.pdf$/i.test(gig.poster.name) ? (
+                <span aria-hidden className="flex h-28 w-20 shrink-0 items-center justify-center rounded-sm bg-secondary text-caption font-title text-muted-foreground">PDF</span>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={gig.poster.src} alt="" className="h-28 w-20 shrink-0 rounded-sm object-cover" />
+              )}
+              <div className="flex flex-col gap-sm">
+                <p className="text-label text-muted-foreground">{t.posterIntro}</p>
+                <Button asChild variant="outline" size="sm" className="w-fit">
+                  <a href={gig.poster.src} download={gig.poster.name}>
+                    {t.downloadPoster}
+                  </a>
+                </Button>
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+        {gig.groupChat && hrefs.groupChat && !dropped ? (
+          <section aria-labelledby="gig-group-chat" className="flex flex-col gap-sm">
+            <SectionHeading id="gig-group-chat">{t.groupChat}</SectionHeading>
+            <div className="flex flex-col gap-sm rounded-card bg-card p-inset-md">
+              <p className="text-caption text-muted-foreground">{fill(t.groupChatIntro, { venue: call.venue.name })}</p>
+              <p className="flex items-baseline gap-2 text-label">
+                <span className={cn("min-w-0 flex-1 truncate", gig.groupChat.unread ? "text-foreground" : "text-muted-foreground")}>{gig.groupChat.preview}</span>
+                <span className="shrink-0 text-caption text-muted-foreground">{gig.groupChat.time}</span>
+                {gig.groupChat.unread ? (
+                  <span className="size-1.5 shrink-0 self-center rounded-full bg-primary">
+                    <span className="sr-only">({t.unread})</span>
+                  </span>
+                ) : null}
+              </p>
+              <Button asChild variant="outline" size="sm" className="w-fit">
+                <Link href={hrefs.groupChat}>
+                  <UsersIcon aria-hidden />
+                  {t.openGroupChat}
+                </Link>
+              </Button>
+            </div>
+          </section>
+        ) : null}
 
         <section className="flex flex-col gap-sm">
           <SectionHeading>{t.onStage}</SectionHeading>

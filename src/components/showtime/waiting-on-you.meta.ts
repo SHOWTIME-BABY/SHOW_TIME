@@ -17,21 +17,22 @@ export default {
     copy: { type: "WaitingOnYouCopy", required: true, description: "venueAppCopy(lang).waiting." },
     items: { type: "WaitingItem[]", required: true, description: "Already translated, most urgent first. Each with one or two actions (links)." },
     notificationsHref: { type: "string", required: true, description: "Where news lives (Notifications)." },
-    trigger: { type: '"card" | "button"', required: true, description: "card in the full sidebar, button in the compact one." },
+    trigger: { type: '"card" | "button" | "phone"', required: true, description: "card in the full sidebar, button in the compact one, phone in the phone top bar (opens full screen)." },
   },
 
   variants: {
-    axes: { trigger: ["card", "button"] },
+    axes: { trigger: ["card", "button", "phone"] },
     purpose: {
       "trigger.card": "Full sidebar: the first two items and 'See all n'.",
       "trigger.button": "Compact sidebar: list icon with the count.",
+      "trigger.phone": "Phone top bar: the same icon; the list opens as a full-screen dialog with Close (Wonder: Venue Mobile Waiting On You).",
     },
   },
 
   relationships: {
     mustBeChildOf: ["VenueAppShell (via its waiting prop)"],
     commonPartners: ["VenueAppShell", "Notifications (bell)"],
-    role: "Popover (dialog) opened by a button; groups are sections with headings.",
+    role: "Popover (dialog) opened by a button, or a full-screen dialog on phones; groups are sections with headings.",
     keyboardSupport: "Enter / Space opens, Escape closes, Tab moves through the actions.",
     screenReader: "The compact button reads 'Waiting on you: 5'. The panel reads each group's heading, then title, Call, detail and actions.",
   },

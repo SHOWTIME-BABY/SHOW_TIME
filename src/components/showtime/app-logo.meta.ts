@@ -15,6 +15,7 @@ export default {
 
   props: {
     layout: { type: '"inline" | "stacked" | "icon"', description: "inline in the artist top bar, stacked in the venue sidebar and phone header, icon in the compact sidebar. Default inline." },
+    size: { type: '"md" | "lg"', description: "lg on sign-up only (icon 56px, name in pink at display size). Default md." },
     className: { type: "string", description: "Layout only." },
   },
 

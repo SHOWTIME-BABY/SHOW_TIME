@@ -15,6 +15,7 @@ export default {
 
   props: {
     type: { type: '"single" | "multiple"', required: true, description: "One choice or several." },
+    variant: { type: '"pill" | "tile"', description: "pill (default): a wrapping row. tile: a 3-column grid of larger tiles, for the onboarding genre grid and big either/or choices (pass grid-cols-2)." },
     options: { type: "{ value: string; label: string; disabled?: boolean }[]", required: true, description: "Values are stored values (enum or tag id); labels are translated UI text. disabled = not possible right now (say why in the Field hint)." },
     value: { type: "string (single) | string[] (multiple)", required: true, description: "Controlled value. \"\" means nothing chosen (single)." },
     onValueChange: { type: "(value) => void", required: true, description: "Called with the new value." },
@@ -24,8 +25,10 @@ export default {
   },
 
   variants: {
-    axes: { type: ["single", "multiple"] },
+    axes: { type: ["single", "multiple"], variant: ["pill", "tile"] },
     purpose: {
+      "variant.pill": "Forms and filters: compact, wraps.",
+      "variant.tile": "Artist onboarding (phone): genres as a tile grid (benchmark artists.md §1: taste picked through a grid), band / solo.",
       "type.single": "One answer, optional: pressing the chosen chip again clears it (venue type).",
       "type.multiple": "Several answers; set max for 'pick up to N' (genres: max 5).",
     },

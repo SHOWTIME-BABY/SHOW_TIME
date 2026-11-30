@@ -1,0 +1,396 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowDownIcon, ArrowUpIcon, Building2Icon, GripVerticalIcon, ImageIcon, MoreHorizontalIcon, CheckIcon, ChevronRightIcon, EuroIcon, MapPinIcon, MessageCircleIcon, PhoneIcon, SpeakerIcon, UserPlusIcon } from "lucide-react";
+import type { VenueGigCopy } from "@/i18n/app/venue-gig";
+import { plural } from "@/i18n/app/venue-app";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Avatar } from "@/components/showtime/avatar";
+import { LineupSlots } from "@/components/showtime/lineup-slots";
+import { SectionHeading } from "@/components/showtime/section-heading";
+import { cn } from "@/lib/utils";
+
+export type GigAct = { id: string; name: string; meta: string; photoSrc?: string; soundcheck?: string; messageHref: string };
+export type GigSlot = { start: string; end: string };
+
+export type VenueGigData = {
+  title: string;
+  /** Days until the night (0 = tonight). */
+  daysUntil: number;
+  /** One per act wanted, in running order. */
+  slots: GigSlot[];
+  /** Confirmed acts in running order; slots past the last act are open. */
+  acts: GigAct[];
+  shortlisted: number;
+  pending: number;
+  schedule: { loadIn?: string; soundchecks?: string; doors: string; firstSet?: string; curfew?: string };
+  riders: { in: number; total: number };
+  /** The poster for the night, shared with the acts on the bill (review 28 Nov 2026). */
+  poster?: { name: string; src?: string };
+  actsSee: { address: string; loadInNotes?: string; backline: string; pay: string; payTiming?: "on_the_night" | "after_the_night"; contact?: { name: string; role?: string } };
+  /** An act dropped out recently (Wonder: Venue Drop Out Notice). */
+  dropOut?: {
+    name: string;
+    slot: GigSlot;
+    ago: string;
+    reason: "illness" | "member_unavailable" | "double_booked" | "other";
+    message: string;
+    replyHref: string;
+    /** Someone already shortlisted the venue can confirm in one tap. */
+    suggestion?: { name: string; meta: string };
+    otherApplicants: number;
+  };
+  hrefs: { applicants: string; edit: string; profile: string };
+};
+
+type GigOverviewProps = {
+  copy: VenueGigCopy;
+  gig: VenueGigData;
+  onConfirmSuggestion?: () => void;
+  onGoWithFewer?: () => void;
+  /** The new running order (act ids); the database moves the set times with them. */
+  onReorder?: (actIds: string[]) => void;
+  /** Uploads the poster (posters bucket, under the Call's id) and records it on the Call. */
+  onPosterChange?: (file: File) => void;
+};
+
+const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
+
+// A Call's Overview tab for the venue (Wonder: Venue Desktop Gig Page; decision 21 Nov 2026: a
+// running order, an hour-by-hour schedule and a "Before the night" checklist, Turo). The running
+// order moves with arrow buttons rather than drag and drop, so it works with a keyboard and a screen
+// reader; each slot keeps its time. "What the acts see" is their Gig page in one card. When an act
+// drops out, the notice comes first, with the quickest way to fill the slot.
+export function GigOverview({ copy: t, gig, onConfirmSuggestion, onGoWithFewer, onReorder, onPosterChange }: GigOverviewProps) {
+  const [acts, setActs] = useState(gig.acts);
+  const [dragging, setDragging] = useState<number | null>(null);
+  const [over, setOver] = useState<number | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const [poster, setPoster] = useState(gig.poster);
+  const [posterError, setPosterError] = useState<string | undefined>();
+  const total = gig.slots.length;
+  const openSlots = gig.slots.slice(acts.length);
+  const timesSet = acts.length > 0 && gig.slots.every((s) => s.start);
+  const soundchecksSet = acts.length > 0 && acts.every((a) => a.soundcheck);
+
+  function move(from: number, to: number) {
+    if (from === to) return;
+    const next = [...acts];
+    const [act] = next.splice(from, 1);
+    next.splice(to, 0, act);
+    setActs(next);
+    setAnnouncement(fill(t.lineup.moved, { name: act.name, n: to + 1 }));
+    onReorder?.(next.map((a) => a.id));
+  }
+
+  const checklist = [
+    { label: t.checklist.runningOrder, done: timesSet },
+    { label: t.checklist.soundchecks, done: soundchecksSet },
+    { label: t.checklist.fillSlot, done: openSlots.length === 0, aside: openSlots.length ? fill(t.checklist.left, { n: openSlots.length }) : undefined, warn: true, href: gig.hrefs.applicants },
+    { label: t.checklist.riders, done: gig.riders.in >= gig.riders.total, aside: fill(t.checklist.ridersCount, gig.riders) },
+    { label: t.checklist.poster, done: !!poster, aside: t.checklist.optional, poster: true },
+  ];
+
+  return (
+    <div className="grid items-start gap-lg px-inset-lg py-lg xl:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="flex min-w-0 flex-col gap-xl">
+        {gig.dropOut ? <DropOutNotice copy={t} gig={gig} onConfirm={onConfirmSuggestion} onGoWithFewer={onGoWithFewer} /> : null}
+
+        <section aria-labelledby="gig-lineup" className="flex flex-col gap-md">
+          <div className="flex flex-wrap items-end justify-between gap-md">
+            <div className="flex flex-col gap-1">
+              <SectionHeading id="gig-lineup">{t.lineup.title}</SectionHeading>
+              <p className="text-label text-muted-foreground">{t.lineup.hint}</p>
+            </div>
+            <LineupSlots total={total} confirmed={acts.length} shortlisted={gig.shortlisted} label={fill(t.lineup.count, { confirmed: acts.length, total })} />
+          </div>
+          <ol aria-labelledby="gig-lineup" className="flex flex-col gap-sm">
+            {acts.map((act, i) => (
+              <li
+                key={act.id}
+                draggable
+                onDragStart={(event) => {
+                  setDragging(i);
+                  event.dataTransfer.effectAllowed = "move";
+                }}
+                onDragOver={(event) => {
+                  if (dragging === null) return;
+                  event.preventDefault();
+                  setOver(i);
+                }}
+                onDrop={(event) => {
+                  if (dragging === null) return;
+                  event.preventDefault();
+                  move(dragging, i);
+                  setDragging(null);
+                  setOver(null);
+                }}
+                onDragEnd={() => {
+                  setDragging(null);
+                  setOver(null);
+                }}
+                data-dragging={dragging === i}
+                data-over={over === i && dragging !== i}
+                className="flex items-center gap-sm rounded-card border bg-card p-3 transition data-[dragging=true]:opacity-40 data-[over=true]:ring-2 data-[over=true]:ring-primary"
+              >
+                {/* Drag with a mouse; the ⋯ menu has the same moves for keyboards and screen readers (as PhotoGrid). */}
+                <GripVerticalIcon aria-hidden className="size-5 shrink-0 cursor-grab text-muted-foreground max-md:hidden" />
+                <span className="w-5 text-center text-title-sm font-title tabular-nums">{i + 1}</span>
+                <Avatar kind="act" size="lg" name={act.name} src={act.photoSrc} className="max-md:hidden" />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-body font-title">{act.name}</span>
+                  <span className="truncate text-caption text-muted-foreground max-md:hidden">{act.meta}</span>
+                  {/* Phones (Wonder: Venue Mobile Gig Page): the set and soundcheck under the name. */}
+                  <span className="truncate text-caption text-muted-foreground tabular-nums md:hidden">
+                    {[`${gig.slots[i].start} – ${gig.slots[i].end}`, act.soundcheck ? fill(t.lineup.soundcheck, { time: act.soundcheck }).toLowerCase() : null].filter(Boolean).join(" · ")}
+                  </span>
+                </span>
+                <span className="flex flex-col items-end text-label tabular-nums max-md:hidden">
+                  <span className="font-title">
+                    {gig.slots[i].start} – {gig.slots[i].end}
+                  </span>
+                  {act.soundcheck ? <span className="text-caption text-muted-foreground">{fill(t.lineup.soundcheck, { time: act.soundcheck })}</span> : null}
+                </span>
+                <Badge variant="secondary" className="text-status-application-accepted max-lg:hidden">
+                  {t.lineup.confirmed}
+                </Badge>
+                <Button asChild variant="outline" size="icon" className="shrink-0">
+                  <Link href={act.messageHref} aria-label={fill(t.lineup.message, { name: act.name })}>
+                    <MessageCircleIcon aria-hidden />
+                  </Link>
+                </Button>
+                {acts.length > 1 ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="shrink-0" aria-label={fill(t.lineup.more, { name: act.name })}>
+                        <MoreHorizontalIcon aria-hidden />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem disabled={i === 0} onSelect={() => move(i, i - 1)}>
+                        <ArrowUpIcon aria-hidden />
+                        {t.lineup.earlier}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem disabled={i === acts.length - 1} onSelect={() => move(i, i + 1)}>
+                        <ArrowDownIcon aria-hidden />
+                        {t.lineup.later}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : null}
+              </li>
+            ))}
+            {openSlots.map((slot, i) => {
+              const dropped = gig.dropOut && gig.dropOut.slot.start === slot.start;
+              return (
+                <li key={slot.start} className={cn("flex items-center gap-sm rounded-card border border-dashed p-3", dropped && "border-status-availability-open/60")}>
+                  <span className="w-5 shrink-0 max-md:hidden" />
+                  <span className="w-5 text-center text-title-sm font-title tabular-nums">{acts.length + i + 1}</span>
+                  <span aria-hidden className={cn("flex size-12 shrink-0 max-md:hidden items-center justify-center rounded-full border border-dashed", dropped ? "border-status-availability-open" : "border-muted-foreground/60")}>
+                    <UserPlusIcon className="size-4 text-muted-foreground" />
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-body font-title">{t.lineup.openSlot}</span>
+                    <span className={cn("text-caption", dropped ? "text-status-availability-open" : "text-muted-foreground", !dropped && "max-md:hidden")}>
+                      {dropped ? fill(t.lineup.droppedToday, { name: gig.dropOut!.name }) : fill(t.lineup.openSlotLine, { shortlisted: gig.shortlisted, pending: gig.pending })}
+                    </span>
+                    <span className="text-caption text-muted-foreground tabular-nums md:hidden">
+                      {slot.start} – {slot.end}
+                    </span>
+                  </span>
+                  <span className="text-label font-title tabular-nums max-md:hidden">
+                    {slot.start} – {slot.end}
+                  </span>
+                  {i === 0 ? (
+                    <Button asChild size="sm">
+                      <Link href={gig.hrefs.applicants}>{t.lineup.review}</Link>
+                    </Button>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ol>
+          <p aria-live="polite" className="sr-only">
+            {announcement}
+          </p>
+        </section>
+
+        <section aria-labelledby="gig-schedule" className="flex flex-col gap-md">
+          <SectionHeading id="gig-schedule">{t.schedule.title}</SectionHeading>
+          <ol className="grid grid-cols-2 gap-md sm:grid-cols-5">
+            {(
+              [
+                ["loadIn", gig.schedule.loadIn],
+                ["soundchecks", gig.schedule.soundchecks],
+                ["doors", gig.schedule.doors],
+                ["firstSet", gig.schedule.firstSet],
+                ["curfew", gig.schedule.curfew],
+              ] as const
+            )
+              .filter(([, time]) => time)
+              .map(([key, time]) => (
+                <li key={key} className="flex flex-col gap-1">
+                  <span aria-hidden className={cn("mb-2 h-1 rounded-full", key === "doors" ? "bg-primary" : "bg-secondary")} />
+                  <span className="text-title-sm font-title tabular-nums">{time}</span>
+                  <span className="text-label text-muted-foreground">{t.schedule[key]}</span>
+                </li>
+              ))}
+          </ol>
+        </section>
+      </div>
+
+      <div className="flex flex-col gap-md">
+        <section aria-labelledby="gig-checklist" className="flex flex-col rounded-card border bg-card">
+          <div className="flex flex-col gap-0.5 border-b p-inset-md">
+            <h2 id="gig-checklist" className="text-title-sm font-title">
+              {t.checklist.title}
+            </h2>
+            <p className="text-caption text-muted-foreground">{plural(t.checklist.intro, gig.daysUntil)}</p>
+          </div>
+          <ul className="flex flex-col divide-y">
+            {checklist.map((item) => {
+              const body = (
+                <>
+                  <span aria-hidden className={cn("flex size-5 shrink-0 items-center justify-center rounded-full", item.done ? "bg-primary text-primary-foreground" : "border border-muted-foreground")}>
+                    {item.done ? <CheckIcon className="size-3" /> : null}
+                  </span>
+                  <span className={cn("flex-1 text-label", item.done && "text-muted-foreground line-through")}>
+                    {item.label}
+                    {item.done ? <span className="sr-only"> ({t.checklist.done})</span> : null}
+                  </span>
+                  {item.aside && !item.done ? (
+                    <span className={cn("text-caption", item.warn ? "rounded-sm bg-status-availability-open/16 px-1.5 py-0.5 font-title text-status-availability-open" : "text-muted-foreground")}>{item.aside}</span>
+                  ) : null}
+                  {item.href && !item.done ? <ChevronRightIcon aria-hidden className="size-4 text-muted-foreground" /> : null}
+                </>
+              );
+              if ("poster" in item) {
+                // A file picker: the same poster goes to every act on the bill.
+                return (
+                  <li key={item.label}>
+                    <label className="flex cursor-pointer items-center gap-sm px-inset-md py-3 hover:bg-overlay-hover has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 has-[:focus-visible]:ring-inset">
+                      {body}
+                      {poster ? <span className="truncate text-caption text-muted-foreground">{fill(t.checklist.posterAdded, { name: poster.name })}</span> : null}
+                      <ChevronRightIcon aria-hidden className="size-4 text-muted-foreground" />
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,application/pdf"
+                        className="sr-only"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type) || file.size > 10 * 1024 * 1024) return setPosterError(t.checklist.posterBadType);
+                          setPosterError(undefined);
+                          setPoster({ name: file.name, src: URL.createObjectURL(file) });
+                          onPosterChange?.(file);
+                        }}
+                      />
+                    </label>
+                    {posterError ? (
+                      <p role="alert" className="px-inset-md pb-3 text-caption text-error">
+                        {posterError}
+                      </p>
+                    ) : null}
+                  </li>
+                );
+              }
+              return (
+                <li key={item.label}>
+                  {item.href && !item.done ? (
+                    <Link href={item.href} className="flex items-center gap-sm px-inset-md py-3 outline-none hover:bg-overlay-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset">
+                      {body}
+                    </Link>
+                  ) : (
+                    <div className="flex items-center gap-sm px-inset-md py-3">{body}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section aria-labelledby="gig-acts-see" className="flex flex-col gap-sm rounded-card border bg-card p-inset-md">
+          <div className="flex items-center justify-between">
+            <h2 id="gig-acts-see" className="text-title-sm font-title">
+              {t.actsSee.title}
+            </h2>
+            <Link href={gig.hrefs.edit} className="text-label font-title text-primary hover:underline">
+              {t.actsSee.edit}
+              <span className="sr-only">: {t.actsSee.title}</span>
+            </Link>
+          </div>
+          <ul className="flex flex-col gap-2.5 text-label">
+            <Fact icon={MapPinIcon}>{gig.actsSee.address}</Fact>
+            <Fact icon={Building2Icon} muted={!gig.actsSee.loadInNotes}>
+              {gig.actsSee.loadInNotes ?? t.actsSee.noLoadIn}
+            </Fact>
+            <Fact icon={SpeakerIcon}>{gig.actsSee.backline}</Fact>
+            <Fact icon={EuroIcon}>{gig.actsSee.payTiming ? fill(t.actsSee.paid, { pay: gig.actsSee.pay, timing: t.actsSee.timing[gig.actsSee.payTiming] }) : gig.actsSee.pay}</Fact>
+            <Fact icon={ImageIcon} muted={!poster}>
+              {poster ? t.actsSee.poster : t.actsSee.noPoster}
+            </Fact>
+            <Fact icon={PhoneIcon} muted={!gig.actsSee.contact}>
+              {gig.actsSee.contact ? fill(gig.actsSee.contact.role ? t.actsSee.contact : t.actsSee.contactNoRole, { name: gig.actsSee.contact.name, role: gig.actsSee.contact.role ?? "" }) : t.actsSee.noContact}
+            </Fact>
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function Fact({ icon: Icon, muted, children }: { icon: typeof MapPinIcon; muted?: boolean; children: React.ReactNode }) {
+  return (
+    <li className={cn("flex items-start gap-sm", muted && "text-muted-foreground")}>
+      <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      {children}
+    </li>
+  );
+}
+
+function DropOutNotice({ copy: t, gig, onConfirm, onGoWithFewer }: { copy: VenueGigCopy; gig: VenueGigData; onConfirm?: () => void; onGoWithFewer?: () => void }) {
+  const d = gig.dropOut!;
+  return (
+    <section aria-labelledby="gig-drop-out" className="flex flex-col gap-md rounded-card border border-status-availability-open/60 bg-status-availability-open/6 p-inset-md">
+      <div className="flex items-start justify-between gap-md">
+        <div className="flex flex-col gap-1">
+          <h2 id="gig-drop-out" className="text-title-sm font-title">
+            {fill(t.dropOut.title, { name: d.name })}
+          </h2>
+          <p className="text-body text-muted-foreground">{fill(t.dropOut.line, { slot: `${d.slot.start} – ${d.slot.end}`, call: gig.title })}</p>
+        </div>
+        <span className="shrink-0 text-caption text-muted-foreground">{d.ago}</span>
+      </div>
+      <figure className="flex flex-col gap-1 rounded-card bg-card p-inset-md">
+        <figcaption className="text-caption text-muted-foreground">{t.dropOut.reasons[d.reason]}</figcaption>
+        <blockquote className="text-body">“{d.message}”</blockquote>
+      </figure>
+      {d.suggestion ? (
+        <div className="flex flex-wrap items-center justify-between gap-md rounded-card border p-inset-md">
+          <div className="flex flex-col gap-0.5">
+            <p className="text-body font-title">{fill(t.dropOut.suggestion, { name: d.suggestion.name })}</p>
+            <p className="text-caption text-muted-foreground">{d.suggestion.meta}</p>
+          </div>
+          <Button onClick={onConfirm}>{fill(t.dropOut.confirm, { name: d.suggestion.name })}</Button>
+        </div>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-sm">
+        <Button asChild variant="outline">
+          <Link href={gig.hrefs.applicants}>{plural(t.dropOut.others, d.otherApplicants)}</Link>
+        </Button>
+        {gig.slots.length > 1 ? (
+          // Lower acts wanted by one: the dropped act's slot goes away.
+          <Button variant="outline" onClick={onGoWithFewer}>
+            {plural(t.dropOut.goWith, gig.slots.length - 1)}
+          </Button>
+        ) : null}
+        <Link href={d.replyHref} className="ml-auto text-label underline underline-offset-4 hover:text-primary">
+          {fill(t.dropOut.reply, { name: d.name })}
+        </Link>
+      </div>
+    </section>
+  );
+}

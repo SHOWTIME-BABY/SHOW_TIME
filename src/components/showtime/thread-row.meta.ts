@@ -14,10 +14,13 @@ export default {
   },
 
   props: {
-    thread: { type: "{ venueName; coverSrc?; line; preview; time; unread? }", required: true, description: "Already formatted and translated." },
+    thread: { type: "{ name; coverSrc?; line; preview; time; unread?; todo? }", required: true, description: "Already formatted and translated. todo: one word from the application's status (“Confirm”), shown as a pink pill on the last line." },
     href: { type: "string", required: true, description: "The conversation." },
     selected: { type: "boolean", description: "Open beside the list on desktop (aria-current=page)." },
     unreadLabel: { type: "string", required: true, description: "Screen-reader word for the dot." },
+    kind: { type: '"venue" | "act"', description: "The other side: venue (artist Inbox, default) or act (venue Messages). Sets the photo's shape." },
+    icon: { type: "ReactNode", description: "A lucide icon in place of the photo, for a row that isn't one person." },
+    people: { type: "{ name; src?; kind }[]", description: "A group chat: the first two people's photos overlapped (venue first), so the row is recognisable at a glance." },
     className: { type: "string", description: "Layout only." },
   },
 
@@ -52,12 +55,14 @@ export default {
     selectionCriteria: {
       "A conversation with a venue": "ThreadRow.",
       "An application without the conversation": "ApplicationRow.",
+      "The night's group chat in a list": "ThreadRow with people (the venue and the acts), named after the night.",
     },
     usage: {
       useCases: ["Artist Inbox"],
       commonPatterns: [{ name: "Grouped list", composition: "Headings Waiting on you / Waiting on the venue / Other conversations, each a <ul> of <li><ThreadRow …/></li>, newest first." }],
       antiPatterns: [
         { scenario: "A status badge in the row.", reason: "The Wonder row says the status in words on the second line; a badge next to the time crowds it.", alternative: "Put the status in `line`." },
+        { scenario: "A “Your turn” pill worked out from who wrote last.", reason: "A goodbye or a group message isn't a question, so the guess is often wrong (IA review, 29 Nov 2026).", alternative: "thread.todo, set from the application's status: “Confirm availability” on a shortlist." },
         { scenario: "An unread count per row.", reason: "Threads are short; a dot says enough and the group heading counts who waits on you.", alternative: "unread: true." },
       ],
     },

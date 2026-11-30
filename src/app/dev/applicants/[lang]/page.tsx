@@ -40,7 +40,7 @@ export default async function ApplicantsPage({ params }: { params: Promise<{ lan
       counts={{ applicants: 12, inbox: 2 }}
       bell={<VenueNotifications copy={notificationsCopy(lang)} lang={lang} notifications={sampleVenueNotifications(lang, new Date(), `/dev/applicants/${lang}`)} now={new Date().toISOString()} settingsHref="#" />}
       waiting={{ copy: venueAppCopy(lang).waiting, items: sampleWaiting(lang, `/dev/applicants/${lang}`), notificationsHref: "#" }}
-      hrefs={{ calendar: `/dev/calendar/${lang}`, applicants: "#", inbox: "#", profile: `/dev/venue-profile/${lang}`, settings: "#" }}
+      hrefs={{ calendar: `/dev/calendar/${lang}`, applicants: "#", inbox: `/dev/messages/${lang}`, profile: `/dev/venue-profile/${lang}`, settings: "#" }}
     >
       <ReviewApplicants
         copy={copy}
@@ -48,7 +48,7 @@ export default async function ApplicantsPage({ params }: { params: Promise<{ lan
         call={sampleCall(lang)}
         applications={sampleApplications(lang, now)}
         now={now.toISOString()}
-        hrefs={{ overview: "#", messages: "#", edit: `/dev/post-call/${lang}` }}
+        hrefs={{ overview: `/dev/call/${lang}`, messages: `/dev/call/${lang}/messages`, edit: `/dev/post-call/${lang}` }}
         unreadMessages={2}
       />
     </VenueAppShell>

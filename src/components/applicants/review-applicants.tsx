@@ -6,16 +6,16 @@ import { ArrowDownUpIcon, ChevronLeftIcon, ChevronRightIcon, MessageCircleIcon, 
 import type { Locale } from "@/i18n/config";
 import type { ApplicantsCopy } from "@/i18n/app/applicants";
 import { plural } from "@/i18n/app/venue-app";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { EmptyState } from "@/components/showtime/empty-state";
 import { PillTab, PillTabsList } from "@/components/showtime/pill-tabs";
+import { CallPageHeader } from "@/components/venue-app/call-page-header";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import { ApplicantRow } from "@/components/showtime/applicant-row";
 import { LineupSlots } from "@/components/showtime/lineup-slots";
-import { StatusBadge, type AvailabilityStatus } from "@/components/showtime/status-badge";
+import type { AvailabilityStatus } from "@/components/showtime/status-badge";
 import { ApplicantDetail } from "./applicant-detail";
 import { ConfirmActDialog } from "./confirm-act-dialog";
 import { fitWithCall } from "./fit";
@@ -155,39 +155,31 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="flex flex-col justify-between gap-md px-inset-lg pt-8 pb-5 md:flex-row md:items-end">
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-sm">
-            <h1 className="text-display-sm font-title">{call.title}</h1>
-            <StatusBadge group="availability" status={availabilityStatus} lang={lang} />
-          </div>
-          <p className="text-body text-muted-foreground">{call.subtitle}</p>
-        </div>
-        <div className="flex items-center gap-md">
-          <LineupSlots
-            total={call.desiredArtistCount}
-            confirmed={confirmed}
-            shortlisted={count("retained")}
-            label={t.header.slots.replace("{confirmed}", String(confirmed)).replace("{total}", String(call.desiredArtistCount))}
-          />
-          <Button variant="outline" asChild>
-            <Link href={hrefs.edit}>
-              <PencilIcon aria-hidden />
-              {t.header.edit}
-            </Link>
-          </Button>
-        </div>
-      </header>
-
-      <nav aria-label={t.tabs.label} className="flex items-end gap-lg border-b px-inset-lg">
-        <PageTab href={hrefs.overview}>{t.tabs.overview}</PageTab>
-        <PageTab href="#" current count={unseen} countLabel={t.tabs.newCount}>
-          {t.tabs.applicants}
-        </PageTab>
-        <PageTab href={hrefs.messages} count={unreadMessages} countLabel={t.tabs.newCount}>
-          {t.tabs.messages}
-        </PageTab>
-      </nav>
+      <CallPageHeader
+        lang={lang}
+        title={call.title}
+        status={availabilityStatus}
+        subtitle={call.subtitle}
+        current="applicants"
+        copy={t.tabs}
+        tabs={{ overview: { href: hrefs.overview }, applicants: { href: "#", count: unseen }, messages: { href: hrefs.messages, count: unreadMessages } }}
+        actions={
+          <>
+            <LineupSlots
+              total={call.desiredArtistCount}
+              confirmed={confirmed}
+              shortlisted={count("retained")}
+              label={t.header.slots.replace("{confirmed}", String(confirmed)).replace("{total}", String(call.desiredArtistCount))}
+            />
+            <Button variant="outline" asChild>
+              <Link href={hrefs.edit}>
+                <PencilIcon aria-hidden />
+                {t.header.edit}
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
       {/* Stage pills (Wonder: Stage Filter Row), Radix Tabs underneath: arrow keys move between them. */}
       <TabsPrimitive.Root value={stage} onValueChange={(value) => setStage(value as ReviewStatus)} className="flex flex-1 flex-col">
@@ -373,25 +365,4 @@ function ago(iso: string, now: Date, lang: Locale, style: "short" | "long") {
   if (style === "long") return new Intl.RelativeTimeFormat(lang, { numeric: "auto" }).format(-value, unit);
   const short = { minute: "min", hour: "h", day: lang === "fr" ? "j" : "d" } as Record<string, string>;
   return `${value} ${short[unit]}`;
-}
-
-function PageTab({ href, current, count, countLabel, children }: { href: string; current?: boolean; count?: number; countLabel?: string; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      aria-current={current ? "page" : undefined}
-      className={cn(
-        "-mb-px flex items-center gap-2 border-b-2 border-transparent pb-3 text-body font-title text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
-        "aria-[current=page]:border-primary aria-[current=page]:text-foreground",
-      )}
-    >
-      {children}
-      {count ? (
-        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-caption font-title text-primary-foreground">
-          {count}
-          <span className="sr-only"> ({(countLabel ?? "{n}").replace("{n}", String(count))})</span>
-        </span>
-      ) : null}
-    </Link>
-  );
 }

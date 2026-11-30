@@ -7,17 +7,18 @@ import { enGB, fr } from "date-fns/locale";
 import { ArrowUpIcon, ChevronLeftIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { ArtistAppCopy } from "@/i18n/app/artist-app";
+import type { GroupChatCopy } from "@/i18n/app/group-chat";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/showtime/empty-state";
 import { Avatar } from "@/components/showtime/avatar";
 import { StatusBadge } from "@/components/showtime/status-badge";
-import { GroupHeading } from "@/components/showtime/group-heading";
 import { ThreadRow } from "@/components/showtime/thread-row";
+import { GroupChat } from "@/components/showtime/group-chat";
 import { ConfirmSideDialog } from "./confirm-side-dialog";
 import { fill, shortDate } from "./format";
-import type { ArtistApplication, ArtistThread, ThreadMessage } from "./types";
+import type { ArtistApplication, ArtistGroupChat, ArtistThread, ThreadMessage } from "./types";
 
 type ArtistInboxProps = {
   copy: ArtistAppCopy;
@@ -29,29 +30,86 @@ type ArtistInboxProps = {
   selectedId?: string;
   /** Conversations live at `${inboxBase}/${applicationId}`, Calls at `${callBase}/${callId}`. */
   hrefs: { inboxBase: string; callBase: string; gigBase?: string };
+  /** Group chats of the nights the act plays (decision 29 Nov 2026), pinned on top. */
+  groups?: ArtistGroupChat[];
+  groupCopy?: GroupChatCopy;
 };
 
 const locales = { en: enGB, fr };
 
-// The artist's Inbox (Wonder: Artist Inbox, Artist Message Thread, Artist Thread Venue Not
-// Confirmed; desktop follows Venue Desktop Gig Messages: the list beside the thread). Messages are
-// scoped to an Application, so there is one conversation per Call. The list splits like Hinge
-// (benchmark artists.md §5): Waiting on you (a shortlist to answer, or the venue wrote last),
-// Waiting on the venue, then the rest. The thread opens with the application's status and, for a
-// shortlist the act hasn't answered, Confirm availability.
-export function ArtistInbox({ copy, lang, today, selectedId, hrefs, ...props }: ArtistInboxProps) {
+// The artist's Messages (Wonder: Artist Inbox, Artist Message Thread, Artist Thread Venue Not
+// Confirmed; desktop follows Venue Desktop Gig Messages: the list beside the thread). Private
+// conversations are scoped to an Application (one per Call); a night the act plays can also have a
+// group chat. One list, newest activity first, like the benchmark's messaging apps (artists.md §5:
+// Badoo, Bumble, Tinder; review 29 Nov 2026): no turns, since a group message isn't addressed to
+// anyone and "who wrote last" guesses wrong. What the application needs (a shortlist to confirm)
+// is a pill from its status. Past and closed conversations fold away at the end (Posh).
+export function ArtistInbox({ copy, lang, today, selectedId, hrefs, groupCopy: g, ...props }: ArtistInboxProps) {
   const t = copy.inbox;
   const [threads, setThreads] = useState(props.threads);
-  const listed = threads.filter((x) => x.messages.length).sort((a, b) => last(b).at.localeCompare(last(a).at));
-  const selected = threads.find((x) => x.application.id === selectedId) ?? listed[0];
+  const [chats, setChats] = useState(props.groups ?? []);
+  const [showPast, setShowPast] = useState(false);
+  const selectedGroup = chats.find((x) => x.id === selectedId);
+  const listed = threads.filter((x) => x.messages.length);
+  const selected = threads.find((x) => x.application.id === selectedId) ?? (selectedGroup ? undefined : [...listed].sort((a, b) => last(b).at.localeCompare(last(a).at))[0]);
 
-  const isOpen = (a: ArtistApplication) => a.status === "pending" || a.status === "retained";
-  const yourMove = (x: ArtistThread) => isOpen(x.application) && ((x.application.status === "retained" && !x.application.artistConfirmed) || last(x).sender === "venue");
-  const groups = [
-    { heading: t.groups.yourMove, items: listed.filter(yourMove), accent: true },
-    { heading: t.groups.theirMove, items: listed.filter((x) => isOpen(x.application) && !yourMove(x)) },
-    { heading: t.groups.other, items: listed.filter((x) => !isOpen(x.application)) },
-  ];
+  // A conversation is past once its night is over or its application closed.
+  const threadPast = (a: ArtistApplication) => !(a.status === "pending" || a.status === "retained" || (a.status === "accepted" && a.call.date >= today));
+  type Entry = { key: string; at: string; past: boolean; row: React.ReactNode };
+  const entries: Entry[] = [
+    ...listed.map((x) => {
+      const a = x.application;
+      const m = last(x);
+      return {
+        key: a.id,
+        at: m.at,
+        past: threadPast(a),
+        row: (
+          <ThreadRow
+            href={`${hrefs.inboxBase}/${a.id}`}
+            selected={selectedId ? a.id === selectedId : undefined}
+            unreadLabel={t.unread}
+            thread={{
+              name: a.call.venue.name,
+              coverSrc: a.call.venue.coverSrc,
+              line: [shortDate(a.call.date, lang), statusLabel(a, today, t), a.status === "retained" && a.artistConfirmed ? t.youConfirmed : null].filter(Boolean).join(" · "),
+              preview: m.sender === "artist" ? fill(t.you, { text: m.body }) : m.body,
+              time: rowTime(m.at, today, lang, t),
+              unread: m.sender === "venue" && !m.read && a.id !== selectedId,
+              todo: a.status === "retained" && !a.artistConfirmed ? t.todo.confirm : undefined,
+            }}
+          />
+        ),
+      };
+    }),
+    ...(g
+      ? chats.map((x) => {
+          const m = x.items.findLast((i) => i.type === "message");
+          return {
+            key: x.id,
+            at: x.lastAt,
+            past: x.date < today || !!x.cancelled,
+            row: (
+              <ThreadRow
+                href={`${hrefs.inboxBase}/${x.id}`}
+                people={x.people.map((p) => ({ name: p.name, src: p.photoSrc, kind: p.kind }))}
+                selected={selectedId ? x.id === selectedId : undefined}
+                unreadLabel={t.unread}
+                thread={{
+                  name: x.title,
+                  line: `${g.title} · ${x.people.map((p) => p.name).join(", ")}`,
+                  preview: m?.type === "message" ? (m.mine ? fill(g.youLine, { text: m.body }) : `${m.author.name}: ${m.body}`) : "",
+                  time: rowTime(x.lastAt, today, lang, t),
+                  unread: x.unread && x.id !== selectedId,
+                }}
+              />
+            ),
+          };
+        })
+      : []),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+  const current = entries.filter((e) => !e.past);
+  const past = entries.filter((e) => e.past);
 
   function update(id: string, change: (x: ArtistThread) => ArtistThread) {
     setThreads((list) => list.map((x) => (x.application.id === id ? change(x) : x)));
@@ -61,47 +119,61 @@ export function ArtistInbox({ copy, lang, today, selectedId, hrefs, ...props }: 
     <div className="flex min-h-0 flex-1 md:h-[calc(100dvh-4rem)] md:flex-none">
       <aside className={cn("w-full flex-col md:flex md:w-96 md:shrink-0 md:overflow-y-auto md:border-r", selectedId ? "hidden" : "flex")}>
         <h1 className="px-inset-md pt-inset-md pb-sm text-display-sm font-title md:px-inset-lg md:pt-lg md:text-title-lg">{t.title}</h1>
-        {listed.length === 0 ? (
+        {entries.length === 0 ? (
           <EmptyState>{t.empty}</EmptyState>
         ) : (
-          groups
-            .filter((g) => g.items.length)
-            .map((g) => (
-              <section key={g.heading} aria-label={g.heading} className="flex flex-col gap-1 px-2 pt-md md:px-3">
-                <GroupHeading count={g.items.length} highlight={g.accent} className="px-3">
-                  {g.heading}
-                </GroupHeading>
-                <ul className="flex flex-col">
-                  {g.items.map((x) => {
-                    const a = x.application;
-                    const m = last(x);
-                    return (
-                      <li key={a.id}>
-                        <ThreadRow
-                          href={`${hrefs.inboxBase}/${a.id}`}
-                          selected={selectedId ? a.id === selectedId : undefined}
-                          unreadLabel={t.unread}
-                          thread={{
-                            venueName: a.call.venue.name,
-                            coverSrc: a.call.venue.coverSrc,
-                            line: [shortDate(a.call.date, lang), statusLabel(a, today, t), a.status === "retained" && a.artistConfirmed ? t.youConfirmed : null].filter(Boolean).join(" · "),
-                            preview: m.sender === "artist" ? fill(t.you, { text: m.body }) : m.body,
-                            time: rowTime(m.at, today, lang, t),
-                            unread: m.sender === "venue" && !m.read && a.id !== selectedId,
-                          }}
-                        />
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            ))
+          <div className="flex flex-col gap-1 px-2 pt-sm md:px-3">
+            <ul aria-label={t.conversations} className="flex flex-col">
+              {current.map((e) => (
+                <li key={e.key}>{e.row}</li>
+              ))}
+            </ul>
+            {past.length ? (
+              <>
+                <Button variant="link" className="w-fit px-3 text-muted-foreground" aria-expanded={showPast} aria-controls="inbox-past" onClick={() => setShowPast(!showPast)}>
+                  {showPast ? t.hidePast : fill(t.past, { n: past.length })}
+                </Button>
+                {showPast ? (
+                  <ul id="inbox-past" aria-label={fill(t.past, { n: past.length })} className="flex flex-col">
+                    {past.map((e) => (
+                      <li key={e.key}>{e.row}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </>
+            ) : null}
+          </div>
         )}
         <p className="mt-auto px-inset-lg py-lg text-center text-caption text-muted-foreground">{t.rules}</p>
       </aside>
 
       <section className={cn("min-w-0 flex-1 flex-col", selectedId ? "flex" : "hidden md:flex")}>
-        {selected ? (
+        {selectedGroup && g ? (
+          <div className="flex h-dvh flex-col md:h-full">
+            <GroupChat
+              copy={g}
+              title={selectedGroup.title}
+              people={selectedGroup.people}
+              items={selectedGroup.items}
+              canWrite={!selectedGroup.cancelled}
+              back={{ href: hrefs.inboxBase, label: t.back }}
+              action={
+                hrefs.gigBase ? (
+                  <Button asChild variant="outline" size="sm" className="hidden md:inline-flex">
+                    <Link href={`${hrefs.gigBase}/${selectedGroup.applicationId}`}>{t.viewGig}</Link>
+                  </Button>
+                ) : null
+              }
+              onSend={(body) =>
+                setChats((list) =>
+                  list.map((x) =>
+                    x.id === selectedGroup.id ? { ...x, items: [...x.items, { type: "message", id: `new-${x.items.length}`, author: { name: g.you, kind: "act" }, mine: true, body, time: format(new Date(), "HH:mm") }] } : x,
+                  ),
+                )
+              }
+            />
+          </div>
+        ) : selected ? (
           <Thread
             key={selected.application.id}
             copy={copy}

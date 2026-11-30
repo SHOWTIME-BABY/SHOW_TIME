@@ -1,3 +1,5 @@
+import type { GroupChatItem, GroupChatPerson } from "@/components/showtime/group-chat";
+import type { Member } from "@/components/artist-onboarding/member-editor";
 // A Call as the artist app reads it: the Availability, its venue and its lineup so far, with tags
 // already translated. Field names follow docs/data-model.md.
 import type { ApplicationStatus, AvailabilityStatus } from "@/components/showtime/status-badge";
@@ -59,6 +61,10 @@ export type ArtistSummary = {
   genres: Tag[];
   /** backline_requirements */
   backline: Tag[];
+  /** artist_members with their needs (decision 28 Nov 2026). When set, applying asks who's playing. */
+  members?: Member[];
+  /** The whole band's needs (backline_requirements with no member), slugs. */
+  bandNeeds?: string[];
 };
 
 /** What applying sends (Application row). */
@@ -68,6 +74,10 @@ export type NewApplication = {
   /** null = the profile's lineup applies. */
   lineup: { instrument: string; count: number }[] | null;
   note: string | null;
+  /** application_members: who's playing (member ids); everyone when all are ticked. */
+  members?: string[];
+  /** application_need_changes for this night. */
+  need_changes?: { slug: string; change: "add" | "remove" }[];
 };
 
 /** One of the act's Applications, with the Call it's for (Application row + Availability). */
@@ -126,7 +136,30 @@ export type ArtistProfileView = {
 };
 
 /** A confirmed gig as the act sees it (Gig page: Availability + Booking + BookingArtist + VenueProfile). */
+/** The night's group chat (decision 29 Nov 2026), once the venue opened it. */
+export type ArtistGroupChat = {
+  /** "group-<application id>": its address in the Inbox. */
+  id: string;
+  applicationId: string;
+  /** The night, "YYYY-MM-DD". */
+  date: string;
+  /** groupChatName(): "Sun 13 Dec · Garage night". */
+  title: string;
+  /** Everyone but the act: the venue first, then the other acts on the bill. */
+  people: GroupChatPerson[];
+  items: GroupChatItem[];
+  /** The last message, "YYYY-MM-DDTHH:mm:ss": sorts the list and gives the row's time. */
+  lastAt: string;
+  unread?: boolean;
+  /** The Call was cancelled: read-only. */
+  cancelled?: boolean;
+};
+
 export type ArtistGig = {
+  /** The night's group chat, once the venue opened it: the last message, already formatted. */
+  groupChat?: { preview: string; time: string; unread?: boolean };
+  /** availabilities.poster_path, as a signed URL: the same poster for everyone on the bill. */
+  poster?: { src: string; name: string };
   /** The act's Application. */
   application: ArtistApplication;
   /** This act's BookingArtist: set_time, soundcheck_time, set_order (null until the venue sets them). */

@@ -1,7 +1,7 @@
 // What the notifications screens receive (see docs/data-model.md → Notification). Times are ISO;
 // the screens group them (Today / This week / Earlier) and write "2h", "1d", "8 Sept".
 
-export type ArtistNotificationKind = "shortlisted" | "message" | "confirmed" | "new_call" | "closing_soon" | "proposal" | "not_selected" | "cancelled";
+export type ArtistNotificationKind = "shortlisted" | "message" | "confirmed" | "new_call" | "closing_soon" | "proposal" | "not_selected" | "cancelled" | "group_message";
 
 export type ArtistNotification = {
   id: string;
@@ -15,22 +15,12 @@ export type ArtistNotification = {
   date?: string;
   /** The message's text, the act who recommended (proposal), or the set time (confirmed). */
   text?: string;
+  /** group_message: who wrote (the venue or another act on the bill). */
+  author?: string;
   href: string;
 };
 
-export type VenueNotificationKind = "applied" | "withdrew" | "recommended" | "act_confirmed" | "dropped_out" | "lineup_complete" | "applications_closed";
-export type VenueNotificationFilter = "applications" | "lineups" | "calls";
-
-export const venueFilterOf: Record<VenueNotificationKind, VenueNotificationFilter> = {
-  applied: "applications",
-  withdrew: "applications",
-  recommended: "applications",
-  act_confirmed: "lineups",
-  dropped_out: "lineups",
-  lineup_complete: "lineups",
-  applications_closed: "calls",
-};
-
+export type VenueNotificationKind = "applied" | "withdrew" | "recommended" | "act_confirmed" | "dropped_out" | "lineup_complete" | "applications_closed" | "group_message";
 export type VenueNotification = {
   id: string;
   kind: VenueNotificationKind;

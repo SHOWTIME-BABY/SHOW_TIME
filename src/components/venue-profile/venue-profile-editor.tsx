@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { EyeIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { ChevronLeftIcon, EyeIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import type { Locale } from "@/i18n/config";
 import type { VenueProfileCopy } from "@/i18n/app/venue-profile";
 import { format as fill, venueTypes, type VenueOnboardingCopy, type VenueType } from "@/i18n/app/venue-onboarding";
 import { plural } from "@/i18n/app/venue-app";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { ChoiceChips } from "@/components/showtime/choice-chips";
 import { CountedTextarea, Field, fieldIds } from "@/components/showtime/field";
@@ -62,9 +63,11 @@ const PHONE = /^\+?[\d\s.()-]{6,}$/;
 // each ticked when complete, a completeness card that says what to add next, and "See it as an
 // artist". Fields reuse the onboarding pieces; "On the night" holds the load-in note and the
 // contacts a Call can attach (decision 25 Nov 2026).
-export function VenueProfileEditor({ copy: t, onboarding: o, lang, groups, models, demand, onChange, initialSection = "basics", ...props }: VenueProfileEditorProps) {
+export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, demand, onChange, initialSection = "basics", ...props }: VenueProfileEditorProps) {
   const [profile, setProfile] = useState(props.profile);
   const [section, setSection] = useState<Section>(initialSection);
+  // Phones: the list of sections, then one section on its own screen (review 28 Nov 2026).
+  const [phoneSection, setPhoneSection] = useState(false);
   const [saved, setSaved] = useState(false);
   const [asArtist, setAsArtist] = useState(false);
 
@@ -126,8 +129,8 @@ export function VenueProfileEditor({ copy: t, onboarding: o, lang, groups, model
           />
         </div>
       ) : (
-        <TabsPrimitive.Root value={section} onValueChange={(v) => setSection(v as Section)} orientation="vertical" className="grid items-start gap-lg lg:grid-cols-[17rem_minmax(0,1fr)]">
-          <div className="flex flex-col gap-md">
+        <TabsPrimitive.Root value={section} onValueChange={(v) => setSection(v as Section)} orientation="vertical" activationMode="manual" className="grid items-start gap-lg lg:grid-cols-[17rem_minmax(0,1fr)]">
+          <div className={cn("flex flex-col gap-md", phoneSection && "max-lg:hidden")} onClick={(e) => (e.target as HTMLElement).closest("[role=tab]") && setPhoneSection(true)}>
             <SectionNav items={items} aria-label={t.sectionsLabel} doneLabel={t.doneLabel} />
             <div className="flex flex-col gap-sm rounded-card bg-card p-inset-md">
               <p className="text-label font-title">{fill(t.complete, { n: percent })}</p>
@@ -138,6 +141,11 @@ export function VenueProfileEditor({ copy: t, onboarding: o, lang, groups, model
             </div>
           </div>
 
+          <div className={cn("flex flex-col gap-sm", !phoneSection && "max-lg:hidden")}>
+            <Button variant="ghost" className="w-fit px-0 lg:hidden" onClick={() => setPhoneSection(false)}>
+              <ChevronLeftIcon aria-hidden />
+              {t.title}
+            </Button>
           <div className="rounded-card border bg-card p-inset-md lg:p-inset-lg">
             <TabsPrimitive.Content value="basics" className="flex flex-col gap-md outline-none">
               <SectionHeading>{t.sections.basics.title}</SectionHeading>
@@ -182,8 +190,9 @@ export function VenueProfileEditor({ copy: t, onboarding: o, lang, groups, model
             </TabsPrimitive.Content>
 
             <TabsPrimitive.Content value="links" className="outline-none">
-              <LinksEditor copy={t} links={profile.links} onChange={(links) => update({ links })} lang={lang} />
+              <LinksEditor copy={t.links} links={profile.links} onChange={(links) => update({ links })} />
             </TabsPrimitive.Content>
+          </div>
           </div>
         </TabsPrimitive.Root>
       )}
@@ -338,8 +347,8 @@ function NightEditor({ copy: t, loadInNotes, contacts, onChange }: { copy: Venue
   );
 }
 
-function LinksEditor({ copy: t, links, onChange }: { copy: VenueProfileCopy; links: VenueProfileValues["links"]; onChange: (links: VenueProfileValues["links"]) => void; lang: Locale }) {
-  const l = t.links;
+/** Website and social links, add and remove (venue and artist profile editors). */
+export function LinksEditor({ copy: l, links, onChange }: { copy: VenueProfileCopy["links"]; links: { platform: string; url: string }[]; onChange: (links: { platform: string; url: string }[]) => void }) {
   const [draft, setDraft] = useState({ platform: "", url: "" });
   const [tried, setTried] = useState(false);
   const urlError = /^https?:\/\/\S+\.\S+/.test(draft.url.trim()) ? undefined : l.urlInvalid;
