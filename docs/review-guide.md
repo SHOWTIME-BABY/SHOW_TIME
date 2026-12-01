@@ -138,3 +138,11 @@ Open these at phone size (the browser's device toolbar, or Storybook's viewport)
 - **Storybook:** Showtime / WaitingOnYou (PhoneFullScreen), Screens / Venue Call page (MessagesPhone).
 - **Wonder to update after the reset:** the Venue Mobile Messages artboard still says "Inbox" and groups by turn.
 
+
+## 10. Settings (designed in Wonder, approved and built 30 Nov)
+
+- **Venue:** http://localhost:3000/dev/settings/en (or /fr): Account, Notifications and Your data on one page, the section list on the left from desktop width. Turn a switch off and the count in the list changes. "Delete…" opens the confirmation: type "La Dame de Canton" to enable the red button. On a phone, Settings is the gear in the top bar on the Venue tab.
+- **Artist:** http://localhost:3000/dev/artist/en/settings (the gear on Profile), then Notifications and Venues you follow on their own screens.
+- **Storybook:** Screens / Settings, Showtime / SettingsRow, Showtime / DeleteAccountDialog, Primitives / Switch.
+- **Database:** `…_settings.sql` (237 DB tests). Nothing is saved from the screens yet: that comes with sign-in.
+- **Still open:** the venue in the Wonder sidebar is "Supersonic", a real venue that isn't a partner; the code uses La Dame de Canton.

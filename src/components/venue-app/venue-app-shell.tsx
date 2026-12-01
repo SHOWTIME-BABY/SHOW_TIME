@@ -17,7 +17,8 @@ export type VenueAppCopy = {
 
 type VenueAppShellProps = {
   copy: VenueAppCopy;
-  active: VenueNavKey;
+  /** settings: the Settings page (no tab lit on phones except Venue, where Settings is reached). */
+  active: VenueNavKey | "settings";
   venue: { name: string; details: string; coverSrc?: string };
   /** Unread counts shown as badges. */
   counts?: Partial<Record<VenueNavKey, number>>;
@@ -101,7 +102,11 @@ export function VenueAppShell({ copy, active, venue, counts = {}, hrefs, compact
 
         {waiting ? <WaitingOnYou trigger="card" {...waiting} /> : null}
 
-        <Link href={hrefs.settings} className="mt-auto flex items-center gap-sm rounded-md px-3 py-2 text-label text-muted-foreground hover:bg-overlay-hover hover:text-foreground">
+        <Link
+          href={hrefs.settings}
+          aria-current={active === "settings" ? "page" : undefined}
+          className="mt-auto flex items-center gap-sm rounded-md px-3 py-2 text-label text-muted-foreground hover:bg-overlay-hover hover:text-foreground aria-[current=page]:bg-secondary aria-[current=page]:text-foreground [&[aria-current=page]>svg]:text-primary"
+        >
           <SettingsIcon aria-hidden className="size-4.5" />
           {copy.nav.settings}
         </Link>
@@ -114,6 +119,16 @@ export function VenueAppShell({ copy, active, venue, counts = {}, hrefs, compact
           <AppLogo layout="stacked" />
           <div className="flex items-center gap-2">
             {waiting ? <WaitingOnYou trigger="phone" {...waiting} /> : null}
+            {active === "profile" || active === "settings" ? (
+              <Link
+                href={hrefs.settings}
+                aria-label={copy.nav.settings}
+                aria-current={active === "settings" ? "page" : undefined}
+                className="rounded-md p-2 text-muted-foreground hover:bg-overlay-hover hover:text-foreground aria-[current=page]:text-primary"
+              >
+                <SettingsIcon aria-hidden className="size-5" />
+              </Link>
+            ) : null}
             {bell ?? (
               <Link href={hrefs.settings} aria-label={copy.nav.notifications} className="rounded-md p-2 text-muted-foreground hover:bg-overlay-hover hover:text-foreground">
                 <BellIcon aria-hidden className="size-5" />
@@ -135,7 +150,7 @@ export function VenueAppShell({ copy, active, venue, counts = {}, hrefs, compact
                 <li key={key}>
                   <Link
                     href={hrefs[key]}
-                    aria-current={key === active ? "page" : undefined}
+                    aria-current={key === active || (key === "profile" && active === "settings") ? "page" : undefined}
                     className="relative flex h-16 flex-col items-center justify-center gap-1 text-caption text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset aria-[current=page]:text-primary"
                   >
                     <Icon aria-hidden className="size-5" />

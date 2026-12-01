@@ -286,6 +286,26 @@
       ]
     },
     {
+      "name": "Switch",
+      "layer": "primitive",
+      "category": "atoms",
+      "type": "input",
+      "priority": "medium",
+      "description": "On/off for a saved setting that takes effect at once (Radix): a notification kind, the daily email. Pink track when on.",
+      "import": "@/components/ui/switch",
+      "exports": [
+        "Switch"
+      ],
+      "meta": "src/components/ui/switch.meta.ts",
+      "story": "Primitives/Switch",
+      "keywords": [
+        "switch",
+        "toggle setting",
+        "on off",
+        "notification setting"
+      ]
+    },
+    {
       "name": "Tabs",
       "layer": "primitive",
       "category": "molecules",
@@ -598,6 +618,27 @@
         "character count",
         "counter",
         "limit"
+      ]
+    },
+    {
+      "name": "DeleteAccountDialog",
+      "layer": "showtime",
+      "category": "organisms",
+      "type": "container",
+      "priority": "low",
+      "description": "The last step before deleting an account: what's deleted, the upcoming nights it changes and who is told, a link to download the data first, and the venue's or act's name to type before the red button works.",
+      "import": "@/components/showtime/delete-account-dialog",
+      "exports": [
+        "DeleteAccountDialog",
+        "AffectedNight"
+      ],
+      "meta": "src/components/showtime/delete-account-dialog.meta.ts",
+      "story": "Showtime/DeleteAccountDialog",
+      "keywords": [
+        "delete account",
+        "close account",
+        "danger zone",
+        "confirm deletion"
       ]
     },
     {
@@ -969,6 +1010,27 @@
         "profile sections",
         "vertical tabs",
         "completion"
+      ]
+    },
+    {
+      "name": "SettingsRow",
+      "layer": "showtime",
+      "category": "molecules",
+      "type": "interactive",
+      "priority": "medium",
+      "description": "One row of Settings inside a ListCard: a title, a note, and on the right a Switch (the whole row toggles it), a link with a chevron, a value, or an action button.",
+      "import": "@/components/showtime/settings-row",
+      "exports": [
+        "SettingsRow"
+      ],
+      "meta": "src/components/showtime/settings-row.meta.ts",
+      "story": "Showtime/SettingsRow",
+      "keywords": [
+        "settings row",
+        "preference",
+        "notification setting",
+        "toggle row",
+        "account row"
       ]
     },
     {

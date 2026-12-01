@@ -392,5 +392,35 @@ await expectRows('…and sees only its own read marker', D, `select user_id from
 await expectError('B cannot mark a chat it is not in', B, `select mark_gig_chat_read($1)`, [call3], 'not_in_this_chat');
 await expectError('messages cannot be edited', A, `update gig_chat_messages set body = 'changed'`, [], 'permission denied');
 
+console.log('\nSettings');
+await expectRows('a person changes their language', A, `update profiles set locale = 'en' where id = $1 returning locale`, [A], (r) => r.length === 1 && r[0].locale === 'en');
+await expectRows('…and turns the daily email off', A, `update profiles set email_digest = false where id = $1 returning email_digest`, [A], (r) => r[0]?.email_digest === false);
+await expectRows('nobody changes someone else\'s settings', B, `update profiles set locale = 'en' where id = $1 returning id`, [A], (r) => r.length === 0);
+await expectError('the role cannot be changed from Settings', A, `update profiles set role = 'venue' where id = $1`, [A], 'permission denied');
+await expectRows('B turns off group chat notifications', B, `insert into muted_notifications (user_id, kind) values ($1, 'group_message') returning kind`, [B], (r) => r.length === 1);
+await expectError('nobody mutes for someone else', B, `insert into muted_notifications (user_id, kind) values ($1, 'shortlisted')`, [A], 'row-level security');
+await expectError('"you\'re on the lineup" cannot be turned off', B, `insert into muted_notifications (user_id, kind) values ($1, 'confirmed')`, [B], 'always_on');
+await expectError('"an act dropped out" cannot be turned off', VENUE, `insert into muted_notifications (user_id, kind) values ($1, 'dropped_out')`, [VENUE], 'always_on');
+await expectRows('each person sees only their own muted kinds', A, `select kind from muted_notifications`, [], (r) => r.length === 0);
+await expectRows('the venue mutes new applications', VENUE, `insert into muted_notifications (user_id, kind) values ($1, 'applied') returning kind`, [VENUE], (r) => r.length === 1);
+const appliedBefore = count(await kinds(VENUE), 'applied');
+const [{ id: muteCall }] = await as(VENUE, () => q(`insert into availabilities (venue_id, date, doors_time, pay_type, pay_amount) values ($1, current_date + 50, '20:00', 'fixed_rate', 80) returning id`, [venueId]));
+await as(B, () => q(`select apply_to_call($1)`, [muteCall]));
+await expectRows('…and is not told about the next one', VENUE, `select count(*)::int as n from notifications where kind = 'applied'`, [], (r) => r[0].n === appliedBefore);
+await expectRows('the venue turns it back on', VENUE, `delete from muted_notifications where kind = 'applied' returning kind`, [], (r) => r.length === 1);
+
+console.log('\nDeleting an account');
+const [{ id: delCall }] = await as(VENUE2, () => q(`insert into availabilities (venue_id, date, doors_time, pay_type, pay_amount) values ($1, current_date + 15, '20:00', 'fixed_rate', 80) returning id`, [venue2Id]));
+const [{ id: cApp }] = await as(C, () => q(`select apply_to_call($1) as id`, [delCall]));
+await expectRows('the venue cancels its upcoming Calls before deleting', VENUE2, `select prepare_account_deletion()`, [], () => true);
+await expectRows('…so the Call is cancelled', VENUE2, `select status from availabilities where id = $1`, [delCall], (r) => r[0]?.status === 'cancelled');
+await expectRows('…and the applicant is told', C, `select kind from notifications where kind = 'cancelled' and availability_id = $1`, [delCall], (r) => r.length === 1);
+const [{ id: delCall2 }] = await as(VENUE, () => q(`insert into availabilities (venue_id, date, doors_time, pay_type, pay_amount) values ($1, current_date + 16, '20:00', 'fixed_rate', 80) returning id`, [venueId]));
+const [{ id: dApp }] = await as(D, () => q(`select apply_to_call($1) as id`, [delCall2]));
+await expectRows('an act deleting its account withdraws its open applications', D, `select prepare_account_deletion()`, [], () => true);
+await expectRows('…so the venue sees it withdrawn', VENUE, `select status from applications where id = $1`, [dApp], (r) => r[0]?.status === 'withdrawn');
+await expectError('signed-out visitors cannot run it', 'anon', `select prepare_account_deletion()`, [], 'permission denied');
+void cApp;
+
 console.log(`\n${passed} passed, ${failures.length} failed`);
 process.exit(failures.length ? 1 : 0);

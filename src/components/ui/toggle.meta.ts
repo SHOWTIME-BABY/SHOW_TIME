@@ -42,13 +42,13 @@ export default {
     keywords: ["toggle", "on off", "switch view"],
     selectionCriteria: {
       "One of several options": "ToggleGroup or ChoiceChips.",
-      "A setting that persists (notifications on)": "A Switch (not installed yet: add shadcn Switch).",
+      "A setting that persists (notifications on)": "Switch.",
     },
     usage: {
       useCases: ["Show cancelled Calls on the calendar"],
       commonPatterns: [],
       antiPatterns: [
-        { scenario: "Toggle for a saved setting.", reason: "A switch reads as a setting; a toggle as a view option.", alternative: "Add shadcn Switch." },
+        { scenario: "Toggle for a saved setting.", reason: "A switch reads as a setting; a toggle as a view option.", alternative: "Switch." },
       ],
     },
   },
