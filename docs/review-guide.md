@@ -145,4 +145,4 @@ Open these at phone size (the browser's device toolbar, or Storybook's viewport)
 - **Artist:** http://localhost:3000/dev/artist/en/settings (the gear on Profile), then Notifications and Venues you follow on their own screens.
 - **Storybook:** Screens / Settings, Showtime / SettingsRow, Showtime / DeleteAccountDialog, Primitives / Switch.
 - **Database:** `…_settings.sql` (237 DB tests). Nothing is saved from the screens yet: that comes with sign-in.
-- **Still open:** the venue in the Wonder sidebar is "Supersonic", a real venue that isn't a partner; the code uses La Dame de Canton.
+- **Wonder updated (1 Dec):** Supersonic and the other real venues that aren't partners (Le Pop-Up du Label, Petit Bain, La Boule Noire, Les Disquaires, La Mécanique Ondulatoire, Le Hasard Ludique) are renamed on every artboard, as in the code; "Inbox" is "Messages", "bill" is "lineup"; Venue Mobile Messages and Venue Desktop Gig Messages follow the 29 Nov decisions (one list, group chat pinned, "Confirm" pill); radius tokens match the code (controls 12, cards 16).

@@ -86,7 +86,7 @@ export function sampleApplications(lang: Locale, now: Date): ReviewApplication[]
       unseen: true,
       note:
         lang === "fr"
-          ? "On a joué au Pop-Up du Label en juin. Partants pour ouvrir la soirée, notre set fait 45 min. On vient avec des amis de Pantin, on attire environ 60 personnes."
+          ? "On a joué à L’Atelier du Label en juin. Partants pour ouvrir la soirée, notre set fait 45 min. On vient avec des amis de Pantin, on attire environ 60 personnes."
           : "We played L’Atelier du Label in June. Happy to open the night, our set fits 45 min. We can bring friends from Pantin, we usually pull around 60 people.",
       lineup: [instrument("Vocals + guitar", "Chant + guitare", lang), instrument("Guitar", "Guitare", lang), instrument("Bass", "Basse", lang), instrument("Drums", "Batterie", lang)],
       artist: {

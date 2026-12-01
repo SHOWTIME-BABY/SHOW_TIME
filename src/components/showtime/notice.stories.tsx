@@ -6,7 +6,7 @@ import { Notice } from "./notice";
 const meta = {
   title: "Showtime/Notice",
   component: Notice,
-  args: { children: "La Boule Noire cancelled this night." },
+  args: { children: "Le Grand Ampli cancelled this night." },
   decorators: [(Story) => <div className="max-w-90">{Story()}</div>],
 } satisfies Meta<typeof Notice>;
 
@@ -15,7 +15,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Neutral: Story = {};
 export const Warning: Story = { args: { tone: "warning", children: "Bring your own drum kit and bass amp: Le Truskel doesn't have them." } };
-export const Success: Story = { args: { tone: "success", role: "status", children: "You're on the lineup at La Boule Noire." } };
+export const Success: Story = { args: { tone: "success", role: "status", children: "You're on the lineup at Le Grand Ampli." } };
 export const InfoWithAction: Story = {
   args: {
     tone: "info",

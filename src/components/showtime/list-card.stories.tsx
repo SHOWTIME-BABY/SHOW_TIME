@@ -29,7 +29,7 @@ export const Links: Story = {
   render: () => (
     <ListCard aria-label="Gigs">
       <ListCardItem href="/dev/artist/en/gig/a-boule" className="justify-between">
-        La Boule Noire <span className="text-caption text-muted-foreground">Upcoming</span>
+        Le Grand Ampli <span className="text-caption text-muted-foreground">Upcoming</span>
       </ListCardItem>
       <ListCardItem href="https://bandcamp.com/" newTabLabel="(opens in a new tab)">
         Static Room (live)
