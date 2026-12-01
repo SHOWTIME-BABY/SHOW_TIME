@@ -26,7 +26,7 @@ function Tag({ x, y, children, align = "left" }: { x: number; y: number; childre
   );
 }
 
-export function SpacingMap({ scale = 0.8, tagline = "Light the night." }: { scale?: number; tagline?: string }) {
+export function SpacingMap({ scale = 0.8, tagline = "Lights up." }: { scale?: number; tagline?: string }) {
   const c = G.clear;
   const w = 600 + 2 * c;
   const h = G.bottom + 2 * c;

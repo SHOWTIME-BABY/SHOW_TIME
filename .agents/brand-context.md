@@ -19,7 +19,7 @@ Showtime already has its brand context written down in the repo. Read these file
 - **Stage**: pre-launch (website and waitlist live; app in build)
 - **Where**: all of France at launch (decided 25 Nov 2026), Europe later
 - **Languages**: French first (at `/`), English (at `/en`). Every line of copy needs both.
-- **Tagline**: not chosen yet (see GUIDELINES.md, "Tagline")
+- **Tagline**: "Lights up." / « Pleins feux. » (decided 1 Dec 2026, see GUIDELINES.md §6)
 - **Tone of voice**: not defined yet. This is the next piece of brand work.
 
 ## Mía's answers (25 Nov 2026, brand questions)
@@ -71,6 +71,7 @@ Showtime already has its brand context written down in the repo. Read these file
 - "Play the night." No longer drawn to it.
 - "Light the stage." A bit less, but the idea is right: it has to speak to both sides. To venues: light your stage, host as many concerts as you can. To artists: you're the reason the stage is lit, go up there and light it.
 - "Light the night." Playful, rhythmic, more poetic. Lighting the stage, and also lighting up the night of people who weren't expecting a concert and found live music, and of the venue that had a full, happy room.
+- **Chosen (1 Dec 2026): "Lights up." / "Pleins feux."** It speaks to no one in particular, so it works for artists and venues in both languages (the French "Allume la nuit." uses *tu*, which clashes with venue-facing material).
 - **Shortlist (25 Nov 2026):** "Light the night." / "Allume la nuit." and "Lights up." / "Pleins feux.". Dropped the same day: "Light it up." / "Mets le feu." (fire imagery could turn into a PR disaster if a venue ever has a fire) and "Go on." / "En scène." (too vague).
 - "Live ain't dead." Dropped: it's a negation, and it sounds like trying to be punk without being in on it ("a bit boomer"). The idea behind it stays: concerts are still happening, and we want more and more of them.
 

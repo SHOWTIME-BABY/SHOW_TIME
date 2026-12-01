@@ -126,7 +126,7 @@ Every stage is for everyone: women, gender minorities, new faces and old favouri
 **Inclusive French (Decided, 25 Nov 2026):** prefer words that don't mark gender (*artistes*, *groupes*, *lieux*, *personnes*, *le public*). When a gendered word is needed, use the point médian (*programmateur·ices*, *inscrit·es*, *chacun·e*, *patron·ne*). *Celles et ceux* and *toutes et tous* stay as they are. In very short UI labels where a point médian would crowd the line, rephrase with a neutral word instead.
 
 **Punctuation:**
-- Full stops at the end of headlines and taglines when they're sentences ("Light the night.").
+- Full stops at the end of headlines and taglines when they're sentences ("Lights up.").
 - Exclamation marks: rare. At most one per page, never in errors, never about money.
 - No em dashes in copy: use a colon, a comma or a full stop.
 - Ellipses only for a real trailing thought, never for suspense.

@@ -4,14 +4,20 @@
 
 The vertical Showtime logo ("show / time" above the two lamps and the square), with a tagline under the square. It is the same lockup as the website footer (`src/components/site/footer.tsx`, desktop size), plus the tagline.
 
-Status (25 Nov 2026): tagline in SemiBold decided. Shortlist of two pairs; the tagline itself is still to choose.
+Status: **decided 1 Dec 2026: "Lights up." / « Pleins feux. »** (Mía). Set in SemiBold (decided 24 Nov).
 
-**Shortlist (25 Nov 2026):**
+| Use | English | French |
+| --- | --- | --- |
+| The tagline | `en/showtime-lights-up.png` | `fr/showtime-pleins-feux.png` |
+
+Each comes full size (2880 × 3800 px) and `-1080` (1080 × 1425 px, social posts).
+
+**The shortlist it was chosen from (25 Nov 2026):**
 
 | English | French | Note |
 | --- | --- | --- |
 | Light the night. | Allume la nuit. | Lights the stage and the night of someone who didn't expect a gig. French uses *tu*. |
-| Lights up. | Pleins feux. | The theatre cue for the show starting: the second half of "house lights down, stage lights up". No *tu*/*vous*. |
+| **Lights up.** (chosen) | **Pleins feux.** (chosen) | The theatre cue for the show starting: the second half of "house lights down, stage lights up". No *tu*/*vous*. |
 
 Dropped: "Live the stage." / "Vis la scène.", "Play the night." / "Joue la nuit.", "Light the stage." / "Allume la scène.", "Live ain't dead." Also considered and dropped on 25 Nov: "Light it up." / "Mets le feu." (fire imagery is a PR risk for venues) and "Go on." / "En scène." (too vague).
 

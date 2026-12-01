@@ -99,7 +99,7 @@ export const Construction: Story = {
       intro="Measured on the website footer (1× = print 600px wide, square S = 497px). One unit sets the rhythm: x, the gap between “time” and the square. The tagline sits 2x under the square, and the clear space is 4x."
     >
       <div className="flex flex-col items-start gap-8">
-        <Rule label="Spacing map over the real lockup, at 0.8×. The tagline is a placeholder: whichever is chosen, it's SemiBold, 2x under the square, never wider than it.">
+        <Rule label="Spacing map over the real lockup, at 0.8×, with the tagline: SemiBold, 2x under the square, never wider than it.">
           <SpacingMap scale={0.8} />
         </Rule>
         <table className="w-full max-w-[760px] text-left text-[14px]">
@@ -168,7 +168,7 @@ export const Typography: Story = {
       <div className="flex flex-col gap-6 bg-brand-paper p-10 text-brand-ink">
         {[
           { label: "Name in the logo · Bold 700 · line height 0.81", el: <span className="text-[96px] leading-[0.81] font-bold tracking-[-0.03em]">show</span> },
-          { label: "Tagline · SemiBold 600 · −0.02 em · ends with a full stop", el: <span className="text-[40px] leading-none font-semibold tracking-[-0.02em]">Light the night.</span> },
+          { label: "Tagline · SemiBold 600 · −0.02 em · ends with a full stop", el: <span className="text-[40px] leading-none font-semibold tracking-[-0.02em]">Lights up.</span> },
           { label: "Website hero sentence · Medium 500", el: <span className="text-[20px] leading-[1.4] font-medium">Venues post the dates they need filled.</span> },
           { label: "Website labels and footer links · SemiBold 600", el: <span className="text-[16px] font-semibold">hello@showtime.baby</span> },
         ].map((t) => (
@@ -185,26 +185,27 @@ export const Typography: Story = {
 export const Taglines: Story = {
   render: () => (
     <Page
-      title="Taglines (not chosen yet)"
-      intro="Under the square, centred, SemiBold, sentence case, ending with a full stop. Candidates in English and French."
+      title="Tagline"
+      intro="“Lights up.” in English, « Pleins feux. » in French (decided 1 Dec 2026): the theatre cue for the show starting. Under the square, centred, SemiBold, ending with a full stop. One language per piece."
     >
-      <div className="grid gap-6 md:grid-cols-4">
-        {[
-          ["Live the stage.", "Vis la scène."],
-          ["Play the night.", "Joue la nuit."],
-          ["Light the stage.", "Allume la scène."],
-          ["Light the night.", "Allume la nuit."],
-        ].map(([en, fr]) => (
-          <div key={en} className="flex flex-col gap-4">
-            <Rule label={en}>
-              <BrandLockup scale={0.3} tagline={en} />
-            </Rule>
-            <Rule label={fr}>
-              <BrandLockup scale={0.3} tagline={fr} />
-            </Rule>
-          </div>
-        ))}
+      <div className="grid gap-6 md:grid-cols-2">
+        <Rule label="English · paper">
+          <BrandLockup scale={0.45} tagline="Lights up." />
+        </Rule>
+        <Rule label="French · paper">
+          <BrandLockup scale={0.45} tagline="Pleins feux." />
+        </Rule>
+        <Rule label="English · reversed" tone="ink">
+          <BrandLockup scale={0.45} tone="ink" tagline="Lights up." />
+        </Rule>
+        <Rule label="French · reversed" tone="ink">
+          <BrandLockup scale={0.45} tone="ink" tagline="Pleins feux." />
+        </Rule>
       </div>
+      <p className="max-w-[62ch] text-[15px]">
+        Also shortlisted, not chosen: “Light the night.” / « Allume la nuit. » (its French says <i>tu</i>). Dropped earlier: Live the stage, Play the night, Light the stage, Live ain’t
+        dead, Light it up / Mets le feu, Go on / En scène.
+      </p>
     </Page>
   ),
 };

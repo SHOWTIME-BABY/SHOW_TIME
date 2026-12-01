@@ -21,7 +21,7 @@ The name sits above the square, between the two lights. The lights' beams cross 
 | Version | What it is | Where it's used |
 | --- | --- | --- |
 | Vertical lockup | The three parts as above. The main logo. | Website footer, posters, share images, the app splash |
-| Vertical lockup + tagline | The same, with a tagline under the square (section 6). | Posters, social posts. The tagline isn't chosen yet. |
+| Vertical lockup + tagline | The same, with the tagline under the square: "Lights up." / « Pleins feux. » (section 6). | Posters, social posts. |
 | One-line name | "showtime" on one line, the lights above it. | Website hero only, where the name spans the page |
 | App icon | The beams crossing, cropped from the print, no name. | `public/brand/app-icon.png`, home screen icon |
 | App header | The app icon beside the name: "showtime" on one line (artist app) or "show / time" stacked and left-aligned (venue app); the icon alone in the compact sidebar. **Decided** (26 Nov 2026) | App screens' headers only, through `AppLogo` (`src/components/showtime/app-logo.tsx`). The header is far under the print's minimum size, so the print isn't used there. |
@@ -81,14 +81,14 @@ One unit drives the vertical rhythm: **x = the gap between "time" and the square
 | 6 | Lamps beyond the square | 52 px each side | 0.105 S; lockup width 598 px ≈ 1.2 S |
 | 7 | Top of the yokes | 117 px below the top of "show" | the yokes start just below the top of "time" |
 | 8 | Lockup height, no tagline | 718 px | ≈ 1.44 S |
-| 9 | Tagline width | at most S | never wider than the square; "Light the night." is 0.89 S |
+| 9 | Tagline width | at most S | never wider than the square; "Lights up." is about 0.6 S, « Pleins feux. » about 0.7 S |
 | 10 | Clear space around the lockup | 76 px | **4x**, measured from the lamps, the name and the tagline (**Proposed**) |
 
 Everything shares one vertical axis: the centre of the square, the name and the tagline line up on it.
 
 ### Tagline
 
-The tagline isn't chosen yet, but its style is set (**Decided**, 24 Nov 2026): **Instrument Sans SemiBold 600**, 68 px at 1× (0.137 S), letter spacing −0.02 em, sentence case, ends with a full stop, centred, **2x** under the square. Whatever tagline is picked follows this.
+The tagline is "Lights up." in English and « Pleins feux. » in French (**Decided**, 1 Dec 2026, section 6). Its style (**Decided**, 24 Nov 2026): **Instrument Sans SemiBold 600**, 68 px at 1× (0.137 S), letter spacing −0.02 em, sentence case, ends with a full stop, centred, **2x** under the square. Both languages follow this.
 
 ### Minimum size — **Proposed**
 
@@ -127,22 +127,23 @@ One typeface: **Instrument Sans** (ADR 0003). **Decided**
 - Never set the name in another font, never in capitals, never on one line except in the website hero.
 - Use the curly apostrophe (’) and real accents (scène).
 
-## 6. Taglines — **in progress**
-
-- Whatever tagline is chosen, it's set in **Instrument Sans SemiBold 600**, under the square, centred. **Decided** (24 Nov 2026)
-- **2x** below the square, twice the name-to-square gap (section 3, spacing map). **Decided**
-- Never wider than the square.
-- Short, imperative, ends with a full stop. **Decided**
-- The tagline itself isn't chosen. Shortlist (25 Nov 2026), English and French:
+## 6. Tagline — **Decided** (1 Dec 2026)
 
 | English | French |
 | --- | --- |
-| Light the night. | Allume la nuit. |
-| Lights up. | Pleins feux. |
+| **Lights up.** | **Pleins feux.** |
 
-Dropped: Live the stage, Play the night, Light the stage, Live ain't dead, Light it up / Mets le feu (fire imagery), Go on / En scène (too vague). See `taglines/README.md`.
+The theatre cue for the show starting, the second half of "house lights down, stage lights up" (the manifesto's last line). It speaks to no one in particular, so it signs anything for artists, venues or both, in both languages, without a *tu* or *vous*. Mía chose it on 1 Dec 2026 over "Light the night." / « Allume la nuit. », whose French *tu* clashed with venue-facing material.
 
-Exports of each are in `design-system/brand/taglines/` (`en/`, `fr/`); the shortlist side by side is `compare-shortlist.png`.
+- Set in **Instrument Sans SemiBold 600**, under the square, centred. **Decided** (24 Nov 2026)
+- **2x** below the square, twice the name-to-square gap (section 3, spacing map). **Decided**
+- Never wider than the square.
+- Ends with a full stop. **Decided**
+- One language per piece: English on English material, French on French. Don't stack both under one lockup. **Proposed**
+
+Also shortlisted, not chosen: "Light the night." / « Allume la nuit. ». Dropped earlier: Live the stage, Play the night, Light the stage, Live ain't dead, Light it up / Mets le feu (fire imagery), Go on / En scène (too vague). See `taglines/README.md`.
+
+Exports: `design-system/brand/taglines/en/showtime-lights-up.png` and `fr/showtime-pleins-feux.png` (full size and `-1080` for social posts). The other exports in those folders are the candidates that weren't chosen.
 
 ## 7. Don'ts
 
