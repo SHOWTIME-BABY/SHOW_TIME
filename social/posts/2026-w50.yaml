@@ -1,0 +1,184 @@
+# Week 50 (7–13 Dec 2026): the launch series, part 2. See docs/social-strategy.md §4.
+# The Calls here are invented venues, marked “Exemple”. A partner's real night replaces
+# one once Le Truskel or La Dame de Canton confirm it (set confirmed_by).
+week: 2026-w50
+posts:
+  - id: w50-tue-venues
+    title: For venues (carousel, pin)
+    date: 2026-12-08
+    time: "12:30"
+    platforms: [instagram, linkedin]
+    pillar: lieux
+    audience: venue
+    lang: fr
+    template: carousel
+    slides:
+      - kind: quote
+        tone: ink
+        label: Pour les salles et bars
+        headline: Un soir libre ? Publiez-le une fois.
+        body: Les artistes qui correspondent viennent à vous. Vous choisissez.
+      - kind: call
+        tone: paper
+        label: Pour les salles et bars
+        headline: Vous publiez la date.
+        call:
+          example: true
+          day: jeu. 14 janv.
+          time: 20h
+          venue: Chez Lumen
+          city: Paris 20e
+          wanted: 2 groupes
+          genres: rock, garage
+          pay: 150 €
+      - kind: text
+        tone: paper
+        label: Pour les salles et bars
+        headline: Avec votre scène.
+        body: Le matériel jusqu’au modèle, des photos, vos notes. Les artistes voient la scène avant de postuler.
+      - kind: text
+        tone: ink
+        label: Pour les salles et bars
+        headline: Vous gardez le choix.
+        body: Rien n’est attribué automatiquement. Candidatures, messages, ordre de passage et balances sont au même endroit.
+      - kind: lockup
+        tone: paper
+        headline: Liste d’attente ouverte pour les salles et bars sur showtime.baby
+    link: showtime.baby/?ref=ig
+    captions:
+      instagram: |
+        Un soir libre ? Publiez-le une fois.
+
+        Sur Showtime, vous publiez la date avec votre scène, les genres et le cachet. Les artistes qui correspondent postulent, vous choisissez. Le reste est au même endroit.
+
+        Salles et bars qui aimeraient accueillir des concerts : la liste d’attente est ouverte, lien en bio.
+
+        EN
+        Got a free night? Post it once. The right artists come to you, and you choose. Waitlist in bio.
+
+        #musiquelive #programmation #bars #concert
+      linkedin: |
+        Un soir libre ? Publiez-le une fois.
+
+        Voici comment Showtime fonctionnera pour les salles et bars, en quatre images :
+        1. Vous publiez la date : le jour, l’heure, le nombre d’artistes, les genres, le cachet.
+        2. Vous montrez votre scène : le matériel jusqu’au modèle, avec des photos.
+        3. Les artistes qui correspondent postulent.
+        4. Vous choisissez. Candidatures, messages, ordre de passage et balances restent au même endroit.
+
+        Lancement dans toute la France. Liste d’attente : showtime.baby/?ref=li-w50-venues
+
+        #programmation #musiquelive #bars
+
+  - id: w50-thu-reel
+    title: On stage (Reel)
+    date: 2026-12-10
+    time: "18:00"
+    platforms: [instagram, tiktok]
+    pillar: scene
+    audience: artist
+    lang: fr
+    template: video
+    cover_at: 0.9
+    scenes:
+      - photos:
+          - { photo: guitar-and-pedals, text: Le dernier réglage. }
+          - { photo: keys-in-red, text: Le premier accord. }
+          - { photo: red-guitar-purple, text: Et puis c’est l’heure. }
+      - words: Des dates qui te correspondent, sans démarcher à l’aveugle.
+        tone: paper
+      - end: true
+    link: showtime.baby/?ref=ig
+    captions:
+      instagram: |
+        Tu connais ce moment. La setlist au sol, le dernier réglage, et puis c’est l’heure.
+
+        Bientôt sur Showtime : les salles et bars publient les soirs qui ont besoin de musique, tu postules aux dates qui te correspondent. Gratuit pour les artistes. Liste d’attente, lien en bio.
+
+        EN
+        You know this moment. Soon on Showtime: venues post the nights that need music, you apply to the ones that fit. Free for artists. Waitlist in bio.
+
+        Photos : Safe and Sound
+        #musiquelive #groupedemusique #concert
+      tiktok: |
+        La setlist au sol, le dernier réglage, et puis c’est l’heure. Bientôt : les salles et bars publient les soirs qui ont besoin de musique, tu postules aux dates qui te correspondent. Liste d’attente : lien en bio.
+        Photos : Safe and Sound
+        #musiquelive #groupedemusique #concert
+
+  - id: w50-sat-artists
+    title: For artists (carousel)
+    date: 2026-12-12
+    time: "11:00"
+    platforms: [instagram]
+    pillar: nuits
+    audience: artist
+    lang: fr
+    template: carousel
+    slides:
+      - kind: quote
+        tone: paper
+        label: Pour les artistes
+        headline: Fini de démarcher à l’aveugle.
+        body: Les salles et bars disent quels soirs ont besoin de musique. Tu postules aux dates qui te correspondent.
+      - kind: call
+        tone: ink
+        label: Pour les artistes
+        headline: Une vraie date, posée par le lieu.
+        call:
+          example: true
+          day: sam. 23 janv.
+          time: 21h
+          venue: Le Petit Néon
+          city: Lyon
+          wanted: 3 artistes
+          genres: folk, chanson
+          pay: 200 €
+      - kind: photo
+        tone: paper
+        label: Pour les artistes
+        photo: pedalboard-setlist
+        headline: Tu vois la scène avant de postuler.
+        body: Le matériel jusqu’au modèle, avec des photos.
+      - kind: text
+        tone: ink
+        label: Pour les artistes
+        headline: Le lieu choisit. Personne ne note ta musique.
+        body: Pas de pay-to-play. Postuler est gratuit.
+      - kind: lockup
+        tone: paper
+        headline: Liste d’attente ouverte sur showtime.baby
+    link: showtime.baby/?ref=ig
+    captions:
+      instagram: |
+        Fini de démarcher à l’aveugle.
+
+        Sur Showtime, les salles et bars publient les soirs qui ont besoin de musique : la date, les genres, le cachet et le matériel de la scène. Tu postules aux dates qui te correspondent. Le lieu choisit, et personne ne note ta musique.
+
+        Liste d’attente ouverte, lien en bio.
+
+        EN
+        No more pitching blind. Venues post real nights with their stage; you apply to the ones that fit. Waitlist in bio.
+
+        Photo : Safe and Sound
+        #musiquelive #groupedemusique #concert
+
+  - id: w50-sat-tiktok
+    title: Apply to the nights that fit (TikTok)
+    date: 2026-12-12
+    time: "12:00"
+    platforms: [tiktok]
+    pillar: nuits
+    audience: artist
+    lang: fr
+    template: video
+    cover_at: 4
+    scenes:
+      - intro: true
+      - words: Les salles et bars publient les soirs qui ont besoin de musique. Tu postules aux dates qui te correspondent.
+        tone: ink
+      - end: true
+    link: showtime.baby/?ref=tt
+    captions:
+      tiktok: |
+        Bientôt : les salles et bars publient les soirs qui ont besoin de musique, tu postules aux dates qui te correspondent. Gratuit pour les artistes. Liste d’attente : lien en bio.
+        #musiquelive #groupedemusique #concert

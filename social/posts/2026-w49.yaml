@@ -1,0 +1,158 @@
+# Week 49 (30 Nov–6 Dec 2026): the launch series, part 1. The first two went out on Wed 2 Dec (posted: below). See docs/social-strategy.md §4.
+# Render: node social/render.mjs social/posts/2026-w49.yaml
+# Field reference: social/README.md
+week: 2026-w49
+posts:
+  - id: w49-wed-hello
+    title: Who we are (pin)
+    date: 2026-12-02
+    time: "12:30"
+    posted: 2026-12-02     # live on @itsshowtime.baby
+    platforms: [instagram]
+    pillar: ouvre
+    audience: both
+    lang: fr
+    template: lockup
+    tone: paper
+    headline: Les salles et bars disent quels soirs ont besoin de musique. Les artistes postulent.
+    link: showtime.baby/?ref=ig
+    captions:
+      instagram: |
+        Partout où il pourrait y avoir une scène, il devrait y en avoir une.
+
+        Showtime, c’est ça : les salles et bars publient les soirs qui ont besoin de musique, avec ce qu’il y a sur leur scène. Les artistes postulent aux soirs qui leur correspondent. Les salles et bars choisissent.
+
+        L’app arrive, dans toute la France. La liste d’attente est ouverte, lien en bio.
+
+        EN
+        Venues post the nights that need music. Artists apply to the ones that fit. The waitlist is open, link in bio.
+
+        #musiquelive #concert #scenelocale #livemusic
+
+  - id: w49-wed-linkedin
+    title: A Thursday night to fill
+    date: 2026-12-02
+    time: "08:30"
+    posted: 2026-12-02     # live on the Showtime page; the link keeps ref=li-w50, it is already out
+    platforms: [linkedin]
+    pillar: lieux
+    audience: venue
+    lang: fr
+    template: quote
+    tone: ink
+    label: Pour les salles et bars
+    headline: Combien de messages pour remplir un jeudi soir ?
+    body: Publiez vos dates ouvertes, les artistes qui correspondent postulent, vous choisissez.
+    link: showtime.baby/?ref=li-w50
+    captions:
+      linkedin: |
+        Combien de messages pour remplir un jeudi soir ?
+
+        La semaine d’un·e programmateur·ice ressemble souvent à ça : des mails sans réponse, des DM Instagram, un groupe qui passe au comptoir, et la date qui reste vide.
+
+        On construit Showtime pour ça. Vous publiez le soir qui a besoin de musique, avec le matériel de votre scène, les genres et le cachet. Les artistes qui correspondent postulent. Vous gardez le choix, et le reste (messages, ordre de passage, balances) est au même endroit.
+
+        Lancement dans toute la France. Si vous programmez des concerts, la liste d’attente est ouverte : showtime.baby/?ref=li-w50
+
+        #musiquelive #programmation #bars
+
+  - id: w49-thu-reel
+    title: Lights up (Reel)
+    date: 2026-12-03
+    time: "18:00"
+    platforms: [instagram, tiktok]
+    pillar: ouvre
+    audience: both
+    lang: fr
+    template: video
+    scenes:
+      - intro: true
+      - photos:
+          - { photo: stage-mic, text: Un soir qui avait besoin de musique. }
+          - { photo: pedalboard-setlist, text: Une setlist scotchée au sol. }
+          - { photo: drums-backlit, text: Et puis c’est l’heure. }
+      - end: true
+    link: showtime.baby/?ref=ig
+    captions:
+      instagram: |
+        Lumières éteintes dans la salle. Scène allumée.
+
+        On ouvre les scènes : les salles et bars disent quels soirs ont besoin de musique, les artistes postulent. Liste d’attente, lien en bio.
+
+        EN
+        House lights down. Stage lights up. Waitlist in bio.
+
+        Photos : Safe and Sound
+        #musiquelive #concert #livemusic
+      tiktok: |
+        Lumières éteintes dans la salle. Scène allumée. Les salles et bars publient les soirs qui ont besoin de musique, les artistes postulent. Liste d’attente : lien en bio.
+        Photos : Safe and Sound
+        #musiquelive #concert #groupedemusique
+
+  - id: w49-sat-manifesto
+    title: The manifesto (carousel, pin)
+    date: 2026-12-05
+    time: "11:00"
+    platforms: [instagram]
+    pillar: ouvre
+    audience: both
+    lang: fr
+    template: carousel
+    slides:
+      - kind: quote
+        tone: paper
+        label: Manifeste
+        headline: Partout où il pourrait y avoir une scène, il devrait y en avoir une.
+      - kind: text
+        tone: ink
+        headline: Trop de scènes sont éteintes.
+        body: Des gens veulent jouer, d’autres veulent écouter. Mais le bar qui cherche un groupe et le groupe qui cherche une date ne se voient pas.
+      - kind: photo
+        tone: paper
+        photo: pedals-before-the-set
+        headline: Les artistes démarchent à l’aveugle. Les salles et bars se noient dans leurs mails.
+      - kind: text
+        tone: paper
+        headline: Alors on ouvre la scène.
+        body: Les salles et bars disent quels soirs ont besoin de musique, et ce qu’il y a sur leur scène. Les artistes répondent aux soirs qui leur correspondent. Les salles et bars choisissent toujours.
+      - kind: text
+        tone: ink
+        headline: Pas de pay-to-play. On ne note la musique de personne.
+        body: Juste la preuve que chacun·e est venu·e et a fait ce qui était prévu.
+      - kind: lockup
+        tone: paper
+        headline: Pour chaque artiste, chaque bar, chaque lieu qui pourrait être une scène.
+    link: showtime.baby/?ref=ig
+    captions:
+      instagram: |
+        Notre manifeste, en six images.
+
+        Partout où il pourrait y avoir une scène, il devrait y en avoir une. Lumières éteintes dans la salle. Scène allumée. C’est showtime, baby.
+
+        Liste d’attente ouverte, lien en bio.
+
+        EN
+        Our manifesto. Wherever there could be a stage, there should be one. Waitlist in bio.
+
+        Photo : Safe and Sound
+        #musiquelive #scenelocale #livemusic
+
+  - id: w49-sat-tiktok
+    title: Wherever there could be a stage (TikTok)
+    date: 2026-12-05
+    time: "12:00"
+    platforms: [tiktok]
+    pillar: ouvre
+    audience: both
+    lang: fr
+    template: video
+    cover_at: 3.5
+    scenes:
+      - words: Partout où il pourrait y avoir une scène, il devrait y en avoir une.
+        tone: ink
+      - end: true
+    link: showtime.baby/?ref=tt
+    captions:
+      tiktok: |
+        Trop de scènes restent éteintes. Les salles et bars publient les soirs qui ont besoin de musique, les artistes postulent. Liste d’attente : lien en bio.
+        #musiquelive #scenelocale #concert
