@@ -26,6 +26,8 @@ Read these before making any architecture or product decision — they're living
 - **`docs/data-model.md`** — every entity and field, with the reasoning behind each relationship. This is the actual spec for the database schema once it's built.
 - **`docs/roadmap.md`** — the decided stack, component library choices, and the phased build order (Phase 0–4).
 
+- **`docs/research/`** — interviews and tests with venues and artists (`interviews/`), and what they add up to (`insights.md`). Check it before a product decision; add new sessions there.
+
 When you make a decision that changes the data model, the stack, or the plan, update the relevant doc in the same commit as the code change — these files are meant to stay current, the same way `docs/data-model.md` was kept in sync with every schema decision during planning.
 
 ## What Showtime is
