@@ -18,6 +18,7 @@ export const Outline: Story = { args: { variant: "outline", children: "Retain" }
 export const Ghost: Story = { args: { variant: "ghost", children: "Not yet" } };
 export const Link: Story = { args: { variant: "link", children: "See the venue" } };
 export const Destructive: Story = { args: { variant: "destructive", children: "Cancel the Call" } };
+export const DestructiveOutline: Story = { args: { variant: "destructive-outline", size: "sm", children: "Delete…" } };
 export const Large: Story = { args: { size: "lg", children: "Continue to photos" } };
 export const Icon: Story = { args: { size: "icon", "aria-label": "Add", children: <PlusIcon /> } };
 export const Disabled: Story = { args: { disabled: true } };

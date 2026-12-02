@@ -13,7 +13,7 @@ export default {
   },
 
   props: {
-    variant: { type: '"default" | "secondary" | "outline" | "ghost" | "link" | "destructive"', default: "default", description: "Visual weight; see variants.purpose." },
+    variant: { type: '"default" | "secondary" | "outline" | "ghost" | "link" | "destructive" | "destructive-outline"', default: "default", description: "Visual weight; see variants.purpose." },
     size: { type: '"default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg"', default: "default", description: "lg is the screens' main action (48px on phones, 40px from md up)." },
     asChild: { type: "boolean", default: "false", description: "Render the child (a Next <Link>) with button styles." },
     type: { type: '"button" | "submit"', description: "Use submit in forms." },
@@ -22,7 +22,7 @@ export default {
 
   variants: {
     axes: {
-      variant: ["default", "secondary", "outline", "ghost", "link", "destructive"],
+      variant: ["default", "secondary", "outline", "ghost", "link", "destructive", "destructive-outline"],
       size: ["default", "xs", "sm", "lg", "icon", "icon-xs", "icon-sm", "icon-lg"],
     },
     purpose: {
@@ -32,6 +32,7 @@ export default {
       "variant.ghost": "Quiet actions: Not yet, Cancel in a dialog, icon buttons in toolbars.",
       "variant.link": "An action that reads like a link inside text.",
       "variant.destructive": "Actions that remove or cancel something for others: Cancel the Call, Drop out.",
+      "variant.destructive-outline": "The button that opens a destructive step, before its confirmation: Delete… in Settings → Your data. Red border and text; the red fill is kept for the confirm inside the dialog (Mía, review 3 Dec 2026).",
       "size.default": "Toolbars, rows, dialogs on desktop (36px).",
       "size.xs": "Dense tables only.",
       "size.sm": "Inside cards and rows.",
@@ -44,6 +45,7 @@ export default {
     invalidCombinations: [
       { axes: { variant: "link", size: "icon" }, reason: "A link-styled icon button has no visible affordance." },
       { axes: { variant: "destructive", size: "xs" }, reason: "Destructive actions need a comfortable target and room for a clear label." },
+      { axes: { variant: "destructive-outline", size: "xs" }, reason: "Same as destructive: a comfortable target and room for a clear label." },
     ],
   },
 
@@ -65,6 +67,8 @@ export default {
       "ghost-hover": "hover:bg-accent",
       "destructive-bg": "bg-destructive",
       "destructive-text": "text-destructive-foreground",
+      "destructive-outline-border": "border-destructive",
+      "destructive-outline-text": "text-destructive",
       focus: "focus-visible:ring-ring/50",
     },
     typography: { "lg-text": "text-body" },
@@ -78,6 +82,7 @@ export default {
       "Main action at the bottom of a step or screen": "variant=default size=lg.",
       "Primary + dismiss pair in a dialog": "default + ghost.",
       "Cancelling a Call, dropping out of a gig": "destructive, inside a confirmation.",
+      "Opening a destructive confirmation from a settings row (Delete account…)": "destructive-outline size=sm; the dialog's confirm is destructive.",
       "Going to another page": "asChild with <Link>, so it stays a link.",
     },
     usage: {
@@ -92,6 +97,7 @@ export default {
         { scenario: "Disabling Continue until the form is valid.", reason: "The user can't tell what's missing; the onboarding validates on press and focuses the first problem.", alternative: "Keep it enabled; show Field errors on submit." },
         { scenario: "Icon-only button without aria-label.", reason: "No accessible name (axe fails the story).", alternative: "aria-label, or visible text." },
         { scenario: "Button with onClick={() => router.push(…)} for navigation.", reason: "Loses link semantics (open in new tab, prefetch).", alternative: "<Button asChild><Link href=…>…</Link></Button>." },
+        { scenario: "Recolouring an outline Button red with className to mark a dangerous action.", reason: "A one-off look that Wonder can't draw (an instance's text colour can't be overridden) and that drifts from the token.", alternative: "variant=\"destructive-outline\"." },
         { scenario: "Overriding colour with className (bg-red-500).", reason: "Colours come from tokens with checked contrast (ADR 0008).", alternative: "Pick a variant; add a token if a new one is truly needed." },
       ],
     },

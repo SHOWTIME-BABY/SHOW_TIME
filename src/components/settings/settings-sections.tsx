@@ -153,7 +153,7 @@ export function DataSection({ copy, side, name, affected, icons }: {
               onDownload={requested ? undefined : request}
               onConfirm={() => undefined}
               trigger={
-                <Button variant="outline" size="sm" className="border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive">
+                <Button variant="destructive-outline" size="sm">
                   {t.delete.action}
                 </Button>
               }
