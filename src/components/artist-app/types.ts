@@ -4,6 +4,8 @@ import type { Member } from "@/components/artist-onboarding/member-editor";
 // already translated. Field names follow docs/data-model.md.
 import type { ApplicationStatus, AvailabilityStatus } from "@/components/showtime/status-badge";
 
+import type { AudienceMinimum, AudienceSize } from "@/i18n/app/audience";
+
 export type Tag = { slug: string; label: string };
 
 export type ArtistCall = {
@@ -27,6 +29,8 @@ export type ArtistCall = {
   description?: string;
   status: AvailabilityStatus;
   desiredArtistCount: number;
+  /** Availability.min_audience: the audience the venue asks for, if any. */
+  minAudience?: AudienceMinimum;
   /** Availability.applications_close_at, ISO, or none. */
   applicationsCloseAt?: string;
   /** The signed-in act's application to this Call, if any. */
@@ -59,6 +63,8 @@ export type ArtistSummary = {
   personInstrument: string;
   lineup: { instrument: string; count: number }[];
   genres: Tag[];
+  /** ArtistProfile.usual_audience */
+  usualAudience?: AudienceSize;
   /** backline_requirements */
   backline: Tag[];
   /** artist_members with their needs (decision 28 Nov 2026). When set, applying asks who's playing. */

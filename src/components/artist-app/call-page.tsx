@@ -1,5 +1,6 @@
 "use client";
 
+import { audienceCopy, audienceFit } from "@/i18n/app/audience";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -69,6 +70,8 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
   const last = closeDay(call);
   const closed = left !== null && left < 0;
   const amount = payAmount(call, lang);
+  // The audience the venue asks for, against the act's own (decided 2 Dec 2026): a warning, never a block.
+  const crowd = audienceFit("artist", artist.usualAudience, call.minAudience, audienceCopy(lang));
   const openSlots = Math.max(0, call.desiredArtistCount - call.lineup.length);
   const when = fill(t.at, { date: longDate(call.date, lang), time: call.doors });
   const payLine =
@@ -128,6 +131,14 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
               </>
             )}
           </p>
+          {crowd ? (
+            <p className="flex items-center gap-sm text-body">
+              <span aria-hidden className={cn("flex size-6 shrink-0 items-center justify-center rounded-full", crowd.ok ? "bg-success/16 text-success" : "bg-warning/16 text-warning")}>
+                {crowd.ok ? <CheckIcon className="size-3.5" /> : <TriangleAlertIcon className="size-3.5" />}
+              </span>
+              {crowd.text}
+            </p>
+          ) : null}
         </section>
 
         <Section icon={UsersIcon} title={t.whosPlaying} aside={fill(t.ofTotal, { n: call.lineup.length, total: call.desiredArtistCount })}>

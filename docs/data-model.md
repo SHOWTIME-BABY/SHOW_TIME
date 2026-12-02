@@ -45,6 +45,7 @@ Rough entity sketch to align on before building. Field lists are starting points
 - technical_rider: file/document — the fuller stage plot & requirements doc; distinct from the quick tags above
 - previous_gigs: [string] — self-reported, e.g. "La Dame de Canton", "Les Vinyles" (not derived from real Bookings yet, since there's no booking history at launch). Shown as names only, with no Gig page. Later: a date and proof the team can check before linking one to a venue on Showtime (open question)
 - social_links: [{platform, url}]
+- usual_audience (nullable): `up_to_30` | `30_to_70` | `70_to_150` | `over_150` — the audience the act usually brings to a show in its home city, self-reported. Venues decide on it (venue interviews, `docs/research/insights.md` §3); shown in Review applicants (decided 2 Dec 2026)
 - home_base location (for distance/travel filtering)
 
 ### Availability (the venue's calendar post)
@@ -53,7 +54,8 @@ Rough entity sketch to align on before building. Field lists are starting points
 - date, load_in_time, doors_time, set_length_minutes — how venues actually plan a night (when the bands arrive, when the public comes in, how long each act plays). Replaces start_time / end_time. `doors_time` is the time shown on cards and calendar chips
 - end_time (nullable): curfew, when it matters
 - genre(s) wanted: [genre_tag]
-- pay_amount, pay_type (flat fee / door split / etc.)
+- pay_amount, pay_type (flat fee / door split / etc.). Pay fields (with pay_timing and perks) are for logged-in users only: logged-out visitors see the Call without them (decided 2 Dec 2026)
+- min_audience (nullable): the smallest `usual_audience` the venue wants ("70+" = `70_to_150`; never `up_to_30`). Warns the act and flags applicants below it; never refuses an application (decided 2 Dec 2026)
 - pay_timing (nullable): `on_the_night` | `after_the_night` — when the acts get paid, shown on the Gig page
 - night_contact_id (nullable, fk `VenueContact` of the same venue): who acts ask for on the night; the venue picks one per Call and can switch it
 - perks: [string] — non-cash extras, e.g. drink tickets, catering
@@ -201,6 +203,7 @@ Tested with `npm run test:db`: it runs every migration in PGlite (Postgres in No
 
 - **Files** (`…_storage.sql`): three Supabase Storage buckets, each file stored under its owner's profile id (`<profile id>/<file name>`). `venue-photos` is public (visitors can browse venues), 10 MB images. `artist-photos` is for logged-in users only, 10 MB images. `riders` is private, 20 MB PDFs: readable by the artist and by any venue the artist applied to (and hasn't withdrawn from). Only the owner uploads, replaces or deletes. The paths are what `photos` and `technical_rider_path` store.
 
+- **Audience and visitor pay** (`…_audience_and_visitor_pay.sql`, 2 Dec): enum `audience_size`, `artist_profiles.usual_audience`, `availabilities.min_audience`; `anon` reads `availabilities` through a column grant that leaves out the pay columns, so a column added later is hidden from visitors until granted.
 - **Application deadline** (`…_application_deadline.sql`, 23 Nov): `applications_close_at` on the Call; `apply_to_call` refuses with `applications_closed` once it has passed.
 
 - **Drum parts and needs per night** (`…_drum_parts_and_needs_per_call.sql`, 28 Nov): the kit split into kick drum, snare drum, toms, cymbals, stands, kick pedal and throne (47 equipment tags), so a drummer says which parts they bring; `application_need_changes` for one night's additions and removals.

@@ -5,6 +5,7 @@ import { artistOnboardingCopy } from "@/i18n/app/artist-onboarding";
 import { artistProfileEditorCopy } from "@/i18n/app/artist-profile-editor";
 import { venueAppCopy } from "@/i18n/app/venue-app";
 import { venueOnboardingCopy } from "@/i18n/app/venue-onboarding";
+import { audienceCopy } from "@/i18n/app/audience";
 import { ArtistAppShell } from "@/components/artist-app/artist-app-shell";
 import { ArtistProfileEditor, type ArtistProfileValues } from "@/components/artist-profile/artist-profile-editor";
 import { genreTags } from "@/app/dev/fixtures/genre-tags";
@@ -30,6 +31,7 @@ export default async function ArtistProfileEditPage({ params }: { params: Promis
     name: p.actName,
     city: p.homeBase,
     bio: p.bio ?? "",
+    usualAudience: "30_to_70",
     photos: p.photos.map((src, i) => ({ id: `photo-${i}`, src })),
     members: sampleArtist(lang).members ?? [],
     genres: p.genres.map((g) => g.slug),
@@ -51,6 +53,7 @@ export default async function ArtistProfileEditPage({ params }: { params: Promis
         copy={artistProfileEditorCopy(lang)}
         onboarding={artistOnboardingCopy(lang)}
         photoCopy={venueOnboardingCopy(lang)}
+        audienceCopy={audienceCopy(lang)}
         genres={genreTags.map((g) => ({ value: g.slug, label: label(g) }))}
         popularGenres={["rock", "indie", "punk", "folk", "electronic", "jazz", "hip-hop"]}
         genreCopy={venueAppCopy(lang).postCall.genres}

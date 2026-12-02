@@ -54,3 +54,25 @@ export const Row: Story = {
     },
   },
 };
+
+// Logged-out visitors (decided 2 Dec 2026): the pay is for artists who signed up.
+export const PayHiddenForVisitors: Story = {
+  args: {
+    call: {
+      venueName: "La Dame de Canton",
+      coverSrc: "/photos/bass-in-the-haze.jpg",
+      payType: "",
+      payHidden: "Sign up to see the pay",
+      dateLine: "Sat 10 Oct · Indie weekend",
+      genres: ["Rock", "Indie", "Post-punk"],
+      countLine: "Looking for 3 acts",
+    },
+  },
+};
+
+export const RowPayHidden: Story = {
+  args: {
+    ...Row.args,
+    call: { ...Row.args!.call!, payType: "", payAmount: undefined, payHidden: "Sign up to see the pay" },
+  },
+};

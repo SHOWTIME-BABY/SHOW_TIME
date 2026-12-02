@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowDownIcon, ArrowUpIcon, Building2Icon, GripVerticalIcon, ImageIcon, MoreHorizontalIcon, CheckIcon, ChevronRightIcon, EuroIcon, MapPinIcon, MessageCircleIcon, PhoneIcon, SpeakerIcon, UserPlusIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, Building2Icon, GripVerticalIcon, ImageIcon, MoreHorizontalIcon, CheckIcon, ChevronRightIcon, EuroIcon, MapPinIcon, MegaphoneIcon, MessageCircleIcon, PhoneIcon, SpeakerIcon, UserPlusIcon } from "lucide-react";
+import type { Locale } from "@/i18n/config";
 import type { VenueGigCopy } from "@/i18n/app/venue-gig";
+import { CommKit, missingFromKit, type ActKit } from "./comm-kit";
 import { plural } from "@/i18n/app/venue-app";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,7 +15,7 @@ import { LineupSlots } from "@/components/showtime/lineup-slots";
 import { SectionHeading } from "@/components/showtime/section-heading";
 import { cn } from "@/lib/utils";
 
-export type GigAct = { id: string; name: string; meta: string; photoSrc?: string; soundcheck?: string; messageHref: string };
+export type GigAct = { id: string; name: string; meta: string; photoSrc?: string; soundcheck?: string; messageHref: string; kit?: ActKit };
 export type GigSlot = { start: string; end: string };
 
 export type VenueGigData = {
@@ -48,6 +50,8 @@ export type VenueGigData = {
 
 type GigOverviewProps = {
   copy: VenueGigCopy;
+  /** For lists in the comm kit ("a bio and photos"). */
+  lang?: Locale;
   gig: VenueGigData;
   onConfirmSuggestion?: () => void;
   onGoWithFewer?: () => void;
@@ -55,6 +59,10 @@ type GigOverviewProps = {
   onReorder?: (actIds: string[]) => void;
   /** Uploads the poster (posters bucket, under the Call's id) and records it on the Call. */
   onPosterChange?: (file: File) => void;
+  /** Downloads one act's comm kit (bio, photos, links) as a zip. */
+  onDownloadKit?: (actId: string) => void;
+  /** Sends `message` in the act's thread, asking for what's missing from its kit. */
+  onRequestKit?: (actId: string, message: string) => void;
 };
 
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
@@ -64,8 +72,10 @@ const fill = (text: string, values: Record<string, string | number>) => text.rep
 // order moves with arrow buttons rather than drag and drop, so it works with a keyboard and a screen
 // reader; each slot keeps its time. "What the acts see" is their Gig page in one card. When an act
 // drops out, the notice comes first, with the quickest way to fill the slot.
-export function GigOverview({ copy: t, gig, onConfirmSuggestion, onGoWithFewer, onReorder, onPosterChange }: GigOverviewProps) {
+export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, onGoWithFewer, onReorder, onPosterChange, onDownloadKit, onRequestKit }: GigOverviewProps) {
   const [acts, setActs] = useState(gig.acts);
+  const [openKit, setOpenKit] = useState<string | null>(null);
+  const listFormat = new Intl.ListFormat(lang, { type: "conjunction" });
   const [dragging, setDragging] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -134,8 +144,9 @@ export function GigOverview({ copy: t, gig, onConfirmSuggestion, onGoWithFewer, 
                 }}
                 data-dragging={dragging === i}
                 data-over={over === i && dragging !== i}
-                className="flex items-center gap-sm rounded-card border bg-card p-3 transition data-[dragging=true]:opacity-40 data-[over=true]:ring-2 data-[over=true]:ring-primary"
+                className="flex flex-col gap-sm rounded-card border bg-card p-3 transition data-[dragging=true]:opacity-40 data-[over=true]:ring-2 data-[over=true]:ring-primary"
               >
+                <div className="flex items-center gap-sm">
                 {/* Drag with a mouse; the ⋯ menu has the same moves for keyboards and screen readers (as PhotoGrid). */}
                 <GripVerticalIcon aria-hidden className="size-5 shrink-0 cursor-grab text-muted-foreground max-md:hidden" />
                 <span className="w-5 text-center text-title-sm font-title tabular-nums">{i + 1}</span>
@@ -157,6 +168,21 @@ export function GigOverview({ copy: t, gig, onConfirmSuggestion, onGoWithFewer, 
                 <Badge variant="secondary" className="text-status-application-accepted max-lg:hidden">
                   {t.lineup.confirmed}
                 </Badge>
+                {act.kit ? (
+                  <Button
+                    variant={openKit === act.id ? "secondary" : "outline"}
+                    size="sm"
+                    className="relative shrink-0"
+                    aria-expanded={openKit === act.id}
+                    aria-controls={`kit-${act.id}`}
+                    aria-label={fill(t.kit.label, { name: act.name })}
+                    onClick={() => setOpenKit(openKit === act.id ? null : act.id)}
+                  >
+                    <MegaphoneIcon aria-hidden />
+                    <span className="max-sm:hidden">{t.kit.open}</span>
+                    {missingFromKit(act.kit).length ? <span aria-hidden className="absolute -top-1 -right-1 size-2.5 rounded-full bg-warning" /> : null}
+                  </Button>
+                ) : null}
                 <Button asChild variant="outline" size="icon" className="shrink-0">
                   <Link href={act.messageHref} aria-label={fill(t.lineup.message, { name: act.name })}>
                     <MessageCircleIcon aria-hidden />
@@ -180,6 +206,18 @@ export function GigOverview({ copy: t, gig, onConfirmSuggestion, onGoWithFewer, 
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
+                ) : null}
+                </div>
+                {act.kit && openKit === act.id ? (
+                  <CommKit
+                    id={`kit-${act.id}`}
+                    name={act.name}
+                    kit={act.kit}
+                    copy={t.kit}
+                    list={(items) => listFormat.format(items)}
+                    onDownload={() => onDownloadKit?.(act.id)}
+                    onRequest={(message) => onRequestKit?.(act.id, message)}
+                  />
                 ) : null}
               </li>
             ))}

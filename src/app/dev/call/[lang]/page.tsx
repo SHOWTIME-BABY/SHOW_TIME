@@ -25,7 +25,7 @@ export default async function CallOverviewPage({ params, searchParams }: { param
 
   return (
     <CallFrame lang={lang} current="overview">
-      <GigOverview copy={venueGigCopy(lang)} gig={gig} />
+      <GigOverview copy={venueGigCopy(lang)} lang={lang} gig={gig} />
     </CallFrame>
   );
 }

@@ -13,11 +13,25 @@ const meta = {
   title: "Screens/Venue Call page",
   component: GigOverview,
   parameters: { layout: "fullscreen" },
-  args: { copy, gig: sampleVenueGig("en", "#"), onReorder: fn(), onConfirmSuggestion: fn() },
+  args: { copy, gig: sampleVenueGig("en", "#"), onReorder: fn(), onConfirmSuggestion: fn(), onRequestKit: fn(), onDownloadKit: fn() },
 } satisfies Meta<typeof GigOverview>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+// Comm kit per act (review 2026-12-02-1, option A): The Low End has no bio or links yet, so the
+// venue asks for them in one tap (a message in their thread).
+export const CommKitMissing: Story = {
+  play: async ({ canvas, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Comm kit for The Low End" }));
+    await expect(canvas.getByText(/Missing for your announcement: a bio and links/)).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Ask The Low End to add it" }));
+    await expect(args.onRequestKit).toHaveBeenCalledWith("low-end", expect.stringContaining("a bio and links (Instagram, Linktree…)"));
+    await expect(canvas.getByRole("status")).toHaveTextContent("Asked. The Low End got a message.");
+    await userEvent.click(canvas.getByRole("button", { name: "Comm kit for Les Marées" }));
+    await expect(canvas.getByText("Everything you need to announce the night.")).toBeInTheDocument();
+  },
+};
 
 export const Overview: Story = {
   play: async ({ canvas, canvasElement, args }) => {

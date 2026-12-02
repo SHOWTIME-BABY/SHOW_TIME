@@ -8,8 +8,8 @@ import type { VenueThread } from "@/components/venue-gig/gig-messages";
 export function sampleVenueGig(lang: Locale, base: string, droppedOut = false): VenueGigData {
   const fr = lang === "fr";
   const acts = [
-    { id: "les-marees", name: "Les Marées", meta: fr ? "Folk pop · 3 personnes" : "Folk pop · 3 people", photoSrc: "/photos/at-the-mic.jpg", soundcheck: "19:00", messageHref: `${base}/messages` },
-    { id: "low-end", name: "The Low End", meta: fr ? "Rock indé · groupe complet, 4 personnes" : "Indie rock · Full band, 4 people", photoSrc: "/photos/bass-in-the-haze.jpg", soundcheck: "18:00", messageHref: `${base}/messages` },
+    { id: "les-marees", name: "Les Marées", meta: fr ? "Folk pop · 3 personnes" : "Folk pop · 3 people", photoSrc: "/photos/at-the-mic.jpg", soundcheck: "19:00", messageHref: `${base}/messages`, kit: { bio: fr ? "Folk pop à trois voix, entre Nantes et Paris." : "Three-voice folk pop, between Nantes and Paris.", photos: ["/photos/at-the-mic.jpg", "/photos/guitar-close.jpg"], links: [{ platform: "Instagram", url: "https://instagram.com/" }, { platform: "Bandcamp", url: "https://bandcamp.com/" }], videos: [{ provider: "youtube" as const, url: "https://www.youtube.com/", title: "Live" }] } },
+    { id: "low-end", name: "The Low End", meta: fr ? "Rock indé · groupe complet, 4 personnes" : "Indie rock · Full band, 4 people", photoSrc: "/photos/bass-in-the-haze.jpg", soundcheck: "18:00", messageHref: `${base}/messages`, kit: { photos: ["/photos/bass-in-the-haze.jpg"], links: [], videos: [] } },
   ];
   return {
     title: fr ? "Soirée indé" : "Indie night",

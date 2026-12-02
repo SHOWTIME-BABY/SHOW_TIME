@@ -4,6 +4,8 @@ What the research says so far, strongest evidence first. Each insight lists who 
 
 Last updated: 2 Dec 2026.
 
+**Decided on 2 Dec 2026** (log in `docs/context.md`): pay hidden from logged-out visitors (§7); usual audience on the act and an optional minimum on the Call, built (§3); a comm kit per act on the venue's Gig page, with a one-tap request when something is missing, built 3 Dec (§5); pay stays informational in the first version, in-app payment is first a technical and legal feasibility question (§8). Videos first in Review applicants, built 3 Dec (§3). Co-plateau, the sound engineer and the admin sheet are open questions, asked in the venue tests (Test protocol · Venues, "Follow-ups from the interviews").
+
 ## 1. Artists come to the venue by email; the venue then checks them out elsewhere
 
 **Evidence.** T: "Artiste envoie email", "Les artistes viennent au lieu." D: "Je reçois des projets par mail." D also looks for acts on social media and on other venues' listings, and sometimes can't find their email.

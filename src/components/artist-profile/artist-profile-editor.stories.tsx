@@ -6,6 +6,7 @@ import { venueAppCopy } from "@/i18n/app/venue-app";
 import { venueOnboardingCopy } from "@/i18n/app/venue-onboarding";
 import { genreTags } from "@/app/dev/fixtures/genre-tags";
 import { equipmentTags } from "@/app/dev/fixtures/equipment-tags";
+import { audienceCopy } from "@/i18n/app/audience";
 import { ArtistProfileEditor } from "./artist-profile-editor";
 
 const meta = {
@@ -16,6 +17,7 @@ const meta = {
     copy: artistProfileEditorCopy("en"),
     onboarding: artistOnboardingCopy("en"),
     photoCopy: venueOnboardingCopy("en"),
+    audienceCopy: audienceCopy("en"),
     genres: genreTags.map((g) => ({ value: g.slug, label: g.label_en })),
     popularGenres: ["rock", "indie", "punk"],
     genreCopy: venueAppCopy("en").postCall.genres,

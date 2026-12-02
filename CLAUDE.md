@@ -52,7 +52,7 @@ Before making anything with the logo or on brand surfaces (website, posters, sha
 
 ## Asking Mía to review design choices
 
-When a piece of work leaves two or more visual choices for Mía to decide (sizes, states, layouts, anything not designed in Wonder), don't ask in chat: write a review round in Storybook, `src/design-review/rounds/<date>-round-<n>.stories.tsx`, using `ReviewRound` (`src/design-review/review-round.tsx`). Each proposal renders the real components before and after (or option A and B), says the problem and the proposal in one or two sentences each, and lists its refs. Give her the link (`http://localhost:6006/?path=/story/review-<date>-round-<n>--decide`); she decides each one, adds notes and pastes back the copied decisions. A single quick question still goes in chat.
+When a piece of work leaves two or more visual choices for Mía to decide (sizes, states, layouts, anything not designed in Wonder), don't ask in chat: write a review round in Storybook, `src/design-review/rounds/<date>-round-<n>.stories.tsx`, using `ReviewRound` (`src/design-review/review-round.tsx`). Each proposal renders the real components before and after (or option A and B), says the problem and the proposal in one or two sentences each, and lists its refs. Give her the link (`http://localhost:6006/?path=/story/review-<date>-round-<n>--decide`); for each one she picks what to go with (an option, the proposal, the current look, none, later) and whether as shown or with changes, adds notes and pastes back the copied decisions. "With changes" means apply the chosen option plus her note. A single quick question still goes in chat.
 
 ## Design handoff
 

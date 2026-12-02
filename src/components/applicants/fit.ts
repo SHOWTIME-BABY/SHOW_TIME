@@ -1,13 +1,23 @@
 import type { ApplicantsCopy } from "@/i18n/app/applicants";
+import { audienceFit, type AudienceCopy } from "@/i18n/app/audience";
 import type { ReviewApplication, ReviewCall } from "./types";
 
-export type FitRow = { ok: boolean; text: string; kind: "equipment" | "genre" };
+export type FitRow = { ok: boolean; text: string; kind: "equipment" | "genre" | "audience" };
 
 // "Fit with your Call", from data only: the act's equipment needs checked against the venue's
 // equipment, and its genres against the ones the Call asks for. No guesses about soundcheck or
-// set length: the application doesn't hold them.
-export function fitWithCall(application: ReviewApplication, call: ReviewCall, t: ApplicantsCopy["fit"], list: (items: string[]) => string): FitRow[] {
+// set length: the application doesn't hold them. When the Call asks for an audience, the act's
+// usual audience comes first: it's what venues decide on (docs/research/insights.md §3).
+export function fitWithCall(
+  application: ReviewApplication,
+  call: ReviewCall,
+  t: ApplicantsCopy["fit"],
+  list: (items: string[]) => string,
+  audience?: AudienceCopy,
+): FitRow[] {
   const rows: FitRow[] = [];
+  const crowd = audience && audienceFit("venue", application.artist.usualAudience, call.minAudience, audience);
+  if (crowd) rows.push({ kind: "audience", ...crowd });
   const has = new Set(call.venueEquipment);
   const covered = application.artist.backline.filter((tag) => has.has(tag.slug));
   const missing = application.artist.backline.filter((tag) => !has.has(tag.slug));

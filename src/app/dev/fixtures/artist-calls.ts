@@ -27,6 +27,7 @@ export function sampleArtist(lang: Locale): ArtistSummary {
   const fr = lang === "fr";
   return {
     actName: "The Low End",
+    usualAudience: "30_to_70",
     personName: "Nadia Ruiz",
     personInstrument: fr ? "Chant + guitare" : "Vocals + guitar",
     lineup: [
@@ -72,6 +73,7 @@ export function sampleCalls(lang: Locale, today: string): ArtistCall[] {
         : "Two openers and a headliner. Crowd of 150 to 250, mostly 20 to 35.",
       status: "partially_filled",
       desiredArtistCount: 3,
+      minAudience: "70_to_150",
       applicationsCloseAt: closes(2),
       application: "pending",
       lineup: [{ name: "Les Marées", photoSrc: "/photos/bass-in-the-haze.jpg", meta: fr ? "Dream pop · tête d'affiche, 60 min" : "Dream pop · Headlining, 60 min" }],

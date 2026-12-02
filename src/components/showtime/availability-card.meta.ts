@@ -15,7 +15,7 @@ export default {
 
   props: {
     call: {
-      type: "{ venueName; coverSrc?; payType; payAmount?; dateLine; genres; countLine }",
+      type: "{ venueName; coverSrc?; payType; payAmount?; payHidden?; dateLine; genres; countLine }",
       required: true,
       description: "Already formatted and translated. dateLine falls back to the genres when the Call has no title (data model). countLine is the ADR 0004 sentence.",
     },
@@ -26,13 +26,14 @@ export default {
   },
 
   variants: {
-    axes: { layout: ["stacked", "row"], pay: ["fixed_rate", "door_split", "other"] },
+    axes: { layout: ["stacked", "row"], pay: ["fixed_rate", "door_split", "other", "hidden"] },
     purpose: {
       "layout.stacked": "Post a Call preview: how one Call will look, photo first.",
       "layout.row": "The artist feed: a list where the date matters more than the photo (benchmark: Spotify, DICE). Pass when, subtitle and status.",
       "pay.fixed_rate": "payType 'Fixed rate', payAmount '€100' per act.",
       "pay.door_split": "payType 'Door split', payAmount '70 / 30' (acts / venue).",
       "pay.other": "payType 'Unpaid' (see open question), no amount.",
+      "pay.hidden": "Logged-out visitors (decided 2 Dec 2026): payHidden 'Sign up to see the pay' with a lock replaces the type and amount. The database doesn't give visitors the pay columns, so never fill payType/payAmount for them.",
     },
   },
 

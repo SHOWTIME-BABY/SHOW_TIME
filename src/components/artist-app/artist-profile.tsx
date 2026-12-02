@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { videoThumbnail } from "@/lib/video";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { enGB, fr } from "date-fns/locale";
@@ -265,14 +266,6 @@ export function ArtistProfile({ copy, lang, profile, gigs, today, hrefs }: Artis
       ) : null}
     </div>
   );
-}
-
-// YouTube serves a still for any video id; Vimeo needs an API call, so it gets the plain tile until
-// the server stores a thumbnail with the link.
-function videoThumbnail(video: ArtistProfileView["videos"][number]) {
-  if (video.provider !== "youtube") return undefined;
-  const id = video.url.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/)?.[1];
-  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : undefined;
 }
 
 function Section({ title, aside, children }: { title: string; aside?: string; children: React.ReactNode }) {

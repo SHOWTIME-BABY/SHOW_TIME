@@ -19,6 +19,7 @@ import type { AvailabilityStatus } from "@/components/showtime/status-badge";
 import { ApplicantDetail } from "./applicant-detail";
 import { ConfirmActDialog } from "./confirm-act-dialog";
 import { fitWithCall } from "./fit";
+import { audienceCopy } from "@/i18n/app/audience";
 import type { ReviewApplication, ReviewCall, ReviewStatus } from "./types";
 
 export type Decision = "not_selected" | "shortlist" | "confirm" | "undo";
@@ -253,7 +254,8 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
                         application={current}
                         copy={t.detail}
                         meta={[current.artist.genres[0]?.label, members(current), t.detail.applied.replace("{ago}", ago(current.appliedAt, now_, lang, "long"))].filter(Boolean).join(" · ")}
-                        fit={fitWithCall(current, call, t.fit, format)}
+                        fit={fitWithCall(current, call, t.fit, format, audienceCopy(lang))}
+                        audience={current.artist.usualAudience ? { value: audienceCopy(lang).range[current.artist.usualAudience], label: audienceCopy(lang).usualAudience } : undefined}
                       />
                     ) : null}
                   </div>

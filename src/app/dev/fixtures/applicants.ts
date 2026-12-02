@@ -29,6 +29,7 @@ export function sampleCall(lang: Locale): ReviewCall {
     pay: lang === "fr" ? "Cachet de 100 € par groupe" : "Fixed rate €100 per act",
     subtitle: lang === "fr" ? "Mar 15 septembre · Portes 20:00 · Rock, Indé · Cachet 100 €" : "Tue 15 September · Doors 20:00 · Rock, Indie · Fixed rate €100",
     desiredArtistCount: 3,
+    minAudience: "70_to_150",
     genres: ["rock", "indie"],
     venueEquipment: ["full-drum-kit", "vocal-mic-dynamic", "main-pa-speakers", "guitar-combo-amp", "wedge-monitors"],
   };
@@ -54,6 +55,8 @@ export function sampleApplications(lang: Locale, now: Date): ReviewApplication[]
         photos: ["/photos/bass-in-the-haze.jpg"],
         genres: [genre("rock", lang), genre("garage", lang)],
         homeCity: "Montreuil",
+        usualAudience: "70_to_150",
+        videos: [{ provider: "youtube", url: "https://www.youtube.com/", title: lang === "fr" ? "Live à L’Atelier du Label" : "Live at L’Atelier du Label" }, { provider: "vimeo", url: "https://vimeo.com/" }],
         previousGigs: ["L’Atelier du Label", "La Dame de Canton"],
         musicEmbeds: [{ provider: "bandcamp", url: "https://bandcamp.com" }],
         socialLinks: [{ platform: "Instagram", url: "https://instagram.com" }],
@@ -72,6 +75,7 @@ export function sampleApplications(lang: Locale, now: Date): ReviewApplication[]
         photos: [],
         genres: [genre("post-punk", lang)],
         homeCity: "Paris",
+        usualAudience: "30_to_70",
         previousGigs: [],
         musicEmbeds: [],
         socialLinks: [],
@@ -94,6 +98,7 @@ export function sampleApplications(lang: Locale, now: Date): ReviewApplication[]
         photos: ["/photos/at-the-mic.jpg", "/photos/bass-in-the-haze.jpg"],
         genres: [genre("indie", lang), genre("rock", lang)],
         homeCity: "Paris",
+        usualAudience: "over_150",
         previousGigs: ["L’Atelier du Label", "Le Grand Ampli", "La Dame de Canton", "Le Truskel"],
         musicEmbeds: [
           { provider: "bandcamp", url: "https://bandcamp.com" },

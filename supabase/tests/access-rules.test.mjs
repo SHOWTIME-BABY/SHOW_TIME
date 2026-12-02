@@ -118,6 +118,16 @@ await expectRows('visitors see the venue', 'anon', `select name from venue_profi
 await expectError('visitors cannot see artists', 'anon', `select * from artist_profiles`, [], 'permission denied');
 await expectError('visitors cannot see applications', 'anon', `select * from applications`, [], 'permission denied');
 await expectError('visitors cannot apply', 'anon', `select apply_to_call($1)`, [call], 'permission denied');
+await expectRows('visitors see the Call\'s date and title', 'anon', `select title, date, doors_time, min_audience from availabilities`, [], (r) => r[0]?.title === 'Indie night');
+await expectError('visitors cannot see the pay (2 Dec)', 'anon', `select pay_type, pay_amount from availabilities`, [], 'permission denied');
+await expectError('…nor the perks', 'anon', `select perks from availabilities`, [], 'permission denied');
+await expectRows('logged-in artists see the pay', A, `select pay_amount from availabilities where id = $1`, [call], (r) => Number(r[0]?.pay_amount) === 100);
+
+console.log('\nAudience');
+await expectRows('an act states its usual audience', A, `update artist_profiles set usual_audience = '70_to_150' where user_id = $1 returning usual_audience`, [A], (r) => r[0]?.usual_audience === '70_to_150');
+await expectRows('the venue asks for 70+ on the Call', VENUE, `update availabilities set min_audience = '70_to_150' where id = $1 returning min_audience`, [call], (r) => r[0]?.min_audience === '70_to_150');
+await expectError('"up to 30" is not a minimum', VENUE, `update availabilities set min_audience = 'up_to_30' where id = $1`, [call], 'check constraint');
+await expectRows('meeting the minimum is a comparison', A, `select (ap.usual_audience >= a.min_audience) as meets from artist_profiles ap, availabilities a where ap.user_id = $1 and a.id = $2`, [A, call], (r) => r[0]?.meets === true);
 
 console.log('\nApplying');
 const appId = {};

@@ -30,10 +30,25 @@ export type Proposal = {
   refs?: string[];
 };
 
-type Decision = "accept" | "later" | "reject" | "";
-type Decisions = Record<string, { decision: Decision; note: string }>;
+// A decision picks what to go with, then says whether as shown or with changes (Mía, 3 Dec 2026:
+// Accept / Reject didn't let her take one option of several, or take it with changes).
+// Values: "option-<i>" (one of `options`), "after" (the proposal), "before" (keep the current
+// look), "neither" (none of them: say what instead in the note), "later".
+type Decision = string;
+type Entry = { decision: Decision; changes?: boolean; note: string };
+type Decisions = Record<string, Entry>;
 
-const decisionLabels: Record<Exclude<Decision, "">, string> = { accept: "Accept", later: "Later", reject: "Reject" };
+function choicesFor(proposal: Proposal): { value: string; label: string }[] {
+  const picks = proposal.options
+    ? proposal.options.map((option, index) => ({ value: `option-${index}`, label: option.label }))
+    : [
+        { value: "after", label: proposal.afterLabel ?? "Proposed" },
+        { value: "before", label: `Keep ${(proposal.beforeLabel ?? "Before").toLowerCase()}` },
+      ];
+  return [...picks, { value: "neither", label: proposal.options ? "None of these" : "Neither" }, { value: "later", label: "Later" }];
+}
+
+const takesChanges = (decision: Decision) => decision.startsWith("option-") || decision === "after" || decision === "before";
 
 type ReviewRoundProps = {
   /** Unique, stable id ("2026-11-24-round-1"): decisions are kept in this browser under it. */
@@ -60,9 +75,9 @@ export function ReviewRound({ id, title, date, intro, proposals }: ReviewRoundPr
     }
   }, [storageKey]);
 
-  function update(proposalId: string, change: Partial<{ decision: Decision; note: string }>) {
+  function update(proposalId: string, change: Partial<Entry>) {
     setDecisions((current) => {
-      const previous = current[proposalId] ?? { decision: "" as Decision, note: "" };
+      const previous: Entry = current[proposalId] ?? { decision: "", note: "" };
       const next = { ...current, [proposalId]: { ...previous, ...change } };
       try {
         localStorage.setItem(storageKey, JSON.stringify(next));
@@ -79,7 +94,14 @@ export function ReviewRound({ id, title, date, intro, proposals }: ReviewRoundPr
     `Design review: ${title} (${date}), ${decided} of ${proposals.length} decided`,
     ...proposals.map((proposal, index) => {
       const entry = decisions[proposal.id];
-      const verdict = entry?.decision ? decisionLabels[entry.decision].toUpperCase() : "not decided";
+      const choice = choicesFor(proposal).find((c) => c.value === entry?.decision);
+      const verdict = !choice
+        ? "not decided"
+        : choice.value === "later"
+          ? "LATER"
+          : choice.value === "neither"
+            ? "NONE OF THESE"
+            : `${choice.label.toUpperCase()}${takesChanges(choice.value) ? (entry?.changes ? ", WITH CHANGES" : ", AS SHOWN") : ""}`;
       const note = entry?.note.trim() ? `\n   Note: ${entry.note.trim()}` : "";
       return `${index + 1}. ${proposal.title}: ${verdict}${note}`;
     }),
@@ -102,7 +124,7 @@ export function ReviewRound({ id, title, date, intro, proposals }: ReviewRoundPr
         <p className="max-w-3xl text-body text-muted-foreground">{intro}</p>
         <ol className="mt-sm flex flex-wrap gap-sm">
           {proposals.map((proposal, index) => {
-            const decision = decisions[proposal.id]?.decision;
+            const decision = choicesFor(proposal).find((c) => c.value === decisions[proposal.id]?.decision)?.label;
             return (
               <li key={proposal.id}>
                 <a
@@ -111,7 +133,7 @@ export function ReviewRound({ id, title, date, intro, proposals }: ReviewRoundPr
                 >
                   {decision ? <CheckIcon aria-hidden className="size-3 text-primary" /> : null}
                   {index + 1}. {proposal.title}
-                  {decision ? <span className="sr-only"> ({decisionLabels[decision]})</span> : null}
+                  {decision ? <span className="sr-only"> ({decision})</span> : null}
                 </a>
               </li>
             );
@@ -120,7 +142,7 @@ export function ReviewRound({ id, title, date, intro, proposals }: ReviewRoundPr
       </header>
 
       {proposals.map((proposal, index) => {
-        const entry = decisions[proposal.id] ?? { decision: "" as Decision, note: "" };
+        const entry: Entry = decisions[proposal.id] ?? { decision: "", note: "" };
         return (
           <section
             key={proposal.id}
@@ -160,15 +182,36 @@ export function ReviewRound({ id, title, date, intro, proposals }: ReviewRoundPr
             )}
 
             <div className="flex flex-col gap-md md:flex-row md:items-start">
-              <Field label="Decision" group className="shrink-0">
-                <ChoiceChips
-                  type="single"
-                  options={Object.entries(decisionLabels).map(([value, label]) => ({ value, label }))}
-                  value={entry.decision}
-                  onValueChange={(value) => update(proposal.id, { decision: value as Decision })}
-                />
-              </Field>
-              <Field label="Note for the agent (optional)" htmlFor={`${proposal.id}-note`} className="flex-1">
+              <div className="flex shrink-0 flex-col gap-md md:max-w-md">
+                <Field label="Go with" group>
+                  <ChoiceChips
+                    type="single"
+                    aria-label={`Go with, for ${proposal.title}`}
+                    options={choicesFor(proposal)}
+                    value={entry.decision}
+                    onValueChange={(value) => update(proposal.id, { decision: value })}
+                  />
+                </Field>
+                {takesChanges(entry.decision) ? (
+                  <Field label="How" group>
+                    <ChoiceChips
+                      type="single"
+                      aria-label={`How, for ${proposal.title}`}
+                      options={[
+                        { value: "as-shown", label: "As shown" },
+                        { value: "changes", label: "With changes" },
+                      ]}
+                      value={entry.changes ? "changes" : "as-shown"}
+                      onValueChange={(value) => value && update(proposal.id, { changes: value === "changes" })}
+                    />
+                  </Field>
+                ) : null}
+              </div>
+              <Field
+                label={entry.changes || entry.decision === "neither" ? "What to change (for the agent)" : "Note for the agent (optional)"}
+                htmlFor={`${proposal.id}-note`}
+                className="flex-1"
+              >
                 <textarea
                   id={`${proposal.id}-note`}
                   value={entry.note}

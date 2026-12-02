@@ -1,6 +1,9 @@
 // An application as the venue reviews it: the Application row plus what the screen needs from
 // the artist's profile, with tags already translated. Field names follow docs/data-model.md.
 
+import type { AudienceMinimum, AudienceSize } from "@/i18n/app/audience";
+import type { VideoLink } from "@/lib/video";
+
 export type ReviewStatus = "pending" | "retained" | "accepted" | "declined";
 
 export type Tag = { slug: string; label: string };
@@ -24,8 +27,12 @@ export type ReviewApplication = {
   artist: {
     name: string;
     photos: string[];
+    /** video_links: shown before the photos (review 2026-12-02-1: the venue's first check is a live video). */
+    videos?: VideoLink[];
     genres: Tag[];
     homeCity?: string;
+    /** ArtistProfile.usual_audience: the audience they usually bring (self-reported). */
+    usualAudience?: AudienceSize;
     previousGigs: string[];
     musicEmbeds: { provider: "spotify" | "soundcloud" | "bandcamp"; url: string }[];
     socialLinks: { platform: string; url: string }[];
@@ -47,6 +54,8 @@ export type ReviewCall = {
   /** "Tue 15 September · Doors 20:00 · Rock, Indie · Fixed rate €100", already formatted. */
   subtitle: string;
   desiredArtistCount: number;
+  /** Availability.min_audience: the audience the venue asked for, if any. */
+  minAudience?: AudienceMinimum;
   genres: string[];
   /** Equipment tag slugs the venue has (its profile). */
   venueEquipment: string[];

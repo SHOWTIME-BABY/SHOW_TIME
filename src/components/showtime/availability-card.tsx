@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LockIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge, type AvailabilityStatus } from "@/components/showtime/status-badge";
@@ -10,6 +11,8 @@ export type AvailabilityCardData = {
   payType: string;
   /** "€100", "70 / 30"; empty when there's nothing to show. */
   payAmount?: string;
+  /** Logged-out visitors don't see the pay (decided 2 Dec 2026): the line shown instead, "Sign up to see the pay". payType and payAmount are ignored. */
+  payHidden?: string;
   /** "Sat 10 Oct · Indie weekend": the date, then the title or the genres when there's no title. */
   dateLine: string;
   genres: string[];
@@ -54,12 +57,19 @@ export function AvailabilityCard({ call, maxGenres = 2, layout = "stacked", href
       <div className="flex flex-col gap-xs p-inset-md">
         <div className="flex items-start justify-between gap-sm">
           <h3 className="text-title-sm font-title">{call.venueName}</h3>
-          <p className="flex shrink-0 items-center gap-sm">
-            <Badge variant="outline" className="font-mono">
-              {call.payType}
-            </Badge>
-            {call.payAmount && <span className="text-title-sm font-title">{call.payAmount}</span>}
-          </p>
+          {call.payHidden ? (
+            <p className="flex shrink-0 items-center gap-1.5 text-label text-muted-foreground">
+              <LockIcon aria-hidden className="size-3.5" />
+              {call.payHidden}
+            </p>
+          ) : (
+            <p className="flex shrink-0 items-center gap-sm">
+              <Badge variant="outline" className="font-mono">
+                {call.payType}
+              </Badge>
+              {call.payAmount && <span className="text-title-sm font-title">{call.payAmount}</span>}
+            </p>
+          )}
         </div>
         <div className="flex items-start justify-between gap-sm">
           <p className="text-body">{call.dateLine}</p>
@@ -100,11 +110,18 @@ function AvailabilityRow({ call, href, lang }: { call: AvailabilityCardData; hre
         {call.when ? <span className="text-caption text-primary">{call.when}</span> : null}
         <span className="flex items-baseline justify-between gap-sm">
           <span className="truncate text-title-sm font-title">{call.venueName}</span>
-          {call.payAmount ? <span className="shrink-0 text-title-sm font-title">{call.payAmount}</span> : null}
+          {call.payAmount && !call.payHidden ? <span className="shrink-0 text-title-sm font-title">{call.payAmount}</span> : null}
         </span>
         <span className="flex items-baseline justify-between gap-sm">
           <span className="truncate text-label text-muted-foreground">{call.subtitle ?? call.genres.join(", ")}</span>
-          <span className="shrink-0 font-mono text-caption text-muted-foreground">{call.payType}</span>
+          {call.payHidden ? (
+            <span className="flex shrink-0 items-center gap-1 text-caption text-muted-foreground">
+              <LockIcon aria-hidden className="size-3" />
+              {call.payHidden}
+            </span>
+          ) : (
+            <span className="shrink-0 font-mono text-caption text-muted-foreground">{call.payType}</span>
+          )}
         </span>
         <span className="mt-1 flex flex-wrap items-center gap-sm">
           {call.status ? <StatusBadge group="availability" status={call.status} lang={lang} /> : null}

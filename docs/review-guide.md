@@ -146,3 +146,11 @@ Open these at phone size (the browser's device toolbar, or Storybook's viewport)
 - **Storybook:** Screens / Settings, Showtime / SettingsRow, Showtime / DeleteAccountDialog, Primitives / Switch.
 - **Database:** `…_settings.sql` (237 DB tests). Nothing is saved from the screens yet: that comes with sign-in.
 - **Wonder updated (1 Dec):** Supersonic and the other real venues that aren't partners (Le Pop-Up du Label, Petit Bain, La Boule Noire, Les Disquaires, La Mécanique Ondulatoire, Le Hasard Ludique) are renamed on every artboard, as in the code; "Inbox" is "Messages", "bill" is "lineup"; Venue Mobile Messages and Venue Desktop Gig Messages follow the 29 Nov decisions (one list, group chat pinned, "Confirm" pill); radius tokens match the code (controls 12, cards 16).
+
+## 11. After the venue interviews (built 2 Dec)
+
+- **Audience:** the act's usual audience in the profile editor (http://localhost:3000/dev/artist/en/profile/edit, Basics), the Call's minimum in Post a Call (http://localhost:3000/dev/post-call/en, Lineup), the "Usual audience" tile and fit row in Review applicants (http://localhost:3000/dev/applicants/en), the line on the artist's Call page (http://localhost:3000/dev/artist/en/call/supersonic-indie). Below the minimum warns, never blocks.
+- **Pay hidden from logged-out visitors:** Storybook Showtime / AvailabilityCard, "Pay hidden for visitors" and "Row pay hidden". There's no logged-out feed yet; the database already hides the pay columns from visitors.
+- **Decided 3 Dec, built:** videos first in Review applicants (http://localhost:3000/dev/applicants/en, Kiko & the Tides); the comm kit per act on the Call's Overview (http://localhost:3000/dev/call/en, "Comm kit" on each act; The Low End is missing a bio and links, so "Ask The Low End to add it" shows). Storybook: Screens / Venue Call page, "Comm Kit Missing".
+- **Review rounds:** each proposal now asks "Go with" (an option, the proposal, the current look, none of these, later), then "As shown" or "With changes".
+- **Database:** `…_audience_and_visitor_pay.sql` (245 DB tests). Research behind it: `docs/research/insights.md`.

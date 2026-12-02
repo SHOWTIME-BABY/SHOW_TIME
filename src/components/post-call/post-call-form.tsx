@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { AvailabilityCard } from "@/components/showtime/availability-card";
 import { ChoiceChips } from "@/components/showtime/choice-chips";
+import { audienceCopy, audienceMinimums, type AudienceMinimum } from "@/i18n/app/audience";
 import { Field, fieldIds } from "@/components/showtime/field";
 import { GenreSelect, type GenreOption } from "@/components/showtime/genre-select";
 import { NumberStepper } from "@/components/showtime/number-stepper";
@@ -41,6 +42,8 @@ export type NewCall = {
   night_contact: { id: string } | { name: string; role: string | null; phone: string } | null;
   perks: string[];
   desired_artist_count: number;
+  /** The audience asked for (decided 2 Dec 2026); warns acts, never refuses. */
+  min_audience: AudienceMinimum | null;
   description: string | null;
   applications_close_at: string | null;
   genres: string[];
@@ -92,6 +95,8 @@ export function PostCallForm(props: PostCallFormProps) {
   const [deadlineDate, setDeadlineDate] = useState("");
   const [acts, setActs] = useState(1);
   const [genres, setGenres] = useState<string[]>([]);
+  const [minAudience, setMinAudience] = useState<AudienceMinimum | "">("");
+  const a = audienceCopy(lang);
   const [about, setAbout] = useState("");
   const [payType, setPayType] = useState<PayType>("fixed_rate");
   const [amount, setAmount] = useState("");
@@ -201,6 +206,7 @@ export function PostCallForm(props: PostCallFormProps) {
                 : { id: contactChoice },
           perks: perks.split(",").map((perk) => perk.trim()).filter(Boolean),
           desired_artist_count: acts,
+          min_audience: minAudience || null,
           description: about.trim() || null,
           // Midnight at the end of the closing day, in the venue's time zone (the browser's).
           applications_close_at: close ? addDays(close, 1).toISOString() : null,
@@ -370,6 +376,15 @@ export function PostCallForm(props: PostCallFormProps) {
                 onChange={setGenres}
                 popular={props.popularGenres}
                 copy={t.genres}
+              />
+            </Field>
+            <Field label={`${a.callLabel} ${t.optional}`} group hint={a.callHint}>
+              <ChoiceChips
+                type="single"
+                aria-label={a.callLabel}
+                value={minAudience || "any"}
+                onValueChange={(value) => setMinAudience(value === "any" || !value ? "" : (value as AudienceMinimum))}
+                options={[{ value: "any", label: a.any }, ...audienceMinimums.map((value) => ({ value, label: `${a.minimum[value]} ${a.people}` }))]}
               />
             </Field>
             <Field label={`${t.about} ${t.optional}`} htmlFor="call-about">

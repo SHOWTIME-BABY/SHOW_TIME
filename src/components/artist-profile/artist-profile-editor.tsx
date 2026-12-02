@@ -8,6 +8,7 @@ import type { ArtistProfileEditorCopy } from "@/i18n/app/artist-profile-editor";
 import type { ArtistOnboardingCopy } from "@/i18n/app/artist-onboarding";
 import type { VenueOnboardingCopy } from "@/i18n/app/venue-onboarding";
 import { plural } from "@/i18n/app/venue-app";
+import { audienceSizes, type AudienceCopy, type AudienceSize } from "@/i18n/app/audience";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
@@ -25,6 +26,8 @@ export type ArtistProfileValues = {
   name: string;
   city: string;
   bio: string;
+  /** usual_audience (2 Dec 2026): the audience the act usually brings. */
+  usualAudience?: AudienceSize;
   photos: EditablePhoto[];
   /** artist_members with their own needs (decision 28 Nov 2026). */
   members: Member[];
@@ -47,6 +50,8 @@ type ArtistProfileEditorProps = {
   onboarding: ArtistOnboardingCopy;
   /** The venue onboarding's photo wording (grid labels, formats, errors) for PhotoEditor. */
   photoCopy: VenueOnboardingCopy;
+  /** audienceCopy(lang), for the usual audience field. */
+  audienceCopy: AudienceCopy;
   genres: ChipOption[];
   popularGenres: string[];
   /** The genre picker's wording (venueAppCopy(lang).postCall.genres). */
@@ -148,6 +153,15 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
             </Field>
             <Field label={t.bio} htmlFor="artist-bio">
               <CountedTextarea id="artist-bio" maxLength={2000} placeholder={t.bioPlaceholder} value={profile.bio} onChange={(e) => update({ bio: e.target.value })} />
+            </Field>
+            <Field label={props.audienceCopy.profileLabel} group hint={props.audienceCopy.profileHint}>
+              <ChoiceChips
+                type="single"
+                aria-label={props.audienceCopy.profileLabel}
+                value={profile.usualAudience ?? ""}
+                onValueChange={(value) => update({ usualAudience: (value || undefined) as AudienceSize | undefined })}
+                options={audienceSizes.map((value) => ({ value, label: `${props.audienceCopy.range[value]} ${props.audienceCopy.people}` }))}
+              />
             </Field>
           </TabsPrimitive.Content>
 
