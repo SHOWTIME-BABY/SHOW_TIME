@@ -12,7 +12,7 @@ The main constraint shaping this: **you're leading, a junior dev is implementing
   - Storage handles venue/artist photos directly.
   - Postgres maps cleanly onto `data-model.md` — real relations, not a NoSQL reshuffle.
   - Row-Level Security lets you enforce "a venue can only edit its own Availability rows" at the database level, which is one less thing the junior dev can get wrong in application code.
-  - Generous free tier for an MVP with no revenue yet.
+  - Generous free tier for an MVP with no revenue yet. Free projects pause after 7 days without activity, so `.github/workflows/supabase-keep-alive.yml` pings the database every 3 days until we move to Pro (decisions log, 3 Dec 2026).
 - **Hosting**: Vercel (pairs natively with Next.js, trivial deploy-on-push).
 - **Music embeds**: no upload/hosting needed — store a URL and embed via Spotify/SoundCloud's official embed widgets.
 
