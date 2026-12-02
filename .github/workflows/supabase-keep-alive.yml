@@ -1,0 +1,42 @@
+# Keeps the Supabase project awake.
+#
+# Why: Supabase pauses free projects after 7 days without database activity, and while it's paused
+# the waitlist on showtime.baby can't save signups (it was paused on 2 Dec 2026). Decided 3 Dec 2026
+# (docs/context.md): every 3 days this reads one row from the database, which counts as activity.
+# Once Showtime operates commercially, upgrade Supabase to Pro (it never pauses) and delete this file.
+#
+# Scheduled workflows only run from the default branch (`main`), so this does nothing until it's
+# there. Needs two repository secrets, the same values as in .env.local: SUPABASE_URL and
+# SUPABASE_SECRET_KEY. Run it by hand from the Actions tab to check it works.
+
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *" # 06:17 UTC on days 1, 4, 7… of each month (at most 4 days apart)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read one waitlist row
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SECRET_KEY" ]; then
+            echo "::error::Missing the SUPABASE_URL or SUPABASE_SECRET_KEY repository secret."
+            exit 1
+          fi
+          status=$(curl --silent --output /dev/null --write-out "%{http_code}" --max-time 30 \
+            --header "apikey: $SUPABASE_SECRET_KEY" \
+            "$SUPABASE_URL/rest/v1/waitlist_signups?select=id&limit=1")
+          echo "Supabase answered HTTP $status"
+          if [ "$status" != "200" ]; then
+            echo "::error::Supabase answered HTTP $status. If the project is paused, restore it in the dashboard."
+            exit 1
+          fi
