@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, userEvent } from "storybook/test";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { artistOnboardingCopy } from "@/i18n/app/artist-onboarding";
 import { genreTags } from "@/app/dev/fixtures/genre-tags";
 import { equipmentTags } from "@/app/dev/fixtures/equipment-tags";
@@ -39,11 +39,15 @@ export const Flow: Story = {
     // One member to fill in on their own screen: Next waits until it's done.
     await userEvent.click(canvas.getByRole("button", { name: "Next" }));
     await expect(canvas.getByText("Add each member's name and what they play.", { selector: "[role=alert]" })).toBeVisible();
+    // The member opens in a sheet over the act (review 2026-12-03 round 3).
     await userEvent.click(canvas.getByRole("button", { name: /^Edit/ }));
-    await userEvent.type(canvas.getByLabelText("Name"), "Inès");
-    await userEvent.click(canvas.getByRole("button", { name: "Drums" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Kick pedal" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Done" }));
+    const sheet = within(await screen.findByRole("dialog"));
+    await expect(sheet.getByText("Member of The Low End · 1 of 1")).toBeVisible();
+    await userEvent.type(sheet.getByLabelText("Name"), "Inès");
+    await userEvent.click(sheet.getByRole("button", { name: "Drums" }));
+    await userEvent.click(sheet.getByRole("button", { name: "Kick pedal" }));
+    await userEvent.click(sheet.getByRole("button", { name: "Done" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await userEvent.click(canvas.getByRole("button", { name: "Next" }));
     await expect(canvas.getByLabelText("City")).toHaveValue("Paris");
     await userEvent.click(canvas.getByRole("button", { name: "Next" }));

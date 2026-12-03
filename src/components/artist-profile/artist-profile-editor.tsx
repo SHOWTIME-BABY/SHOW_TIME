@@ -173,7 +173,7 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
 
           <TabsPrimitive.Content value="lineup" className="flex flex-col gap-md outline-none">
             <SectionHeading aside={plural(t.summaries.people, people)}>{t.sections.lineup.title}</SectionHeading>
-            <MemberEditor copy={o} members={profile.members} bandNeeds={profile.needs} equipment={equipment} showBand={false} onChange={({ members }) => update({ members })} />
+            <MemberEditor copy={o} members={profile.members} bandNeeds={profile.needs} equipment={equipment} showBand={false} actName={profile.name} sheetSide="right" onChange={({ members }) => update({ members })} />
           </TabsPrimitive.Content>
 
           <TabsPrimitive.Content value="genres" className="flex flex-col gap-md outline-none">

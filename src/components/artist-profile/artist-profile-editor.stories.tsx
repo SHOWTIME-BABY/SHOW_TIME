@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent } from "storybook/test";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import { artistOnboardingCopy } from "@/i18n/app/artist-onboarding";
 import { artistProfileEditorCopy } from "@/i18n/app/artist-profile-editor";
 import { venueAppCopy } from "@/i18n/app/venue-app";
@@ -57,15 +57,18 @@ export const Basics: Story = {
 export const Lineup: Story = {
   args: { initialSection: "lineup" },
   play: async ({ canvas }) => {
-    // Members: a list, each on its own screen (review 28 Nov 2026). Drummers tick parts, not the whole kit.
+    // Members: a list, each opening in a side sheet (review 2026-12-03 round 3). Drummers tick parts, not the whole kit.
     await userEvent.click(canvas.getByRole("button", { name: /^Edit ?Lou/ }));
-    await expect(canvas.getByRole("button", { name: "Kick drum" })).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(canvas.getByRole("button", { name: "Cymbals" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Done" }));
+    let sheet = within(await screen.findByRole("dialog"));
+    await expect(sheet.getByRole("button", { name: "Kick drum" })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(sheet.getByRole("button", { name: "Cymbals" }));
+    await userEvent.click(sheet.getByRole("button", { name: "Done" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await expect(canvas.getByRole("button", { name: /^Edit ?Lou/ })).toHaveTextContent(/kick drum, toms, cymbals/);
     await userEvent.click(canvas.getByRole("button", { name: "Add a member" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Done" }));
-    await expect(canvas.getByText("Give this member a name.", { selector: "[role=alert]" })).toBeVisible();
+    sheet = within(await screen.findByRole("dialog"));
+    await userEvent.click(sheet.getByRole("button", { name: "Done" }));
+    await expect(sheet.getByText("Give this member a name.", { selector: "[role=alert]" })).toBeVisible();
   },
 };
 

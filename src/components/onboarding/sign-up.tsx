@@ -12,8 +12,8 @@ type SignUpProps = {
   copy: ArtistOnboardingCopy["signUp"];
   /** Starts Google sign-in (Supabase Auth). */
   onGoogle: () => void;
-  /** Sends the magic link (Supabase Auth). */
-  onEmail: (email: string) => void;
+  /** Sends the magic link (Supabase Auth). A rejected promise shows "couldn't send". */
+  onEmail: (email: string) => void | Promise<void>;
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -26,14 +26,25 @@ export function SignUp({ copy: t, onGoogle, onEmail }: SignUpProps) {
   const [email, setEmail] = useState("");
   const [tried, setTried] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
   const error = EMAIL.test(email.trim()) ? undefined : t.emailInvalid;
 
-  function submit(event: React.FormEvent) {
+  async function submit(event: React.FormEvent) {
     event.preventDefault();
     setTried(true);
-    if (error) return;
-    onEmail(email.trim());
-    setSentTo(email.trim());
+    if (error || sending) return;
+    setSending(true);
+    setFailed(false);
+    setSentTo(null);
+    try {
+      await onEmail(email.trim());
+      setSentTo(email.trim());
+    } catch {
+      setFailed(true);
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -52,7 +63,10 @@ export function SignUp({ copy: t, onGoogle, onEmail }: SignUpProps) {
           {t.google}
         </Button>
         <p className="flex items-center gap-sm text-caption text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">{t.or}</p>
-        <div role="status">{sentTo ? <Notice tone="success">{t.sent.replace("{email}", sentTo)}</Notice> : null}</div>
+        <div role="status">
+          {sentTo ? <Notice tone="success">{t.sent.replace("{email}", sentTo)}</Notice> : null}
+          {failed ? <Notice tone="warning">{t.failed}</Notice> : null}
+        </div>
         <form onSubmit={submit} noValidate className="flex flex-col gap-sm">
           <Field label={t.email} htmlFor="sign-up-email" error={tried ? error : undefined} hint={t.noPassword}>
             <Input
@@ -67,7 +81,7 @@ export function SignUp({ copy: t, onGoogle, onEmail }: SignUpProps) {
               aria-describedby={fieldIds("sign-up-email").message}
             />
           </Field>
-          <Button type="submit" size="lg">
+          <Button type="submit" size="lg" disabled={sending}>
             {t.send}
           </Button>
         </form>

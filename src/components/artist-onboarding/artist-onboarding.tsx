@@ -9,9 +9,11 @@ import { plural } from "@/i18n/app/venue-app";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar } from "@/components/showtime/avatar";
+import { CityField, type CityValue } from "@/components/showtime/city-field";
 import { ChoiceChips, type ChipOption } from "@/components/showtime/choice-chips";
 import { Field, fieldIds } from "@/components/showtime/field";
 import { ListCard, ListCardItem } from "@/components/showtime/list-card";
+import { Notice } from "@/components/showtime/notice";
 import { StepProgress } from "@/components/showtime/step-progress";
 import { MemberEditor, type Member } from "./member-editor";
 import { MusicLinksEditor, playableLinks, type MusicProvider } from "./music-links-editor";
@@ -22,6 +24,8 @@ export type OnboardingResult = {
   /** artist_members, each with their own needs (decision 28 Nov 2026). */
   members: Member[];
   city: string;
+  /** Set when the town was picked from the suggestions (artist_profiles.home_lat / home_lng). */
+  cityPosition?: { lat: number; lng: number };
   genres: string[];
   music: { provider: MusicProvider; url: string }[];
   /** The whole band's needs (no member), slugs. */
@@ -42,8 +46,10 @@ type ArtistOnboardingProps = {
   /** Open Calls near the act's city, to show the matches at the end. */
   calls: MatchingCall[];
   hrefs: { calls: string; photo: string };
-  /** Saves the profile (artist_profiles, artist_genres, backline requirements, rider upload). */
-  onFinish: (result: OnboardingResult) => void;
+  /** Saves the profile (artist_profiles, artist_genres, backline requirements, rider upload). When it
+   * returns a promise, the button says "Saving…" until it settles, and a rejection keeps the act on
+   * the last step with an error, so they can try again. */
+  onFinish: (result: OnboardingResult) => void | Promise<void>;
   initialStep?: number;
 };
 
@@ -64,13 +70,16 @@ export function ArtistOnboarding({ copy: t, lang, genres, equipment, defaults = 
   const [name, setName] = useState(defaults.name ?? "");
   const [band, setBand] = useState(defaults.band ?? true);
   const [members, setMembers] = useState<Member[]>(() => [{ id: "member-1", name: "", instruments: [], needs: [] }]);
-  const [city, setCity] = useState(defaults.city ?? "");
+  const [place, setPlace] = useState<CityValue>({ name: defaults.city ?? "" });
+  const city = place.name;
   const [picked, setPicked] = useState<string[]>([]);
   const [links, setLinks] = useState<string[]>([""]);
   const [needs, setNeeds] = useState<string[]>([]);
   const [allGear, setAllGear] = useState(false);
   const [rider, setRider] = useState<File | undefined>();
   const [riderError, setRiderError] = useState<string | undefined>();
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
 
   const membersError = members.length && members.every((mb) => mb.name.trim() && mb.instruments.length) ? undefined : t.members.incomplete;
   const nameError = name.trim() ? undefined : t.act.nameRequired;
@@ -87,9 +96,18 @@ export function ArtistOnboarding({ copy: t, lang, genres, equipment, defaults = 
     else setStep(step + 1);
   }
 
-  function finish() {
-    onFinish({ name: name.trim(), band, members: members.map((m) => ({ ...m, name: m.name.trim() })), city: city.trim(), genres: picked, music: playableLinks(links), bandNeeds: needs, rider });
-    setStep(TOTAL);
+  async function finish() {
+    if (saving) return;
+    setSaving(true);
+    setSaveFailed(false);
+    try {
+      await onFinish({ name: name.trim(), band, members: members.map((m) => ({ ...m, name: m.name.trim() })), city: city.trim(), cityPosition: place.lat !== undefined && place.lng !== undefined ? { lat: place.lat, lng: place.lng } : undefined, genres: picked, music: playableLinks(links), bandNeeds: needs.filter((n) => !members.some((m) => m.needs.includes(n))), rider });
+      setStep(TOTAL);
+    } catch {
+      setSaveFailed(true);
+    } finally {
+      setSaving(false);
+    }
   }
 
   function chooseBand(isBand: boolean) {
@@ -138,7 +156,15 @@ export function ArtistOnboarding({ copy: t, lang, genres, equipment, defaults = 
     );
   }
 
-  const shownGear = allGear ? equipment : equipment.slice(0, 10);
+  // What members already need shows ticked, with how many when it's more than one ("Guitar combo
+  // amp (2)" for two guitarists), and is changed on the member, not here (review 3 Dec 2026).
+  const memberCount = new Map<string, number>();
+  for (const m of members) for (const n of m.needs) memberCount.set(n, (memberCount.get(n) ?? 0) + 1);
+  const fromMembers = equipment.filter((e) => memberCount.has(e.value));
+  const shownGear = [...fromMembers, ...(allGear ? equipment : equipment.slice(0, 10)).filter((e) => !memberCount.has(e.value))].map((e) => {
+    const n = memberCount.get(e.value);
+    return n ? { ...e, label: n > 1 ? `${e.label} (${n})` : e.label, disabled: true } : e;
+  });
   const header = [t.act.title, t.city.title, t.genres.title, t.music.title, t.stage.title][step];
 
   return (
@@ -164,7 +190,7 @@ export function ArtistOnboarding({ copy: t, lang, genres, equipment, defaults = 
             </Field>
             <div className="flex flex-col gap-sm">
               <p className="text-caption text-muted-foreground">{t.act.lineupHint}</p>
-              <MemberEditor copy={t} members={members} bandNeeds={needs} equipment={equipment} showBand={false} maxMembers={band ? undefined : 1} headingAs="h2" onChange={({ members: next }) => setMembers(next)} />
+              <MemberEditor copy={t} members={members} bandNeeds={needs} equipment={equipment} showBand={false} maxMembers={band ? undefined : 1} headingAs="h2" actName={name} onChange={({ members: next }) => setMembers(next)} />
               {tried && membersError ? (
                 <p role="alert" className="text-caption text-error">
                   {membersError}
@@ -176,7 +202,7 @@ export function ArtistOnboarding({ copy: t, lang, genres, equipment, defaults = 
           <>
             <p className="text-body text-muted-foreground">{t.city.intro}</p>
             <Field label={t.city.label} htmlFor="act-city" error={tried ? errors[1] : undefined} hint={defaults.city ? t.city.fromWaitlist : undefined}>
-              <Input id="act-city" autoComplete="address-level2" value={city} onChange={(e) => setCity(e.target.value)} aria-invalid={tried && !!errors[1]} aria-describedby={fieldIds("act-city").message} />
+              <CityField id="act-city" value={place} onChange={setPlace} listLabel={t.city.towns} invalid={tried && !!errors[1]} describedBy={fieldIds("act-city").message} />
             </Field>
           </>
         ) : step === 2 ? (
@@ -193,7 +219,14 @@ export function ArtistOnboarding({ copy: t, lang, genres, equipment, defaults = 
           <>
             <p className="text-body text-muted-foreground">{t.stage.intro}</p>
             <span className="text-label font-title">{t.members.band}</span>
-            <ChoiceChips type="multiple" aria-label={t.members.band} value={needs} onValueChange={setNeeds} options={shownGear} />
+            {fromMembers.length ? <span className="text-caption text-muted-foreground">{t.stage.fromMembers}</span> : null}
+            <ChoiceChips
+              type="multiple"
+              aria-label={t.members.band}
+              value={[...needs.filter((n) => !memberCount.has(n)), ...memberCount.keys()]}
+              onValueChange={(next) => setNeeds(next.filter((n) => !memberCount.has(n)))}
+              options={shownGear}
+            />
             <Button variant="link" className="w-fit px-0 text-muted-foreground" onClick={() => setAllGear(!allGear)} aria-expanded={allGear}>
               {allGear ? t.stage.seeFewer : t.stage.seeAll.replace("{n}", String(equipment.length))}
             </Button>
@@ -229,15 +262,16 @@ export function ArtistOnboarding({ copy: t, lang, genres, equipment, defaults = 
       </div>
 
       <div className="sticky bottom-0 mt-auto flex flex-col gap-1 bg-background pt-xl pb-1">
-        <Button size="lg" onClick={next} disabled={step === 2 && picked.length === 0}>
-          {step === 2 ? counted(t.genres.next, picked.length) : step === TOTAL - 1 ? t.stage.finish : t.next}
+        {saveFailed && step === TOTAL - 1 ? <Notice tone="warning" role="alert">{t.stage.saveFailed}</Notice> : null}
+        <Button size="lg" onClick={next} disabled={(step === 2 && picked.length === 0) || saving}>
+          {step === 2 ? counted(t.genres.next, picked.length) : step === TOTAL - 1 ? (saving ? t.stage.saving : t.stage.finish) : t.next}
         </Button>
         {step === 3 ? (
           <Button variant="ghost" onClick={() => setStep(4)}>
             {t.music.later}
           </Button>
         ) : step === 4 ? (
-          <Button variant="ghost" onClick={finish}>
+          <Button variant="ghost" onClick={finish} disabled={saving}>
             {t.stage.skip}
           </Button>
         ) : null}

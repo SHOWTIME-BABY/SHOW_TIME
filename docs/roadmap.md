@@ -30,6 +30,27 @@ This is a deliberately boring, well-documented stack. The goal is to keep the ju
 
 Keeping DB schema in versioned migrations (not hand-edited in the Supabase dashboard) matters once two people are touching the same database.
 
+## Environments: test first, live by migration only
+
+Two Supabase projects, both free, both in Paris (eu-west-3), in the `showtime` organization:
+
+| Project | What it's for | Who points at it |
+| --- | --- | --- |
+| **`showtime-test`** (ref `dxvcovylmjjnrcqlwpqg`) | Development. Fake accounts, test sign-ups, anything can break. Rebuilt from the migrations if needed. | Everyone's `.env.local` (`npm run dev`) |
+| **`showtime`** (ref `ptpbsbxdthmvyzhxopvg`) | **Live.** Holds the real waitlist. | Vercel production, the GitHub secrets (keep-alive) |
+
+The rules (agreed 3 Dec 2026, while Mía builds the backend with Claude and the dev is away):
+
+1. **Test first.** Every change runs against `showtime-test`, and Mía tries it in the browser, before anything touches the live project.
+2. **The live project changes only through files in `supabase/migrations/`.** No table, column or access rule is edited by hand in the live dashboard. A migration is applied to the test project first, then to live once it's merged and Mía says go.
+3. **One flow per branch.** Each flow (sign-up, a venue's profile, posting a Call…) gets its own branch.
+4. **Sign-in and access rules (auth, RLS) wait for the dev's security review** before they go live. Until then the signed-in pages are dev-only (`/dev/…` and `/auth/confirm` answer 404 in production).
+5. **Going live is always Mía's call.**
+
+Applying migrations: the projects aren't linked to the Supabase CLI yet, so migrations are pasted into the dashboard's **SQL Editor**. For a brand-new project, `node supabase/scripts/combine-migrations.mjs` writes every migration into one file, `supabase/all-migrations.sql` (git-ignored), to paste once. For a single new migration, paste just that file. Each project's Authentication → URL Configuration lists the addresses it may send people back to (`http://localhost:3000/**` on the test project).
+
+Sign-in (first version, 3 Dec 2026, branch `backend/artist-sign-up`): `src/lib/supabase/server.ts` (as the signed-in person, through RLS), `browser.ts` (uploads), `session.ts` (refreshed in `src/proxy.ts`), the email link and Google land on `src/app/auth/confirm/route.ts`, and the flow is at `/dev/sign-up/fr` (or `/en`). Artists first; the venue onboarding is wired next. Before sign-in goes live: send Supabase's emails through Resend (custom SMTP, `bonjour@mail.showtime.baby`) with our own French/English templates; the built-in sender is unbranded, slow and limited to a few emails an hour.
+
 ## Component libraries — don't hand-roll these
 
 Most screens are fine as custom components (via Wonder or hand-built). Two areas are worth a real library instead, because the edge cases are well-known failure points:
