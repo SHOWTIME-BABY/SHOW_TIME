@@ -6,10 +6,11 @@ import { mostAskedFirst } from "@/components/artist-onboarding/equipment-order";
 import { supabaseServer } from "@/lib/supabase/server";
 import { SignUpFlow } from "./flow";
 import { SignOutButton } from "./sign-out-button";
+import { VenuePage } from "./venue-page";
 
 // The real sign-up against the Supabase TEST project (see docs/roadmap.md, Environments): email
-// link or Google, the role, then the artist onboarding, saved. Once saved, this page shows what the
-// database holds. Venues come next. Dev only: sign-in waits for the dev's security review.
+// link or Google, the role, then the artist or venue onboarding, saved. Once saved, this page shows
+// what the database holds. Dev only: sign-in waits for the dev's security review.
 // Open http://localhost:3000/dev/sign-up/fr (or /en).
 export const instant = false;
 
@@ -17,12 +18,12 @@ export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-export default async function SignUpPage({ params, searchParams }: { params: Promise<{ lang: string }>; searchParams: Promise<{ error?: string }> }) {
+export default async function SignUpPage({ params, searchParams }: { params: Promise<{ lang: string }>; searchParams: Promise<{ error?: string; step?: string }> }) {
   if (process.env.NODE_ENV === "production") notFound();
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   await connection();
-  const { error } = await searchParams;
+  const { error, step } = await searchParams;
   const copy = artistOnboardingCopy(lang);
 
   const supabase = await supabaseServer();
@@ -42,14 +43,7 @@ export default async function SignUpPage({ params, searchParams }: { params: Pro
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   if (!profile?.role) return <SignUpFlow stage="role" copy={copy} lang={lang} genres={[]} equipment={[]} />;
 
-  if (profile.role === "venue")
-    return (
-      <Box>
-        <h1 className="text-title-md font-title">Signed in as a venue</h1>
-        <p className="text-body text-muted-foreground">{user.email}: the venue onboarding isn&rsquo;t connected yet (artists first). Your role is saved.</p>
-        <SignOutButton />
-      </Box>
-    );
+  if (profile.role === "venue") return <VenuePage supabase={supabase} userId={user.id} email={user.email} lang={lang} step={step} />;
 
   const { data: artist } = await supabase
     .from("artist_profiles")
