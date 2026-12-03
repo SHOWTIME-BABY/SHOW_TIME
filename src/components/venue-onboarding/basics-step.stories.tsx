@@ -40,21 +40,12 @@ export const MissingName: Story = {
   },
 };
 
-export const InvalidCapacity: Story = {
-  play: async ({ canvas, userEvent, args }) => {
-    await userEvent.type(canvas.getByLabelText("Capacity"), "abc");
-    await userEvent.click(canvas.getByRole("button", { name: "Continue to photos" }));
-    await expect(await canvas.findByText("Capacity is a number of people, above 0.")).toBeVisible();
-    await expect(args.onContinue).not.toHaveBeenCalled();
-  },
-};
-
 export const Continues: Story = {
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.type(canvas.getByLabelText("Capacity"), "250");
+    await userEvent.click(canvas.getByRole("radio", { name: "200–500" }));
     await userEvent.click(canvas.getByRole("button", { name: "Continue to photos" }));
     await expect(args.onContinue).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "La Dame de Canton", venueType: "bar", capacity: "250" }),
+      expect.objectContaining({ name: "La Dame de Canton", venueType: "bar", capacityRange: "200_to_500" }),
     );
   },
 };

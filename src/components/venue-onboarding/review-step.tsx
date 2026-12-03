@@ -13,6 +13,8 @@ export type ReviewData = {
   venueTypeLabel?: string;
   city?: string;
   capacity?: number;
+  /** The capacity range, already worded ("50–100 capacity"); shown instead of the number. */
+  capacityLabel?: string;
   description?: string;
   /** Photos in order; the first is the cover. */
   photos: { src: string }[];
@@ -37,7 +39,7 @@ export function ReviewStep({ copy, venue, editHrefs, onPublish }: ReviewStepProp
   const details = [
     venue.venueTypeLabel,
     venue.city,
-    venue.capacity ? format(t.capacity, { n: venue.capacity }) : undefined,
+    venue.capacityLabel ?? (venue.capacity ? format(t.capacity, { n: venue.capacity }) : undefined),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -116,7 +118,7 @@ export function ReviewPreview({ copy, venue, details }: { copy: VenueOnboardingC
   const t = copy.review;
   const line =
     details ??
-    [venue.venueTypeLabel, venue.city, venue.capacity ? format(t.capacity, { n: venue.capacity }) : undefined].filter(Boolean).join(" · ");
+    [venue.venueTypeLabel, venue.city, venue.capacityLabel ?? (venue.capacity ? format(t.capacity, { n: venue.capacity }) : undefined)].filter(Boolean).join(" · ");
 
   return (
     <VenuePreview

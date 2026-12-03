@@ -7,6 +7,10 @@ import type { Locale } from "@/i18n/config";
 export const venueTypes = ["bar", "cafe_concert", "club", "concert_hall", "arts_venue", "restaurant", "other"] as const;
 export type VenueType = (typeof venueTypes)[number];
 
+// The venue_capacity enum, smallest first (migration 20261203120000_venue_capacity_range.sql).
+export const capacityRanges = ["under_50", "50_to_100", "100_to_200", "200_to_500", "over_500"] as const;
+export type CapacityRange = (typeof capacityRanges)[number];
+
 // The equipment_category enum, in display order (20261121120000_core_schema.sql).
 export const equipmentCategories = [
   "pa_front_of_house",
@@ -49,7 +53,6 @@ const copy = {
       addressPlaced: "{town}: the town artists see, and where you are on the map.",
       capacity: "Capacity",
       capacityHint: "Optional. Artists filter by capacity, so it helps the right acts find you.",
-      capacityInvalid: "Capacity is a number of people, above 0.",
       description: "In a few words",
       descriptionPlaceholder: "What's the room like, what do you programme, how do you treat bands?",
       next: "Continue to photos",
@@ -115,6 +118,8 @@ const copy = {
       intro: "You can change any of it later in your venue profile.",
       summaryLabel: "Your venue so far",
       capacity: "{n} capacity",
+      /** "{range}" = one of capacityRangesShort. */
+      capacityRange: "{range} capacity",
       photos: "{n} photos, cover chosen",
       photosOne: "1 photo, it's the cover",
       photosNone: "No photos yet (you can add them later)",
@@ -141,6 +146,8 @@ const copy = {
       stage_lighting: "Stage & Lighting",
       power_playback: "Power & Playback",
     } satisfies Record<EquipmentCategory, string>,
+    capacityRanges: { under_50: "Under 50", "50_to_100": "50–100", "100_to_200": "100–200", "200_to_500": "200–500", over_500: "Over 500" },
+    capacityRangesShort: { under_50: "under 50", "50_to_100": "50–100", "100_to_200": "100–200", "200_to_500": "200–500", over_500: "500+" },
     venueTypes: {
       bar: "Bar",
       cafe_concert: "Café-concert",
@@ -172,7 +179,6 @@ const copy = {
       addressPlaced: "{town} : la ville que voient les artistes, et votre place sur la carte.",
       capacity: "Jauge",
       capacityHint: "Facultatif. Les artistes filtrent par jauge : ça aide les bons groupes à vous trouver.",
-      capacityInvalid: "La jauge est un nombre de personnes, supérieur à 0.",
       description: "En quelques mots",
       descriptionPlaceholder: "À quoi ressemble le lieu, qu'est-ce que vous programmez, comment vous accueillez les groupes ?",
       next: "Continuer vers les photos",
@@ -238,6 +244,7 @@ const copy = {
       intro: "Vous pourrez tout modifier plus tard dans le profil de votre lieu.",
       summaryLabel: "Votre lieu pour l'instant",
       capacity: "jauge {n}",
+      capacityRange: "jauge {range}",
       photos: "{n} photos, couverture choisie",
       photosOne: "1 photo, c'est la couverture",
       photosNone: "Pas encore de photos (à ajouter plus tard)",
@@ -264,6 +271,8 @@ const copy = {
       stage_lighting: "Scène & lumières",
       power_playback: "Électricité & playback",
     } satisfies Record<EquipmentCategory, string>,
+    capacityRanges: { under_50: "Moins de 50", "50_to_100": "50 à 100", "100_to_200": "100 à 200", "200_to_500": "200 à 500", over_500: "Plus de 500" },
+    capacityRangesShort: { under_50: "moins de 50", "50_to_100": "50 à 100", "100_to_200": "100 à 200", "200_to_500": "200 à 500", over_500: "500+" },
     venueTypes: {
       bar: "Bar",
       cafe_concert: "Café-concert",

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "@/i18n/config";
-import { venueOnboardingCopy, type VenueType } from "@/i18n/app/venue-onboarding";
+import { format, venueOnboardingCopy, type CapacityRange, type VenueType } from "@/i18n/app/venue-onboarding";
 import type { GearItem } from "@/components/showtime/gear-details-sheet";
 import { OnboardingShell } from "@/components/venue-onboarding/onboarding-shell";
 import { PhotoTips } from "@/components/venue-onboarding/photos-step";
@@ -19,7 +19,7 @@ export async function VenuePage({ supabase, userId, email, lang, step: asked }: 
 
   const { data: venue, error } = await supabase
     .from("venue_profiles")
-    .select("id, name, venue_type, address, city, lat, lng, capacity, description, photos, created_at, venue_equipment(equipment_tag_id, venue_gear(gear_model_id, quantity, notes, photo_path, position))")
+    .select("id, name, venue_type, address, city, lat, lng, capacity_range, description, photos, created_at, venue_equipment(equipment_tag_id, venue_gear(gear_model_id, quantity, notes, photo_path, position))")
     .eq("user_id", userId)
     .maybeSingle();
   if (error) console.error("[sign-up] read the venue:", error.message);
@@ -64,7 +64,7 @@ export async function VenuePage({ supabase, userId, email, lang, step: asked }: 
         venueType: (venue.venue_type ?? "") as VenueType | "",
         address: venue.address ?? "",
         place: venue.lat !== null && venue.lng !== null ? { town: venue.city ?? "", lat: venue.lat, lng: venue.lng } : undefined,
-        capacity: venue.capacity ? String(venue.capacity) : "",
+        capacityRange: (venue.capacity_range ?? "") as CapacityRange | "",
         description: venue.description ?? "",
       }
     : undefined;
@@ -118,7 +118,9 @@ export async function VenuePage({ supabase, userId, email, lang, step: asked }: 
     name: venue!.name,
     venueTypeLabel: venue!.venue_type ? copy.venueTypes[venue!.venue_type as VenueType] : undefined,
     city: venue!.city ?? undefined,
-    capacity: venue!.capacity ?? undefined,
+    capacityLabel: venue!.capacity_range
+      ? format(copy.review.capacityRange, { range: copy.capacityRangesShort[venue!.capacity_range as CapacityRange] })
+      : undefined,
     description: venue!.description ?? undefined,
     photos: photos.map((p) => ({ src: p.src })),
     ticked: ticked.map((id) => ({ id, label: label.get(id) ?? id })),

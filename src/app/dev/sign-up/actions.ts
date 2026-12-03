@@ -147,7 +147,8 @@ export type VenueBasicsAnswers = {
   address: string;
   /** Picked from the address suggestions: the town and position, so no lookup is needed. */
   place?: { town: string; lat: number; lng: number };
-  capacity: string;
+  /** A venue_capacity value, or "" when not picked. */
+  capacityRange: string;
   description: string;
 };
 
@@ -184,7 +185,7 @@ export async function saveVenueBasics(answers: VenueBasicsAnswers): Promise<stri
     city: place?.city ?? null,
     lat: place?.lat ?? null,
     lng: place?.lng ?? null,
-    capacity: answers.capacity ? Number(answers.capacity) : null,
+    capacity_range: answers.capacityRange || null,
     description: answers.description.trim() || null,
   };
   const { data: existing, error: readError } = await supabase.from("venue_profiles").select("id").eq("user_id", user.id).maybeSingle();

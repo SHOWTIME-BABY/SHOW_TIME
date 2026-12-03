@@ -8,7 +8,7 @@ import { ChoiceChips } from "@/components/showtime/choice-chips";
 import { CheckIcon } from "lucide-react";
 import { CityField, searchFrenchAddresses, type CitySuggestion } from "@/components/showtime/city-field";
 import { CountedTextarea, Field, fieldIds } from "@/components/showtime/field";
-import { format, venueTypes, type VenueOnboardingCopy, type VenueType } from "@/i18n/app/venue-onboarding";
+import { capacityRanges, format, venueTypes, type CapacityRange, type VenueOnboardingCopy, type VenueType } from "@/i18n/app/venue-onboarding";
 
 export type BasicsValues = {
   name: string;
@@ -16,7 +16,8 @@ export type BasicsValues = {
   address: string;
   /** The town and position, when the address was picked from the suggestions. */
   place?: { town: string; lat: number; lng: number };
-  capacity: string;
+  /** A range, one tap (design review 2026-12-03 round 5); the exact number can come later from the profile. */
+  capacityRange: CapacityRange | "";
   description: string;
 };
 
@@ -42,7 +43,7 @@ export function BasicsStep({ copy, defaultValues, onContinue, searchAddresses = 
     name: "",
     venueType: "",
     address: "",
-    capacity: "",
+    capacityRange: "",
     description: "",
     ...defaultValues,
   });
@@ -51,19 +52,15 @@ export function BasicsStep({ copy, defaultValues, onContinue, searchAddresses = 
   const set = <K extends keyof BasicsValues>(key: K, value: BasicsValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }));
 
-  const errors = {
-    name: values.name.trim() ? undefined : t.nameRequired,
-    capacity: values.capacity === "" || /^[1-9]\d*$/.test(values.capacity) ? undefined : t.capacityInvalid,
-  };
+  const errors = { name: values.name.trim() ? undefined : t.nameRequired };
   // Errors show once the venue tries to continue, then update as they type.
-  const shown = submitted ? errors : { name: undefined, capacity: undefined };
+  const shown = submitted ? errors : { name: undefined };
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitted(true);
-    if (errors.name || errors.capacity) {
-      const firstInvalid = errors.name ? "venue-name" : "venue-capacity";
-      document.getElementById(firstInvalid)?.focus();
+    if (errors.name) {
+      document.getElementById("venue-name")?.focus();
       return;
     }
     onContinue({ ...values, name: values.name.trim() });
@@ -98,52 +95,41 @@ export function BasicsStep({ copy, defaultValues, onContinue, searchAddresses = 
         />
       </Field>
 
+      {/* Addresses suggested as you type (review round 2026-12-03 round 4); typing one that isn't listed still works. */}
       <div className="flex flex-col gap-sm">
-        <div className="grid gap-md sm:grid-cols-[1fr_11rem]">
-          {/* Addresses suggested as you type (review round 2026-12-03 round 4); typing one that isn't listed still works. */}
-          <div className="flex flex-col gap-sm">
-            <Field label={t.address} htmlFor="venue-address">
-              <CityField
-                id="venue-address"
-                value={{ name: values.address, lat: values.place?.lat, lng: values.place?.lng, town: values.place?.town }}
-                onChange={(next) =>
-                  setValues((current) => ({
-                    ...current,
-                    address: next.name.slice(0, ADDRESS_MAX),
-                    place: next.lat !== undefined && next.lng !== undefined ? { town: next.town ?? "", lat: next.lat, lng: next.lng } : undefined,
-                  }))
-                }
-                search={searchAddresses}
-                listLabel={t.addresses}
-              />
-            </Field>
-            {values.place?.town ? (
-              <p className="flex items-center gap-xs text-caption text-muted-foreground">
-                <CheckIcon aria-hidden className="size-4 shrink-0 text-primary" />
-                {format(t.addressPlaced, { town: values.place.town })}
-              </p>
-            ) : null}
-          </div>
-          <Field label={t.capacity} htmlFor="venue-capacity">
-            <Input
-              id="venue-capacity"
-              inputMode="numeric"
-              value={values.capacity}
-              onChange={(event) => set("capacity", event.target.value.trim())}
-              aria-invalid={!!shown.capacity}
-              aria-describedby={fieldIds("venue-capacity").message}
-            />
-          </Field>
-        </div>
-        {/* The capacity hint spans the row, as on the Wonder screen; it's the capacity field's description. */}
-        <p
-          id={fieldIds("venue-capacity").message}
-          role={shown.capacity ? "alert" : undefined}
-          className={shown.capacity ? "text-caption text-error" : "text-caption text-muted-foreground"}
-        >
-          {shown.capacity ?? t.capacityHint}
-        </p>
+        <Field label={t.address} htmlFor="venue-address">
+          <CityField
+            id="venue-address"
+            value={{ name: values.address, lat: values.place?.lat, lng: values.place?.lng, town: values.place?.town }}
+            onChange={(next) =>
+              setValues((current) => ({
+                ...current,
+                address: next.name.slice(0, ADDRESS_MAX),
+                place: next.lat !== undefined && next.lng !== undefined ? { town: next.town ?? "", lat: next.lat, lng: next.lng } : undefined,
+              }))
+            }
+            search={searchAddresses}
+            listLabel={t.addresses}
+          />
+        </Field>
+        {values.place?.town ? (
+          <p className="flex items-center gap-xs text-caption text-muted-foreground">
+            <CheckIcon aria-hidden className="size-4 shrink-0 text-primary" />
+            {format(t.addressPlaced, { town: values.place.town })}
+          </p>
+        ) : null}
       </div>
+
+      {/* Capacity as ranges, one tap like the venue type (design review 2026-12-03 round 5). */}
+      <Field label={t.capacity} group hint={t.capacityHint}>
+        <ChoiceChips
+          type="single"
+          aria-label={t.capacity}
+          options={capacityRanges.map((value) => ({ value, label: copy.capacityRanges[value] }))}
+          value={values.capacityRange}
+          onValueChange={(value) => set("capacityRange", value as CapacityRange | "")}
+        />
+      </Field>
 
       <Field label={t.description} htmlFor="venue-description">
         <CountedTextarea

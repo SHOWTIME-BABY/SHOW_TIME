@@ -129,6 +129,12 @@ await expectRows('the venue asks for 70+ on the Call', VENUE, `update availabili
 await expectError('"up to 30" is not a minimum', VENUE, `update availabilities set min_audience = 'up_to_30' where id = $1`, [call], 'check constraint');
 await expectRows('meeting the minimum is a comparison', A, `select (ap.usual_audience >= a.min_audience) as meets from artist_profiles ap, availabilities a where ap.user_id = $1 and a.id = $2`, [A, call], (r) => r[0]?.meets === true);
 
+console.log('\nCapacity range');
+await expectRows('the venue picks its capacity range', VENUE, `update venue_profiles set capacity_range = '200_to_500' where user_id = $1 returning capacity_range`, [VENUE], (r) => r[0]?.capacity_range === '200_to_500');
+await expectRows('another account cannot change it', A, `update venue_profiles set capacity_range = 'under_50' where user_id = $1 returning id`, [VENUE], (r) => r.length === 0);
+await expectRows('visitors see the range', 'anon', `select capacity_range from venue_profiles`, [], (r) => r[0]?.capacity_range === '200_to_500');
+await expectRows('ranges compare, smallest first', 'anon', `select (capacity_range >= '100_to_200') as big from venue_profiles`, [], (r) => r[0]?.big === true);
+
 console.log('\nApplying');
 const appId = {};
 for (const [u, label] of [[A, 'A'], [B, 'B'], [C, 'C']]) {
