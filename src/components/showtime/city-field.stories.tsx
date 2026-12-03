@@ -13,14 +13,31 @@ const towns: CitySuggestion[] = [
 ];
 const fakeSearch = async (q: string) => towns.filter((t) => t.name.toLowerCase().startsWith(q.toLowerCase()));
 
-function Demo({ initial }: { initial: CityValue }) {
+// A fake address list (searchFrenchAddresses' shape): the pick fills the full address and gives the town.
+const addresses: CitySuggestion[] = [
+  { name: "65 Boulevard Ornano", area: "75018 Paris", fill: "65 Boulevard Ornano, 75018 Paris", town: "Paris 18e", lat: 48.894, lng: 2.348 },
+  { name: "65 Boulevard Ornano", area: "93200 Saint-Denis", fill: "65 Boulevard Ornano, 93200 Saint-Denis", town: "Saint-Denis", lat: 48.93, lng: 2.35 },
+];
+const fakeAddressSearch = async (q: string) => (q.toLowerCase().startsWith("65") ? addresses : []);
+
+function Demo({ initial, address }: { initial: CityValue; address?: boolean }) {
   const [value, setValue] = useState(initial);
+  const label = address ? "Address" : "City";
   return (
     <div className="flex max-w-96 flex-col gap-sm">
-      <Field label="City" htmlFor="city">
-        <CityField id="city" value={value} onChange={setValue} search={fakeSearch} listLabel="Towns" describedBy={fieldIds("city").message} />
+      <Field label={label} htmlFor="city">
+        <CityField
+          id="city"
+          value={value}
+          onChange={setValue}
+          search={address ? fakeAddressSearch : fakeSearch}
+          listLabel={address ? "Addresses" : "Towns"}
+          describedBy={fieldIds("city").message}
+        />
       </Field>
-      <p className="text-caption text-muted-foreground">{value.lat !== undefined ? `Saved with its position (${value.lat}, ${value.lng})` : "No position yet"}</p>
+      <p className="text-caption text-muted-foreground">
+        {value.lat !== undefined ? `Saved with its position (${value.lat}, ${value.lng})${value.town ? ` in ${value.town}` : ""}` : "No position yet"}
+      </p>
     </div>
   );
 }
@@ -44,5 +61,17 @@ export const PickWithKeyboard: Story = {
     await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
     await expect(field).toHaveValue("Montpellier");
     await expect(canvas.getByText(/Saved with its position/)).toBeVisible();
+  },
+};
+
+export const Address: Story = {
+  args: { address: true },
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole("combobox", { name: "Address" });
+    await userEvent.type(field, "65 bd ornano");
+    await waitFor(() => expect(canvas.getByRole("listbox", { name: "Addresses" })).toBeVisible());
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await expect(field).toHaveValue("65 Boulevard Ornano, 75018 Paris");
+    await expect(canvas.getByText(/in Paris 18e/)).toBeVisible();
   },
 };

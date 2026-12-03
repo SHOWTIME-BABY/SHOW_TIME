@@ -5,13 +5,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StepActions } from "./step-actions";
 import { ChoiceChips } from "@/components/showtime/choice-chips";
+import { CheckIcon } from "lucide-react";
+import { CityField, searchFrenchAddresses, type CitySuggestion } from "@/components/showtime/city-field";
 import { CountedTextarea, Field, fieldIds } from "@/components/showtime/field";
-import { venueTypes, type VenueOnboardingCopy, type VenueType } from "@/i18n/app/venue-onboarding";
+import { format, venueTypes, type VenueOnboardingCopy, type VenueType } from "@/i18n/app/venue-onboarding";
 
 export type BasicsValues = {
   name: string;
   venueType: VenueType | "";
   address: string;
+  /** The town and position, when the address was picked from the suggestions. */
+  place?: { town: string; lat: number; lng: number };
   capacity: string;
   description: string;
 };
@@ -26,11 +30,13 @@ type BasicsStepProps = {
   /** Prefilled from the waitlist signup where possible (venue name and type). */
   defaultValues?: Partial<BasicsValues>;
   onContinue: (values: BasicsValues) => void;
+  /** Where address suggestions come from (default: French addresses). Stories pass a fake one. */
+  searchAddresses?: (query: string, signal?: AbortSignal) => Promise<CitySuggestion[]>;
 };
 
 // Step 1 of the venue onboarding (Wonder: "Venue Onboarding Basics").
 // Only the name is required; everything else can be filled in later from the profile.
-export function BasicsStep({ copy, defaultValues, onContinue }: BasicsStepProps) {
+export function BasicsStep({ copy, defaultValues, onContinue, searchAddresses = searchFrenchAddresses }: BasicsStepProps) {
   const t = copy.basics;
   const [values, setValues] = useState<BasicsValues>({
     name: "",
@@ -94,15 +100,30 @@ export function BasicsStep({ copy, defaultValues, onContinue }: BasicsStepProps)
 
       <div className="flex flex-col gap-sm">
         <div className="grid gap-md sm:grid-cols-[1fr_11rem]">
-          <Field label={t.address} htmlFor="venue-address">
-            <Input
-              id="venue-address"
-              autoComplete="street-address"
-              maxLength={ADDRESS_MAX}
-              value={values.address}
-              onChange={(event) => set("address", event.target.value)}
-            />
-          </Field>
+          {/* Addresses suggested as you type (review round 2026-12-03 round 4); typing one that isn't listed still works. */}
+          <div className="flex flex-col gap-sm">
+            <Field label={t.address} htmlFor="venue-address">
+              <CityField
+                id="venue-address"
+                value={{ name: values.address, lat: values.place?.lat, lng: values.place?.lng, town: values.place?.town }}
+                onChange={(next) =>
+                  setValues((current) => ({
+                    ...current,
+                    address: next.name.slice(0, ADDRESS_MAX),
+                    place: next.lat !== undefined && next.lng !== undefined ? { town: next.town ?? "", lat: next.lat, lng: next.lng } : undefined,
+                  }))
+                }
+                search={searchAddresses}
+                listLabel={t.addresses}
+              />
+            </Field>
+            {values.place?.town ? (
+              <p className="flex items-center gap-xs text-caption text-muted-foreground">
+                <CheckIcon aria-hidden className="size-4 shrink-0 text-primary" />
+                {format(t.addressPlaced, { town: values.place.town })}
+              </p>
+            ) : null}
+          </div>
           <Field label={t.capacity} htmlFor="venue-capacity">
             <Input
               id="venue-capacity"

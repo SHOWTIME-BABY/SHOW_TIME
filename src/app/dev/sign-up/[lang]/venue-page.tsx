@@ -63,6 +63,7 @@ export async function VenuePage({ supabase, userId, email, lang, step: asked }: 
         name: venue.name,
         venueType: (venue.venue_type ?? "") as VenueType | "",
         address: venue.address ?? "",
+        place: venue.lat !== null && venue.lng !== null ? { town: venue.city ?? "", lat: venue.lat, lng: venue.lng } : undefined,
         capacity: venue.capacity ? String(venue.capacity) : "",
         description: venue.description ?? "",
       }

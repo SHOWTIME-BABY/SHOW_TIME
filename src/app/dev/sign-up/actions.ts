@@ -141,7 +141,15 @@ export async function saveArtistOnboarding(answers: ArtistAnswers): Promise<stri
 // ——— Venues ———
 // The venue onboarding saves step by step (each Continue), so "Save & exit" keeps what's done.
 
-export type VenueBasicsAnswers = { name: string; venueType: string; address: string; capacity: string; description: string };
+export type VenueBasicsAnswers = {
+  name: string;
+  venueType: string;
+  address: string;
+  /** Picked from the address suggestions: the town and position, so no lookup is needed. */
+  place?: { town: string; lat: number; lng: number };
+  capacity: string;
+  description: string;
+};
 
 /** Town and position from the address, with the government's free address list (no account). */
 async function locate(address: string): Promise<{ city: string; lat: number; lng: number } | null> {
@@ -167,7 +175,8 @@ export async function saveVenueBasics(answers: VenueBasicsAnswers): Promise<stri
   } = await supabase.auth.getUser();
   if (!user) fail("save: not signed in", null);
 
-  const place = await locate(answers.address);
+  // A picked address brings its town; a typed one is looked up, as best we can.
+  const place = answers.place ? { city: answers.place.town, lat: answers.place.lat, lng: answers.place.lng } : await locate(answers.address);
   const fields = {
     name: answers.name.trim(),
     venue_type: answers.venueType || null,

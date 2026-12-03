@@ -5,9 +5,13 @@ import { MapPinIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-/** A town, with its position when it was picked from the suggestions. */
-export type CityValue = { name: string; lat?: number; lng?: number };
-export type CitySuggestion = { name: string; area: string; lat: number; lng: number };
+/** A town (or an address), with its position when it was picked from the suggestions. */
+export type CityValue = { name: string; lat?: number; lng?: number; town?: string };
+/**
+ * One suggestion: `name` in bold, `area` under it. `fill` is what goes in the field when picked
+ * (default: name); `town` is the town an address belongs to ("Paris 18e").
+ */
+export type CitySuggestion = { name: string; area: string; lat: number; lng: number; fill?: string; town?: string };
 
 /**
  * French towns from the government's free list (geo.api.gouv.fr, no account), biggest first.
@@ -28,22 +32,48 @@ export async function searchFrenchTowns(query: string, signal?: AbortSignal): Pr
     }));
 }
 
+/**
+ * French addresses from the government's address list (data.geopf.fr, free, no account), for a
+ * venue's address: house numbers and streets, best match first.
+ */
+export async function searchFrenchAddresses(query: string, signal?: AbortSignal): Promise<CitySuggestion[]> {
+  const url = `https://data.geopf.fr/geocodage/search?q=${encodeURIComponent(query)}&autocomplete=1&index=address&limit=5`;
+  const res = await fetch(url, { signal });
+  if (!res.ok) return [];
+  const data: {
+    features: { geometry: { coordinates: [number, number] }; properties: { name: string; postcode?: string; city: string; district?: string } }[];
+  } = await res.json();
+  return data.features.map(({ geometry, properties: p }) => {
+    const area = [p.postcode, p.city].filter(Boolean).join(" ");
+    return {
+      name: p.name,
+      area,
+      fill: `${p.name}, ${area}`,
+      // "Paris 18e Arrondissement" → "Paris 18e", as the profile shows it.
+      town: (p.district ?? p.city).replace(/ Arrondissement$/i, ""),
+      lng: geometry.coordinates[0],
+      lat: geometry.coordinates[1],
+    };
+  });
+}
+
 type CityFieldProps = {
   id: string;
   value: CityValue;
   onChange: (value: CityValue) => void;
-  /** Where suggestions come from (default: French towns). Stories pass a fake one. */
+  /** Where suggestions come from (default: French towns; `searchFrenchAddresses` for an address). Stories pass a fake one. */
   search?: (query: string, signal?: AbortSignal) => Promise<CitySuggestion[]>;
   invalid?: boolean;
   /** The Field's message id (hint or error). */
   describedBy?: string;
-  /** The listbox's name, e.g. "Towns". */
+  /** The listbox's name, e.g. "Towns" or "Addresses". */
   listLabel: string;
   className?: string;
 };
 
 // A text field that suggests French towns as you type (decision 3 Dec 2026, review round 1). Picking
-// one saves its position for "Calls near you"; typing something not in the list still works
+// one saves its position for "Calls near you"; the venue's address uses it too, with addresses
+// (decision 3 Dec 2026, review round 4). Typing something not in the list still works
 // (a town abroad), just without a position. A combobox with an inline list, not a popover, so it
 // reads as a plain field on a phone.
 export function CityField({ id, value, onChange, search = searchFrenchTowns, invalid, describedBy, listLabel, className }: CityFieldProps) {
@@ -74,7 +104,7 @@ export function CityField({ id, value, onChange, search = searchFrenchTowns, inv
 
   function pick(s: CitySuggestion) {
     typed.current = false;
-    onChange({ name: s.name, lat: s.lat, lng: s.lng });
+    onChange({ name: s.fill ?? s.name, lat: s.lat, lng: s.lng, town: s.town });
     setOpen(false);
   }
 
