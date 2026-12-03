@@ -60,7 +60,7 @@ export const Logo: Story = {
         </Rule>
       </div>
       <div className="grid gap-6 md:grid-cols-2">
-        <Rule label="App header: the app icon beside the name. One line in the artist app, show / time stacked and left-aligned in the venue app. App screens only (AppLogo)." tone="ink">
+        <Rule label="App header: the app icon beside the name. One line in the artist app, show / time stacked and left-aligned in the venue app, the square exactly as tall as the two words. App screens only (AppLogo)." tone="ink">
           <span className="flex flex-col gap-4">
             <AppLogo />
             <AppLogo layout="stacked" />

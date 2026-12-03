@@ -17,10 +17,23 @@ type AppLogoProps = {
 // with the lockup's letter spacing and the small indent on "time"; icon and name share one centre line.
 export function AppLogo({ layout = "inline", size = "md", className }: AppLogoProps) {
   const lg = size === "lg";
+  const stacked = layout === "stacked";
   return (
-    <span className={cn("flex w-fit shrink-0 items-center", lg ? "gap-3" : "gap-2", className)}>
+    <span className={cn("flex w-fit shrink-0", stacked ? "items-start" : "items-center", lg ? "gap-3" : "gap-2", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/app-icon.png" alt="" className={cn("shrink-0", lg ? "size-14 rounded-card" : "size-9 rounded-sm")} />
+      <img
+        src="/brand/app-icon.png"
+        alt=""
+        className={cn(
+          "shrink-0",
+          // Stacked: the square is exactly as tall as "show / time" ink, top of the "h" on its top
+          // edge, foot of "time" on its bottom edge (Mía, 3 Dec 2026: nothing passes the top, tight).
+          // Measured in Chromium: the ink is 49.75px at 32px and 34.25px at 22px, and starts 0.75–1px /
+          // 0–0.25px under the name's box (text snaps to the pixel grid, so it varies with position).
+          // The icon's top sits on the earliest the ink can start, so nothing passes it.
+          stacked ? (lg ? "mt-[0.75px] size-[50px] rounded-[14px]" : "size-[34.5px] rounded-sm") : lg ? "size-14 rounded-card" : "size-9 rounded-sm",
+        )}
+      />
       <span className="sr-only">Showtime</span>
       {layout === "inline" ? (
         <span aria-hidden className="text-title-md font-strong tracking-tight text-primary">

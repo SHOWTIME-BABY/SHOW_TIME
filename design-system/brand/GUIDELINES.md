@@ -24,7 +24,7 @@ The name sits above the square, between the two lights. The lights' beams cross 
 | Vertical lockup + tagline | The same, with the tagline under the square: "Lights up." / « Pleins feux. » (section 6). | Posters, social posts. |
 | One-line name | "showtime" on one line, the lights above it. | Website hero only, where the name spans the page |
 | App icon | The beams crossing, cropped from the print, no name. | `public/brand/app-icon.png`, home screen icon |
-| App header | The app icon beside the name: "showtime" on one line (artist app) or "show / time" stacked and left-aligned (venue app); the icon alone in the compact sidebar. **Decided** (26 Nov 2026) | App screens' headers only, through `AppLogo` (`src/components/showtime/app-logo.tsx`). The header is far under the print's minimum size, so the print isn't used there. |
+| App header | The app icon beside the name: "showtime" on one line (artist app) or "show / time" stacked and left-aligned (venue app), with the square exactly as tall as the two words: the top of the "h" on its top edge, the foot of "time" on its bottom edge, nothing past either (**Decided**, 3 Dec 2026); the icon alone in the compact sidebar. **Decided** (26 Nov 2026) | App screens' headers only, through `AppLogo` (`src/components/showtime/app-logo.tsx`). The header is far under the print's minimum size, so the print isn't used there. |
 
 ### Tones
 

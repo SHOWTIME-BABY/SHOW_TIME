@@ -15,7 +15,7 @@ export default {
 
   props: {
     layout: { type: '"inline" | "stacked" | "icon"', description: "inline in the artist top bar, stacked in the venue sidebar and phone header, icon in the compact sidebar. Default inline." },
-    size: { type: '"md" | "lg"', description: "lg on sign-up only (icon 56px, name in pink at display size). Default md." },
+    size: { type: '"md" | "lg"', description: "lg on sign-up only (name in pink at display size). Default md. Stacked, the icon is as tall as the name's ink: 50px at lg, 34.5px at md (inline and icon keep 56px / 36px)." },
     className: { type: "string", description: "Layout only." },
   },
 
@@ -23,7 +23,7 @@ export default {
     axes: { layout: ["inline", "stacked", "icon"] },
     purpose: {
       "layout.inline": "Artist top bar (desktop): icon + 'showtime' in pink.",
-      "layout.stacked": "Venue sidebar and venue phone header: icon + 'show / time', left-aligned to each other.",
+      "layout.stacked": "Venue sidebar and venue phone header: icon + 'show / time', left-aligned to each other; the square spans exactly the top of the 'h' to the foot of 'time' (Mía, 3 Dec 2026).",
       "layout.icon": "Compact venue sidebar (72px wide): no room for the name.",
     },
   },
