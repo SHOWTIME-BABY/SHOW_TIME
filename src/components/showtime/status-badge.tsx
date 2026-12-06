@@ -90,23 +90,21 @@ const application: Record<ApplicationStatus, Look> = {
 
 // A past gig and its proof (review round 2026-12-06 round 2). Amber while it waits on the act or
 // on the check, pink once checked, grey when the check said no.
+const beingChecked: Look = {
+  label: { en: "Being checked", fr: "En vérification" },
+  icon: ClockIcon,
+  className: "bg-status-past-gig-to-check/16 text-status-past-gig-to-check",
+};
 const pastGig: Record<PastGigStatus, Look> = {
   waiting_for_proof: {
     label: { en: "Add proof", fr: "Preuve à ajouter" },
     icon: PaperclipIcon,
     className: "border-status-past-gig-waiting-for-proof text-status-past-gig-waiting-for-proof",
   },
-  to_check: {
-    label: { en: "Being checked", fr: "En vérification" },
-    icon: ClockIcon,
-    className: "bg-status-past-gig-to-check/16 text-status-past-gig-to-check",
-  },
-  // From the act's side the check isn't over: a person looks at it.
-  unsure: {
-    label: { en: "With the team", fr: "Vérif. par l’équipe" },
-    icon: UsersIcon,
-    className: "bg-status-past-gig-unsure/16 text-status-past-gig-unsure",
-  },
+  to_check: beingChecked,
+  // Claude couldn't tell, or a partner venue: a person decides. To the act it's still being
+  // checked, so one badge for both (round 2026-12-06-2, Mía's note).
+  unsure: beingChecked,
   valid: {
     label: { en: "Checked", fr: "Vérifié" },
     icon: BadgeCheckIcon,

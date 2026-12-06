@@ -73,10 +73,16 @@ export function PastGigsEditor({ copy: c, lang, gigs: initial, onSave, onRemove,
       {gigs.length ? (
         <ListCard aria-label={c.label}>
           {gigs.map((gig) => (
-            <li key={gig.id} className="flex items-center gap-sm">
+            // Side by side when the row has room; on a phone, Add proof goes under the gig so the
+            // badge keeps its place (round 2026-12-06-2, Mía's note).
+            <li key={gig.id} className="@container">
+              <div className="flex flex-col @md:flex-row @md:items-center @md:gap-sm">
               <button
                 type="button"
-                className="flex min-w-0 flex-1 items-center gap-sm py-3 pl-inset-md text-left outline-none hover:bg-overlay-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
+                className={cn(
+                  "flex min-w-0 flex-1 items-center gap-sm px-inset-md py-3 text-left outline-none hover:bg-overlay-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset",
+                  needsProof(gig) && "@md:pr-0",
+                )}
                 onClick={() => setOpen({ gig })}
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -84,16 +90,17 @@ export function PastGigsEditor({ copy: c, lang, gigs: initial, onSave, onRemove,
                   <span className={cn("text-caption", gig.town && gig.playedOn ? "text-muted-foreground" : "text-warning")}>{pastGigLine(gig, lang, c.noDate)}</span>
                   {gig.status === "rejected" && gig.reason ? <span className="text-caption text-muted-foreground">{gig.reason}</span> : null}
                 </span>
-                <StatusBadge group="pastGig" status={gig.status} lang={lang} />
+                <StatusBadge group="pastGig" status={gig.status} lang={lang} className="shrink-0" />
                 {needsProof(gig) ? null : <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
               </button>
               {needsProof(gig) ? (
-                <Button size="sm" variant="outline" className="mr-inset-md shrink-0" onClick={() => setOpen({ gig, focusProof: true })}>
+                <Button size="sm" variant="outline" className="mb-3 ml-inset-md w-fit shrink-0 @md:mr-inset-md @md:mb-0 @md:ml-0" onClick={() => setOpen({ gig, focusProof: true })}>
                   <PaperclipIcon aria-hidden />
                   <span className="sr-only">{gig.venueName}: </span>
                   {c.addProof}
                 </Button>
               ) : null}
+              </div>
             </li>
           ))}
         </ListCard>

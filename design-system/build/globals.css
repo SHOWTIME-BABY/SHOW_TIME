@@ -32,7 +32,6 @@
   --st-color-status-application-withdrawn: #a1a1aa;
   --st-color-status-past-gig-waiting-for-proof: #e8a33d;
   --st-color-status-past-gig-to-check: #e8a33d;
-  --st-color-status-past-gig-unsure: #e8a33d;
   --st-color-status-past-gig-valid: #e682b8;
   --st-color-status-past-gig-rejected: #a1a1aa;
   --st-color-brand-paper: #e682b8;
@@ -120,7 +119,6 @@
   --color-status-application-withdrawn: var(--st-color-status-application-withdrawn);
   --color-status-past-gig-waiting-for-proof: var(--st-color-status-past-gig-waiting-for-proof);
   --color-status-past-gig-to-check: var(--st-color-status-past-gig-to-check);
-  --color-status-past-gig-unsure: var(--st-color-status-past-gig-unsure);
   --color-status-past-gig-valid: var(--st-color-status-past-gig-valid);
   --color-status-past-gig-rejected: var(--st-color-status-past-gig-rejected);
   --color-primary-hover: var(--st-color-action-primary-hover);

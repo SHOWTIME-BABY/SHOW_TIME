@@ -166,12 +166,7 @@
         "to-check": {
           "$type": "color",
           "$value": "{color.amber.400}",
-          "$description": "PastGig.status = to_check. Badge label: Being checked / En vérification. Filled style. Only the act sees it."
-        },
-        "unsure": {
-          "$type": "color",
-          "$value": "{color.amber.400}",
-          "$description": "PastGig.status = unsure. Badge label: With the team / Vérif. par l'équipe. Filled style, people icon. Only the act sees it."
+          "$description": "PastGig.status = to_check, and unsure (a person decides; same badge). Badge label: Being checked / En vérification. Filled style. Only the act sees it."
         },
         "valid": {
           "$type": "color",
