@@ -9,7 +9,7 @@ One name per thing. Code, tokens, component names and agent metadata use the **c
 | `Application` / `application` | An artist's request to play one Call | Application | Candidature | candidature (in English text) |
 | `Booking` / `booking` | The confirmed show for one Call, holding the whole lineup | Gig | Concert | event, show |
 | `BookingArtist` | One confirmed artist on a Booking | — (shown as the lineup) | — | — |
-| `VenueProfile` / `venue` | A venue's public profile | Venue | Lieu | salle (in French text) |
+| `VenueProfile` / `venue` | A venue's public profile | Venue | Salle | lieu (in French app text; decided 7 Dec 2026) |
 | `ArtistProfile` / `artist` | An artist's or band's public profile | Artist | Artiste | band (an artist can be solo) |
 | `Recommendation` | An artist suggesting another artist for a Call | Recommendation | Recommandation | referral |
 

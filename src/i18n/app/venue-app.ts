@@ -3,7 +3,7 @@ import type { VenueAppCopy } from "@/components/venue-app/venue-app-shell";
 import type { WaitingOnYouCopy } from "@/components/showtime/waiting-on-you";
 
 // Copy for the venue app's frame and the Post a Call screen (Wonder: Venue Desktop Post A Call).
-// Glossary: a Call is "Date" in French, a venue "lieu", a Gig "concert".
+// Glossary: a Call is "Date" in French, a venue "salle", a Gig "concert".
 
 const copy = {
   en: {
@@ -126,12 +126,12 @@ const copy = {
         calendar: "Calendrier",
         applicants: "Candidatures",
         inbox: "Messages",
-        profile: "Profil du lieu",
+        profile: "Profil de la salle",
         settings: "Réglages",
         notifications: "Notifications",
-        main: "Lieu",
+        main: "Salle",
       },
-      tabs: { profile: "Lieu" },
+      tabs: { profile: "Salle" },
       newCount: "{n} nouvelles",
     } satisfies VenueAppCopy,
     waiting: {
@@ -203,7 +203,7 @@ const copy = {
       contactRole: "Rôle",
       contactRolePlaceholder: "Ingé son",
       contactPhone: "Téléphone",
-      contactSaved: "Enregistré dans les contacts du lieu pour la prochaine fois.",
+      contactSaved: "Enregistré dans les contacts de la salle pour la prochaine fois.",
       preview: "Ce que verront les artistes",
       backline: "Backline de votre profil",
       edit: "Modifier",

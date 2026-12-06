@@ -78,7 +78,7 @@ const copy = {
     },
   },
   fr: {
-    title: "Profil du lieu",
+    title: "Profil de la salle",
     saved: "Enregistré automatiquement",
     savedJustNow: "Enregistré automatiquement · à l’instant",
     saving: "Enregistrement…",
@@ -87,8 +87,8 @@ const copy = {
     exactCapacityHint: "Facultatif, si vous la connaissez. Les artistes voient le chiffre plutôt que la fourchette.",
     seeAsArtist: "Voir comme un artiste",
     backToEditing: "Revenir à l’édition",
-    asArtist: "Voici ce que les artistes voient de votre lieu.",
-    openVenuePage: "Ouvrir la page du lieu",
+    asArtist: "Voici ce que les artistes voient de votre salle.",
+    openVenuePage: "Ouvrir la page de la salle",
     sectionsLabel: "Sections du profil",
     doneLabel: "complète",
     sections: {
