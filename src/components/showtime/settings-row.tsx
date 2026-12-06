@@ -4,6 +4,7 @@ import { useId, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRightIcon } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { rowInteractive } from "./list-card";
 import { cn } from "@/lib/utils";
 
 type SettingsRowProps = {
@@ -22,7 +23,7 @@ type SettingsRowProps = {
 );
 
 const rowBase = "flex items-center gap-sm px-inset-md py-3.5";
-const interactive = "outline-none hover:bg-overlay-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset";
+const interactive = rowInteractive;
 
 // One row of Settings (Wonder: Venue Desktop Settings, Artist Settings, Artist Settings
 // Notifications; approved 30 Nov 2026), inside a ListCard: a title, an optional note, and on the

@@ -120,12 +120,14 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
         )}
         <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-background md:rounded-card" />
         <div className="absolute inset-x-0 top-0 flex justify-between p-inset-md">
-          <Link href={hrefs.back} aria-label={t.back} className="flex size-10 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur hover:bg-black/70">
-            <ArrowLeftIcon aria-hidden className="size-5" />
-          </Link>
-          <button type="button" onClick={share} aria-label={t.share} className="flex size-10 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur hover:bg-black/70">
+          <Button asChild variant="overlay" size="icon" className="size-10">
+            <Link href={hrefs.back} aria-label={t.back}>
+              <ArrowLeftIcon aria-hidden className="size-5" />
+            </Link>
+          </Button>
+          <Button variant="overlay" size="icon" className="size-10" onClick={share} aria-label={t.share}>
             <ShareIcon aria-hidden className="size-4.5" />
-          </button>
+          </Button>
         </div>
       </div>
 

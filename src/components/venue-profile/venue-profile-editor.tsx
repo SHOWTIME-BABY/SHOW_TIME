@@ -19,6 +19,7 @@ import { GearDetailsSheet, summarizeGear, type GearItem, type GearModelOption } 
 import { ListCard, ListCardItem } from "@/components/showtime/list-card";
 import { Notice } from "@/components/showtime/notice";
 import { SectionHeading } from "@/components/showtime/section-heading";
+import { ProfileCompletion } from "@/components/showtime/profile-completion";
 import { SectionNav, type SectionNavItem } from "@/components/showtime/section-nav";
 import { VenuePreview } from "@/components/showtime/venue-preview";
 import { PhotoEditor, PhotoTips, type EditablePhoto } from "@/components/venue-onboarding/photos-step";
@@ -156,13 +157,7 @@ export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, dem
         <TabsPrimitive.Root value={section} onValueChange={(v) => setSection(v as Section)} orientation="vertical" activationMode="manual" className="grid items-start gap-lg lg:grid-cols-[17rem_minmax(0,1fr)]">
           <div className={cn("flex flex-col gap-md", phoneSection && "max-lg:hidden")} onClick={(e) => (e.target as HTMLElement).closest("[role=tab]") && setPhoneSection(true)}>
             <SectionNav items={items} aria-label={t.sectionsLabel} doneLabel={t.doneLabel} />
-            <div className="flex flex-col gap-sm rounded-card bg-card p-inset-md">
-              <p className="text-label font-title">{fill(t.complete, { n: percent })}</p>
-              <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-secondary">
-                <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
-              </span>
-              <p className="text-caption text-muted-foreground">{nextMissing ? t.nextHints[nextMissing] : t.nextHints.done}</p>
-            </div>
+            <ProfileCompletion percent={percent} label={fill(t.complete, { n: percent })} hint={nextMissing ? t.nextHints[nextMissing] : t.nextHints.done} />
           </div>
 
           <div className={cn("flex flex-col gap-sm", !phoneSection && "max-lg:hidden")}>

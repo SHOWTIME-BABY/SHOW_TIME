@@ -106,6 +106,10 @@ const showtimeTheme = {
   "--color-border-error": "color.border.error",
   "--color-overlay-hover": "color.overlay.hover",
   "--color-overlay-pressed": "color.overlay.pressed",
+  // Controls and labels on a photo: bg-scrim, hover:bg-scrim-strong, text-on-scrim.
+  "--color-scrim": "color.overlay.scrim",
+  "--color-scrim-strong": "color.overlay.scrim-strong",
+  "--color-on-scrim": "color.overlay.on-scrim",
   // Brand surfaces (website, posters): bg-brand-paper, text-brand-ink, ...
   "--color-brand-paper": "color.brand.paper",
   "--color-brand-paper-soft": "color.brand.paper-soft",

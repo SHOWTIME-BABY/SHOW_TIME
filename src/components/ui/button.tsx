@@ -18,6 +18,8 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // On a photo (Back, Share over a cover): a dark round that reads on any picture.
+        overlay: "rounded-full bg-scrim text-on-scrim backdrop-blur hover:bg-scrim-strong",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
