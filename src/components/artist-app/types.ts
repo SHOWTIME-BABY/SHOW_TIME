@@ -126,6 +126,8 @@ export type ArtistProfileView = {
   /** home_base, the city: "Paris". */
   homeBase: string;
   bio?: string;
+  /** usual_audience: the audience the act usually brings (self-reported). */
+  usualAudience?: AudienceSize;
   photos: string[];
   genres: Tag[];
   lineup: { instrument: string; count: number }[];

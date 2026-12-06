@@ -1,7 +1,50 @@
+import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "@/i18n/config";
+import { artistAppCopy } from "@/i18n/app/artist-app";
+import { artistOnboardingCopy } from "@/i18n/app/artist-onboarding";
+import { artistProfileEditorCopy } from "@/i18n/app/artist-profile-editor";
+import { venueAppCopy } from "@/i18n/app/venue-app";
+import { venueOnboardingCopy } from "@/i18n/app/venue-onboarding";
+import { audienceCopy } from "@/i18n/app/audience";
+import { ArtistAppShell } from "@/components/artist-app/artist-app-shell";
+import { mostAskedFirst } from "@/components/artist-onboarding/equipment-order";
+import { artistEditorValues, readArtist } from "../../artist-data";
+import { appHrefs } from "../../session";
+import { ArtistProfileLive } from "./artist-profile-live";
 
-// Placeholder until the artist editor is on real data (next piece of this sprint).
-export async function ArtistProfilePage({ lang }: { supabase: SupabaseClient; userId: string; lang: Locale }) {
-  return <p className="p-inset-md">{lang === "fr" ? "Bientôt" : "Coming next"}</p>;
+/** The artist app's frame on real pages: Profile is real, the other tabs still open the sample screens. */
+export function artistShellHrefs(lang: Locale) {
+  const sample = `/dev/artist/${lang}`;
+  return { calls: sample, applications: `${sample}/applications`, inbox: `${sample}/inbox`, profile: appHrefs(lang).myProfile, notifications: `${sample}/notifications` };
+}
+
+// The act's profile editor on real data (the artist side of /dev/app/<lang>/profile).
+export async function ArtistProfilePage({ supabase, userId, lang }: { supabase: SupabaseClient; userId: string; lang: Locale }) {
+  const artist = await readArtist(supabase, { userId });
+  if (!artist) redirect(appHrefs(lang).signUp);
+  const label = (row: { label_en: string; label_fr: string | null }) => (lang === "fr" ? (row.label_fr ?? row.label_en) : row.label_en);
+  const [{ data: genres }, { data: equipment }, profile] = await Promise.all([
+    supabase.from("genre_tags").select("slug, label_en, label_fr").order("id"),
+    supabase.from("equipment_tags").select("slug, label_en, label_fr").order("id"),
+    artistEditorValues(supabase, artist),
+  ]);
+
+  return (
+    <ArtistAppShell copy={artistAppCopy(lang).shell} active="profile" actName={artist.name} hrefs={artistShellHrefs(lang)}>
+      <ArtistProfileLive
+        artistId={artist.id}
+        copy={artistProfileEditorCopy(lang)}
+        onboarding={artistOnboardingCopy(lang)}
+        photoCopy={venueOnboardingCopy(lang)}
+        audienceCopy={audienceCopy(lang)}
+        genres={(genres ?? []).map((g) => ({ value: g.slug, label: label(g) }))}
+        popularGenres={["rock", "indie", "punk", "folk", "electronic", "jazz", "hip-hop"]}
+        genreCopy={venueAppCopy(lang).postCall.genres}
+        equipment={mostAskedFirst(equipment ?? []).map((e) => ({ value: e.slug, label: label(e) }))}
+        profile={profile}
+        hrefs={{ profile: appHrefs(lang).myProfile }}
+      />
+    </ArtistAppShell>
+  );
 }

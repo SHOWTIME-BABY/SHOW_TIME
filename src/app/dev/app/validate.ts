@@ -30,3 +30,54 @@ export const position = (place: unknown) => {
     : null;
 };
 
+
+export type Provider = "spotify" | "soundcloud" | "bandcamp" | "youtube" | "vimeo";
+const hosts: [Provider, RegExp][] = [
+  ["spotify", /(^|\.)spotify\.com$/],
+  ["soundcloud", /(^|\.)soundcloud\.com$/],
+  ["bandcamp", /(^|\.)bandcamp\.com$/],
+  ["youtube", /(^|\.)(youtube\.com|youtu\.be)$/],
+  ["vimeo", /(^|\.)vimeo\.com$/],
+];
+
+/**
+ * Music and video links as the editor holds them (typed text): kept when they're a web link to a
+ * provider we know, split into music_embeds and video_links. Also used when reading, so a link
+ * written to the database some other way never reaches a page unless it passes.
+ */
+export function cleanMusic(links: unknown, max = 12) {
+  const music: { provider: Exclude<Provider, "youtube" | "vimeo">; url: string }[] = [];
+  const videos: { provider: "youtube" | "vimeo"; url: string }[] = [];
+  for (const raw of (Array.isArray(links) ? links : []).slice(0, max)) {
+    let url = text(typeof raw === "string" ? raw : (raw as { url?: unknown })?.url, 500);
+    if (!url) continue;
+    if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+    let parsed: URL;
+    try {
+      parsed = new URL(url);
+    } catch {
+      continue;
+    }
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") continue;
+    const provider = hosts.find(([, host]) => host.test(parsed.hostname))?.[0];
+    if (!provider) continue;
+    if (provider === "youtube" || provider === "vimeo") videos.push({ provider, url: parsed.href });
+    else music.push({ provider, url: parsed.href });
+  }
+  return { music, videos };
+}
+
+/** previous_gigs: venue names, trimmed, no repeats, at most 30. */
+export function cleanNames(names: unknown, max = 30, length = 80) {
+  const out: string[] = [];
+  for (const name of Array.isArray(names) ? names : []) {
+    const value = text(name, length);
+    if (value && !out.some((n) => n.toLowerCase() === value.toLowerCase())) out.push(value);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+/** Slugs (genres, equipment): lowercase words and dashes, at most `max`. */
+export const cleanSlugs = (slugs: unknown, max: number) =>
+  [...new Set((Array.isArray(slugs) ? slugs : []).filter((s): s is string => typeof s === "string" && /^[a-z0-9-]{1,60}$/.test(s)))].slice(0, max);

@@ -1,7 +1,7 @@
 "use server";
 
 import { supabaseServer } from "@/lib/supabase/server";
-import { UUID, cleanLinks, orNull, position, text } from "./validate";
+import { UUID, cleanLinks, cleanMusic, cleanNames, cleanSlugs, orNull, position, text } from "./validate";
 
 // Saving the signed-in person's profile from the profile editors, as that person: the access
 // rules (RLS) decide what each call may change, not this file. What this file does check is the
@@ -111,4 +111,162 @@ export async function saveVenueContacts(contacts: ContactAnswer[]) {
     const { error } = await supabase.from("venue_contacts").upsert(rows, { onConflict: "id" });
     if (error) fail("save contacts", error);
   }
+}
+
+// ——— Artists ———
+
+async function myArtistId(supabase: Awaited<ReturnType<typeof client>>["supabase"]): Promise<string> {
+  const { data, error } = await supabase.rpc("my_artist_id");
+  if (error || !data) fail("find the act", error);
+  return data as string;
+}
+
+export type ArtistProfileFields = {
+  name: string;
+  city: string;
+  /** The picked town's position; none when typed freely. */
+  cityPosition?: { lat: number; lng: number };
+  bio: string;
+  usualAudience?: string;
+  /** Music and video links as typed. */
+  links: string[];
+  pastGigs: string[];
+  socials: { platform: string; url: string }[];
+};
+
+/** The act's own fields (everything but photos, lineup, genres and rider). */
+export async function saveArtistProfile(answers: ArtistProfileFields) {
+  const { supabase, user } = await client();
+  const { data: artist, error: readError } = await supabase.from("artist_profiles").select("id, home_city").eq("user_id", user.id).maybeSingle();
+  if (readError || !artist) fail("find the act", readError);
+
+  const city = text(answers.city, 120);
+  const { music, videos } = cleanMusic(answers.links);
+  const fields: Record<string, unknown> = {
+    name: text(answers.name, 120),
+    home_city: orNull(city),
+    bio: orNull(text(answers.bio, 2000)),
+    usual_audience: orNull(text(answers.usualAudience, 20)),
+    music_embeds: music,
+    video_links: videos,
+    previous_gigs: cleanNames(answers.pastGigs),
+    social_links: cleanLinks(answers.socials),
+  };
+  if (!fields.name) return; // The editor asks for a name; keep what's saved.
+  // A picked town brings its position; a newly typed one has none; an unchanged one keeps its own.
+  const picked = position(answers.cityPosition);
+  if (picked) Object.assign(fields, { home_lat: picked.lat, home_lng: picked.lng });
+  else if (city !== (artist.home_city ?? "")) Object.assign(fields, { home_lat: null, home_lng: null });
+
+  const { error } = await supabase.from("artist_profiles").update(fields).eq("id", artist.id);
+  if (error) fail("save the act", error);
+}
+
+/** Genres, 1 to 5 slugs (replaces the list). */
+export async function saveArtistGenres(slugs: string[]) {
+  const { supabase } = await client();
+  const artistId = await myArtistId(supabase);
+  const wanted = cleanSlugs(slugs, 5);
+  const { error: clearError } = await supabase.from("artist_genres").delete().eq("artist_id", artistId);
+  if (clearError) fail("clear genres", clearError);
+  if (!wanted.length) return;
+  const { data: tags, error } = await supabase.from("genre_tags").select("id").in("slug", wanted);
+  if (error) fail("read genres", error);
+  const { error: insertError } = await supabase.from("artist_genres").insert(tags.map((t) => ({ artist_id: artistId, genre_tag_id: t.id })));
+  if (insertError) fail("save genres", insertError);
+}
+
+export type MemberAnswer = { id: string; name: string; instruments: string[]; needs: string[] };
+
+/**
+ * The lineup: members keep their ids (a Call's "who's coming" points at them), new ones are added,
+ * removed ones deleted with their needs. Then the needs are written again: each member's and the
+ * whole act's (no member).
+ */
+export async function saveArtistLineup(members: MemberAnswer[], bandNeeds: string[]) {
+  const { supabase } = await client();
+  const artistId = await myArtistId(supabase);
+
+  const listed = (Array.isArray(members) ? members : []).slice(0, 20);
+  const rows = listed
+    .map((m, position) => ({
+      id: UUID.test(String(m?.id)) ? String(m.id) : crypto.randomUUID(),
+      artist_id: artistId,
+      name: text(m?.name, 80),
+      instruments: cleanNames(m?.instruments, 6, 40),
+      position,
+      needs: cleanSlugs(m?.needs, 60),
+    }))
+    // A member still being filled in (no name or instrument yet) waits for the next save.
+    .filter((m) => m.name && m.instruments.length);
+
+  const { data: before, error: readError } = await supabase.from("artist_members").select("id").eq("artist_id", artistId);
+  if (readError) fail("read members", readError);
+  // Every member still in the list stays, even one whose name is being retyped.
+  const keep = new Set(listed.map((m) => String(m?.id)));
+  const dropped = (before ?? []).map((r) => r.id as string).filter((id) => !keep.has(id));
+  if (dropped.length) {
+    const { error } = await supabase.from("artist_members").delete().eq("artist_id", artistId).in("id", dropped);
+    if (error) fail("remove members", error);
+  }
+  if (rows.length) {
+    const { error } = await supabase.from("artist_members").upsert(
+      rows.map(({ needs: _needs, ...row }) => row),
+      { onConflict: "id" },
+    );
+    if (error) fail("save members", error);
+  }
+
+  const { error: clearError } = await supabase.from("artist_backline_requirements").delete().eq("artist_id", artistId);
+  if (clearError) fail("clear needs", clearError);
+  const band = cleanSlugs(bandNeeds, 60);
+  const slugs = [...new Set([...band, ...rows.flatMap((m) => m.needs)])];
+  if (slugs.length) {
+    const { data: tags, error } = await supabase.from("equipment_tags").select("id, slug").in("slug", slugs);
+    if (error) fail("read equipment", error);
+    const tagId = new Map(tags.map((t) => [t.slug as string, t.id as number]));
+    const needs = [
+      ...band.map((slug) => ({ slug, member_id: null as string | null })),
+      ...rows.flatMap((m) => m.needs.map((slug) => ({ slug, member_id: m.id as string | null }))),
+    ]
+      .filter((n) => tagId.has(n.slug))
+      .map((n) => ({ artist_id: artistId, equipment_tag_id: tagId.get(n.slug)!, member_id: n.member_id }));
+    if (needs.length) {
+      const { error: insertError } = await supabase.from("artist_backline_requirements").insert(needs);
+      if (insertError) fail("save needs", insertError);
+    }
+  }
+
+  // The older {instrument, count} lineup is still read by some screens (lineup_members migration).
+  const counts = new Map<string, number>();
+  for (const m of rows) for (const i of m.instruments) counts.set(i, (counts.get(i) ?? 0) + 1);
+  const { error } = await supabase
+    .from("artist_profiles")
+    .update({ lineup: [...counts].map(([instrument, count]) => ({ instrument, count })) })
+    .eq("id", artistId);
+  if (error) fail("save the lineup", error);
+}
+
+/**
+ * Photo paths in order (the first is the one venues see). The files are uploaded from the browser
+ * to artist-photos/<artist id>/ first; this saves the order and deletes the ones no longer used.
+ */
+export async function saveArtistPhotos(paths: string[]) {
+  const { supabase } = await client();
+  const artistId = await myArtistId(supabase);
+  const own = (Array.isArray(paths) ? paths : []).filter((p): p is string => typeof p === "string" && p.startsWith(`${artistId}/`) && !p.includes("..")).slice(0, 20);
+  const { data: before, error: readError } = await supabase.from("artist_profiles").select("photos").eq("id", artistId).single();
+  if (readError) fail("read the photos", readError);
+  const { error } = await supabase.from("artist_profiles").update({ photos: own }).eq("id", artistId);
+  if (error) fail("save the photos", error);
+  const dropped = (before.photos as string[]).filter((p) => !own.includes(p));
+  if (dropped.length) await supabase.storage.from("artist-photos").remove(dropped);
+}
+
+/** After the browser uploaded riders/<artist id>/rider.pdf: points the profile at it. */
+export async function saveArtistRider() {
+  const { supabase } = await client();
+  const artistId = await myArtistId(supabase);
+  const { error } = await supabase.from("artist_profiles").update({ technical_rider_path: `${artistId}/rider.pdf` }).eq("id", artistId);
+  if (error) fail("save the rider", error);
 }

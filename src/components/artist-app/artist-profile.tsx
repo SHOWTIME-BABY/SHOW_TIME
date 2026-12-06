@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { plural } from "@/i18n/app/venue-app";
 import { applicantsCopy } from "@/i18n/app/applicants";
+import { audienceCopy } from "@/i18n/app/audience";
 import { ApplicantDetail } from "@/components/applicants/applicant-detail";
 import { ListCard, ListCardItem } from "@/components/showtime/list-card";
 import { Notice } from "@/components/showtime/notice";
@@ -28,6 +29,8 @@ type ArtistProfileProps = {
   /** "YYYY-MM-DD" from the server. */
   today: string;
   hrefs: { edit: string; settings: string };
+  /** Someone else looking (a venue): only the venue's view of the act, without the act's own controls. */
+  asVisitor?: boolean;
 };
 
 const providers = { spotify: "Spotify", soundcloud: "SoundCloud", bandcamp: "Bandcamp", youtube: "YouTube", vimeo: "Vimeo" };
@@ -37,7 +40,7 @@ const providers = { spotify: "Spotify", soundcloud: "SoundCloud", bandcamp: "Ban
 // Videos, Lineup, what they need on site with the technical rider, Gigs and Links. "See as a venue"
 // shows the venue's own applicant view of the act (ApplicantDetail), as when the act applies
 // (decision 25 Nov 2026).
-export function ArtistProfile({ copy, lang, profile, gigs, today, hrefs }: ArtistProfileProps) {
+export function ArtistProfile({ copy, lang, profile, gigs, today, hrefs, asVisitor }: ArtistProfileProps) {
   const t = copy.profile;
   const [asVenue, setAsVenue] = useState(false);
   const people = profile.lineup.reduce((n, row) => n + row.count, 0);
@@ -46,27 +49,30 @@ export function ArtistProfile({ copy, lang, profile, gigs, today, hrefs }: Artis
   const played = gigs.filter((g) => g.date < today).sort((a, b) => b.date.localeCompare(a.date));
   const longDay = (iso: string) => format(parseISO(iso), "EEE d MMM yyyy", { locale: lang === "fr" ? fr : enGB });
 
-  if (asVenue) {
+  if (asVenue || asVisitor) {
     const venueCopy = applicantsCopy(lang).detail;
     const meta = [profile.genres.slice(0, 2).map((g) => g.label).join(", "), size].filter(Boolean).join(" · ");
     return (
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-lg px-inset-md py-inset-md md:px-inset-lg md:py-xl">
-        <Notice
-          tone="info"
-          role="status"
-          action={
-            <Button size="sm" variant="outline" onClick={() => setAsVenue(false)}>
-              {t.backToMine}
-            </Button>
-          }
-        >
-          {t.venueView}
-        </Notice>
+        {asVisitor ? null : (
+          <Notice
+            tone="info"
+            role="status"
+            action={
+              <Button size="sm" variant="outline" onClick={() => setAsVenue(false)}>
+                {t.backToMine}
+              </Button>
+            }
+          >
+            {t.venueView}
+          </Notice>
+        )}
         <h1 className="sr-only">{profile.actName}</h1>
         <ApplicantDetail
           copy={venueCopy}
           meta={meta}
           fit={[]}
+          audience={profile.usualAudience ? { value: audienceCopy(lang).range[profile.usualAudience], label: audienceCopy(lang).usualAudience } : undefined}
           application={{
             id: "preview",
             status: "pending",
@@ -78,6 +84,7 @@ export function ArtistProfile({ copy, lang, profile, gigs, today, hrefs }: Artis
             artist: {
               name: profile.actName,
               photos: profile.photos,
+              videos: profile.videos,
               genres: profile.genres,
               homeCity: profile.homeBase,
               previousGigs: [...gigs.filter((g) => g.date < today).map((g) => g.venueName), ...profile.previousGigs],
