@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useEffect, useRef, useState } from "react";
 import { artistProfileEditorCopy } from "@/i18n/app/artist-profile-editor";
 import { artistOnboardingCopy } from "@/i18n/app/artist-onboarding";
 import { venueOnboardingCopy } from "@/i18n/app/venue-onboarding";
@@ -49,12 +50,21 @@ function Editor({ placement }: { placement: "basics" | "section" }) {
   );
 }
 
+// The screen at laptop size (1280 × 1000), shrunk to fit its column whatever the window's width.
 function AtLaptopSize({ id, label }: { id: string; label: string }) {
-  const scale = 0.5;
+  const [scale, setScale] = useState(0.5);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / 1280));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div className="flex flex-col gap-sm">
-      <div className="overflow-hidden rounded-card border" style={{ width: 1280 * scale, height: 900 * scale }}>
-        <iframe title={label} src={`iframe.html?id=${id}&viewMode=story`} style={{ width: 1280, height: 900, transform: `scale(${scale})`, transformOrigin: "0 0" }} />
+    <div className="flex min-w-0 flex-col gap-sm">
+      <div ref={box} className="relative w-full overflow-hidden rounded-card border" style={{ height: 1000 * scale }}>
+        <iframe title={label} src={`iframe.html?id=${id}&viewMode=story`} className="absolute top-0 left-0" style={{ width: 1280, height: 1000, transform: `scale(${scale})`, transformOrigin: "0 0" }} />
       </div>
       <a href={`iframe.html?id=${id}&viewMode=story`} target="_blank" rel="noreferrer" className="text-caption text-primary underline">
         Open full size (new tab)
@@ -76,6 +86,7 @@ const proposals: Proposal[] = [
       "Decision log 25 Nov 2026: “Also played at …” on the profile",
       "src/components/artist-profile/artist-profile-editor.tsx (PastGigsEditor, prop pastGigsIn)",
     ],
+    stacked: true,
     options: [
       { label: "A: in L’essentiel", content: <AtLaptopSize id="review-2026-12-06-round-1--screen-in-basics" label="Past gigs in Basics" />, highlight: true },
       { label: "B: a section of its own", content: <AtLaptopSize id="review-2026-12-06-round-1--screen-own-section" label="Past gigs as a section" /> },
