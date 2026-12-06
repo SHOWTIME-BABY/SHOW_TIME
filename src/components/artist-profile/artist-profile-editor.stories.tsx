@@ -121,7 +121,7 @@ export const PastGigs: Story = {
     await expect(within(sheet).getByText(/Add the town and the date first/)).toBeVisible();
     const date = within(sheet).getByLabelText("Date");
     await userEvent.type(date, "2025-03-14");
-    await userEvent.type(within(sheet).getByLabelText("Town"), "Paris");
+    await userEvent.type(within(sheet).getByRole("combobox", { name: "Town" }), "Paris");
     await userEvent.click(await screen.findByRole("option", { name: /Paris/ }));
     await userEvent.click(within(sheet).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(list).toHaveTextContent("La Maroquinerie"));

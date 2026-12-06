@@ -77,7 +77,6 @@ export function PastGigsEditor({ copy: c, lang, gigs: initial, onSave, onRemove,
               <button
                 type="button"
                 className="flex min-w-0 flex-1 items-center gap-sm py-3 pl-inset-md text-left outline-none hover:bg-overlay-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
-                aria-label={fill(c.edit, { name: gig.venueName })}
                 onClick={() => setOpen({ gig })}
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
