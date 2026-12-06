@@ -146,3 +146,20 @@ export const Editing: Story = {
 // Saving: the button waits; a refused save says why under it.
 export const Saving: Story = { args: { initial: savedCall, saving: true } };
 export const SaveRefused: Story = { args: { initial: savedCall, saveError: "You already have a Call on Sat 24 Oct. Pick another day." } };
+
+// Review round 2026-12-06-3, option B: no saved contact, an empty state and « Add a contact »;
+// « Remove » goes back to no contact, and the night publishes without one.
+export const NoContactYet: Story = {
+  args: { contacts: [], contactEmpty: "button" },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /Saturday, 24 October/ }));
+    await userEvent.type(canvas.getByLabelText("€ per act"), "120");
+    await expect(canvas.getByText(/No one yet\. Add the person acts call/)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Add a contact" }));
+    await expect(canvas.getByLabelText("Name")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Remove" }));
+    await expect(canvas.queryByLabelText("Name")).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Publish 1 Call" }));
+    await expect(args.onPublish).toHaveBeenCalledWith([expect.objectContaining({ night_contact: null })], expect.anything());
+  },
+};

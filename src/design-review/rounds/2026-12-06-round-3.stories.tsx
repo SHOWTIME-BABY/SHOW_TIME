@@ -44,6 +44,33 @@ function Edit() {
   );
 }
 
+// A venue with no saved contact, scrolled to « Le soir même ».
+function NoContact({ contactEmpty }: { contactEmpty: "fields" | "button" }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    box.current?.querySelector("#call-load-in-notes")?.scrollIntoView({ block: "start" });
+  }, []);
+  return (
+    <div ref={box}>
+      <PostCallForm
+        copy={venueAppCopy(lang).postCall}
+        lang={lang}
+        today={today}
+        genres={genreTags.map((g) => ({ value: g.slug, label: g.label_fr }))}
+        popularGenres={["rock", "indie", "folk"]}
+        existingCallDates={[]}
+        venue={venue}
+        backline="Batterie, 4 micros, sono 2 kW"
+        editBacklineHref="#"
+        closeHref="#"
+        contacts={[]}
+        contactEmpty={contactEmpty}
+        onPublish={() => {}}
+      />
+    </div>
+  );
+}
+
 function Dialog({ applicants }: { applicants: number }) {
   return (
     <div className="p-inset-md">
@@ -99,6 +126,24 @@ const proposals: Proposal[] = [
     options: [{ label: "As built", content: <Framed id="review-2026-12-06-round-3--screen-edit" label="Edit a Call" />, highlight: true }],
   },
   {
+    id: "night-contact-empty",
+    title: "Who acts call on the night, when the venue has no contact saved yet",
+    problem:
+      "With no saved contact, the field showed two chips, « Quelqu’un d’autre » and « Personne pour l’instant », with « Personne » picked: it felt strange, and nothing said who to add. Since your test, it opens Name / Rôle / Téléphone straight away (A).",
+    proposal:
+      "B: an empty state like your past gigs step (one sentence on who to add, one button, Better Stack in the benchmark): « Personne pour l’instant. Ajoutez la personne que les groupes appellent en arrivant : l’ingé son, le régisseur. » and « + Ajouter un contact », which opens the fields with « Retirer » under them. Once a contact is saved, the chips come back.",
+    refs: [
+      "src/components/post-call/post-call-form.tsx (contactEmpty)",
+      "Benchmark: Better Stack empty state (shared/empty-state_BetterStack_7d097dec.jpg), artists.md « Empty states »",
+      "Past gigs: « + Ajouter un concert » with no empty line (your note, 6 Dec)",
+    ],
+    stacked: true,
+    options: [
+      { label: "A · Fields open (live now)", content: <Framed id="review-2026-12-06-round-3--screen-contact-fields" label="Contact fields" /> },
+      { label: "B · Empty state + button", content: <Framed id="review-2026-12-06-round-3--screen-contact-button" label="Contact empty state" />, highlight: true },
+    ],
+  },
+  {
     id: "cancel-dialog",
     title: "Cancelling a night: a confirmation dialog",
     problem: "« Annuler cette soirée » in the List did nothing. Cancelling can't be undone and tells the acts who applied (notifications trigger).",
@@ -141,7 +186,7 @@ const meta = {
     title: "Round 3: posting Calls and finding them",
     date: "6 Dec 2026",
     intro:
-      "Sprint 3 puts Calls on the test project: a venue posts, edits and cancels them, artists and visitors find them. Four pieces had no Wonder design; each is the real component on sample data. Pick « As built », or say what to change in the note.",
+      "Sprint 3 puts Calls on the test project: a venue posts, edits and cancels them, artists and visitors find them. Five pieces had no Wonder design (the night contact added after your test); each is the real component on sample data. Pick « As built », or say what to change in the note.",
     proposals,
   },
 } satisfies Meta<typeof ReviewRound>;
@@ -152,6 +197,8 @@ type Story = StoryObj<typeof meta>;
 export const Decide: Story = {};
 
 export const ScreenEdit: Story = { render: () => <Edit /> };
+export const ScreenContactFields: Story = { render: () => <NoContact contactEmpty="fields" /> };
+export const ScreenContactButton: Story = { render: () => <NoContact contactEmpty="button" /> };
 export const ScreenDialogEmpty: Story = { render: () => <Dialog applicants={0} /> };
 export const ScreenDialogApplied: Story = { render: () => <Dialog applicants={3} /> };
 export const ScreenVisitorFeed: Story = { render: () => <VisitorFeed /> };
