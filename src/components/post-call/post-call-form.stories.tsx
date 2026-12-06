@@ -106,3 +106,42 @@ export const OnTheNight: Story = {
     );
   },
 };
+
+// Editing a saved Call (sprint 3): the form starts from it, one night, Save changes. Picking
+// another day moves the night instead of adding one.
+const savedCall = {
+  date: "2026-10-24",
+  title: "Indie night",
+  loadIn: "18:00",
+  doors: "20:00",
+  setLength: "45",
+  closesOn: "2026-10-10",
+  acts: 2,
+  genres: ["indie", "rock"],
+  minAudience: "" as const,
+  about: "",
+  payType: "fixed_rate" as const,
+  amount: "100",
+  split: "70",
+  payTiming: "on_the_night" as const,
+  perks: "2 drink tickets",
+  contact: "tom",
+};
+
+export const Editing: Story = {
+  args: { initial: savedCall, existingCallDates: ["2026-10-03"] },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.getByRole("heading", { name: "Edit the Call" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: /Sunday, 25 October/ }));
+    await expect(canvas.queryByRole("button", { name: "Remove Sat 24 Oct" })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Save changes" }));
+    await expect(args.onPublish).toHaveBeenCalledWith(
+      [expect.objectContaining({ date: "2026-10-25", title: "Indie night", pay_amount: 100, desired_artist_count: 2, genres: ["indie", "rock"] })],
+      { load_in_notes: "Side door on rue Lacuée, ring the bell" },
+    );
+  },
+};
+
+// Saving: the button waits; a refused save says why under it.
+export const Saving: Story = { args: { initial: savedCall, saving: true } };
+export const SaveRefused: Story = { args: { initial: savedCall, saveError: "You already have a Call on Sat 24 Oct. Pick another day." } };

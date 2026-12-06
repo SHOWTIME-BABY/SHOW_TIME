@@ -86,6 +86,36 @@ export const CallPageStory: Story = {
   },
 };
 
+// A logged-out visitor (decisions 21 Nov and 2 Dec 2026): the feed without pay and without the bell.
+export const FeedVisitor: Story = {
+  args: { signUpHref: "/sign-up", genres: [] },
+  render: (args) => <CallFeed {...args} />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByText("Sign up to see the pay").length).toBeGreaterThan(0);
+    await expect(canvas.queryByRole("link", { name: "Notifications" })).toBeNull();
+  },
+};
+
+// The Call page for a visitor: no pay, no backline match, Apply and Follow lead to sign-up.
+const notApplied = { ...calls.find((c) => !c.application)!, payType: "other" as const, payAmount: undefined, perks: [] };
+export const CallPageVisitor: Story = {
+  render: () => <CallPage copy={copy} lang="en" call={notApplied} artist={{ actName: "", personName: "", personInstrument: "", lineup: [], genres: [], backline: [] }} today={today} backHref="#" signUpHref="/sign-up" />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Sign up to see the pay" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Sign up to apply" })).toHaveAttribute("href", "/sign-up");
+    await expect(canvas.queryByText(/backline needs/)).toBeNull();
+  },
+};
+
+// On real data before applying is built (sprint 3): Apply is off and says why.
+export const CallPageApplySoon: Story = {
+  render: () => <CallPage copy={copy} lang="en" call={notApplied} artist={artist} today={today} backHref="#" applyNote={copy.call.applySoon} />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Apply now" })).toBeDisabled();
+    await expect(canvas.getByText(copy.call.applySoon)).toBeVisible();
+  },
+};
+
 // Part of the band: nobody picked yet is refused; picking two sends a partial lineup.
 const onApply = fn();
 export const ApplyPartOfTheBand: Story = {

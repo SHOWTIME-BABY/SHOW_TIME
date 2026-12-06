@@ -29,9 +29,23 @@ export async function signedIn(lang: Locale) {
 
 /** The real pages, for links between them. */
 export const appHrefs = (lang: Locale) => ({
+  calendar: `/dev/app/${lang}/calendar`,
+  postCall: `/dev/app/${lang}/calendar/post`,
+  editCall: (id: string) => `/dev/app/${lang}/calendar/${id}/edit`,
+  calls: `/dev/app/${lang}/calls`,
+  call: (id: string) => `/dev/app/${lang}/calls/${id}`,
   profile: `/dev/app/${lang}/profile`,
   myProfile: `/dev/app/${lang}/profile/view`,
   venue: (id: string) => `/dev/app/${lang}/venues/${id}`,
   artist: (id: string) => `/dev/app/${lang}/artists/${id}`,
   signUp: `/dev/sign-up/${lang}`,
+});
+
+/** The venue app's frame on real pages: Calendar and Venue are real, the other tabs still open the sample screens. */
+export const venueShellHrefs = (lang: Locale) => ({
+  calendar: appHrefs(lang).calendar,
+  applicants: `/dev/applicants/${lang}`,
+  inbox: `/dev/messages/${lang}`,
+  profile: appHrefs(lang).profile,
+  settings: `/dev/settings/${lang}`,
 });

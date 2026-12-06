@@ -8,6 +8,7 @@ import {
   CheckIcon,
   ChevronDownIcon,
   ExternalLinkIcon,
+  LockIcon,
   MapPinIcon,
   MegaphoneIcon,
   PiggyBankIcon,
@@ -50,13 +51,17 @@ type CallPageProps = {
   venueHref?: string;
   /** All equipment tags, for who's playing in the Apply sheet (needs per night). */
   equipment?: ChipOption[];
+  /** A logged-out visitor (decisions 21 Nov and 2 Dec 2026): no pay, no backline match, and Apply / Follow lead here. */
+  signUpHref?: string;
+  /** Applying isn't open yet (the Call is on real data before applications are): Apply is disabled and this says why. */
+  applyNote?: string;
 };
 
 // A Call as the artist sees it (Wonder: Artist Call Page; benchmark: Handshake's "at a glance").
 // Facts first (set, load-in, capacity, and how many of the act's backline needs the venue has),
 // then who's already on the bill, what the venue is looking for, pay, the venue and its gear.
 // The apply bar stays at the bottom; once applied, it shows the application's status instead.
-export function CallPage({ copy, lang, call, artist, today, backHref, onApply, onWithdraw, onFollow, venueHref, equipment, ...props }: CallPageProps) {
+export function CallPage({ copy, lang, call, artist, today, backHref, onApply, onWithdraw, onFollow, venueHref, equipment, signUpHref, applyNote, ...props }: CallPageProps) {
   const t = copy.call;
   const [application, setApplication] = useState(props.application);
   const [following, setFollowing] = useState(call.venue.followed);
@@ -119,7 +124,7 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
             <Fact label={t.loadIn} value={call.loadIn ?? "–"} />
             <Fact label={t.capacity} value={call.venue.capacity ? String(call.venue.capacity) : "–"} />
           </dl>
-          <p className="flex items-center gap-sm border-t pt-md text-body">
+          {signUpHref ? null : <p className="flex items-center gap-sm border-t pt-md text-body">
             {needs.length === 0 ? (
               <span className="text-muted-foreground">{t.backlineNone}</span>
             ) : (
@@ -130,7 +135,7 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
                 {missing.length ? fill(t.backlineSome, { n: has.length, total: needs.length }) : fill(t.backlineAll, { total: needs.length })}
               </>
             )}
-          </p>
+          </p>}
           {crowd ? (
             <p className="flex items-center gap-sm text-body">
               <span aria-hidden className={cn("flex size-6 shrink-0 items-center justify-center rounded-full", crowd.ok ? "bg-success/16 text-success" : "bg-warning/16 text-warning")}>
@@ -175,15 +180,23 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
         </Section>
 
         <Section icon={PiggyBankIcon} title={t.compensation}>
-          <div className="flex flex-col gap-sm rounded-card bg-card p-inset-md">
-            <p className="flex flex-wrap items-center gap-sm">
-              <Badge variant="outline" className="font-mono">
-                {copy.feed.payTypes[call.payType]}
-              </Badge>
-              <span className="text-title-sm font-title">{payLine}</span>
-            </p>
-            {call.perks.length ? <p className="text-body text-muted-foreground">{call.perks.join(" · ")}</p> : null}
-          </div>
+          {signUpHref ? (
+            // Visitors don't get the pay columns at all (migration …_audience_and_visitor_pay.sql).
+            <Link href={signUpHref} className="flex items-center gap-sm rounded-card bg-card p-inset-md text-body font-title text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+              <LockIcon aria-hidden className="size-4" />
+              {t.payHidden}
+            </Link>
+          ) : (
+            <div className="flex flex-col gap-sm rounded-card bg-card p-inset-md">
+              <p className="flex flex-wrap items-center gap-sm">
+                <Badge variant="outline" className="font-mono">
+                  {copy.feed.payTypes[call.payType]}
+                </Badge>
+                <span className="text-title-sm font-title">{payLine}</span>
+              </p>
+              {call.perks.length ? <p className="text-body text-muted-foreground">{call.perks.join(" · ")}</p> : null}
+            </div>
+          )}
         </Section>
 
         <Section icon={Building2Icon} title={t.venue}>
@@ -197,16 +210,22 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
               ) : (
                 <span className="flex-1 text-body font-title">{call.venue.name}</span>
               )}
-              <Button
-                variant={following ? "outline" : "secondary"}
-                aria-pressed={following}
-                onClick={() => {
-                  setFollowing(!following);
-                  onFollow?.(!following);
-                }}
-              >
-                {following ? t.following : t.follow}
-              </Button>
+              {signUpHref ? (
+                <Button asChild variant="secondary">
+                  <Link href={signUpHref}>{t.follow}</Link>
+                </Button>
+              ) : (
+                <Button
+                  variant={following ? "outline" : "secondary"}
+                  aria-pressed={following}
+                  onClick={() => {
+                    setFollowing(!following);
+                    onFollow?.(!following);
+                  }}
+                >
+                  {following ? t.following : t.follow}
+                </Button>
+              )}
             </div>
             <a
               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${call.venue.address}`)}`}
@@ -293,10 +312,17 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
                 </span>
                 {last && !closed ? <span className="text-caption text-muted-foreground">{fill(t.closesOn, { date: shortDate(last, lang) })}</span> : null}
                 {application?.status === "withdrawn" ? <span className="text-caption text-muted-foreground">{t.withdrawn}</span> : null}
+                {applyNote && !signUpHref ? <span className="text-caption text-muted-foreground">{applyNote}</span> : null}
               </div>
-              <Button size="lg" disabled={closed || call.status === "filled" || call.status === "cancelled"} onClick={() => setApplying(true)}>
-                {application?.status === "withdrawn" ? t.applyAgain : t.apply}
-              </Button>
+              {signUpHref ? (
+                <Button asChild size="lg">
+                  <Link href={signUpHref}>{t.signUpToApply}</Link>
+                </Button>
+              ) : (
+                <Button size="lg" disabled={!!applyNote || closed || call.status === "filled" || call.status === "cancelled"} onClick={() => setApplying(true)}>
+                  {application?.status === "withdrawn" ? t.applyAgain : t.apply}
+                </Button>
+              )}
             </>
           )}
         </div>

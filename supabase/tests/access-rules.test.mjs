@@ -119,6 +119,20 @@ const art = Object.fromEntries((await q(`select user_id, id from artist_profiles
 console.log('\nPosting a Call');
 await expectError('fixed rate needs an amount', VENUE, `insert into availabilities (venue_id, date, doors_time, pay_type, desired_artist_count) values ($1, current_date + 20, '20:00', 'fixed_rate', 2)`, [venueId], 'availabilities_pay_fields');
 const [{ id: call }] = await expectRows('venue posts a Call for 2 acts', VENUE, `insert into availabilities (venue_id, title, date, doors_time, pay_type, pay_amount, desired_artist_count, status) values ($1, 'Indie night', current_date + 20, '20:00', 'fixed_rate', 100, 2, 'filled') returning id, status`, [venueId], (r) => r[0].status === 'open') ?? [{}];
+await expectError('a second Call on the same night is refused', VENUE, `insert into availabilities (venue_id, date, doors_time, pay_type) values ($1, current_date + 20, '21:00', 'other')`, [venueId], 'availabilities_one_per_night_idx');
+{
+  const [{ id: dup }] = await as(VENUE, () => q(`insert into availabilities (venue_id, date, doors_time, pay_type) values ($1, current_date + 21, '21:00', 'other') returning id`, [venueId]));
+  await expectRows('the venue edits its Call (title, genres stay its own)', VENUE, `update availabilities set title = 'Folk night', doors_time = '20:30' where id = $1 returning title`, [dup], (r) => r[0]?.title === 'Folk night');
+  await expectRows('another venue cannot edit it', VENUE2, `update availabilities set title = 'Mine now' where id = $1 returning id`, [dup], (r) => r.length === 0);
+  await expectError('another venue cannot add genres to it', VENUE2, `insert into availability_genres (availability_id, genre_tag_id) values ($1, 1)`, [dup], 'row-level security');
+  await expectRows('the venue cancels it', VENUE, `update availabilities set status = 'cancelled' where id = $1 returning status, cancelled_at is not null as stamped`, [dup], (r) => r[0]?.status === 'cancelled' && r[0]?.stamped);
+  await expectRows('a cancelled Call cannot be reopened', VENUE, `update availabilities set status = 'open' where id = $1 returning status`, [dup], (r) => r[0]?.status === 'cancelled');
+  await expectRows('the night can be posted again once cancelled', VENUE, `insert into availabilities (venue_id, date, doors_time, pay_type) values ($1, current_date + 21, '21:00', 'other') returning id`, [venueId], (r) => r.length === 1);
+  await expectRows('artists do not see the cancelled Call', A, `select id from availabilities where id = $1`, [dup], (r) => r.length === 0);
+  await expectRows('visitors do not either', 'anon', `select id from availabilities where id = $1`, [dup], (r) => r.length === 0);
+  await expectError('a venue cannot delete a Call (it cancels)', VENUE, `delete from availabilities where id = $1`, [dup], 'permission denied');
+  await as(VENUE, () => q(`update availabilities set status = 'cancelled' where date = current_date + 21 and venue_id = $1`, [venueId]));
+}
 await expectError('another user cannot post a Call for this venue', A, `insert into availabilities (venue_id, date, doors_time, pay_type, pay_amount) values ($1, current_date + 5, '20:00', 'fixed_rate', 50)`, [venueId], 'row-level security');
 
 console.log('\nLogged-out visitors');

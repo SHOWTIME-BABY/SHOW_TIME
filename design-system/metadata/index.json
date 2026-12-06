@@ -551,6 +551,26 @@
       ]
     },
     {
+      "name": "CancelCallDialog",
+      "layer": "showtime",
+      "category": "organisms",
+      "type": "container",
+      "priority": "low",
+      "description": "Confirms cancelling one Call: which night, that it leaves the calendar and the artists' feed, how many acts who applied are told, and that it can't be undone. Keep it / Cancel the night.",
+      "import": "@/components/showtime/cancel-call-dialog",
+      "exports": [
+        "CancelCallDialog"
+      ],
+      "meta": "src/components/showtime/cancel-call-dialog.meta.ts",
+      "story": "Showtime/CancelCallDialog",
+      "keywords": [
+        "cancel call",
+        "cancel night",
+        "annuler la soirée",
+        "cancel date"
+      ]
+    },
+    {
       "name": "ChoiceCards",
       "layer": "showtime",
       "category": "molecules",

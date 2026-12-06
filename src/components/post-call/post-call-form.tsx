@@ -49,6 +49,30 @@ export type NewCall = {
   genres: string[];
 };
 
+/** A saved Call as the form edits it (one night). */
+export type CallFormValues = {
+  /** "YYYY-MM-DD". */
+  date: string;
+  title: string;
+  loadIn: string;
+  doors: string;
+  setLength: string;
+  /** The last day applications are open ("YYYY-MM-DD"), or null for no deadline. */
+  closesOn: string | null;
+  acts: number;
+  genres: string[];
+  minAudience: AudienceMinimum | "";
+  about: string;
+  payType: PayType;
+  amount: string;
+  split: string;
+  payTiming: PayTiming | "";
+  /** "2 drink tickets, catering". */
+  perks: string;
+  /** A saved contact's id, or "none". */
+  contact: string;
+};
+
 type PostCallFormProps = {
   copy: PostCallCopy;
   lang: Locale;
@@ -69,6 +93,16 @@ type PostCallFormProps = {
   backline: string;
   editBacklineHref: string;
   closeHref: string;
+  /** Editing a saved Call instead of posting: the form starts from it, picks one night, and Publish becomes Save. */
+  initial?: CallFormValues;
+  /** Acts already confirmed on the Call being edited: acts wanted can't go below (the database refuses it). */
+  minActs?: number;
+  /** While the Calls are being saved: the button waits. */
+  saving?: boolean;
+  /** Why saving failed ("You already have a Call on…"), shown under the button. */
+  saveError?: string;
+  /** Under the button, e.g. "Cancel this night" when editing. */
+  footer?: React.ReactNode;
   /** The Calls to insert, and the venue profile's load-in note (saved back when it changed). */
   onPublish: (calls: NewCall[], venue: { load_in_notes: string | null }) => void;
 };
@@ -83,28 +117,32 @@ export function PostCallForm(props: PostCallFormProps) {
   const dateLocale = lang === "fr" ? fr : enGB;
   const today = parseISO(props.today);
 
-  const [title, setTitle] = useState("");
+  const initial = props.initial;
+  const editing = !!initial;
+  const [title, setTitle] = useState(initial?.title ?? "");
   // A Call per day at most: a pre-filled day is dropped if it's past or already has one.
   const [dates, setDates] = useState<Date[]>(() =>
-    (props.initialDates ?? []).map((d) => parseISO(d)).filter((d) => d >= today && !props.existingCallDates.includes(formatDate(d, "yyyy-MM-dd"))),
+    initial
+      ? [parseISO(initial.date)]
+      : (props.initialDates ?? []).map((d) => parseISO(d)).filter((d) => d >= today && !props.existingCallDates.includes(formatDate(d, "yyyy-MM-dd"))),
   );
-  const [loadIn, setLoadIn] = useState("18:00");
-  const [doors, setDoors] = useState("20:00");
-  const [setLength, setSetLength] = useState("45");
-  const [chosenDeadline, setDeadline] = useState<Deadline>("twoWeeks");
-  const [deadlineDate, setDeadlineDate] = useState("");
-  const [acts, setActs] = useState(1);
-  const [genres, setGenres] = useState<string[]>([]);
-  const [minAudience, setMinAudience] = useState<AudienceMinimum | "">("");
+  const [loadIn, setLoadIn] = useState(initial?.loadIn ?? "18:00");
+  const [doors, setDoors] = useState(initial?.doors ?? "20:00");
+  const [setLength, setSetLength] = useState(initial?.setLength ?? "45");
+  const [chosenDeadline, setDeadline] = useState<Deadline>(initial ? (initial.closesOn ? "date" : "none") : "twoWeeks");
+  const [deadlineDate, setDeadlineDate] = useState(initial?.closesOn ?? "");
+  const [acts, setActs] = useState(initial?.acts ?? 1);
+  const [genres, setGenres] = useState<string[]>(initial?.genres ?? []);
+  const [minAudience, setMinAudience] = useState<AudienceMinimum | "">(initial?.minAudience ?? "");
   const a = audienceCopy(lang);
-  const [about, setAbout] = useState("");
-  const [payType, setPayType] = useState<PayType>("fixed_rate");
-  const [amount, setAmount] = useState("");
-  const [split, setSplit] = useState("70");
-  const [perks, setPerks] = useState("");
-  const [payTiming, setPayTiming] = useState<PayTiming | "">("");
+  const [about, setAbout] = useState(initial?.about ?? "");
+  const [payType, setPayType] = useState<PayType>(initial?.payType ?? "fixed_rate");
+  const [amount, setAmount] = useState(initial?.amount ?? "");
+  const [split, setSplit] = useState(initial?.split ?? "70");
+  const [perks, setPerks] = useState(initial?.perks ?? "");
+  const [payTiming, setPayTiming] = useState<PayTiming | "">(initial?.payTiming ?? "");
   const [loadInNotes, setLoadInNotes] = useState(props.loadInNotes ?? "");
-  const [contactChoice, setContactChoice] = useState<string>(props.contacts[0]?.id ?? "none");
+  const [contactChoice, setContactChoice] = useState<string>(initial?.contact ?? props.contacts[0]?.id ?? "none");
   const [newContact, setNewContact] = useState({ name: "", role: "", phone: "" });
   const [submitted, setSubmitted] = useState(false);
 
@@ -144,9 +182,11 @@ export function PostCallForm(props: PostCallFormProps) {
   };
 
   // A deadline must be on or after today and before the night itself (applying is refused after it).
+  // Editing a Call whose saved deadline has passed keeps it as it is.
+  const keptDeadline = editing && deadline === "date" && deadlineDate === initial?.closesOn;
   const pastFor = sorted.filter((date) => {
     const close = closesOn(date);
-    return close !== null && close < today;
+    return close !== null && close < today && !keptDeadline;
   });
   const tooLateFor = sorted.filter((date) => {
     const close = closesOn(date);
@@ -184,7 +224,7 @@ export function PostCallForm(props: PostCallFormProps) {
 
   function publish() {
     setSubmitted(true);
-    if (Object.values(errors).some(Boolean)) return;
+    if (props.saving || Object.values(errors).some(Boolean)) return;
     props.onPublish(
       sorted.map((date) => {
         const close = closesOn(date);
@@ -221,11 +261,11 @@ export function PostCallForm(props: PostCallFormProps) {
     <div className="flex flex-col gap-lg px-inset-md py-10 lg:px-inset-lg xl:px-10">
       <header className="flex items-start justify-between gap-md">
         <div className="flex flex-col gap-xs">
-          <h1 className="text-display-sm font-title">{t.title}</h1>
-          <p className="text-body text-muted-foreground">{t.intro}</p>
+          <h1 className="text-display-sm font-title">{editing ? t.editing.title : t.title}</h1>
+          <p className="text-body text-muted-foreground">{editing ? t.editing.intro : t.intro}</p>
         </div>
         <Button asChild variant="outline" size="icon-lg" className="rounded-full">
-          <Link href={props.closeHref} aria-label={t.close}>
+          <Link href={props.closeHref} aria-label={editing ? t.editing.close : t.close}>
             <XIcon />
           </Link>
         </Button>
@@ -248,13 +288,17 @@ export function PostCallForm(props: PostCallFormProps) {
           </Section>
 
           {/* When */}
-          <Section title={t.when} hint={t.whenHint}>
+          <Section title={t.when} hint={editing ? t.editing.whenHint : t.whenHint}>
             <div className="grid gap-lg md:grid-cols-[auto_1fr]">
               <div className="flex flex-col gap-sm">
                 <Calendar
                   mode="multiple"
                   selected={dates}
-                  onSelect={(next) => setDates(next ?? [])}
+                  onSelect={(next) => {
+                    // Editing moves the one night: the day just picked replaces it.
+                    const added = (next ?? []).filter((d) => !dates.some((x) => isSameDay(x, d)));
+                    setDates(editing && added.length ? [added[0]] : (next ?? []));
+                  }}
                   locale={dateLocale}
                   weekStartsOn={1}
                   // Opens on the pre-filled night when there is one (from the Calendar), else this month.
@@ -331,7 +375,7 @@ export function PostCallForm(props: PostCallFormProps) {
                     </div>
                   </Field>
                 </div>
-                <p className="text-caption text-muted-foreground">{t.sameTimes}</p>
+                {editing ? null : <p className="text-caption text-muted-foreground">{t.sameTimes}</p>}
 
                 <Field label={t.deadline} group error={shown.deadline} hint={
                   [
@@ -366,7 +410,7 @@ export function PostCallForm(props: PostCallFormProps) {
                 <p className="text-body font-title">{t.actsWanted}</p>
                 <p className="text-label text-muted-foreground">{t.actsNote.replace("{count}", looking)}</p>
               </div>
-              <NumberStepper value={acts} onChange={setActs} min={1} max={20} label={t.actsWanted} fewerLabel={t.fewer} moreLabel={t.more} />
+              <NumberStepper value={acts} onChange={setActs} min={Math.max(1, props.minActs ?? 0)} max={20} label={t.actsWanted} fewerLabel={t.fewer} moreLabel={t.more} />
             </div>
             <Field label={t.lookingFor} htmlFor="call-genres" hint={t.anyGenre}>
               <GenreSelect
@@ -536,18 +580,21 @@ export function PostCallForm(props: PostCallFormProps) {
                 </p>
               </div>
             )}
-            <Button size="lg" className="w-full" onClick={publish}>
-              {sorted.length ? plural(t.publish, sorted.length) : t.publish.none}
+            <Button size="lg" className="w-full" onClick={publish} disabled={props.saving}>
+              {props.saving
+                ? editing ? t.editing.saving : t.publishing
+                : editing ? t.editing.save : sorted.length ? plural(t.publish, sorted.length) : t.publish.none}
             </Button>
-            {problems.length > 0 && (
+            {problems.length > 0 || props.saveError ? (
               <div role="alert">
                 <ul className="flex flex-col gap-xs text-caption text-error">
-                  {problems.map((problem) => (
+                  {[...problems, ...(props.saveError ? [props.saveError] : [])].map((problem) => (
                     <li key={problem}>{problem}</li>
                   ))}
                 </ul>
               </div>
-            )}
+            ) : null}
+            {props.footer}
           </div>
         </aside>
       </div>

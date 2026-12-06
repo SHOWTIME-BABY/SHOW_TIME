@@ -4,7 +4,7 @@ import { venueAppCopy } from "@/i18n/app/venue-app";
 import { venueOnboardingCopy } from "@/i18n/app/venue-onboarding";
 import { venueProfileCopy } from "@/i18n/app/venue-profile";
 import { VenueAppShell } from "@/components/venue-app/venue-app-shell";
-import { appHrefs, signedIn } from "../../session";
+import { appHrefs, signedIn, venueShellHrefs } from "../../session";
 import { editorValues, readContacts, readEquipment, readVenue, venueLine, venuePhotoUrl } from "../../venue-data";
 import { ArtistProfilePage } from "./artist-profile-page";
 import { VenueProfileLive } from "./venue-profile-live";
@@ -39,8 +39,8 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
       copy={shell}
       active="profile"
       venue={{ name: venue.name, details: venueLine(venue, onboarding, true), coverSrc: venue.photos[0] ? venuePhotoUrl(supabase, venue.photos[0]) : undefined }}
-      // Calendar, applicants and messages aren't on real data yet: they open the sample screens.
-      hrefs={{ calendar: `/dev/calendar/${lang}`, applicants: `/dev/applicants/${lang}`, inbox: `/dev/messages/${lang}`, profile: hrefs.profile, settings: `/dev/settings/${lang}` }}
+      // Applicants and messages aren't on real data yet: they open the sample screens.
+      hrefs={venueShellHrefs(lang)}
     >
       <VenueProfileLive
         venueId={venue.id}

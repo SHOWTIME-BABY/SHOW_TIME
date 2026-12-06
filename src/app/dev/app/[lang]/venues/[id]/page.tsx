@@ -43,8 +43,7 @@ export default async function VenuePublicPage({ params }: { params: Promise<{ la
       lang={lang}
       venue={data}
       needs={needs}
-      // The Call page isn't on real data yet: Calls open the sample one.
-      hrefs={{ back: artist ? artistShellHrefs(lang).calls : me.user ? hrefs.profile : lang === "fr" ? "/" : "/en", callBase: `/dev/artist/${lang}/call` }}
+      hrefs={{ back: artist ? artistShellHrefs(lang).calls : me.user ? hrefs.profile : hrefs.calls, callBase: hrefs.calls }}
     />
   );
 

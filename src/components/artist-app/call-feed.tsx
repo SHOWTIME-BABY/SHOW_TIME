@@ -32,6 +32,8 @@ type CallFeedProps = {
   /** Call pages live at `${callBase}/${id}` (a string: server pages can't pass functions). */
   hrefs: { callBase: string; notifications: string };
   unreadNotifications?: boolean;
+  /** A logged-out visitor (decision 21 Nov 2026): cards say "Sign up to see the pay" instead of the pay (2 Dec), and there's no bell. */
+  signUpHref?: string;
 };
 
 const NEARBY_KM = 5;
@@ -39,7 +41,7 @@ const NEARBY_KM = 5;
 // The artist's Call feed (Wonder: Artist Call Feed; benchmark: Spotify and DICE). A list grouped
 // by date, open Calls only, with filter chips above: Following, Nearby, This week and the act's
 // genres. No calendar view for artists: a list by date answers "what's on in March?" better.
-export function CallFeed({ copy, lang, calls, today, cities, hrefs, unreadNotifications, ...props }: CallFeedProps) {
+export function CallFeed({ copy, lang, calls, today, cities, hrefs, unreadNotifications, signUpHref, ...props }: CallFeedProps) {
   const t = copy.feed;
   const [city, setCity] = useState(props.city);
   const [query, setQuery] = useState("");
@@ -89,8 +91,9 @@ export function CallFeed({ copy, lang, calls, today, cities, hrefs, unreadNotifi
       call={{
         venueName: c.venue.name,
         coverSrc: c.venue.coverSrc,
-        payType: t.payTypes[c.payType],
-        payAmount: payAmount(c, lang),
+        payType: signUpHref ? "" : t.payTypes[c.payType],
+        payAmount: signUpHref ? undefined : payAmount(c, lang),
+        payHidden: signUpHref ? t.payHidden : undefined,
         dateLine: shortDate(c.date, lang),
         genres: c.genres.map((g) => g.label),
         countLine: c.application ? `${countLine(c, t)} · ${t.applicationStatus[c.application]}` : countLine(c, t),
@@ -152,14 +155,16 @@ export function CallFeed({ copy, lang, calls, today, cities, hrefs, unreadNotifi
           {view === "feed" ? <CalendarDaysIcon aria-hidden /> : <NewspaperIcon aria-hidden />}
           {view === "feed" ? t.viewCalendar : t.viewFeed}
         </Button>
-        <Link
-          href={hrefs.notifications}
-          aria-label={t.notifications}
-          className="relative flex size-10 items-center justify-center rounded-full border text-foreground hover:bg-overlay-hover md:hidden"
-        >
-          <BellIcon aria-hidden className="size-4.5" />
-          {unreadNotifications ? <span className="absolute top-2 right-2.5 size-1.5 rounded-full bg-primary" /> : null}
-        </Link>
+        {signUpHref ? null : (
+          <Link
+            href={hrefs.notifications}
+            aria-label={t.notifications}
+            className="relative flex size-10 items-center justify-center rounded-full border text-foreground hover:bg-overlay-hover md:hidden"
+          >
+            <BellIcon aria-hidden className="size-4.5" />
+            {unreadNotifications ? <span className="absolute top-2 right-2.5 size-1.5 rounded-full bg-primary" /> : null}
+          </Link>
+        )}
       </div>
 
       <div className="-mx-inset-md flex items-center gap-sm overflow-x-auto px-inset-md [scrollbar-width:none] md:mx-0 md:px-0">

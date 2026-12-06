@@ -16,10 +16,10 @@ import { appHrefs } from "../../session";
 import { ArtistProfileLive } from "./artist-profile-live";
 import { PastGigsLive } from "./past-gigs-live";
 
-/** The artist app's frame on real pages: Profile is real, the other tabs still open the sample screens. */
+/** The artist app's frame on real pages: Calls and Profile are real, the other tabs still open the sample screens. */
 export function artistShellHrefs(lang: Locale) {
   const sample = `/dev/artist/${lang}`;
-  return { calls: sample, applications: `${sample}/applications`, inbox: `${sample}/inbox`, profile: appHrefs(lang).myProfile, notifications: `${sample}/notifications` };
+  return { calls: appHrefs(lang).calls, applications: `${sample}/applications`, inbox: `${sample}/inbox`, profile: appHrefs(lang).myProfile, notifications: `${sample}/notifications` };
 }
 
 // The act's profile editor on real data (the artist side of /dev/app/<lang>/profile).
