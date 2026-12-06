@@ -72,6 +72,7 @@ export function ArtistProfile({ copy, lang, profile, gigs, today, hrefs, asVisit
           copy={venueCopy}
           meta={meta}
           fit={[]}
+          withMessage={false}
           audience={profile.usualAudience ? { value: audienceCopy(lang).range[profile.usualAudience], label: audienceCopy(lang).usualAudience } : undefined}
           application={{
             id: "preview",
