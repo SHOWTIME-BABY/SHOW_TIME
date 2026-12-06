@@ -1,0 +1,48 @@
+# The daily check of past gigs' proof (decisions 28 Nov and 6 Dec 2026): runs
+# scripts/check-past-gigs.mts, which sends each gig waiting to be checked to Claude and stores
+# valid / rejected / unsure. See docs/roadmap.md, "Past gigs check".
+#
+# NOT SCHEDULED YET. For now it only runs by hand (Actions tab → Run workflow), against the TEST
+# project. Turning it on for live is Mía's call, after the dev's security review of past gigs:
+#   1. Add the repository secrets for live (LIVE_SUPABASE_URL, LIVE_SUPABASE_SECRET_KEY) and point
+#      the env below at them.
+#   2. Uncomment the schedule below.
+# Needs three repository secrets: TEST_SUPABASE_URL, TEST_SUPABASE_SECRET_KEY (the test project's
+# values in .env.local) and ANTHROPIC_API_KEY (a key from a Claude Console workspace for Showtime).
+
+name: Check past gigs
+
+on:
+  # schedule:
+  #   - cron: "40 4 * * *" # every day at 04:40 UTC, before anyone in France is up
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: print the verdicts, save nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-past-gigs
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Check the gigs waiting for it
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.TEST_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.TEST_SUPABASE_SECRET_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node scripts/check-past-gigs.mts ${{ inputs.dry_run != false && '--dry-run' || '' }}

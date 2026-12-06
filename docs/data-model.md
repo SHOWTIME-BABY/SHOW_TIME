@@ -44,10 +44,23 @@ Rough entity sketch to align on before building. Field lists are starting points
 - lineup: [{instrument, count}] — *being replaced by `ArtistMember` (28 Nov 2026); kept until the screens read members*
 - backline_requirements: [equipment_tag, member (nullable)] — strict must-haves ("needs a PA", "needs a bass amp"). A need with no member is for the whole act (a PA); a need with a member follows that person (Jo's bass amp), so it disappears from a Call Jo doesn't play. The same tag can be needed by several members (two guitar amps)
 - technical_rider: file/document — the fuller stage plot & requirements doc; distinct from the quick tags above
-- previous_gigs: [string] — self-reported, e.g. "La Dame de Canton", "Les Vinyles" (not derived from real Bookings yet, since there's no booking history at launch). Shown to the act only (decision 6 Dec 2026). To be replaced by past gigs with proof: one row per gig (venue name, town, date, proof file or link, check status: waiting for proof / to check / checked / rejected with a reason / unsure for the team), public only once checked (decisions 28 Nov and 6 Dec 2026; schema to design)
+- past gigs: see `PastGig` (replaced `previous_gigs`, a list of venue names, on 6 Dec 2026)
 - social_links: [{platform, url}]
 - usual_audience (nullable): `up_to_30` | `30_to_70` | `70_to_150` | `over_150` — the audience the act usually brings to a show in its home city, self-reported. Venues decide on it (venue interviews, `docs/research/insights.md` §3); shown in Review applicants (decided 2 Dec 2026)
 - home_base location (for distance/travel filtering)
+
+### PastGig (decided 6 Dec 2026)
+One row per gig the act played before Showtime (`past_gigs`). Venues trust acts other venues booked, but an unchecked "also played at" would let any act claim any venue, so a gig is shown to others only once its proof is checked (decisions 28 Nov and 6 Dec 2026).
+- artist_id (fk ArtistProfile, cascade)
+- venue_name (≤120), town (≤120, nullable), played_on (date, nullable, not in the future). Town and date are asked for every new gig: the date lets the check match the proof, the town lets venues see gigs in their own city first. Both are null only on names carried over from `previous_gigs` until the act fills them in.
+- proof: **one** of `proof_path` (a file in the private `past-gig-proofs` bucket, `<artist id>/<random>-<name>`: poster, screenshot of the venue's site or Instagram, photo, PDF, video ≤50 MB) or `proof_url` (https link to the post or event page). A proof needs a town and a date (the database refuses one without them).
+- status: `waiting_for_proof` | `to_check` | `valid` | `rejected` | `unsure`. Set by the database when the act adds or changes the gig (no proof → `waiting_for_proof`, proof → `to_check`; changing the venue, town, date or proof of a checked gig sends it back), and by the server's check for the verdict. The act can't write status, reason or checked_at (column grants).
+- check_reason (≤500): why it was rejected or is unsure, in a sentence the act reads (French)
+- checked_by: the Claude model that checked it, `partner-rule` / `format-rule` (sent to a person without asking Claude), or `team`
+- checked_at
+- **Who sees what**: the act sees and edits all its own gigs; other signed-in people (venues, other acts) see only `valid` ones, without proof or reason; visitors see none. Proof files: only the act (and the server's check job).
+- **The check** (`scripts/check-past-gigs.mts`, daily once scheduled, docs/roadmap.md "Past gigs check"): each `to_check` gig goes to Claude (Opus 5.5) with the act's name, venue, town and date and its proof; Claude answers valid, rejected with a reason, or unsure. Videos, unreadable formats and partner venues (Le Truskel, La Dame de Canton) go straight to `unsure`, for a person. A person settles `unsure` in the dashboard (status and `checked_by = 'team'`).
+- At most 50 per act. Gigs booked on Showtime aren't rows here: they come from accepted applications.
 
 ### Availability (the venue's calendar post)
 - id, venue_id (fk)
@@ -182,6 +195,7 @@ VenueProfile 1—N Follow
 ArtistProfile 1—N ArtistFollow    (artist follows another artist, either direction)
 Availability 1—N Recommendation
 ArtistProfile 1—N Recommendation  (both as the recommender and the recommended)
+ArtistProfile 1—N PastGig         (gigs before Showtime, public once their proof is checked)
 Recommendation 0—1 Application    (created only if venue approves and none existed yet)
 ```
 
@@ -200,7 +214,7 @@ The tables above are written as migrations in `supabase/migrations/` (`…_core_
 - **Who sees what**: profiles and listed Calls are visible to every logged-in user; a cancelled Call only to its venue and the artists who applied; an application only to its artist and the Call's venue; the lineup to the venue, the confirmed acts and anyone looking at a Call that still has open slots; messages only to the two sides of that application. Logged-out visitors can browse open Calls (with their genres) and venue profiles, to encourage signing up; they see nothing about artists, applications, lineups or messages.
 - **Messages** follow the rule above: the venue can write unless the artist withdrew; the artist can write once shortlisted or confirmed, or reply while pending if the venue wrote first. `read_at` is set by `mark_thread_read()`.
 
-Tested with `npm run test:db`: it runs every migration in PGlite (Postgres in Node) with stubs for Supabase's roles and `auth.uid()`, then checks 237 rules as real users would hit them (who can see, write, shortlist, confirm, message, upload and read files, and who gets which notification). PGlite isn't Supabase, so a final check on a Supabase test project is still worth doing before going live.
+Tested with `npm run test:db`: it runs every migration in PGlite (Postgres in Node) with stubs for Supabase's roles and `auth.uid()`, then checks the rules (286 on 6 Dec 2026) as real users would hit them (who can see, write, shortlist, confirm, message, upload and read files, and who gets which notification). PGlite isn't Supabase, so a final check on a Supabase test project is still worth doing before going live.
 
 - **Files** (`…_storage.sql`): three Supabase Storage buckets, each file stored under its owner's profile id (`<profile id>/<file name>`). `venue-photos` is public (visitors can browse venues), 10 MB images. `artist-photos` is for logged-in users only, 10 MB images. `riders` is private, 20 MB PDFs: readable by the artist and by any venue the artist applied to (and hasn't withdrawn from). Only the owner uploads, replaces or deletes. The paths are what `photos` and `technical_rider_path` store.
 
@@ -210,6 +224,7 @@ Tested with `npm run test:db`: it runs every migration in PGlite (Postgres in No
 - **Drum parts and needs per night** (`…_drum_parts_and_needs_per_call.sql`, 28 Nov): the kit split into kick drum, snare drum, toms, cymbals, stands, kick pedal and throne (47 equipment tags), so a drummer says which parts they bring; `application_need_changes` for one night's additions and removals.
 - **Settings** (`…_settings.sql`, 30 Nov): `profiles.email_digest`, people can update their `locale` and `email_digest`, `muted_notifications` with the trigger that skips a muted kind, and `prepare_account_deletion()`, as specified in `Settings`.
 - **Group chat** (`…_group_chat.sql`, 29 Nov): `gig_chat_messages`, `gig_chat_reads`, `in_gig_chat()`, `can_write_gig_chat()`, `mark_gig_chat_read()` and the `group_message` notification, as specified in `GigChatMessage`.
+- **Past gigs with proof** (`…_past_gigs.sql`, 6 Dec): `past_gigs` with its status trigger, access rules and column grants, the private `past-gig-proofs` bucket (the act's own folder only), and the names from `artist_profiles.previous_gigs` moved in as gigs waiting for proof (the column is dropped), as specified in `PastGig`.
 - **Poster** (`…_poster.sql`, 28 Nov): `availabilities.poster_path` and a private `posters` bucket (`<availability id>/<file>`): the venue adds or replaces it, the venue and the acts on the bill read it.
 - **Lineup per member** (`…_lineup_members.sql`, 28 Nov): `artist_members`, needs with an optional member, `application_members` (who's coming on a Call) and `application_needs()`. The screens still use the instrument-count rows until the member editor is designed (review round).
 - **Notifications** (`…_notifications.sql`, 26 Nov): the `notifications` table, the triggers that fill it, "Mark all as read" and the daily job, as specified in `Notification`. Scheduling the daily job in Supabase Cron is still to do once the project is on Supabase.

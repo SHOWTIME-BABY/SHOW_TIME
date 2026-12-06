@@ -1,9 +1,11 @@
 import {
+  BadgeCheckIcon,
   BanIcon,
   CheckIcon,
   CircleDotIcon,
   ClockIcon,
   LogOutIcon,
+  PaperclipIcon,
   StarIcon,
   Undo2Icon,
   UsersIcon,
@@ -16,6 +18,8 @@ import { cn } from "@/lib/utils";
 // Status values exactly as stored (docs/data-model.md). Labels, colours and styles: ADR 0004.
 export type AvailabilityStatus = "open" | "partially_filled" | "filled" | "cancelled";
 export type ApplicationStatus = "pending" | "retained" | "accepted" | "declined" | "withdrawn" | "dropped_out";
+/** past_gigs.status (6 Dec 2026). Only `valid` is ever shown to someone other than the act. */
+export type PastGigStatus = "waiting_for_proof" | "to_check" | "unsure" | "valid" | "rejected";
 
 type Look = {
   label: Record<Locale, string>;
@@ -84,16 +88,50 @@ const application: Record<ApplicationStatus, Look> = {
   },
 };
 
+// A past gig and its proof (review round 2026-12-06 round 2). Amber while it waits on the act or
+// on the check, pink once checked, grey when the check said no.
+const pastGig: Record<PastGigStatus, Look> = {
+  waiting_for_proof: {
+    label: { en: "Add proof", fr: "Preuve à ajouter" },
+    icon: PaperclipIcon,
+    className: "border-status-past-gig-waiting-for-proof text-status-past-gig-waiting-for-proof",
+  },
+  to_check: {
+    label: { en: "Being checked", fr: "En vérification" },
+    icon: ClockIcon,
+    className: "bg-status-past-gig-to-check/16 text-status-past-gig-to-check",
+  },
+  // From the act's side the check isn't over: a person looks at it.
+  unsure: {
+    label: { en: "With the team", fr: "Vérif. par l’équipe" },
+    icon: UsersIcon,
+    className: "bg-status-past-gig-unsure/16 text-status-past-gig-unsure",
+  },
+  valid: {
+    label: { en: "Checked", fr: "Vérifié" },
+    icon: BadgeCheckIcon,
+    className: "bg-status-past-gig-valid/16 text-status-past-gig-valid",
+  },
+  rejected: {
+    label: { en: "Not accepted", fr: "Non validé" },
+    icon: XIcon,
+    className: "bg-status-past-gig-rejected/16 text-status-past-gig-rejected",
+  },
+};
+
 type StatusBadgeProps = { lang: Locale; className?: string } & (
   | { group: "availability"; status: AvailabilityStatus }
   | { group: "application"; status: ApplicationStatus }
+  | { group: "pastGig"; status: PastGigStatus }
 );
 
 export function StatusBadge({ group, status, lang, className }: StatusBadgeProps) {
   const look =
     group === "availability"
       ? availability[status as AvailabilityStatus]
-      : application[status as ApplicationStatus];
+      : group === "pastGig"
+        ? pastGig[status as PastGigStatus]
+        : application[status as ApplicationStatus];
   const Icon = look.icon;
 
   return (

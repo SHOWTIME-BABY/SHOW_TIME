@@ -8,6 +8,8 @@ import { audienceCopy } from "@/i18n/app/audience";
 import { ArtistProfileEditor, type ArtistProfileValues } from "@/components/artist-profile/artist-profile-editor";
 import { genreTags } from "@/app/dev/fixtures/genre-tags";
 import { equipmentTags } from "@/app/dev/fixtures/equipment-tags";
+import { pastGigsCopy } from "@/i18n/app/past-gigs";
+import { PastGigsSample } from "@/app/dev/fixtures/past-gigs-sample";
 import { ReviewRound, type Proposal } from "../review-round";
 
 // Round 1 (6 Dec 2026), from the profiles sprint: the artist profile editor now saves for real, and
@@ -27,7 +29,6 @@ const profile: ArtistProfileValues = {
   genres: ["rock", "indie"],
   links: ["https://open.spotify.com/track/x"],
   needs: ["main-pa-speakers"],
-  pastGigs: ["La Maroquinerie", "Supersonic"],
   socials: [],
 };
 
@@ -45,6 +46,19 @@ function Editor({ placement }: { placement: "basics" | "section" }) {
       profile={profile}
       hrefs={{ profile: "#" }}
       pastGigsIn={placement}
+      // Since round 2 the field is the past gigs list with proof (it was venue names only).
+      pastGigCount={2}
+      pastGigs={
+        <PastGigsSample
+          copy={pastGigsCopy("fr")}
+          lang="fr"
+          today="2026-12-06"
+          gigs={[
+            { id: "a", venueName: "La Maroquinerie", status: "waiting_for_proof" },
+            { id: "b", venueName: "Supersonic", status: "waiting_for_proof" },
+          ]}
+        />
+      }
       initialSection={placement === "section" ? "gigs" : "basics"}
     />
   );

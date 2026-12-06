@@ -156,6 +156,33 @@
           "$value": "{color.zinc.400}",
           "$description": "Application.status = withdrawn. Badge label: Withdrawn / Retirée. Outline style."
         }
+      },
+      "past-gig": {
+        "waiting-for-proof": {
+          "$type": "color",
+          "$value": "{color.amber.400}",
+          "$description": "PastGig.status = waiting_for_proof. Badge label: Add proof / Preuve à ajouter. Outline style: the act has something to do. Only the act sees it."
+        },
+        "to-check": {
+          "$type": "color",
+          "$value": "{color.amber.400}",
+          "$description": "PastGig.status = to_check. Badge label: Being checked / En vérification. Filled style. Only the act sees it."
+        },
+        "unsure": {
+          "$type": "color",
+          "$value": "{color.amber.400}",
+          "$description": "PastGig.status = unsure. Badge label: With the team / Vérif. par l'équipe. Filled style, people icon. Only the act sees it."
+        },
+        "valid": {
+          "$type": "color",
+          "$value": "{color.pink.400}",
+          "$description": "PastGig.status = valid. Badge label: Checked / Vérifié. Filled style. The only past gigs others see."
+        },
+        "rejected": {
+          "$type": "color",
+          "$value": "{color.zinc.400}",
+          "$description": "PastGig.status = rejected. Badge label: Not accepted / Non validé. Filled style, with the reason next to it. Only the act sees it."
+        }
       }
     },
     "brand": {

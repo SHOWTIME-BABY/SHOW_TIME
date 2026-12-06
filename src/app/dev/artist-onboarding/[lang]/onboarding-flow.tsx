@@ -7,6 +7,8 @@ import type { ChipOption } from "@/components/showtime/choice-chips";
 import { SignUp } from "@/components/onboarding/sign-up";
 import { RoleChoice } from "@/components/onboarding/role-choice";
 import { ArtistOnboarding, type MatchingCall, type OnboardingResult } from "@/components/artist-onboarding/artist-onboarding";
+import { pastGigsCopy } from "@/i18n/app/past-gigs";
+import { PastGigsSample } from "@/app/dev/fixtures/past-gigs-sample";
 
 type Props = { copy: ArtistOnboardingCopy; lang: Locale; genres: ChipOption[]; equipment: ChipOption[]; calls: MatchingCall[]; base: string };
 
@@ -29,6 +31,7 @@ export function OnboardingFlow({ copy, lang, genres, equipment, calls, base }: P
         calls={calls}
         hrefs={{ calls: base, photo: `${base}/profile` }}
         onFinish={setSaved}
+        pastGigs={{ copy: pastGigsCopy(lang).onboarding, editor: <PastGigsSample copy={pastGigsCopy(lang)} lang={lang} gigs={[]} today="2026-12-06" bare /> }}
       />
       {saved ? (
         <pre className="mx-auto mb-10 w-full max-w-md overflow-x-auto rounded-card border bg-card p-inset-md font-mono text-caption text-muted-foreground">

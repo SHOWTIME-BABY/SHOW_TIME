@@ -67,7 +67,18 @@ export function cleanMusic(links: unknown, max = 12) {
   return { music, videos };
 }
 
-/** previous_gigs: venue names, trimmed, no repeats, at most 30. */
+/** A past gig's proof link: https only (it can become an <a href>), or "" when it isn't one. */
+export function proofLink(value: unknown) {
+  const url = text(value, 500);
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" && !/\s/.test(url) ? parsed.href : "";
+  } catch {
+    return "";
+  }
+}
+
+/** Names (instruments, …): trimmed, no repeats, at most `max`. */
 export function cleanNames(names: unknown, max = 30, length = 80) {
   const out: string[] = [];
   for (const name of Array.isArray(names) ? names : []) {

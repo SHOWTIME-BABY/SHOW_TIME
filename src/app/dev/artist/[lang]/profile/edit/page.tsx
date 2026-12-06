@@ -11,6 +11,8 @@ import { ArtistProfileEditor, type ArtistProfileValues } from "@/components/arti
 import { genreTags } from "@/app/dev/fixtures/genre-tags";
 import { equipmentTags } from "@/app/dev/fixtures/equipment-tags";
 import { sampleArtist, sampleProfile } from "@/app/dev/fixtures/artist-calls";
+import { PastGigsSample } from "@/app/dev/fixtures/past-gigs-sample";
+import { pastGigsCopy } from "@/i18n/app/past-gigs";
 
 // The act's profile editor in the artist app frame, filled from the sample profile, nothing saved
 // (no sign-in yet). Open http://localhost:3000/dev/artist/en/profile/edit (or /fr).
@@ -38,7 +40,6 @@ export default async function ArtistProfileEditPage({ params }: { params: Promis
     links: [...p.music, ...p.videos].map((m) => m.url),
     needs: sampleArtist(lang).bandNeeds ?? [],
     riderName: p.technicalRiderUrl ? "rider.pdf" : undefined,
-    pastGigs: p.previousGigs,
     socials: p.socialLinks,
   };
 
@@ -61,6 +62,8 @@ export default async function ArtistProfileEditPage({ params }: { params: Promis
         equipment={equipmentTags.map((e) => ({ value: e.slug, label: label(e) }))}
         profile={profile}
         hrefs={{ profile: `${base}/profile` }}
+        pastGigCount={p.pastGigs.length}
+        pastGigs={<PastGigsSample copy={pastGigsCopy(lang)} lang={lang} gigs={p.pastGigs} today="2026-12-06" />}
       />
     </ArtistAppShell>
   );

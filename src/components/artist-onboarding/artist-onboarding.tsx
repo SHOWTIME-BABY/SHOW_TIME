@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronLeftIcon, FileUpIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { ArtistOnboardingCopy } from "@/i18n/app/artist-onboarding";
+import type { PastGigsCopy } from "@/i18n/app/past-gigs";
 import { plural } from "@/i18n/app/venue-app";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,9 +52,18 @@ type ArtistOnboardingProps = {
    * the last step with an error, so they can try again. */
   onFinish: (result: OnboardingResult) => void | Promise<void>;
   initialStep?: number;
+  /**
+   * The optional past gigs step (decision 6 Dec 2026), after the profile is saved (a gig belongs to
+   * a saved act) and before the end screen. `editor` is the PastGigsEditor; Skip goes straight on.
+   * Left out, onboarding ends as before.
+   */
+  pastGigs?: { copy: PastGigsCopy["onboarding"]; editor: React.ReactNode };
 };
 
 const TOTAL = 5;
+/** After Finish: the optional past gigs screen, then the end screen. */
+const PAST_GIGS = TOTAL;
+const DONE = TOTAL + 1;
 
 /** plural with its own wording for zero ("Pick at least 1", "No open Calls…"). */
 const counted = (forms: { none: string; one: string; other: string }, n: number, values: Record<string, string | number> = {}) =>
@@ -64,7 +74,7 @@ const RIDER_MAX = 20 * 1024 * 1024;
 // decision 23 Nov 2026; benchmark artists.md §1: Spotify's one question per screen with a big
 // headline and one button, Behance's button that says why it's disabled). Phone first. Ends on the
 // open Calls that match, so the first thing an act sees is somewhere to play.
-export function ArtistOnboarding({ copy: t, lang, genres, equipment, defaults = {}, calls, hrefs, onFinish, initialStep = 0 }: ArtistOnboardingProps) {
+export function ArtistOnboarding({ copy: t, lang, genres, equipment, defaults = {}, calls, hrefs, onFinish, initialStep = 0, pastGigs }: ArtistOnboardingProps) {
   const [step, setStep] = useState(initialStep);
   const [tried, setTried] = useState(false);
   const [name, setName] = useState(defaults.name ?? "");
@@ -102,7 +112,7 @@ export function ArtistOnboarding({ copy: t, lang, genres, equipment, defaults = 
     setSaveFailed(false);
     try {
       await onFinish({ name: name.trim(), band, members: members.map((m) => ({ ...m, name: m.name.trim() })), city: city.trim(), cityPosition: place.lat !== undefined && place.lng !== undefined ? { lat: place.lat, lng: place.lng } : undefined, genres: picked, music: playableLinks(links), bandNeeds: needs.filter((n) => !members.some((m) => m.needs.includes(n))), rider });
-      setStep(TOTAL);
+      setStep(pastGigs ? PAST_GIGS : DONE);
     } catch {
       setSaveFailed(true);
     } finally {
@@ -116,7 +126,25 @@ export function ArtistOnboarding({ copy: t, lang, genres, equipment, defaults = 
     if (!isBand) setMembers((list) => list.slice(0, 1));
   }
 
-  if (step === TOTAL) {
+  if (step === PAST_GIGS && pastGigs) {
+    return (
+      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-inset-md pt-xl pb-inset-md">
+        <h1 className="text-title-lg font-title">{pastGigs.copy.title}</h1>
+        <p className="mt-sm text-body text-muted-foreground">{pastGigs.copy.intro}</p>
+        <div className="mt-md">{pastGigs.editor}</div>
+        <div className="sticky bottom-0 mt-auto flex flex-col gap-1 bg-background pt-xl pb-1">
+          <Button size="lg" onClick={() => setStep(DONE)}>
+            {pastGigs.copy.next}
+          </Button>
+          <Button variant="ghost" onClick={() => setStep(DONE)}>
+            {pastGigs.copy.skip}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (step >= TOTAL) {
     const wanted = new Set(picked);
     const matches = calls.filter((c) => !wanted.size || c.genres.some((g) => wanted.has(g)));
     const genreNames = genres.filter((g) => wanted.has(g.value)).map((g) => g.label);

@@ -7,7 +7,20 @@ import { venueOnboardingCopy } from "@/i18n/app/venue-onboarding";
 import { genreTags } from "@/app/dev/fixtures/genre-tags";
 import { equipmentTags } from "@/app/dev/fixtures/equipment-tags";
 import { audienceCopy } from "@/i18n/app/audience";
+import { pastGigsCopy } from "@/i18n/app/past-gigs";
+import { PastGigsSample } from "@/app/dev/fixtures/past-gigs-sample";
 import { ArtistProfileEditor } from "./artist-profile-editor";
+
+const towns = async () => [{ name: "Paris", area: "Île-de-France", lat: 48.86, lng: 2.35 }];
+const pastGigs = (
+  <PastGigsSample
+    copy={pastGigsCopy("en")}
+    lang="en"
+    today="2026-12-06"
+    searchTowns={towns}
+    gigs={[{ id: "g1", venueName: "Supersonic", town: "Paris", playedOn: "2025-05-02", status: "waiting_for_proof" }]}
+  />
+);
 
 const meta = {
   title: "Screens/Artist profile editor",
@@ -35,10 +48,11 @@ const meta = {
       genres: ["indie", "post-punk"],
       links: ["https://open.spotify.com/track/x", "https://youtu.be/abcdefghijk"],
       needs: ["main-pa-speakers"],
-      pastGigs: ["Supersonic"],
       socials: [],
     },
     hrefs: { profile: "#" },
+    pastGigs,
+    pastGigCount: 1,
   },
 } satisfies Meta<typeof ArtistProfileEditor>;
 
@@ -92,12 +106,26 @@ export const LinksCompleteIt: Story = {
 
 export const PastGigs: Story = {
   play: async ({ canvas }) => {
-    // In Basics: type a venue, Enter adds it; × removes one.
-    await userEvent.type(canvas.getByRole("textbox", { name: "Where you've played" }), "La Maroquinerie{Enter}");
+    // In Basics: a gig without proof shows "Add proof"; Add a gig opens the sheet.
     const list = canvas.getByRole("list", { name: "Where you've played" });
-    await expect(list).toHaveTextContent("La Maroquinerie");
-    await userEvent.click(canvas.getByRole("button", { name: "Remove Supersonic" }));
-    await expect(list).not.toHaveTextContent("Supersonic");
+    await expect(list).toHaveTextContent("Supersonic");
+    await expect(within(list).getByRole("button", { name: "Supersonic: Add proof" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Add a gig" }));
+    const sheet = await screen.findByRole("dialog", { name: "Add a gig" });
+    await userEvent.click(within(sheet).getByRole("button", { name: "Save" }));
+    await expect(within(sheet).getByText("Enter the venue's name.")).toBeVisible();
+    await userEvent.type(within(sheet).getByLabelText("Venue"), "La Maroquinerie");
+    await userEvent.type(within(sheet).getByLabelText("A link to the post or event page"), "https://www.instagram.com/p/abc");
+    await userEvent.click(within(sheet).getByRole("button", { name: "Save" }));
+    // A proof needs the town and the date, to match them against it.
+    await expect(within(sheet).getByText(/Add the town and the date first/)).toBeVisible();
+    const date = within(sheet).getByLabelText("Date");
+    await userEvent.type(date, "2025-03-14");
+    await userEvent.type(within(sheet).getByLabelText("Town"), "Paris");
+    await userEvent.click(await screen.findByRole("option", { name: /Paris/ }));
+    await userEvent.click(within(sheet).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(list).toHaveTextContent("La Maroquinerie"));
+    await expect(list).toHaveTextContent("Being checked");
   },
 };
 

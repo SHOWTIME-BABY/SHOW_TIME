@@ -9,9 +9,12 @@ import { venueOnboardingCopy } from "@/i18n/app/venue-onboarding";
 import { audienceCopy } from "@/i18n/app/audience";
 import { ArtistAppShell } from "@/components/artist-app/artist-app-shell";
 import { mostAskedFirst } from "@/components/artist-onboarding/equipment-order";
-import { artistEditorValues, readArtist } from "../../artist-data";
+import { format } from "date-fns";
+import { pastGigsCopy } from "@/i18n/app/past-gigs";
+import { artistEditorValues, pastGigs, readArtist } from "../../artist-data";
 import { appHrefs } from "../../session";
 import { ArtistProfileLive } from "./artist-profile-live";
+import { PastGigsLive } from "./past-gigs-live";
 
 /** The artist app's frame on real pages: Profile is real, the other tabs still open the sample screens. */
 export function artistShellHrefs(lang: Locale) {
@@ -20,7 +23,7 @@ export function artistShellHrefs(lang: Locale) {
 }
 
 // The act's profile editor on real data (the artist side of /dev/app/<lang>/profile).
-export async function ArtistProfilePage({ supabase, userId, lang }: { supabase: SupabaseClient; userId: string; lang: Locale }) {
+export async function ArtistProfilePage({ supabase, userId, lang, openGigId }: { supabase: SupabaseClient; userId: string; lang: Locale; openGigId?: string }) {
   const artist = await readArtist(supabase, { userId });
   if (!artist) redirect(appHrefs(lang).signUp);
   const label = (row: { label_en: string; label_fr: string | null }) => (lang === "fr" ? (row.label_fr ?? row.label_en) : row.label_en);
@@ -44,6 +47,8 @@ export async function ArtistProfilePage({ supabase, userId, lang }: { supabase: 
         equipment={mostAskedFirst(equipment ?? []).map((e) => ({ value: e.slug, label: label(e) }))}
         profile={profile}
         hrefs={{ profile: appHrefs(lang).myProfile }}
+        pastGigCount={artist.past_gigs.length}
+        pastGigs={<PastGigsLive artistId={artist.id} copy={pastGigsCopy(lang)} lang={lang} gigs={pastGigs(artist, true)} today={format(new Date(), "yyyy-MM-dd")} openGigId={openGigId} />}
       />
     </ArtistAppShell>
   );

@@ -7,16 +7,16 @@ export default {
     category: "atoms",
     type: "display",
     description:
-      "Shows the status of a Call (availability) or of an application, with its label, icon and colour. Labels in French and English.",
+      "Shows the status of a Call (availability), of an application, or of a past gig's proof check (pastGig), with its label, icon and colour. Labels in French and English.",
     path: "src/components/showtime/status-badge.tsx",
-    exports: ["StatusBadge", "AvailabilityStatus", "ApplicationStatus"],
+    exports: ["StatusBadge", "AvailabilityStatus", "ApplicationStatus", "PastGigStatus"],
     story: "Showtime/StatusBadge",
   },
 
   props: {
-    group: { type: '"availability" | "application"', required: true, description: "Which object the status belongs to: a Call (Availability) or an Application." },
+    group: { type: '"availability" | "application" | "pastGig"', required: true, description: "Which object the status belongs to: a Call (Availability), an Application, or a past gig (PastGig)." },
     status: {
-      type: "AvailabilityStatus | ApplicationStatus",
+      type: "AvailabilityStatus | ApplicationStatus | PastGigStatus",
       required: true,
       description: "The stored value, exactly as in the database (partially_filled, retained…). Must belong to `group`.",
     },
@@ -26,12 +26,13 @@ export default {
 
   variants: {
     axes: {
-      group: ["availability", "application"],
-      status: ["open", "partially_filled", "filled", "cancelled", "pending", "retained", "accepted", "declined", "withdrawn", "dropped_out"],
+      group: ["availability", "application", "pastGig"],
+      status: ["open", "partially_filled", "filled", "cancelled", "pending", "retained", "accepted", "declined", "withdrawn", "dropped_out", "waiting_for_proof", "to_check", "unsure", "valid", "rejected"],
     },
     purpose: {
       "group.availability": "Status of a Call: can artists still apply, is the lineup complete, was it cancelled.",
       "group.application": "Where one artist's application stands for one Call.",
+      "group.pastGig": "Where a past gig's proof stands (6 Dec 2026). Shown to the act on its own gigs; others only ever see valid gigs.",
       "status.open": "Call with no act confirmed yet. Amber, filled. Label: Open / Ouverte.",
       "status.partially_filled": "Call with some acts confirmed: same badge as open on purpose (the artist's question is 'can I still apply?'). Write the count next to it.",
       "status.filled": "Every place on the lineup is taken. Pink, filled. Label: Lineup complete / Programmation complète.",
@@ -42,6 +43,11 @@ export default {
       "status.declined": "Venue picked other acts. Grey, filled. Label: Not selected / Non retenue (never 'Declined' or 'Refusé').",
       "status.withdrawn": "Artist withdrew the application. Grey, outline.",
       "status.dropped_out": "A confirmed act dropped out of the gig. Grey, outline, log-out icon. Only the act sees it.",
+      "status.waiting_for_proof": "Past gig with no proof yet. Amber, outline, paperclip. Label: Add proof / Preuve à ajouter. Pair it with an Add proof button.",
+      "status.to_check": "Past gig whose proof waits for the daily check. Amber, filled, clock. Label: Being checked / En vérification.",
+      "status.unsure": "The check couldn't tell (or a partner venue): a person decides. Amber, filled, people icon. Label: With the team / Vérif. par l'équipe.",
+      "status.valid": "Proof checked: the gig is public to signed-in people. Pink, filled, badge-check. Label: Checked / Vérifié.",
+      "status.rejected": "The check said the proof doesn't show this act at this venue on this date. Grey, filled. Label: Not accepted / Non validé. Write the reason next to it.",
     },
     invalidCombinations: [
       { axes: { group: "availability", status: "pending" }, reason: "pending is an application status." },
@@ -54,6 +60,26 @@ export default {
       { axes: { group: "application", status: "partially_filled" }, reason: "partially_filled is a Call (availability) status." },
       { axes: { group: "application", status: "filled" }, reason: "filled is a Call (availability) status." },
       { axes: { group: "application", status: "cancelled" }, reason: "cancelled is a Call (availability) status." },
+      { axes: { group: "availability", status: "waiting_for_proof" }, reason: "waiting_for_proof is a past gig status." },
+      { axes: { group: "application", status: "waiting_for_proof" }, reason: "waiting_for_proof is a past gig status." },
+      { axes: { group: "availability", status: "to_check" }, reason: "to_check is a past gig status." },
+      { axes: { group: "application", status: "to_check" }, reason: "to_check is a past gig status." },
+      { axes: { group: "availability", status: "unsure" }, reason: "unsure is a past gig status." },
+      { axes: { group: "application", status: "unsure" }, reason: "unsure is a past gig status." },
+      { axes: { group: "availability", status: "valid" }, reason: "valid is a past gig status." },
+      { axes: { group: "application", status: "valid" }, reason: "valid is a past gig status." },
+      { axes: { group: "availability", status: "rejected" }, reason: "rejected is a past gig status." },
+      { axes: { group: "application", status: "rejected" }, reason: "rejected is a past gig status." },
+      { axes: { group: "pastGig", status: "open" }, reason: "open is not a past gig status." },
+      { axes: { group: "pastGig", status: "partially_filled" }, reason: "partially_filled is not a past gig status." },
+      { axes: { group: "pastGig", status: "filled" }, reason: "filled is not a past gig status." },
+      { axes: { group: "pastGig", status: "cancelled" }, reason: "cancelled is not a past gig status." },
+      { axes: { group: "pastGig", status: "pending" }, reason: "pending is not a past gig status." },
+      { axes: { group: "pastGig", status: "retained" }, reason: "retained is not a past gig status." },
+      { axes: { group: "pastGig", status: "accepted" }, reason: "accepted is not a past gig status." },
+      { axes: { group: "pastGig", status: "declined" }, reason: "declined is not a past gig status." },
+      { axes: { group: "pastGig", status: "withdrawn" }, reason: "withdrawn is not a past gig status." },
+      { axes: { group: "pastGig", status: "dropped_out" }, reason: "dropped_out is not a past gig status." },
     ],
   },
 
@@ -74,6 +100,11 @@ export default {
       "application-accepted": "bg-status-application-accepted/16",
       "application-declined": "text-status-application-declined",
       "application-withdrawn": "text-status-application-withdrawn",
+      "past-gig-waiting-for-proof": "border-status-past-gig-waiting-for-proof",
+      "past-gig-to-check": "bg-status-past-gig-to-check/16",
+      "past-gig-unsure": "bg-status-past-gig-unsure/16",
+      "past-gig-valid": "bg-status-past-gig-valid/16",
+      "past-gig-rejected": "bg-status-past-gig-rejected/16",
     },
     spacing: { "icon-gap": "gap-xs" },
     typography: { label: "text-caption", weight: "font-title" },
@@ -82,10 +113,11 @@ export default {
 
   aiHints: {
     priority: "high",
-    keywords: ["status", "badge", "pill", "open", "filled", "lineup complete", "pending", "retained", "shortlisted", "confirmed", "declined", "not selected", "withdrawn", "dropped out", "cancelled"],
+    keywords: ["status", "badge", "pill", "open", "filled", "lineup complete", "pending", "retained", "shortlisted", "confirmed", "declined", "not selected", "withdrawn", "dropped out", "cancelled", "past gig", "proof", "checked", "add proof"],
     selectionCriteria: {
       "Showing whether a Call still takes applications": "group=availability with the Call's stored status.",
       "Showing one artist's application": "group=application with the application's stored status.",
+      "Showing where a past gig's proof stands, to the act": "group=pastGig with past_gigs.status.",
       "Any other tag (genre, gear, venue type)": "Not this component: use Badge (primitive) or ChoiceChips.",
     },
     usage: {

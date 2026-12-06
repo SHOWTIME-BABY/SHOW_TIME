@@ -1066,12 +1066,13 @@
       "category": "atoms",
       "type": "display",
       "priority": "high",
-      "description": "Shows the status of a Call (availability) or of an application, with its label, icon and colour. Labels in French and English.",
+      "description": "Shows the status of a Call (availability), of an application, or of a past gig's proof check (pastGig), with its label, icon and colour. Labels in French and English.",
       "import": "@/components/showtime/status-badge",
       "exports": [
         "StatusBadge",
         "AvailabilityStatus",
-        "ApplicationStatus"
+        "ApplicationStatus",
+        "PastGigStatus"
       ],
       "meta": "src/components/showtime/status-badge.meta.ts",
       "story": "Showtime/StatusBadge",
@@ -1090,7 +1091,11 @@
         "not selected",
         "withdrawn",
         "dropped out",
-        "cancelled"
+        "cancelled",
+        "past gig",
+        "proof",
+        "checked",
+        "add proof"
       ]
     },
     {

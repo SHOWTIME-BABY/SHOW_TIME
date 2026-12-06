@@ -1,3 +1,4 @@
+import type { PastGigStatus } from "@/components/showtime/status-badge";
 import type { GroupChatItem, GroupChatPerson } from "@/components/showtime/group-chat";
 import type { Member } from "@/components/artist-onboarding/member-editor";
 // A Call as the artist app reads it: the Availability, its venue and its lineup so far, with tags
@@ -138,8 +139,8 @@ export type ArtistProfileView = {
   /** backline_requirements */
   backline: Tag[];
   technicalRiderUrl?: string;
-  /** previous_gigs: self-reported venue names, before Showtime. */
-  previousGigs: string[];
+  /** past_gigs (6 Dec 2026): the act sees all of its own; anyone else only checked (valid) ones. */
+  pastGigs: PastGig[];
   socialLinks: { platform: string; url: string }[];
 };
 
@@ -182,4 +183,19 @@ export type ArtistGig = {
   gearDetails: Record<string, string>;
   /** Acts the act follows (ArtistFollow), the ones it can recommend for an open slot. */
   following: { id: string; name: string; meta: string }[];
+};
+
+/** A gig played before Showtime, with its proof (past_gigs, decisions 28 Nov and 6 Dec 2026). */
+export type PastGig = {
+  id: string;
+  venueName: string;
+  /** Missing on names carried over from the old previous_gigs list until the act fills them in. */
+  town?: string;
+  /** "YYYY-MM-DD". */
+  playedOn?: string;
+  status: PastGigStatus;
+  /** Why the check rejected it or wasn't sure. The act only. */
+  reason?: string;
+  /** The act only: a file in past-gig-proofs, or a link. */
+  proof?: { kind: "file"; name: string } | { kind: "link"; url: string };
 };

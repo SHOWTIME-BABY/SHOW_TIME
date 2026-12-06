@@ -4,7 +4,7 @@ import { addDays, format, parseISO } from "date-fns";
 import type { Locale } from "@/i18n/config";
 import { groupEquipment } from "@/components/venue-onboarding/equipment-groups";
 import { venueOnboardingCopy } from "@/i18n/app/venue-onboarding";
-import type { ArtistApplication, ArtistCall, ArtistGig, ArtistProfileView, ArtistSummary, ArtistThread, Tag } from "@/components/artist-app/types";
+import type { ArtistApplication, ArtistCall, ArtistGig, ArtistProfileView, ArtistSummary, ArtistThread, PastGig, Tag } from "@/components/artist-app/types";
 import { equipmentTags } from "./equipment-tags";
 import { genreTags } from "./genre-tags";
 
@@ -259,7 +259,7 @@ export function sampleProfile(lang: Locale): ArtistProfileView {
     ],
     backline: artist.backline,
     technicalRiderUrl: "#",
-    previousGigs: ["La Dame de Canton", "Les Vinyles", "La Mécanique Douce"],
+    pastGigs: samplePastGigs(lang),
     socialLinks: [
       { platform: "Instagram", url: "https://instagram.com/" },
       { platform: "Bandcamp", url: "https://bandcamp.com/" },
@@ -323,5 +323,25 @@ export function sampleActs(lang: Locale) {
     { id: "night-tram", name: "Night Tram", meta: `Indie · ${people(2)}` },
     { id: "salt-flats", name: "Salt Flats", meta: `Post-punk · ${people(3)}` },
     { id: "velvet-dogs", name: "Velvet Dogs", meta: `Garage · ${people(4)}` },
+  ];
+}
+
+/** Past gigs in every state (venues invented, except the partners La Dame de Canton and Le Truskel). */
+export function samplePastGigs(lang: Locale): PastGig[] {
+  const fr = lang === "fr";
+  return [
+    { id: "pg-1", venueName: "La Dame de Canton", town: "Paris", playedOn: "2025-10-18", status: "valid", proof: { kind: "link", url: "https://www.instagram.com/p/example" } },
+    { id: "pg-2", venueName: "Les Vinyles", town: "Rennes", playedOn: "2025-06-07", status: "to_check", proof: { kind: "file", name: "affiche.jpg" } },
+    { id: "pg-3", venueName: "La Mécanique Douce", town: "Nantes", playedOn: "2025-03-14", status: "waiting_for_proof" },
+    {
+      id: "pg-4",
+      venueName: "Le Grand Ampli",
+      town: "Lyon",
+      playedOn: "2024-11-22",
+      status: "rejected",
+      reason: fr ? "L’affiche annonce un autre groupe ce soir-là." : "The poster lists a different act that night.",
+      proof: { kind: "file", name: "poster.png" },
+    },
+    { id: "pg-5", venueName: "Le Voltage", status: "waiting_for_proof" },
   ];
 }

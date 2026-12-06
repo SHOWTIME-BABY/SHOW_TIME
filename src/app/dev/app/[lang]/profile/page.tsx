@@ -11,20 +11,22 @@ import { VenueProfileLive } from "./venue-profile-live";
 
 // The signed-in person's profile editor, on real data in the TEST project: a venue's or an act's,
 // by their role. Not signed in, or no profile yet: the sign-up, which picks up where they left off.
-// Open http://localhost:3000/dev/app/fr/profile (or /en).
+// Open http://localhost:3000/dev/app/fr/profile (or /en). ?gig=<past gig id> opens that gig's sheet
+// (Add proof on the act's own profile).
 export const instant = false;
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-export default async function ProfilePage({ params }: { params: Promise<{ lang: string }> }) {
+export default async function ProfilePage({ params, searchParams }: { params: Promise<{ lang: string }>; searchParams: Promise<{ gig?: string }> }) {
   const { lang } = await params;
+  const { gig } = await searchParams;
   if (!hasLocale(lang)) notFound();
   const { supabase, user, role } = await signedIn(lang);
   const hrefs = appHrefs(lang);
 
-  if (role === "artist") return <ArtistProfilePage supabase={supabase} userId={user.id} lang={lang} />;
+  if (role === "artist") return <ArtistProfilePage supabase={supabase} userId={user.id} lang={lang} openGigId={typeof gig === "string" ? gig : undefined} />;
 
   const venue = await readVenue(supabase, { userId: user.id });
   if (!venue) redirect(hrefs.signUp);
