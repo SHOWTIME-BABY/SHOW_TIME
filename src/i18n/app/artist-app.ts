@@ -469,7 +469,7 @@ const copy = {
       settings: "Réglages",
       size: { "1": "Solo", "2": "Duo", "3": "Trio", "4": "Groupe de 4", "5": "Groupe de 5", "6": "Groupe de 6", other: "Groupe de {n}" },
       edit: "Modifier le profil",
-      seeAsVenue: "Voir comme un lieu",
+      seeAsVenue: "Voir comme une salle",
       venueView: "C'est ainsi que les lieux voient votre profil quand vous candidatez. Votre message dépend de chaque candidature.",
       backToMine: "Revenir à mon profil",
       music: "Musique",

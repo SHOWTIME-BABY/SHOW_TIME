@@ -2,7 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { addDays, format as formatDate, isSameDay, parseISO, subDays } from "date-fns";
+import {
+  addDays,
+  format as formatDate,
+  isSameDay,
+  parseISO,
+  subDays,
+} from "date-fns";
 import { enGB, fr } from "date-fns/locale";
 import { EyeIcon, SpeakerIcon, XIcon } from "lucide-react";
 import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui";
@@ -12,9 +18,16 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { AvailabilityCard } from "@/components/showtime/availability-card";
 import { ChoiceChips } from "@/components/showtime/choice-chips";
-import { audienceCopy, audienceMinimums, type AudienceMinimum } from "@/i18n/app/audience";
+import {
+  audienceCopy,
+  audienceMinimums,
+  type AudienceMinimum,
+} from "@/i18n/app/audience";
 import { Field, fieldIds } from "@/components/showtime/field";
-import { GenreSelect, type GenreOption } from "@/components/showtime/genre-select";
+import {
+  GenreSelect,
+  type GenreOption,
+} from "@/components/showtime/genre-select";
 import { NumberStepper } from "@/components/showtime/number-stepper";
 import { SectionHeading } from "@/components/showtime/section-heading";
 import type { Locale } from "@/i18n/config";
@@ -24,7 +37,12 @@ type PayType = "fixed_rate" | "door_split" | "other";
 type PayTiming = "on_the_night" | "after_the_night";
 
 /** A person the venue keeps on file (venue_contacts). */
-export type VenueContact = { id: string; name: string; role?: string; phone: string };
+export type VenueContact = {
+  id: string;
+  name: string;
+  role?: string;
+  phone: string;
+};
 type Deadline = "none" | "week" | "twoWeeks" | "date";
 
 /** One row for `availabilities` (+ its genres), as the form would insert it. */
@@ -39,7 +57,10 @@ export type NewCall = {
   door_split_artist_percent: number | null;
   pay_timing: PayTiming | null;
   /** A saved contact, a new one to save to venue_contacts first, or none. */
-  night_contact: { id: string } | { name: string; role: string | null; phone: string } | null;
+  night_contact:
+    | { id: string }
+    | { name: string; role: string | null; phone: string }
+    | null;
   perks: string[];
   desired_artist_count: number;
   /** The audience asked for (decided 2 Dec 2026); warns acts, never refuses. */
@@ -104,7 +125,10 @@ type PostCallFormProps = {
   /** Under the button, e.g. "Cancel this night" when editing. */
   footer?: React.ReactNode;
   /** The Calls to insert, and the venue profile's load-in note (saved back when it changed). */
-  onPublish: (calls: NewCall[], venue: { load_in_notes: string | null }) => void;
+  onPublish: (
+    calls: NewCall[],
+    venue: { load_in_notes: string | null },
+  ) => void;
 };
 
 const PHONE = /^\+?[\d\s.()-]{6,}$/;
@@ -124,31 +148,53 @@ export function PostCallForm(props: PostCallFormProps) {
   const [dates, setDates] = useState<Date[]>(() =>
     initial
       ? [parseISO(initial.date)]
-      : (props.initialDates ?? []).map((d) => parseISO(d)).filter((d) => d >= today && !props.existingCallDates.includes(formatDate(d, "yyyy-MM-dd"))),
+      : (props.initialDates ?? [])
+          .map((d) => parseISO(d))
+          .filter(
+            (d) =>
+              d >= today &&
+              !props.existingCallDates.includes(formatDate(d, "yyyy-MM-dd")),
+          ),
   );
   const [loadIn, setLoadIn] = useState(initial?.loadIn ?? "18:00");
   const [doors, setDoors] = useState(initial?.doors ?? "20:00");
   const [setLength, setSetLength] = useState(initial?.setLength ?? "45");
-  const [chosenDeadline, setDeadline] = useState<Deadline>(initial ? (initial.closesOn ? "date" : "none") : "twoWeeks");
+  const [chosenDeadline, setDeadline] = useState<Deadline>(
+    initial ? (initial.closesOn ? "date" : "none") : "twoWeeks",
+  );
   const [deadlineDate, setDeadlineDate] = useState(initial?.closesOn ?? "");
   const [acts, setActs] = useState(initial?.acts ?? 1);
   const [genres, setGenres] = useState<string[]>(initial?.genres ?? []);
-  const [minAudience, setMinAudience] = useState<AudienceMinimum | "">(initial?.minAudience ?? "");
+  const [minAudience, setMinAudience] = useState<AudienceMinimum | "">(
+    initial?.minAudience ?? "",
+  );
   const a = audienceCopy(lang);
   const [about, setAbout] = useState(initial?.about ?? "");
-  const [payType, setPayType] = useState<PayType>(initial?.payType ?? "fixed_rate");
+  const [payType, setPayType] = useState<PayType>(
+    initial?.payType ?? "fixed_rate",
+  );
   const [amount, setAmount] = useState(initial?.amount ?? "");
   const [split, setSplit] = useState(initial?.split ?? "70");
   const [perks, setPerks] = useState(initial?.perks ?? "");
-  const [payTiming, setPayTiming] = useState<PayTiming | "">(initial?.payTiming ?? "");
+  const [payTiming, setPayTiming] = useState<PayTiming | "">(
+    initial?.payTiming ?? "",
+  );
   const [loadInNotes, setLoadInNotes] = useState(props.loadInNotes ?? "");
-  const [contactChoice, setContactChoice] = useState<string>(initial?.contact ?? props.contacts[0]?.id ?? "none");
-  const [newContact, setNewContact] = useState({ name: "", role: "", phone: "" });
+  const [contactChoice, setContactChoice] = useState<string>(
+    initial?.contact ?? props.contacts[0]?.id ?? "new",
+  );
+  const [newContact, setNewContact] = useState({
+    name: "",
+    role: "",
+    phone: "",
+  });
   const [submitted, setSubmitted] = useState(false);
 
   const sorted = [...dates].sort((a, b) => a.getTime() - b.getTime());
-  const day = (date: Date) => formatDate(date, "EEE d MMM", { locale: dateLocale });
-  const list = (items: string[]) => new Intl.ListFormat(lang, { type: "conjunction" }).format(items);
+  const day = (date: Date) =>
+    formatDate(date, "EEE d MMM", { locale: dateLocale });
+  const list = (items: string[]) =>
+    new Intl.ListFormat(lang, { type: "conjunction" }).format(items);
   const existing = props.existingCallDates.map((d) => parseISO(d));
 
   // "1 week before" and "2 weeks before" are only offered when they land on or after today for every
@@ -163,15 +209,37 @@ export function PostCallForm(props: PostCallFormProps) {
     twoWeeks: !firstNight || subDays(firstNight, 14) >= today,
     date: !lastDeadlineDay || lastDeadlineDay >= today,
   };
-  const fallbacks: Record<Deadline, Deadline[]> = { twoWeeks: ["week", "none"], week: ["none"], date: ["none"], none: [] };
-  const deadline: Deadline = possible[chosenDeadline] ? chosenDeadline : fallbacks[chosenDeadline].find((d) => possible[d]) ?? "none";
-  const tooClose = (["week", "twoWeeks", "date"] as const).filter((d) => !possible[d]);
-  const tooCloseNote = firstNight && tooClose.length
-    ? [
-        t.deadlineTooClose.replace("{dates}", day(firstNight)).replace("{options}", list(tooClose.map((d) => `“${t.deadlineOptions[d]}”`))),
-        deadline !== chosenDeadline ? t.deadlineSwitched.replace("{fallback}", t.deadlineOptions[deadline]) : "",
-      ].filter(Boolean).join(" ")
-    : undefined;
+  const fallbacks: Record<Deadline, Deadline[]> = {
+    twoWeeks: ["week", "none"],
+    week: ["none"],
+    date: ["none"],
+    none: [],
+  };
+  const deadline: Deadline = possible[chosenDeadline]
+    ? chosenDeadline
+    : (fallbacks[chosenDeadline].find((d) => possible[d]) ?? "none");
+  const tooClose = (["week", "twoWeeks", "date"] as const).filter(
+    (d) => !possible[d],
+  );
+  const tooCloseNote =
+    firstNight && tooClose.length
+      ? [
+          t.deadlineTooClose
+            .replace("{dates}", day(firstNight))
+            .replace(
+              "{options}",
+              list(tooClose.map((d) => `“${t.deadlineOptions[d]}”`)),
+            ),
+          deadline !== chosenDeadline
+            ? t.deadlineSwitched.replace(
+                "{fallback}",
+                t.deadlineOptions[deadline],
+              )
+            : "",
+        ]
+          .filter(Boolean)
+          .join(" ")
+      : undefined;
 
   // When applications close for one Call: the end of the chosen day ("at midnight").
   const closesOn = (date: Date): Date | null => {
@@ -183,7 +251,8 @@ export function PostCallForm(props: PostCallFormProps) {
 
   // A deadline must be on or after today and before the night itself (applying is refused after it).
   // Editing a Call whose saved deadline has passed keeps it as it is.
-  const keptDeadline = editing && deadline === "date" && deadlineDate === initial?.closesOn;
+  const keptDeadline =
+    editing && deadline === "date" && deadlineDate === initial?.closesOn;
   const pastFor = sorted.filter((date) => {
     const close = closesOn(date);
     return close !== null && close < today && !keptDeadline;
@@ -198,27 +267,64 @@ export function PostCallForm(props: PostCallFormProps) {
       : pastFor.length
         ? t.errors.deadlinePast.replace("{dates}", list(pastFor.map(day)))
         : tooLateFor.length
-          ? t.errors.deadlineTooLate.replace("{dates}", list(tooLateFor.map(day)))
+          ? t.errors.deadlineTooLate.replace(
+              "{dates}",
+              list(tooLateFor.map(day)),
+            )
           : undefined;
 
+  // "Someone else" with nothing typed is no contact yet: the night can still be published.
+  const newContactStarted =
+    contactChoice === "new" &&
+    !!(
+      newContact.name.trim() ||
+      newContact.phone.trim() ||
+      newContact.role.trim()
+    );
   const errors = {
     dates: sorted.length === 0 ? t.errors.dates : undefined,
     deadline: sorted.length ? deadlineError : undefined,
     doors: !doors ? t.errors.doors : undefined,
-    amount: payType === "fixed_rate" && !/^\d+([.,]\d{1,2})?$/.test(amount.trim()) ? t.errors.amount : undefined,
-    split: payType === "door_split" && !(/^\d+$/.test(split) && Number(split) <= 100) ? t.errors.split : undefined,
-    contactName: contactChoice === "new" && !newContact.name.trim() ? t.errors.contactName : undefined,
-    contactPhone: contactChoice === "new" && !PHONE.test(newContact.phone.trim()) ? t.errors.contactPhone : undefined,
+    amount:
+      payType === "fixed_rate" && !/^\d+([.,]\d{1,2})?$/.test(amount.trim())
+        ? t.errors.amount
+        : undefined,
+    split:
+      payType === "door_split" && !(/^\d+$/.test(split) && Number(split) <= 100)
+        ? t.errors.split
+        : undefined,
+    contactName:
+      newContactStarted && !newContact.name.trim()
+        ? t.errors.contactName
+        : undefined,
+    contactPhone:
+      newContactStarted && !PHONE.test(newContact.phone.trim())
+        ? t.errors.contactPhone
+        : undefined,
   };
   // Errors show once the venue tries to publish, then update as it fixes them.
-  const shown: Partial<typeof errors> = submitted ? errors : { deadline: errors.deadline };
+  const shown: Partial<typeof errors> = submitted
+    ? errors
+    : { deadline: errors.deadline };
   // The list beside Publish only fills once it was pressed (the fields show their own errors).
-  const problems = submitted ? (Object.values(errors).filter(Boolean) as string[]) : [];
+  const problems = submitted
+    ? (Object.values(errors).filter(Boolean) as string[])
+    : [];
 
-  const genreLabels = props.genres.filter((g) => genres.includes(g.value)).map((g) => g.label);
+  const genreLabels = props.genres
+    .filter((g) => genres.includes(g.value))
+    .map((g) => g.label);
   const looking = plural(t.looking, acts);
-  const payAmount = payType === "fixed_rate" && amount ? `€${amount.trim()}` : payType === "door_split" ? `${split} / ${100 - Number(split || 0)}` : undefined;
-  const dateLine = [sorted[0] ? day(sorted[0]) : undefined, title.trim() || genreLabels.slice(0, 2).join(", ") || undefined]
+  const payAmount =
+    payType === "fixed_rate" && amount
+      ? `€${amount.trim()}`
+      : payType === "door_split"
+        ? `${split} / ${100 - Number(split || 0)}`
+        : undefined;
+  const dateLine = [
+    sorted[0] ? day(sorted[0]) : undefined,
+    title.trim() || genreLabels.slice(0, 2).join(", ") || undefined,
+  ]
     .filter(Boolean)
     .join(" · ");
 
@@ -235,16 +341,27 @@ export function PostCallForm(props: PostCallFormProps) {
           doors_time: doors,
           set_length_minutes: setLength ? Number(setLength) : null,
           pay_type: payType,
-          pay_amount: payType === "fixed_rate" ? Number(amount.replace(",", ".")) : null,
-          door_split_artist_percent: payType === "door_split" ? Number(split) : null,
+          pay_amount:
+            payType === "fixed_rate" ? Number(amount.replace(",", ".")) : null,
+          door_split_artist_percent:
+            payType === "door_split" ? Number(split) : null,
           pay_timing: payType !== "other" && payTiming ? payTiming : null,
           night_contact:
             contactChoice === "new"
-              ? { name: newContact.name.trim(), role: newContact.role.trim() || null, phone: newContact.phone.trim() }
+              ? !newContactStarted
+                ? null
+                : {
+                    name: newContact.name.trim(),
+                    role: newContact.role.trim() || null,
+                    phone: newContact.phone.trim(),
+                  }
               : contactChoice === "none"
                 ? null
                 : { id: contactChoice },
-          perks: perks.split(",").map((perk) => perk.trim()).filter(Boolean),
+          perks: perks
+            .split(",")
+            .map((perk) => perk.trim())
+            .filter(Boolean),
           desired_artist_count: acts,
           min_audience: minAudience || null,
           description: about.trim() || null,
@@ -261,11 +378,23 @@ export function PostCallForm(props: PostCallFormProps) {
     <div className="flex flex-col gap-lg px-inset-md py-10 lg:px-inset-lg xl:px-10">
       <header className="flex items-start justify-between gap-md">
         <div className="flex flex-col gap-xs">
-          <h1 className="text-display-sm font-title">{editing ? t.editing.title : t.title}</h1>
-          <p className="text-body text-muted-foreground">{editing ? t.editing.intro : t.intro}</p>
+          <h1 className="text-display-sm font-title">
+            {editing ? t.editing.title : t.title}
+          </h1>
+          <p className="text-body text-muted-foreground">
+            {editing ? t.editing.intro : t.intro}
+          </p>
         </div>
-        <Button asChild variant="outline" size="icon-lg" className="rounded-full">
-          <Link href={props.closeHref} aria-label={editing ? t.editing.close : t.close}>
+        <Button
+          asChild
+          variant="outline"
+          size="icon-lg"
+          className="rounded-full"
+        >
+          <Link
+            href={props.closeHref}
+            aria-label={editing ? t.editing.close : t.close}
+          >
             <XIcon />
           </Link>
         </Button>
@@ -275,7 +404,11 @@ export function PostCallForm(props: PostCallFormProps) {
         <div className="flex min-w-0 flex-1 flex-col gap-md">
           {/* Name */}
           <Section>
-            <Field label={`${t.name} ${t.optional}`} htmlFor="call-title" hint={t.nameHint}>
+            <Field
+              label={`${t.name} ${t.optional}`}
+              htmlFor="call-title"
+              hint={t.nameHint}
+            >
               <Input
                 id="call-title"
                 maxLength={80}
@@ -288,7 +421,10 @@ export function PostCallForm(props: PostCallFormProps) {
           </Section>
 
           {/* When */}
-          <Section title={t.when} hint={editing ? t.editing.whenHint : t.whenHint}>
+          <Section
+            title={t.when}
+            hint={editing ? t.editing.whenHint : t.whenHint}
+          >
             <div className="grid gap-lg md:grid-cols-[auto_1fr]">
               <div className="flex flex-col gap-sm">
                 <Calendar
@@ -296,8 +432,12 @@ export function PostCallForm(props: PostCallFormProps) {
                   selected={dates}
                   onSelect={(next) => {
                     // Editing moves the one night: the day just picked replaces it.
-                    const added = (next ?? []).filter((d) => !dates.some((x) => isSameDay(x, d)));
-                    setDates(editing && added.length ? [added[0]] : (next ?? []));
+                    const added = (next ?? []).filter(
+                      (d) => !dates.some((x) => isSameDay(x, d)),
+                    );
+                    setDates(
+                      editing && added.length ? [added[0]] : (next ?? []),
+                    );
                   }}
                   locale={dateLocale}
                   weekStartsOn={1}
@@ -312,7 +452,9 @@ export function PostCallForm(props: PostCallFormProps) {
                   aria-label={t.calendarLabel}
                   className="bg-transparent p-0 [--cell-size:--spacing(10)]"
                 />
-                <p className="text-caption text-muted-foreground">{t.hasCallNote}</p>
+                <p className="text-caption text-muted-foreground">
+                  {t.hasCallNote}
+                </p>
               </div>
 
               <div className="flex min-w-0 flex-col gap-md">
@@ -324,8 +466,13 @@ export function PostCallForm(props: PostCallFormProps) {
                         <li key={date.toISOString()}>
                           <button
                             type="button"
-                            onClick={() => setDates(dates.filter((d) => !isSameDay(d, date)))}
-                            aria-label={t.removeDate.replace("{date}", day(date))}
+                            onClick={() =>
+                              setDates(dates.filter((d) => !isSameDay(d, date)))
+                            }
+                            aria-label={t.removeDate.replace(
+                              "{date}",
+                              day(date),
+                            )}
                             className="inline-flex h-9 items-center gap-xs rounded-full bg-secondary pr-2 pl-3 text-label outline-none hover:bg-overlay-pressed focus-visible:ring-[3px] focus-visible:ring-ring/50"
                           >
                             {day(date)}
@@ -335,7 +482,9 @@ export function PostCallForm(props: PostCallFormProps) {
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-label text-muted-foreground">{t.noDates}</p>
+                    <p className="text-label text-muted-foreground">
+                      {t.noDates}
+                    </p>
                   )}
                   {shown.dates && (
                     <p role="alert" className="text-caption text-error">
@@ -346,9 +495,19 @@ export function PostCallForm(props: PostCallFormProps) {
 
                 <div className="grid grid-cols-3 gap-sm">
                   <Field label={t.loadIn} htmlFor="call-load-in">
-                    <Input id="call-load-in" type="time" className="px-3" value={loadIn} onChange={(event) => setLoadIn(event.target.value)} />
+                    <Input
+                      id="call-load-in"
+                      type="time"
+                      className="px-3"
+                      value={loadIn}
+                      onChange={(event) => setLoadIn(event.target.value)}
+                    />
                   </Field>
-                  <Field label={t.doors} htmlFor="call-doors" error={shown.doors}>
+                  <Field
+                    label={t.doors}
+                    htmlFor="call-doors"
+                    error={shown.doors}
+                  >
                     <Input
                       id="call-doors"
                       type="time"
@@ -356,7 +515,9 @@ export function PostCallForm(props: PostCallFormProps) {
                       required
                       value={doors}
                       aria-invalid={!!shown.doors}
-                      aria-describedby={shown.doors ? fieldIds("call-doors").message : undefined}
+                      aria-describedby={
+                        shown.doors ? fieldIds("call-doors").message : undefined
+                      }
                       onChange={(event) => setDoors(event.target.value)}
                     />
                   </Field>
@@ -366,36 +527,86 @@ export function PostCallForm(props: PostCallFormProps) {
                         id="call-set"
                         inputMode="numeric"
                         value={setLength}
-                        onChange={(event) => setSetLength(event.target.value.replace(/\D/g, "").slice(0, 3))}
+                        onChange={(event) =>
+                          setSetLength(
+                            event.target.value.replace(/\D/g, "").slice(0, 3),
+                          )
+                        }
                         className="pr-12"
                       />
-                      <span aria-hidden className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-label text-muted-foreground">
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-label text-muted-foreground"
+                      >
                         {t.minutes}
                       </span>
                     </div>
                   </Field>
                 </div>
-                {editing ? null : <p className="text-caption text-muted-foreground">{t.sameTimes}</p>}
+                {editing ? null : (
+                  <p className="text-caption text-muted-foreground">
+                    {t.sameTimes}
+                  </p>
+                )}
 
-                <Field label={t.deadline} group error={shown.deadline} hint={
-                  [
-                    tooCloseNote,
-                    deadline === "none"
-                      ? t.deadlineNone
-                      : sorted.length && (deadline !== "date" || deadlineDate)
-                        ? t.deadlineNote.replace("{dates}", list([...new Set(sorted.map((d) => day(closesOn(d)!)))]))
-                        : undefined,
-                  ].filter(Boolean).join(" ") || undefined
-                }>
+                <Field
+                  label={t.deadline}
+                  group
+                  error={shown.deadline}
+                  hint={
+                    [
+                      tooCloseNote,
+                      deadline === "none"
+                        ? t.deadlineNone
+                        : sorted.length && (deadline !== "date" || deadlineDate)
+                          ? t.deadlineNote.replace(
+                              "{dates}",
+                              list([
+                                ...new Set(
+                                  sorted.map((d) => day(closesOn(d)!)),
+                                ),
+                              ]),
+                            )
+                          : undefined,
+                    ]
+                      .filter(Boolean)
+                      .join(" ") || undefined
+                  }
+                >
                   <ChoiceChips
                     type="single"
-                    options={(["none", "week", "twoWeeks", "date"] as const).map((value) => ({ value, label: t.deadlineOptions[value], disabled: !possible[value] }))}
+                    options={(
+                      ["none", "week", "twoWeeks", "date"] as const
+                    ).map((value) => ({
+                      value,
+                      label: t.deadlineOptions[value],
+                      disabled: !possible[value],
+                    }))}
                     value={deadline}
-                    onValueChange={(value) => value && setDeadline(value as Deadline)}
+                    onValueChange={(value) =>
+                      value && setDeadline(value as Deadline)
+                    }
                   />
                   {deadline === "date" && (
-                    <Field label={t.deadlineDate} htmlFor="call-deadline" className="max-w-56">
-                      <Input id="call-deadline" type="date" min={props.today} max={lastDeadlineDay ? formatDate(lastDeadlineDay, "yyyy-MM-dd") : undefined} value={deadlineDate} onChange={(event) => setDeadlineDate(event.target.value)} />
+                    <Field
+                      label={t.deadlineDate}
+                      htmlFor="call-deadline"
+                      className="max-w-56"
+                    >
+                      <Input
+                        id="call-deadline"
+                        type="date"
+                        min={props.today}
+                        max={
+                          lastDeadlineDay
+                            ? formatDate(lastDeadlineDay, "yyyy-MM-dd")
+                            : undefined
+                        }
+                        value={deadlineDate}
+                        onChange={(event) =>
+                          setDeadlineDate(event.target.value)
+                        }
+                      />
                     </Field>
                   )}
                 </Field>
@@ -408,9 +619,19 @@ export function PostCallForm(props: PostCallFormProps) {
             <div className="flex items-center justify-between gap-md">
               <div className="flex flex-col">
                 <p className="text-body font-title">{t.actsWanted}</p>
-                <p className="text-label text-muted-foreground">{t.actsNote.replace("{count}", looking)}</p>
+                <p className="text-label text-muted-foreground">
+                  {t.actsNote.replace("{count}", looking)}
+                </p>
               </div>
-              <NumberStepper value={acts} onChange={setActs} min={Math.max(1, props.minActs ?? 0)} max={20} label={t.actsWanted} fewerLabel={t.fewer} moreLabel={t.more} />
+              <NumberStepper
+                value={acts}
+                onChange={setActs}
+                min={Math.max(1, props.minActs ?? 0)}
+                max={20}
+                label={t.actsWanted}
+                fewerLabel={t.fewer}
+                moreLabel={t.more}
+              />
             </div>
             <Field label={t.lookingFor} htmlFor="call-genres" hint={t.anyGenre}>
               <GenreSelect
@@ -422,17 +643,37 @@ export function PostCallForm(props: PostCallFormProps) {
                 copy={t.genres}
               />
             </Field>
-            <Field label={`${a.callLabel} ${t.optional}`} group hint={a.callHint}>
+            <Field
+              label={`${a.callLabel} ${t.optional}`}
+              group
+              hint={a.callHint}
+            >
               <ChoiceChips
                 type="single"
                 aria-label={a.callLabel}
                 value={minAudience || "any"}
-                onValueChange={(value) => setMinAudience(value === "any" || !value ? "" : (value as AudienceMinimum))}
-                options={[{ value: "any", label: a.any }, ...audienceMinimums.map((value) => ({ value, label: `${a.minimum[value]} ${a.people}` }))]}
+                onValueChange={(value) =>
+                  setMinAudience(
+                    value === "any" || !value ? "" : (value as AudienceMinimum),
+                  )
+                }
+                options={[
+                  { value: "any", label: a.any },
+                  ...audienceMinimums.map((value) => ({
+                    value,
+                    label: `${a.minimum[value]} ${a.people}`,
+                  })),
+                ]}
               />
             </Field>
             <Field label={`${t.about} ${t.optional}`} htmlFor="call-about">
-              <Textarea id="call-about" maxLength={2000} value={about} placeholder={t.aboutPlaceholder} onChange={(event) => setAbout(event.target.value)} />
+              <Textarea
+                id="call-about"
+                maxLength={2000}
+                value={about}
+                placeholder={t.aboutPlaceholder}
+                onChange={(event) => setAbout(event.target.value)}
+              />
             </Field>
           </Section>
 
@@ -446,24 +687,42 @@ export function PostCallForm(props: PostCallFormProps) {
                 aria-label={t.pay}
                 className="flex w-fit rounded-md border p-1"
               >
-                {(["fixed_rate", "door_split", "other"] as const).map((value) => (
-                  <ToggleGroupPrimitive.Item
-                    key={value}
-                    value={value}
-                    className="h-10 rounded-sm px-4 text-label text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=on]:bg-secondary data-[state=on]:font-title data-[state=on]:text-foreground"
-                  >
-                    {t.payTypes[value]}
-                  </ToggleGroupPrimitive.Item>
-                ))}
+                {(["fixed_rate", "door_split", "other"] as const).map(
+                  (value) => (
+                    <ToggleGroupPrimitive.Item
+                      key={value}
+                      value={value}
+                      className="h-10 rounded-sm px-4 text-label text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=on]:bg-secondary data-[state=on]:font-title data-[state=on]:text-foreground"
+                    >
+                      {t.payTypes[value]}
+                    </ToggleGroupPrimitive.Item>
+                  ),
+                )}
               </ToggleGroupPrimitive.Root>
 
               {payType === "fixed_rate" && (
-                <PayInput id="call-amount" label={t.perAct} value={amount} onChange={setAmount} error={shown.amount} />
+                <PayInput
+                  id="call-amount"
+                  label={t.perAct}
+                  value={amount}
+                  onChange={setAmount}
+                  error={shown.amount}
+                />
               )}
               {payType === "door_split" && (
-                <PayInput id="call-split" label={t.toActs} value={split} onChange={(v) => setSplit(v.replace(/\D/g, "").slice(0, 3))} error={shown.split} />
+                <PayInput
+                  id="call-split"
+                  label={t.toActs}
+                  value={split}
+                  onChange={(v) => setSplit(v.replace(/\D/g, "").slice(0, 3))}
+                  error={shown.split}
+                />
               )}
-              {payType === "other" && <p className="self-center text-label text-muted-foreground">{t.unpaidNote}</p>}
+              {payType === "other" && (
+                <p className="self-center text-label text-muted-foreground">
+                  {t.unpaidNote}
+                </p>
+              )}
             </div>
             {payType !== "other" && (
               <Field label={`${t.payTiming} ${t.optional}`} group>
@@ -471,19 +730,32 @@ export function PostCallForm(props: PostCallFormProps) {
                   type="single"
                   aria-label={t.payTiming}
                   value={payTiming}
-                  onValueChange={(value) => setPayTiming(value as PayTiming | "")}
-                  options={(["on_the_night", "after_the_night"] as const).map((value) => ({ value, label: t.payTimings[value] }))}
+                  onValueChange={(value) =>
+                    setPayTiming(value as PayTiming | "")
+                  }
+                  options={(["on_the_night", "after_the_night"] as const).map(
+                    (value) => ({ value, label: t.payTimings[value] }),
+                  )}
                 />
               </Field>
             )}
             <Field label={`${t.perks} ${t.optional}`} htmlFor="call-perks">
-              <Input id="call-perks" value={perks} placeholder={t.perksPlaceholder} onChange={(event) => setPerks(event.target.value)} />
+              <Input
+                id="call-perks"
+                value={perks}
+                placeholder={t.perksPlaceholder}
+                onChange={(event) => setPerks(event.target.value)}
+              />
             </Field>
           </Section>
 
           {/* On the night: shown to confirmed acts on their Gig page (decision 25 Nov 2026). */}
           <Section title={t.onTheNight} hint={t.onTheNightHint}>
-            <Field label={`${t.loadInNotes} ${t.optional}`} htmlFor="call-load-in-notes" hint={t.loadInNotesHint}>
+            <Field
+              label={`${t.loadInNotes} ${t.optional}`}
+              htmlFor="call-load-in-notes"
+              hint={t.loadInNotesHint}
+            >
               <Input
                 id="call-load-in-notes"
                 maxLength={300}
@@ -500,7 +772,10 @@ export function PostCallForm(props: PostCallFormProps) {
                 value={contactChoice}
                 onValueChange={(value) => value && setContactChoice(value)}
                 options={[
-                  ...props.contacts.map((c) => ({ value: c.id, label: c.role ? `${c.name} · ${c.role}` : c.name })),
+                  ...props.contacts.map((c) => ({
+                    value: c.id,
+                    label: c.role ? `${c.name} · ${c.role}` : c.name,
+                  })),
                   { value: "new", label: t.contactNew },
                   { value: "none", label: t.contactNone },
                 ]}
@@ -509,32 +784,65 @@ export function PostCallForm(props: PostCallFormProps) {
             {contactChoice === "new" && (
               <div className="flex flex-col gap-sm">
                 <div className="grid gap-md sm:grid-cols-3">
-                  <Field label={t.contactName} htmlFor="contact-name" error={shown.contactName}>
+                  <Field
+                    label={t.contactName}
+                    htmlFor="contact-name"
+                    error={shown.contactName}
+                  >
                     <Input
                       id="contact-name"
                       autoComplete="off"
                       value={newContact.name}
-                      onChange={(event) => setNewContact((c) => ({ ...c, name: event.target.value }))}
+                      onChange={(event) =>
+                        setNewContact((c) => ({
+                          ...c,
+                          name: event.target.value,
+                        }))
+                      }
                       aria-invalid={!!shown.contactName}
                       aria-describedby={fieldIds("contact-name").message}
                     />
                   </Field>
-                  <Field label={`${t.contactRole} ${t.optional}`} htmlFor="contact-role">
-                    <Input id="contact-role" value={newContact.role} placeholder={t.contactRolePlaceholder} onChange={(event) => setNewContact((c) => ({ ...c, role: event.target.value }))} />
+                  <Field
+                    label={`${t.contactRole} ${t.optional}`}
+                    htmlFor="contact-role"
+                  >
+                    <Input
+                      id="contact-role"
+                      value={newContact.role}
+                      placeholder={t.contactRolePlaceholder}
+                      onChange={(event) =>
+                        setNewContact((c) => ({
+                          ...c,
+                          role: event.target.value,
+                        }))
+                      }
+                    />
                   </Field>
-                  <Field label={t.contactPhone} htmlFor="contact-phone" error={shown.contactPhone}>
+                  <Field
+                    label={t.contactPhone}
+                    htmlFor="contact-phone"
+                    error={shown.contactPhone}
+                  >
                     <Input
                       id="contact-phone"
                       type="tel"
                       autoComplete="off"
                       value={newContact.phone}
-                      onChange={(event) => setNewContact((c) => ({ ...c, phone: event.target.value }))}
+                      onChange={(event) =>
+                        setNewContact((c) => ({
+                          ...c,
+                          phone: event.target.value,
+                        }))
+                      }
                       aria-invalid={!!shown.contactPhone}
                       aria-describedby={fieldIds("contact-phone").message}
                     />
                   </Field>
                 </div>
-                <p className="text-label text-muted-foreground">{t.contactSaved}</p>
+                <p className="text-label text-muted-foreground">
+                  {t.contactSaved}
+                </p>
               </div>
             )}
           </Section>
@@ -559,36 +867,65 @@ export function PostCallForm(props: PostCallFormProps) {
           />
 
           <div className="flex gap-sm rounded-card border p-inset-md">
-            <SpeakerIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            <SpeakerIcon
+              aria-hidden
+              className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+            />
             <div className="flex min-w-0 flex-1 flex-col gap-xs">
               <div className="flex items-baseline justify-between gap-sm">
                 <p className="text-label font-title">{t.backline}</p>
-                <Link href={props.editBacklineHref} className="text-label text-primary hover:underline">
+                <Link
+                  href={props.editBacklineHref}
+                  className="text-label text-primary hover:underline"
+                >
                   {t.edit}
                 </Link>
               </div>
-              <p className="text-caption text-muted-foreground">{props.backline}</p>
+              <p className="text-caption text-muted-foreground">
+                {props.backline}
+              </p>
             </div>
           </div>
 
           <div className="flex flex-col gap-md rounded-card border p-inset-md">
             {sorted.length > 0 && (
               <div className="flex flex-col gap-xs">
-                <p className="text-body font-title">{plural(t.summary, sorted.length, { acts: plural(t.acts, acts) })}</p>
+                <p className="text-body font-title">
+                  {plural(t.summary, sorted.length, {
+                    acts: plural(t.acts, acts),
+                  })}
+                </p>
                 <p className="text-label text-muted-foreground">
-                  {[list(sorted.map(day)), [t.payTypes[payType], payAmount].filter(Boolean).join(" ")].join(" · ")}
+                  {[
+                    list(sorted.map(day)),
+                    [t.payTypes[payType], payAmount].filter(Boolean).join(" "),
+                  ].join(" · ")}
                 </p>
               </div>
             )}
-            <Button size="lg" className="w-full" onClick={publish} disabled={props.saving}>
+            <Button
+              size="lg"
+              className="w-full"
+              onClick={publish}
+              disabled={props.saving}
+            >
               {props.saving
-                ? editing ? t.editing.saving : t.publishing
-                : editing ? t.editing.save : sorted.length ? plural(t.publish, sorted.length) : t.publish.none}
+                ? editing
+                  ? t.editing.saving
+                  : t.publishing
+                : editing
+                  ? t.editing.save
+                  : sorted.length
+                    ? plural(t.publish, sorted.length)
+                    : t.publish.none}
             </Button>
             {problems.length > 0 || props.saveError ? (
               <div role="alert">
                 <ul className="flex flex-col gap-xs text-caption text-error">
-                  {[...problems, ...(props.saveError ? [props.saveError] : [])].map((problem) => (
+                  {[
+                    ...problems,
+                    ...(props.saveError ? [props.saveError] : []),
+                  ].map((problem) => (
                     <li key={problem}>{problem}</li>
                   ))}
                 </ul>
@@ -602,11 +939,26 @@ export function PostCallForm(props: PostCallFormProps) {
   );
 }
 
-function Section({ title, hint, children }: { title?: string; hint?: string; children: React.ReactNode }) {
+function Section({
+  title,
+  hint,
+  children,
+}: {
+  title?: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="flex flex-col gap-md rounded-card border bg-card p-inset-lg">
       {title && (
-        <SectionHeading trailing={hint ? <p className="text-label text-muted-foreground">{hint}</p> : undefined} className="flex-wrap">
+        <SectionHeading
+          trailing={
+            hint ? (
+              <p className="text-label text-muted-foreground">{hint}</p>
+            ) : undefined
+          }
+          className="flex-wrap"
+        >
           {title}
         </SectionHeading>
       )}
@@ -615,7 +967,19 @@ function Section({ title, hint, children }: { title?: string; hint?: string; chi
   );
 }
 
-function PayInput({ id, label, value, onChange, error }: { id: string; label: string; value: string; onChange: (v: string) => void; error?: string }) {
+function PayInput({
+  id,
+  label,
+  value,
+  onChange,
+  error,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  error?: string;
+}) {
   return (
     <div className="flex flex-col gap-xs">
       <div className="relative w-56">
@@ -629,7 +993,10 @@ function PayInput({ id, label, value, onChange, error }: { id: string; label: st
           onChange={(event) => onChange(event.target.value)}
           className="pr-32"
         />
-        <span aria-hidden className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-label text-muted-foreground">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-label text-muted-foreground"
+        >
           {label}
         </span>
       </div>

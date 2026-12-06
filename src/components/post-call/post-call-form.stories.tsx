@@ -87,7 +87,7 @@ export const FromTheCalendar: Story = {
 };
 
 // When acts get paid, and who they call on the night: a saved contact by default, or a new one
-// that must have a name and a phone number.
+// that must have a name and a phone number once started (empty, it's none).
 export const OnTheNight: Story = {
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Saturday, 24 October/ }));
@@ -95,10 +95,11 @@ export const OnTheNight: Story = {
     await userEvent.click(canvas.getByRole("radio", { name: "On the night" }));
     await expect(canvas.getByRole("radio", { name: "Tom · Sound engineer" })).toBeChecked();
     await userEvent.click(canvas.getByRole("radio", { name: "Someone else" }));
+    // Left empty, it's no contact yet; once started, it needs a name and a phone number.
+    await userEvent.type(canvas.getByLabelText("Phone"), "06 98 76 54 32");
     await userEvent.click(canvas.getByRole("button", { name: "Publish 1 Call" }));
     await expect(canvas.getByText("Enter the contact's name.", { selector: "[role=alert]" })).toBeVisible();
     await userEvent.type(canvas.getByLabelText("Name"), "Inès");
-    await userEvent.type(canvas.getByLabelText("Phone"), "06 98 76 54 32");
     await userEvent.click(canvas.getByRole("button", { name: "Publish 1 Call" }));
     await expect(args.onPublish).toHaveBeenCalledWith(
       [expect.objectContaining({ pay_timing: "on_the_night", night_contact: { name: "Inès", role: null, phone: "06 98 76 54 32" } })],

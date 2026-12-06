@@ -104,9 +104,7 @@ export function PastGigsEditor({ copy: c, lang, gigs: initial, onSave, onRemove,
             </li>
           ))}
         </ListCard>
-      ) : (
-        <p className="rounded-card bg-card px-inset-md py-3 text-body text-muted-foreground">{c.empty}</p>
-      )}
+      ) : null}
       <Button variant="outline" className="w-fit" onClick={() => setOpen({})} disabled={gigs.length >= PAST_GIGS_MAX}>
         <PlusIcon aria-hidden />
         {c.add}

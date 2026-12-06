@@ -84,7 +84,7 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
   const [profile, setProfile] = useState(props.profile);
   const [section, setSection] = useState<Section>(initialSection);
   // Phones: the list of sections, then one section on its own screen (review 28 Nov 2026).
-  const [phoneSection, setPhoneSection] = useState(false);
+  const [phoneSection, setPhoneSection] = useState(initialSection !== "basics");
   const [saved, setSaved] = useState(false);
   const [allGear, setAllGear] = useState(false);
   const [riderError, setRiderError] = useState<string | undefined>();

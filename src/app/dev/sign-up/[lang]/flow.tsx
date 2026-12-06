@@ -84,7 +84,7 @@ export function SignUpFlow({ stage, copy, lang, genres, equipment, linkError }: 
         genres={genres}
         equipment={equipment}
         calls={[]}
-        hrefs={{ calls: `/dev/artist/${lang}`, photo: `/dev/artist/${lang}/profile` }}
+        hrefs={{ calls: `/dev/app/${lang}/calls`, photo: `/dev/app/${lang}/profile?section=photos` }}
         onFinish={save}
         pastGigs={{
           copy: pastGigsCopy(lang).onboarding,
