@@ -35,6 +35,7 @@ const meta = {
       genres: ["indie", "post-punk"],
       links: ["https://open.spotify.com/track/x", "https://youtu.be/abcdefghijk"],
       needs: ["main-pa-speakers"],
+      pastGigs: ["Supersonic"],
       socials: [],
     },
     hrefs: { profile: "#" },
@@ -86,5 +87,23 @@ export const LinksCompleteIt: Story = {
     await userEvent.type(canvas.getByLabelText("Link"), "https://instagram.com/thelowend");
     await userEvent.click(canvas.getByRole("button", { name: "Add a link" }));
     await expect(canvas.getByText("Profile 100% complete")).toBeVisible();
+  },
+};
+
+export const PastGigs: Story = {
+  play: async ({ canvas }) => {
+    // In Basics: type a venue, Enter adds it; × removes one.
+    await userEvent.type(canvas.getByRole("textbox", { name: "Where you've played" }), "La Maroquinerie{Enter}");
+    const list = canvas.getByRole("list", { name: "Where you've played" });
+    await expect(list).toHaveTextContent("La Maroquinerie");
+    await userEvent.click(canvas.getByRole("button", { name: "Remove Supersonic" }));
+    await expect(list).not.toHaveTextContent("Supersonic");
+  },
+};
+
+export const SaveFailed: Story = {
+  args: { saveState: "failed" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("status")).toHaveTextContent("Your last change didn't save.");
   },
 };

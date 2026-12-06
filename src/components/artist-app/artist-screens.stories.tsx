@@ -242,6 +242,9 @@ export const Profile: Story = {
     await expect(canvas.getByRole("status")).toHaveTextContent("This is how venues see your profile");
     await expect(canvas.queryByRole("link", { name: "Edit profile" })).toBeNull();
     await expect(canvas.getByRole("heading", { name: "The Low End", level: 2 })).toBeVisible();
+    // A profile has no application behind it, so no "Their message" block (decision 6 Dec 2026).
+    await expect(canvas.queryByText("Their message")).toBeNull();
+    await expect(canvas.queryByText("No message with this application.")).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "Back to my profile" }));
     await expect(canvas.getByRole("link", { name: "Edit profile" })).toBeVisible();
   },

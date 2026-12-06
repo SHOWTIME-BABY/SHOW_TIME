@@ -38,6 +38,7 @@ export default async function ArtistProfileEditPage({ params }: { params: Promis
     links: [...p.music, ...p.videos].map((m) => m.url),
     needs: sampleArtist(lang).bandNeeds ?? [],
     riderName: p.technicalRiderUrl ? "rider.pdf" : undefined,
+    pastGigs: p.previousGigs,
     socials: p.socialLinks,
   };
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronLeftIcon, EyeIcon, FileUpIcon } from "lucide-react";
+import { ChevronLeftIcon, EyeIcon, FileUpIcon, PlusIcon, XIcon } from "lucide-react";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import type { ArtistProfileEditorCopy } from "@/i18n/app/artist-profile-editor";
 import type { ArtistOnboardingCopy } from "@/i18n/app/artist-onboarding";
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { ChoiceChips, type ChipOption } from "@/components/showtime/choice-chips";
+import { CityField } from "@/components/showtime/city-field";
 import { CountedTextarea, Field, fieldIds } from "@/components/showtime/field";
 import { GenreSelect } from "@/components/showtime/genre-select";
 import { SectionHeading } from "@/components/showtime/section-heading";
@@ -20,11 +21,13 @@ import { SectionNav, type SectionNavItem } from "@/components/showtime/section-n
 import { MemberEditor, type Member } from "@/components/artist-onboarding/member-editor";
 import { MusicLinksEditor, playableLinks } from "@/components/artist-onboarding/music-links-editor";
 import { PhotoEditor, type EditablePhoto } from "@/components/venue-onboarding/photos-step";
-import { LinksEditor } from "@/components/venue-profile/venue-profile-editor";
+import { LinksEditor, type SaveState } from "@/components/venue-profile/venue-profile-editor";
 
 export type ArtistProfileValues = {
   name: string;
   city: string;
+  /** The picked town's position (home_lat / home_lng), for "Calls near you"; none when typed freely. */
+  cityPosition?: { lat: number; lng: number };
   bio: string;
   /** usual_audience (2 Dec 2026): the audience the act usually brings. */
   usualAudience?: AudienceSize;
@@ -37,11 +40,14 @@ export type ArtistProfileValues = {
   /** The whole band's needs (no member), slugs. */
   needs: string[];
   riderName?: string;
+  /** A rider picked in this editor, to upload (riders/<artist id>/rider.pdf). */
+  riderFile?: File;
+  /** previous_gigs: venue names played before Showtime, self-reported. */
+  pastGigs: string[];
   socials: { platform: string; url: string }[];
 };
 
-type Section = "basics" | "photos" | "lineup" | "genres" | "music" | "stage" | "links";
-const sections: Section[] = ["basics", "photos", "lineup", "genres", "music", "stage", "links"];
+type Section = "basics" | "photos" | "lineup" | "genres" | "music" | "gigs" | "stage" | "links";
 const RIDER_MAX = 20 * 1024 * 1024;
 
 type ArtistProfileEditorProps = {
@@ -60,6 +66,10 @@ type ArtistProfileEditorProps = {
   profile: ArtistProfileValues;
   hrefs: { profile: string };
   onChange?: (profile: ArtistProfileValues) => void;
+  /** Where the autosave is, when a real save sits behind onChange. Without it, every change reads as saved. */
+  saveState?: SaveState;
+  /** Where past gigs are edited: in Basics (as built), or a section of their own (review round 2026-12-06 round 1, option B). */
+  pastGigsIn?: "basics" | "section";
   initialSection?: Section;
 };
 
@@ -67,7 +77,8 @@ type ArtistProfileEditorProps = {
 // pattern, Wonder: Venue Desktop Profile Edit). Same sections as onboarding asked, in any order,
 // each ticked when complete, with a completeness card that says what to add next. Genres use
 // react-select here (roadmap: tiles in onboarding, react-select for editing later).
-export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres, popularGenres, genreCopy, equipment, hrefs, onChange, initialSection = "basics", ...props }: ArtistProfileEditorProps) {
+export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres, popularGenres, genreCopy, equipment, hrefs, onChange, saveState, pastGigsIn = "basics", initialSection = "basics", ...props }: ArtistProfileEditorProps) {
+  const sections: Section[] = pastGigsIn === "section" ? ["basics", "photos", "lineup", "genres", "music", "gigs", "stage", "links"] : ["basics", "photos", "lineup", "genres", "music", "stage", "links"];
   const [profile, setProfile] = useState(props.profile);
   const [section, setSection] = useState<Section>(initialSection);
   // Phones: the list of sections, then one section on its own screen (review 28 Nov 2026).
@@ -91,6 +102,7 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
     lineup: profile.members.length > 0 && profile.members.every((m) => m.name.trim() && m.instruments.length),
     genres: profile.genres.length > 0,
     music: playable.length > 0,
+    gigs: profile.pastGigs.length > 0,
     stage: profile.needs.length > 0 || profile.members.some((m) => m.needs.length) || !!profile.riderName,
     links: profile.socials.length > 0,
   };
@@ -100,10 +112,12 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
     lineup: profile.members.length ? plural(t.summaries.people, people) : t.sections.lineup.empty,
     genres: profile.genres.length ? genres.filter((g) => profile.genres.includes(g.value)).map((g) => g.label).slice(0, 3).join(", ") : t.sections.genres.empty,
     music: playable.length ? plural(t.summaries.music, playable.length) : t.sections.music.empty,
+    gigs: profile.pastGigs.length ? plural(t.pastGigs.summary, profile.pastGigs.length) : t.pastGigs.section.empty,
     stage: [profile.needs.length ? plural(t.summaries.needs, profile.needs.length) : null, profile.riderName ? t.summaries.rider : null].filter(Boolean).join(" · ") || t.sections.stage.empty,
     links: profile.socials.length ? plural(t.summaries.links, profile.socials.length) : t.sections.links.empty,
   };
-  const items: SectionNavItem[] = sections.map((s) => ({ value: s, title: t.sections[s].title, summary: summaries[s], done: done[s] }));
+  const sectionTitle = (s: Section) => (s === "gigs" ? t.pastGigs.section.title : t.sections[s].title);
+  const items: SectionNavItem[] = sections.map((s) => ({ value: s, title: sectionTitle(s), summary: summaries[s], done: done[s] }));
   const percent = Math.round((sections.filter((s) => done[s]).length / sections.length) * 100);
   const nextMissing = sections.find((s) => !done[s]);
   const shownGear = allGear ? equipment : equipment.slice(0, 10);
@@ -113,8 +127,8 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
       <header className="flex flex-wrap items-start justify-between gap-md">
         <div className="flex flex-col gap-1">
           <h1 className="text-display-sm font-title">{t.title}</h1>
-          <p role="status" className="text-label text-muted-foreground">
-            {saved ? t.savedJustNow : t.saved}
+          <p role="status" className={cn("text-label text-muted-foreground", saveState === "failed" && "text-error")}>
+            {saveState === "saving" ? t.saving : saveState === "failed" ? t.saveFailed : saved ? t.savedJustNow : t.saved}
           </p>
         </div>
         <Button asChild variant="outline">
@@ -133,7 +147,7 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
             <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-secondary">
               <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
             </span>
-            <p className="text-caption text-muted-foreground">{nextMissing ? t.nextHints[nextMissing] : t.nextHints.done}</p>
+            <p className="text-caption text-muted-foreground">{nextMissing === "gigs" ? t.pastGigs.nextHint : nextMissing ? t.nextHints[nextMissing] : t.nextHints.done}</p>
           </div>
         </div>
 
@@ -148,8 +162,14 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
             <Field label={o.act.name} htmlFor="artist-name" error={profile.name.trim() ? undefined : o.act.nameRequired}>
               <Input id="artist-name" maxLength={120} value={profile.name} onChange={(e) => update({ name: e.target.value })} aria-invalid={!profile.name.trim()} aria-describedby={fieldIds("artist-name").message} />
             </Field>
+            {/* Towns suggested as you type, as in onboarding (decision 3 Dec 2026, review round 1). */}
             <Field label={o.city.label} htmlFor="artist-city">
-              <Input id="artist-city" autoComplete="address-level2" maxLength={120} value={profile.city} onChange={(e) => update({ city: e.target.value })} />
+              <CityField
+                id="artist-city"
+                value={{ name: profile.city, lat: profile.cityPosition?.lat, lng: profile.cityPosition?.lng }}
+                onChange={(next) => update({ city: next.name.slice(0, 120), cityPosition: next.lat !== undefined && next.lng !== undefined ? { lat: next.lat, lng: next.lng } : undefined })}
+                listLabel={o.city.towns}
+              />
             </Field>
             <Field label={t.bio} htmlFor="artist-bio">
               <CountedTextarea id="artist-bio" maxLength={2000} placeholder={t.bioPlaceholder} value={profile.bio} onChange={(e) => update({ bio: e.target.value })} />
@@ -163,6 +183,7 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
                 options={audienceSizes.map((value) => ({ value, label: `${props.audienceCopy.range[value]} ${props.audienceCopy.people}` }))}
               />
             </Field>
+            {pastGigsIn === "basics" ? <PastGigsEditor copy={t.pastGigs} gigs={profile.pastGigs} onChange={(pastGigs) => update({ pastGigs })} /> : null}
           </TabsPrimitive.Content>
 
           <TabsPrimitive.Content value="photos" className="flex flex-col gap-md outline-none">
@@ -195,6 +216,13 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
             <MusicLinksEditor copy={o.music} links={profile.links.length ? profile.links : [""]} onChange={(links) => update({ links })} idPrefix="profile-music" />
           </TabsPrimitive.Content>
 
+          {pastGigsIn === "section" ? (
+            <TabsPrimitive.Content value="gigs" className="flex flex-col gap-md outline-none">
+              <SectionHeading>{t.pastGigs.section.title}</SectionHeading>
+              <PastGigsEditor copy={t.pastGigs} gigs={profile.pastGigs} onChange={(pastGigs) => update({ pastGigs })} />
+            </TabsPrimitive.Content>
+          ) : null}
+
           <TabsPrimitive.Content value="stage" className="flex flex-col gap-md outline-none">
             <SectionHeading>{t.sections.stage.title}</SectionHeading>
             <p className="text-body text-muted-foreground">{o.stage.intro}</p>
@@ -218,7 +246,7 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
                   if (!file) return;
                   if (file.type !== "application/pdf" || file.size > RIDER_MAX) return setRiderError(o.stage.riderBadType);
                   setRiderError(undefined);
-                  update({ riderName: file.name });
+                  update({ riderName: file.name, riderFile: file });
                 }}
               />
             </label>
@@ -239,3 +267,50 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
   );
 }
 
+const PAST_GIGS_MAX = 30;
+
+/** Venue names the act played before Showtime (previous_gigs): type one, Add (or Enter), remove with ×. */
+function PastGigsEditor({ copy: c, gigs, onChange }: { copy: ArtistProfileEditorCopy["pastGigs"]; gigs: string[]; onChange: (gigs: string[]) => void }) {
+  const [draft, setDraft] = useState("");
+  function add() {
+    const name = draft.trim().slice(0, 80);
+    if (name && !gigs.some((g) => g.toLowerCase() === name.toLowerCase()) && gigs.length < PAST_GIGS_MAX) onChange([...gigs, name]);
+    setDraft("");
+  }
+  return (
+    <Field label={c.label} htmlFor="artist-past-gigs" hint={c.hint}>
+      <div className="flex gap-sm">
+        <Input
+          id="artist-past-gigs"
+          maxLength={80}
+          placeholder={c.placeholder}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              add();
+            }
+          }}
+          aria-describedby={fieldIds("artist-past-gigs").message}
+        />
+        <Button variant="outline" onClick={add} disabled={!draft.trim() || gigs.length >= PAST_GIGS_MAX}>
+          <PlusIcon aria-hidden />
+          {c.add}
+        </Button>
+      </div>
+      {gigs.length ? (
+        <ul aria-label={c.label} className="flex flex-wrap gap-2">
+          {gigs.map((gig) => (
+            <li key={gig} className="flex h-8 items-center gap-1 rounded-full bg-secondary pr-1 pl-3 text-label">
+              {gig}
+              <Button variant="ghost" size="icon" className="size-6 rounded-full" aria-label={c.remove.replace("{name}", gig)} onClick={() => onChange(gigs.filter((g) => g !== gig))}>
+                <XIcon aria-hidden className="size-3.5" />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </Field>
+  );
+}

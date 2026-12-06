@@ -18,12 +18,14 @@ type ApplicantDetailProps = {
   fit: FitRow[];
   /** The act's usual audience, formatted: { value: "70–150", label: "Usual audience" }. */
   audience?: { value: string; label: string };
+  /** False on a plain profile (no application, so no message to show): hides "Their message". */
+  withMessage?: boolean;
 };
 
 // One application, media first (benchmark: Deputy): the act's photos, who they are and where
 // from, who is coming to play, where to listen, then their message and how they fit the Call.
 // Two columns when the panel is wide enough, one otherwise (container query, not the window).
-export function ApplicantDetail({ application, copy: t, meta, fit, audience }: ApplicantDetailProps) {
+export function ApplicantDetail({ application, copy: t, meta, fit, audience, withMessage = true }: ApplicantDetailProps) {
   const { artist } = application;
   const people = application.lineup.reduce((sum, row) => sum + row.count, 0);
 
@@ -114,6 +116,7 @@ export function ApplicantDetail({ application, copy: t, meta, fit, audience }: A
       </div>
 
       <div className="flex flex-col gap-lg @2xl:flex-row">
+        {withMessage ? (
         <section aria-labelledby={`${application.id}-message`} className="flex flex-1 flex-col gap-2">
           <h3 id={`${application.id}-message`} className="text-caption font-title tracking-[0.3px] text-muted-foreground uppercase">
             {t.message}
@@ -124,6 +127,7 @@ export function ApplicantDetail({ application, copy: t, meta, fit, audience }: A
             <p className="text-label text-muted-foreground">{t.noMessage}</p>
           )}
         </section>
+        ) : null}
 
         {fit.length ? (
         <section aria-labelledby={`${application.id}-fit`} className="flex w-full flex-col gap-2 @2xl:w-80 @2xl:shrink-0">

@@ -109,4 +109,4 @@ Last updated: 2 Dec 2026.
 
 ## Leads from the interviews
 
-T named about a dozen Paris venues to contact (see the Truskel notes). They're prospects: their names stay out of app screens and fixtures until they agree.
+T named about a dozen Paris venues to contact (see the Truskel notes; contacts in `venue-leads.md`). They're prospects: their names stay out of app screens and fixtures until they agree.

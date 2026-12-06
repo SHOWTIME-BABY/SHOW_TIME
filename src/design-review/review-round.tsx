@@ -26,6 +26,8 @@ export type Proposal = {
   afterLabel?: string;
   /** Instead of before/after: several options side by side. `highlight` marks the built or recommended one. */
   options?: { label: string; content: React.ReactNode; highlight?: boolean }[];
+  /** Options one under the other, full width (for whole screens at laptop size, too small side by side). */
+  stacked?: boolean;
   /** Where the proposal comes from or what it changes (ADR, file, Wonder artboard). */
   refs?: string[];
 };
@@ -165,7 +167,7 @@ export function ReviewRound({ id, title, date, intro, proposals }: ReviewRoundPr
             </div>
 
             {proposal.options ? (
-              <div className="grid gap-md md:grid-cols-2 xl:grid-cols-4">
+              <div className={proposal.stacked ? "grid gap-md" : "grid gap-md md:grid-cols-2 xl:grid-cols-4"}>
                 {proposal.options.map((option) => (
                   <Panel key={option.label} label={option.label} highlight={option.highlight}>
                     {option.content}

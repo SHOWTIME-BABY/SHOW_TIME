@@ -78,6 +78,14 @@ export default async function SignUpPage({ params, searchParams }: { params: Pro
         Signed in as {user.email}. This is what Supabase holds for your act, read back just now. The same rows are in the dashboard&rsquo;s Table Editor (artist_profiles,
         artist_members, artist_genres, artist_backline_requirements).
       </p>
+      <p className="flex flex-col gap-1 text-body">
+        <a href={`/dev/app/${lang}/profile`} className="text-primary underline">
+          Edit your profile
+        </a>
+        <a href={`/dev/app/${lang}/profile/view`} className="text-primary underline">
+          See your profile
+        </a>
+      </p>
       <pre className="overflow-x-auto rounded-card border bg-card p-inset-md font-mono text-caption text-muted-foreground">{JSON.stringify(artist, null, 2)}</pre>
       <SignOutButton />
     </Box>

@@ -35,7 +35,13 @@ export async function VenuePage({ supabase, userId, email, lang, step: asked }: 
           Signed in as {email}. This is what Supabase holds for your venue, read back just now. The same rows are in the dashboard&rsquo;s Table Editor (venue_profiles,
           venue_equipment, venue_gear) and the photos in Storage (venue-photos).
         </p>
-        <p className="text-body">
+        <p className="flex flex-col gap-1 text-body">
+          <a href={`/dev/app/${lang}/profile`} className="text-primary underline">
+            Edit your venue profile
+          </a>
+          <a href={`/dev/app/${lang}/venues/${venue.id}`} className="text-primary underline">
+            See your venue page as artists do
+          </a>
           <a href={`${here}?step=basics`} className="text-primary underline">
             Go through the onboarding again
           </a>
