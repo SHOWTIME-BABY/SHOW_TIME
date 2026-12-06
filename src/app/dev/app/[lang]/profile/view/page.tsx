@@ -28,7 +28,7 @@ export default async function MyProfilePage({ params }: { params: Promise<{ lang
   }
   const artist = await readArtist(supabase, { userId: user.id });
   if (!artist) redirect(hrefs.signUp);
-  const [profile, gigs] = await Promise.all([artistView(supabase, artist, lang), readGigs(supabase, artist.id)]);
+  const [profile, gigs] = await Promise.all([artistView(supabase, artist, lang, true), readGigs(supabase, artist.id)]);
 
   return (
     <ArtistAppShell copy={artistAppCopy(lang).shell} active="profile" actName={artist.name} hrefs={artistShellHrefs(lang)}>

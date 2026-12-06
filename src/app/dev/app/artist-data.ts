@@ -84,7 +84,7 @@ export async function artistEditorValues(supabase: SupabaseClient, artist: Artis
 }
 
 /** The profile as the act and venues see it, tags translated. */
-export async function artistView(supabase: SupabaseClient, artist: ArtistRow, lang: Locale): Promise<ArtistProfileView> {
+export async function artistView(supabase: SupabaseClient, artist: ArtistRow, lang: Locale, viewerIsOwner = false): Promise<ArtistProfileView> {
   const name = label(lang);
   const urls = await artistPhotoUrls(supabase, artist.photos);
   const { music, videos } = cleanMusic([...asArray(artist.music_embeds), ...asArray(artist.video_links)]);
@@ -105,7 +105,9 @@ export async function artistView(supabase: SupabaseClient, artist: ArtistRow, la
     videos,
     backline: [...backline.values()],
     technicalRiderUrl: await riderUrl(supabase, artist),
-    previousGigs: artist.previous_gigs ?? [],
+    // Self-reported, not checked yet: only the act sees them (decision 6 Dec 2026: a past gig is
+    // public once its proof is checked).
+    previousGigs: viewerIsOwner ? (artist.previous_gigs ?? []) : [],
     socialLinks: cleanLinks(artist.social_links),
   };
 }
