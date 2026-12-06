@@ -1,7 +1,9 @@
 "use server";
 
 import { supabaseServer } from "@/lib/supabase/server";
-import { UUID, cleanLinks, cleanMusic, cleanNames, cleanSlugs, orNull, position, text } from "./validate";
+import type { PastGig } from "@/components/artist-app/types";
+import { pastGig, type PastGigRow } from "./artist-data";
+import { UUID, cleanLinks, cleanMusic, cleanNames, cleanSlugs, orNull, position, proofLink, text } from "./validate";
 
 // Saving the signed-in person's profile from the profile editors, as that person: the access
 // rules (RLS) decide what each call may change, not this file. What this file does check is the
@@ -130,7 +132,6 @@ export type ArtistProfileFields = {
   usualAudience?: string;
   /** Music and video links as typed. */
   links: string[];
-  pastGigs: string[];
   socials: { platform: string; url: string }[];
 };
 
@@ -149,7 +150,6 @@ export async function saveArtistProfile(answers: ArtistProfileFields) {
     usual_audience: orNull(text(answers.usualAudience, 20)),
     music_embeds: music,
     video_links: videos,
-    previous_gigs: cleanNames(answers.pastGigs),
     social_links: cleanLinks(answers.socials),
   };
   if (!fields.name) return; // The editor asks for a name; keep what's saved.
@@ -269,6 +269,76 @@ export async function saveArtistRider() {
   const artistId = await myArtistId(supabase);
   const { error } = await supabase.from("artist_profiles").update({ technical_rider_path: `${artistId}/rider.pdf` }).eq("id", artistId);
   if (error) fail("save the rider", error);
+}
+
+export type PastGigFields = {
+  /** Missing for a new gig. */
+  id?: string;
+  venueName: string;
+  town: string;
+  /** "YYYY-MM-DD", or "". */
+  playedOn: string;
+  /**
+   * A new proof: a file the browser already uploaded to past-gig-proofs/<artist id>/, or a link.
+   * null removes the proof; undefined keeps what's saved.
+   */
+  proof?: { path: string } | { url: string } | null;
+};
+
+const PAST_GIG_COLUMNS = "id, venue_name, town, played_on, status, check_reason, proof_path, proof_url, created_at";
+
+/**
+ * Adds or changes one past gig (decision 6 Dec 2026). The database sets its status from what
+ * changed (waiting for proof, or to check) and refuses a proof outside the act's own folder; a
+ * replaced or removed proof file is deleted.
+ */
+export async function savePastGig(answers: PastGigFields): Promise<PastGig> {
+  const { supabase } = await client();
+  const artistId = await myArtistId(supabase);
+  const venueName = text(answers?.venueName, 120);
+  if (!venueName) fail("save the gig: no venue", null);
+  const playedOn = text(answers?.playedOn, 10);
+  if (playedOn && !/^\d{4}-\d{2}-\d{2}$/.test(playedOn)) fail("save the gig: not a date", null);
+  const fields: Record<string, unknown> = { venue_name: venueName, town: orNull(text(answers?.town, 120)), played_on: orNull(playedOn) };
+
+  const proof = answers?.proof;
+  if (proof === null) Object.assign(fields, { proof_path: null, proof_url: null });
+  else if (proof && "path" in proof) {
+    const path = text(proof.path, 300);
+    if (!path.startsWith(`${artistId}/`) || path.includes("..")) fail("save the gig: proof outside the act's folder", null);
+    Object.assign(fields, { proof_path: path, proof_url: null });
+  } else if (proof && "url" in proof) {
+    const url = proofLink(proof.url);
+    if (!url) fail("save the gig: not a link", null);
+    Object.assign(fields, { proof_path: null, proof_url: url });
+  }
+
+  let before: string | null = null;
+  let saved;
+  if (answers?.id) {
+    if (!UUID.test(String(answers.id))) fail("save the gig: not a gig", null);
+    const { data: old } = await supabase.from("past_gigs").select("proof_path").eq("id", answers.id).eq("artist_id", artistId).maybeSingle();
+    before = old?.proof_path ?? null;
+    const { data, error } = await supabase.from("past_gigs").update(fields).eq("id", answers.id).eq("artist_id", artistId).select(PAST_GIG_COLUMNS).single();
+    if (error) fail("save the gig", error);
+    saved = data;
+  } else {
+    const { data, error } = await supabase.from("past_gigs").insert({ ...fields, artist_id: artistId }).select(PAST_GIG_COLUMNS).single();
+    if (error) fail("add the gig", error);
+    saved = data;
+  }
+  if (before && before !== saved.proof_path) await supabase.storage.from("past-gig-proofs").remove([before]);
+  return pastGig(saved as PastGigRow, true);
+}
+
+/** Removes one of the act's past gigs, and its proof file. */
+export async function removePastGig(id: string) {
+  const { supabase } = await client();
+  if (!UUID.test(String(id))) fail("remove the gig: not a gig", null);
+  const artistId = await myArtistId(supabase);
+  const { data, error } = await supabase.from("past_gigs").delete().eq("id", id).eq("artist_id", artistId).select("proof_path").maybeSingle();
+  if (error) fail("remove the gig", error);
+  if (data?.proof_path) await supabase.storage.from("past-gig-proofs").remove([data.proof_path]);
 }
 
 /** An artist follows or unfollows a venue (Follow on the venue page). */

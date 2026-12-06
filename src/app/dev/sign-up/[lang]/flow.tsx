@@ -1,6 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { format } from "date-fns";
+import { pastGigsCopy } from "@/i18n/app/past-gigs";
+import { PastGigsLive } from "@/app/dev/app/[lang]/profile/past-gigs-live";
 import type { Locale } from "@/i18n/config";
 import type { ArtistOnboardingCopy } from "@/i18n/app/artist-onboarding";
 import type { ChipOption } from "@/components/showtime/choice-chips";
@@ -25,6 +29,8 @@ type Props = {
 // project. The server page picks the stage from the session, so a reload lands where they were.
 export function SignUpFlow({ stage, copy, lang, genres, equipment, linkError }: Props) {
   const router = useRouter();
+  // Known once Finish saved the act: the optional past gigs step needs it.
+  const [artistId, setArtistId] = useState<string | undefined>();
   const here = `/dev/sign-up/${lang}`;
 
   if (stage === "signUp")
@@ -59,6 +65,7 @@ export function SignUpFlow({ stage, copy, lang, genres, equipment, linkError }: 
   async function save(result: OnboardingResult) {
     const { rider, ...answers } = result;
     const artistId = await saveArtistOnboarding(answers);
+    setArtistId(artistId);
     if (rider) {
       const supabase = supabaseBrowser();
       const path = `${artistId}/rider.pdf`;
@@ -79,6 +86,10 @@ export function SignUpFlow({ stage, copy, lang, genres, equipment, linkError }: 
         calls={[]}
         hrefs={{ calls: `/dev/artist/${lang}`, photo: `/dev/artist/${lang}/profile` }}
         onFinish={save}
+        pastGigs={{
+          copy: pastGigsCopy(lang).onboarding,
+          editor: artistId ? <PastGigsLive artistId={artistId} copy={pastGigsCopy(lang)} lang={lang} gigs={[]} today={format(new Date(), "yyyy-MM-dd")} bare /> : null,
+        }}
       />
       <p className="mx-auto mb-10 w-full max-w-md px-inset-md text-caption text-muted-foreground">
         Dev: once you finish, <a href={here} className="text-primary underline">see what was saved</a> in the test database.

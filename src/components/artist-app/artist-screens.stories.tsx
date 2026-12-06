@@ -237,7 +237,9 @@ export const Profile: Story = {
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByText("Four-piece band · Paris")).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "Lineup , 4 people" })).toBeVisible();
-    await expect(canvas.getByText("Also played at La Dame de Canton, Les Vinyles, La Mécanique Douce")).toBeVisible();
+    // Checked past gigs show to everyone; the others only to the act, with Add proof.
+    await expect(canvas.getByRole("list", { name: "Before Showtime" })).toHaveTextContent("La Dame de Canton");
+    await expect(canvas.getByRole("link", { name: "La Mécanique Douce: Add proof" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "See as a venue" }));
     await expect(canvas.getByRole("status")).toHaveTextContent("This is how venues see your profile");
     await expect(canvas.queryByRole("link", { name: "Edit profile" })).toBeNull();

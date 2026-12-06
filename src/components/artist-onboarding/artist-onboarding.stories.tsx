@@ -5,6 +5,8 @@ import { genreTags } from "@/app/dev/fixtures/genre-tags";
 import { equipmentTags } from "@/app/dev/fixtures/equipment-tags";
 import { SignUp } from "@/components/onboarding/sign-up";
 import { RoleChoice } from "@/components/onboarding/role-choice";
+import { pastGigsCopy } from "@/i18n/app/past-gigs";
+import { PastGigsSample } from "@/app/dev/fixtures/past-gigs-sample";
 import { ArtistOnboarding } from "./artist-onboarding";
 
 const copy = artistOnboardingCopy("en");
@@ -99,5 +101,24 @@ export const RoleScreen: Story = {
     await expect(canvas.getByRole("radio", { name: /I play/ })).toBeChecked();
     await userEvent.click(canvas.getByRole("radio", { name: /I book/ }));
     await expect(canvas.getByRole("button", { name: "Continue as a venue" })).toBeVisible();
+  },
+};
+
+// After Finish (the act is saved): the optional past gigs step, then the matching Calls.
+export const PastGigsStep: Story = {
+  args: {
+    initialStep: 5,
+    pastGigs: { copy: pastGigsCopy("en").onboarding, editor: <PastGigsSample copy={pastGigsCopy("en")} lang="en" gigs={[]} today="2026-12-06" bare /> },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: "Where have you played?" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Add a gig" }));
+    const sheet = within(await screen.findByRole("dialog", { name: "Add a gig" }));
+    await userEvent.type(sheet.getByLabelText("Venue"), "Les Vinyles");
+    await userEvent.click(sheet.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(canvas.getByRole("list", { name: "Where you've played" })).toHaveTextContent("Les Vinyles"));
+    await expect(canvas.getByRole("button", { name: "Les Vinyles: Add proof" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Skip for now" }));
+    await expect(canvas.getByRole("heading", { name: /You're in/ })).toBeVisible();
   },
 };

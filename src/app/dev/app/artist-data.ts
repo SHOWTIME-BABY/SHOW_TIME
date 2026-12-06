@@ -3,7 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "@/i18n/config";
 import type { AudienceSize } from "@/i18n/app/audience";
 import type { ArtistProfileValues } from "@/components/artist-profile/artist-profile-editor";
-import type { ArtistProfileView, Tag } from "@/components/artist-app/types";
+import type { ArtistProfileView, PastGig, Tag } from "@/components/artist-app/types";
+import type { PastGigStatus } from "@/components/showtime/status-badge";
 import { cleanLinks, cleanMusic } from "./validate";
 
 // An act read from the database for its profile editor, its own profile and the profile venues
@@ -11,7 +12,7 @@ import { cleanLinks, cleanMusic } from "./validate";
 // Photos and the rider are in private buckets, so they come as links that expire after an hour.
 
 const ARTIST_COLUMNS =
-  "id, user_id, name, bio, photos, music_embeds, video_links, technical_rider_path, previous_gigs, social_links, home_city, home_lat, home_lng, usual_audience, artist_genres(genre_tags(slug, label_en, label_fr)), artist_members(id, name, instruments, position), artist_backline_requirements(member_id, equipment_tags(slug, label_en, label_fr))";
+  "id, user_id, name, bio, photos, music_embeds, video_links, technical_rider_path, social_links, home_city, home_lat, home_lng, usual_audience, artist_genres(genre_tags(slug, label_en, label_fr)), artist_members(id, name, instruments, position), artist_backline_requirements(member_id, equipment_tags(slug, label_en, label_fr)), past_gigs(id, venue_name, town, played_on, status, check_reason, proof_path, proof_url, created_at)";
 
 type Label = { slug: string; label_en: string; label_fr: string | null };
 export type ArtistRow = {
@@ -23,7 +24,6 @@ export type ArtistRow = {
   music_embeds: unknown;
   video_links: unknown;
   technical_rider_path: string | null;
-  previous_gigs: string[];
   social_links: unknown;
   home_city: string | null;
   home_lat: number | null;
@@ -32,7 +32,39 @@ export type ArtistRow = {
   artist_genres: { genre_tags: Label | null }[];
   artist_members: { id: string; name: string; instruments: string[]; position: number }[];
   artist_backline_requirements: { member_id: string | null; equipment_tags: Label | null }[];
+  /** As the access rules let the reader see them: the act gets all of its own, others the checked ones. */
+  past_gigs: PastGigRow[];
 };
+
+export type PastGigRow = {
+  id: string;
+  venue_name: string;
+  town: string | null;
+  played_on: string | null;
+  status: PastGigStatus;
+  check_reason: string | null;
+  proof_path: string | null;
+  proof_url: string | null;
+  created_at: string;
+};
+
+/** A past gig as the screens use it. The proof and the reason only go to the act itself. */
+export function pastGig(row: PastGigRow, forOwner: boolean): PastGig {
+  const gig: PastGig = { id: row.id, venueName: row.venue_name, town: row.town ?? undefined, playedOn: row.played_on ?? undefined, status: row.status };
+  if (!forOwner) return gig;
+  if (row.check_reason) gig.reason = row.check_reason;
+  if (row.proof_path) gig.proof = { kind: "file", name: row.proof_path.split("/").pop()!.replace(/^[0-9a-f-]{36}-/, "") };
+  else if (row.proof_url) gig.proof = { kind: "link", url: row.proof_url };
+  return gig;
+}
+
+/** Newest first; gigs without a date (carried over from the old list) last, as added. */
+export function pastGigs(artist: ArtistRow, forOwner: boolean): PastGig[] {
+  return [...artist.past_gigs]
+    .filter((g) => forOwner || g.status === "valid")
+    .sort((a, b) => (b.played_on ?? "").localeCompare(a.played_on ?? "") || a.created_at.localeCompare(b.created_at))
+    .map((g) => pastGig(g, forOwner));
+}
 
 export async function readArtist(supabase: SupabaseClient, by: { userId: string } | { id: string }): Promise<ArtistRow | null> {
   const query = supabase.from("artist_profiles").select(ARTIST_COLUMNS);
@@ -78,7 +110,6 @@ export async function artistEditorValues(supabase: SupabaseClient, artist: Artis
     links: [...music, ...videos].map((m) => m.url),
     needs: needsOf(null),
     riderName: artist.technical_rider_path ? "rider.pdf" : undefined,
-    pastGigs: artist.previous_gigs ?? [],
     socials: cleanLinks(artist.social_links),
   };
 }
@@ -105,9 +136,9 @@ export async function artistView(supabase: SupabaseClient, artist: ArtistRow, la
     videos,
     backline: [...backline.values()],
     technicalRiderUrl: await riderUrl(supabase, artist),
-    // Self-reported, not checked yet: only the act sees them (decision 6 Dec 2026: a past gig is
-    // public once its proof is checked).
-    previousGigs: viewerIsOwner ? (artist.previous_gigs ?? []) : [],
+    // A past gig is public once its proof is checked (decision 6 Dec 2026): the access rules only
+    // return checked ones to others, and this keeps it so even for a row read another way.
+    pastGigs: pastGigs(artist, viewerIsOwner),
     socialLinks: cleanLinks(artist.social_links),
   };
 }

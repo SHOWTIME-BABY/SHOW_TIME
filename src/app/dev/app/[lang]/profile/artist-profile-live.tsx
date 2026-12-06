@@ -33,7 +33,6 @@ export function ArtistProfileLive({ artistId, ...props }: Props) {
       bio: v.bio,
       usualAudience: v.usualAudience,
       links: v.links,
-      pastGigs: v.pastGigs,
       socials: v.socials,
     });
     if (changed(fields(next), fields(last))) await saveArtistProfile(fields(next));

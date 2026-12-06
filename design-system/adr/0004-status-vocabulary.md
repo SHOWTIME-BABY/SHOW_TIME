@@ -42,6 +42,11 @@ Filled vs outline style separates values that share a colour. Every badge shows 
 | application | declined | Not selected | Non retenue | grey | filled |
 | application | withdrawn | Withdrawn | Retirée | grey | outline |
 | application | dropped_out | Dropped out | Désistée | grey | outline (log-out icon; same colour as withdrawn) |
+| pastGig | waiting_for_proof | Add proof | Preuve à ajouter | amber | outline (paperclip) |
+| pastGig | to_check | Being checked | En vérification | amber | filled (clock) |
+| pastGig | unsure | Being checked | En vérification | amber | filled (clock): same badge as to_check |
+| pastGig | valid | Checked | Vérifié | pink | filled (badge-check) |
+| pastGig | rejected | Not accepted | Non validé | grey | filled (×), reason written beside it |
 
 Notes:
 
@@ -49,6 +54,7 @@ Notes:
 - `partially_filled` uses the same badge as `open`: for an artist, the question is "can I still apply?". The count is written out on the gig card, next to the badge: "Looking for 3 acts" / "Cherche 3 groupes" when none is confirmed, "1 of 3 acts confirmed" / "1 groupe sur 3 confirmé" after.
 - `filled` reads "Lineup complete / Programmation complète": every place on the bill is taken, which doesn't suggest anyone was turned away.
 - `dropped_out` (added 25 Nov 2026): a confirmed act left the gig. It has its own label so the artist's history tells it apart from withdrawing before being confirmed; only the act sees it, in a Dropped out tab of Applications that appears once they have one. Other acts only see an open slot.
+- `pastGig` (added 6 Dec 2026, review round 2026-12-06 round 2): a third group, for a past gig's proof check (`past_gigs.status`). Same colour families: amber while it waits on the act (outline) or on the check (filled), pink once checked, grey when the check said no. Only the act ever sees anything but `valid`; others see checked gigs without a badge. `unsure` (a person decides) shows the same badge as `to_check`: to the act both are still being checked (Mía, round 2026-12-06-2).
 - `declined` is shown as "Not selected / Non retenue" rather than "Declined / Refusé": gentler for the artist, and it reads as the opposite of being picked.
 - French labels agree with feminine nouns: a Call is *une Date* and an application *une Candidature* (glossary, 17 Nov 2026).
 - French plural agreements in the count line (groupe / groupes, confirmé / confirmés) are to check with real copy.

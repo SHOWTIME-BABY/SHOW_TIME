@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronLeftIcon, EyeIcon, FileUpIcon, PlusIcon, XIcon } from "lucide-react";
+import { ChevronLeftIcon, EyeIcon, FileUpIcon } from "lucide-react";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import type { ArtistProfileEditorCopy } from "@/i18n/app/artist-profile-editor";
 import type { ArtistOnboardingCopy } from "@/i18n/app/artist-onboarding";
@@ -42,8 +42,6 @@ export type ArtistProfileValues = {
   riderName?: string;
   /** A rider picked in this editor, to upload (riders/<artist id>/rider.pdf). */
   riderFile?: File;
-  /** previous_gigs: venue names played before Showtime, self-reported. */
-  pastGigs: string[];
   socials: { platform: string; url: string }[];
 };
 
@@ -70,6 +68,10 @@ type ArtistProfileEditorProps = {
   saveState?: SaveState;
   /** Where past gigs are edited: in Basics (as built), or a section of their own (review round 2026-12-06 round 1, option B). */
   pastGigsIn?: "basics" | "section";
+  /** The past gigs list (PastGigsEditor), saved on its own rather than with the autosave. */
+  pastGigs?: React.ReactNode;
+  /** How many past gigs the act has, for the section's tick and summary. */
+  pastGigCount?: number;
   initialSection?: Section;
 };
 
@@ -77,7 +79,7 @@ type ArtistProfileEditorProps = {
 // pattern, Wonder: Venue Desktop Profile Edit). Same sections as onboarding asked, in any order,
 // each ticked when complete, with a completeness card that says what to add next. Genres use
 // react-select here (roadmap: tiles in onboarding, react-select for editing later).
-export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres, popularGenres, genreCopy, equipment, hrefs, onChange, saveState, pastGigsIn = "basics", initialSection = "basics", ...props }: ArtistProfileEditorProps) {
+export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres, popularGenres, genreCopy, equipment, hrefs, onChange, saveState, pastGigsIn = "basics", pastGigs, pastGigCount = 0, initialSection = "basics", ...props }: ArtistProfileEditorProps) {
   const sections: Section[] = pastGigsIn === "section" ? ["basics", "photos", "lineup", "genres", "music", "gigs", "stage", "links"] : ["basics", "photos", "lineup", "genres", "music", "stage", "links"];
   const [profile, setProfile] = useState(props.profile);
   const [section, setSection] = useState<Section>(initialSection);
@@ -102,7 +104,7 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
     lineup: profile.members.length > 0 && profile.members.every((m) => m.name.trim() && m.instruments.length),
     genres: profile.genres.length > 0,
     music: playable.length > 0,
-    gigs: profile.pastGigs.length > 0,
+    gigs: pastGigCount > 0,
     stage: profile.needs.length > 0 || profile.members.some((m) => m.needs.length) || !!profile.riderName,
     links: profile.socials.length > 0,
   };
@@ -112,7 +114,7 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
     lineup: profile.members.length ? plural(t.summaries.people, people) : t.sections.lineup.empty,
     genres: profile.genres.length ? genres.filter((g) => profile.genres.includes(g.value)).map((g) => g.label).slice(0, 3).join(", ") : t.sections.genres.empty,
     music: playable.length ? plural(t.summaries.music, playable.length) : t.sections.music.empty,
-    gigs: profile.pastGigs.length ? plural(t.pastGigs.summary, profile.pastGigs.length) : t.pastGigs.section.empty,
+    gigs: pastGigCount ? plural(t.pastGigs.summary, pastGigCount) : t.pastGigs.section.empty,
     stage: [profile.needs.length ? plural(t.summaries.needs, profile.needs.length) : null, profile.riderName ? t.summaries.rider : null].filter(Boolean).join(" · ") || t.sections.stage.empty,
     links: profile.socials.length ? plural(t.summaries.links, profile.socials.length) : t.sections.links.empty,
   };
@@ -183,7 +185,7 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
                 options={audienceSizes.map((value) => ({ value, label: `${props.audienceCopy.range[value]} ${props.audienceCopy.people}` }))}
               />
             </Field>
-            {pastGigsIn === "basics" ? <PastGigsEditor copy={t.pastGigs} gigs={profile.pastGigs} onChange={(pastGigs) => update({ pastGigs })} /> : null}
+            {pastGigsIn === "basics" ? pastGigs : null}
           </TabsPrimitive.Content>
 
           <TabsPrimitive.Content value="photos" className="flex flex-col gap-md outline-none">
@@ -219,7 +221,7 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
           {pastGigsIn === "section" ? (
             <TabsPrimitive.Content value="gigs" className="flex flex-col gap-md outline-none">
               <SectionHeading>{t.pastGigs.section.title}</SectionHeading>
-              <PastGigsEditor copy={t.pastGigs} gigs={profile.pastGigs} onChange={(pastGigs) => update({ pastGigs })} />
+              {pastGigs}
             </TabsPrimitive.Content>
           ) : null}
 
@@ -264,53 +266,5 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
         </div>
       </TabsPrimitive.Root>
     </div>
-  );
-}
-
-const PAST_GIGS_MAX = 30;
-
-/** Venue names the act played before Showtime (previous_gigs): type one, Add (or Enter), remove with ×. */
-function PastGigsEditor({ copy: c, gigs, onChange }: { copy: ArtistProfileEditorCopy["pastGigs"]; gigs: string[]; onChange: (gigs: string[]) => void }) {
-  const [draft, setDraft] = useState("");
-  function add() {
-    const name = draft.trim().slice(0, 80);
-    if (name && !gigs.some((g) => g.toLowerCase() === name.toLowerCase()) && gigs.length < PAST_GIGS_MAX) onChange([...gigs, name]);
-    setDraft("");
-  }
-  return (
-    <Field label={c.label} htmlFor="artist-past-gigs" hint={c.hint}>
-      <div className="flex gap-sm">
-        <Input
-          id="artist-past-gigs"
-          maxLength={80}
-          placeholder={c.placeholder}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              add();
-            }
-          }}
-          aria-describedby={fieldIds("artist-past-gigs").message}
-        />
-        <Button variant="outline" onClick={add} disabled={!draft.trim() || gigs.length >= PAST_GIGS_MAX}>
-          <PlusIcon aria-hidden />
-          {c.add}
-        </Button>
-      </div>
-      {gigs.length ? (
-        <ul aria-label={c.label} className="flex flex-wrap gap-2">
-          {gigs.map((gig) => (
-            <li key={gig} className="flex h-8 items-center gap-1 rounded-full bg-secondary pr-1 pl-3 text-label">
-              {gig}
-              <Button variant="ghost" size="icon" className="size-6 rounded-full" aria-label={c.remove.replace("{name}", gig)} onClick={() => onChange(gigs.filter((g) => g !== gig))}>
-                <XIcon aria-hidden className="size-3.5" />
-              </Button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </Field>
   );
 }

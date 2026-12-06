@@ -30,6 +30,10 @@
   --st-color-status-application-accepted: #e682b8;
   --st-color-status-application-declined: #a1a1aa;
   --st-color-status-application-withdrawn: #a1a1aa;
+  --st-color-status-past-gig-waiting-for-proof: #e8a33d;
+  --st-color-status-past-gig-to-check: #e8a33d;
+  --st-color-status-past-gig-valid: #e682b8;
+  --st-color-status-past-gig-rejected: #a1a1aa;
   --st-color-brand-paper: #e682b8;
   --st-color-brand-paper-soft: #eea8cd;
   --st-color-brand-ink: #2b2929;
@@ -113,6 +117,10 @@
   --color-status-application-accepted: var(--st-color-status-application-accepted);
   --color-status-application-declined: var(--st-color-status-application-declined);
   --color-status-application-withdrawn: var(--st-color-status-application-withdrawn);
+  --color-status-past-gig-waiting-for-proof: var(--st-color-status-past-gig-waiting-for-proof);
+  --color-status-past-gig-to-check: var(--st-color-status-past-gig-to-check);
+  --color-status-past-gig-valid: var(--st-color-status-past-gig-valid);
+  --color-status-past-gig-rejected: var(--st-color-status-past-gig-rejected);
   --color-primary-hover: var(--st-color-action-primary-hover);
   --color-error: var(--st-color-text-error);
   --color-success: var(--st-color-text-success);

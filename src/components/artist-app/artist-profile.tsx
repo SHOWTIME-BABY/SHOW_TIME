@@ -5,7 +5,7 @@ import { videoThumbnail } from "@/lib/video";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { enGB, fr } from "date-fns/locale";
-import { ChevronRightIcon, FileTextIcon, PlayIcon, SettingsIcon } from "lucide-react";
+import { ChevronRightIcon, FileTextIcon, PaperclipIcon, PlayIcon, SettingsIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { ArtistAppCopy } from "@/i18n/app/artist-app";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +17,9 @@ import { ApplicantDetail } from "@/components/applicants/applicant-detail";
 import { ListCard, ListCardItem } from "@/components/showtime/list-card";
 import { Notice } from "@/components/showtime/notice";
 import { SectionHeading } from "@/components/showtime/section-heading";
+import { StatusBadge } from "@/components/showtime/status-badge";
+import { needsProof, pastGigLine } from "@/components/artist-profile/past-gigs-editor";
+import { pastGigsCopy } from "@/i18n/app/past-gigs";
 import { fill } from "./format";
 import type { ArtistProfileView } from "./types";
 
@@ -28,6 +31,7 @@ type ArtistProfileProps = {
   gigs: { id: string; venueName: string; date: string; href: string }[];
   /** "YYYY-MM-DD" from the server. */
   today: string;
+  /** edit: the profile editor; `?gig=<id>` is added to open a gig's sheet (Add proof). */
   hrefs: { edit: string; settings: string };
   /** Someone else looking (a venue): only the venue's view of the act, without the act's own controls. */
   asVisitor?: boolean;
@@ -48,6 +52,11 @@ export function ArtistProfile({ copy, lang, profile, gigs, today, hrefs, asVisit
   const upcoming = gigs.filter((g) => g.date >= today).sort((a, b) => a.date.localeCompare(b.date));
   const played = gigs.filter((g) => g.date < today).sort((a, b) => b.date.localeCompare(a.date));
   const longDay = (iso: string) => format(parseISO(iso), "EEE d MMM yyyy", { locale: lang === "fr" ? fr : enGB });
+  // Past gigs (6 Dec 2026): others only ever get checked ones; the act also sees the rest, each with
+  // where its proof stands and Add proof while it needs one.
+  const pg = pastGigsCopy(lang);
+  const checked = profile.pastGigs.filter((g) => g.status === "valid");
+  const unchecked = asVisitor ? [] : profile.pastGigs.filter((g) => g.status !== "valid");
 
   if (asVenue || asVisitor) {
     const venueCopy = applicantsCopy(lang).detail;
@@ -87,7 +96,7 @@ export function ArtistProfile({ copy, lang, profile, gigs, today, hrefs, asVisit
               videos: profile.videos,
               genres: profile.genres,
               homeCity: profile.homeBase,
-              previousGigs: [...gigs.filter((g) => g.date < today).map((g) => g.venueName), ...profile.previousGigs],
+              previousGigs: [...gigs.filter((g) => g.date < today).map((g) => g.venueName), ...checked.map((g) => g.venueName)],
               musicEmbeds: profile.music.map(({ provider, url }) => ({ provider, url })),
               socialLinks: profile.socialLinks,
               backline: profile.backline,
@@ -231,7 +240,7 @@ export function ArtistProfile({ copy, lang, profile, gigs, today, hrefs, asVisit
         ) : null}
       </Section>
 
-      {gigs.length || profile.previousGigs.length ? (
+      {gigs.length || checked.length || unchecked.length ? (
         <Section title={t.gigs}>
           {gigs.length ? (
             <ListCard>
@@ -249,10 +258,44 @@ export function ArtistProfile({ copy, lang, profile, gigs, today, hrefs, asVisit
               })}
             </ListCard>
           ) : null}
-          {profile.previousGigs.length ? (
-            <p className="text-label text-muted-foreground">
-              {t.before} {profile.previousGigs.join(", ")}
-            </p>
+          {checked.length ? (
+            <ListCard aria-label={t.before}>
+              {checked.map((g) => (
+                <ListCardItem key={g.id} className="justify-between">
+                  <span className="flex flex-col">
+                    <span className="text-body">{g.venueName}</span>
+                    <span className="text-caption text-muted-foreground">{pastGigLine(g, lang, "")}</span>
+                  </span>
+                  <span className="text-caption text-muted-foreground">{t.before}</span>
+                </ListCardItem>
+              ))}
+            </ListCard>
+          ) : null}
+          {unchecked.length ? (
+            <div className="flex flex-col gap-sm">
+              <p className="text-label text-muted-foreground">{pg.profile.toProve}</p>
+              <ListCard aria-label={pg.label}>
+                {unchecked.map((g) => (
+                  <ListCardItem key={g.id} className="flex-wrap justify-between">
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="text-body">{g.venueName}</span>
+                      <span className="text-caption text-muted-foreground">{pastGigLine(g, lang, pg.noDate)}</span>
+                      {g.status === "rejected" && g.reason ? <span className="text-caption text-muted-foreground">{g.reason}</span> : null}
+                    </span>
+                    <StatusBadge group="pastGig" status={g.status} lang={lang} />
+                    {needsProof(g) ? (
+                      <Button asChild size="sm" variant="outline">
+                        <Link href={`${hrefs.edit}?gig=${encodeURIComponent(g.id)}`}>
+                          <PaperclipIcon aria-hidden />
+                          <span className="sr-only">{g.venueName}: </span>
+                          {pg.addProof}
+                        </Link>
+                      </Button>
+                    ) : null}
+                  </ListCardItem>
+                ))}
+              </ListCard>
+            </div>
           ) : null}
         </Section>
       ) : null}

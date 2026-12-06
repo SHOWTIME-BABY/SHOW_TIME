@@ -74,7 +74,16 @@ await db.exec(`
   grant select on storage.buckets to anon, authenticated;
 `);
 
+// An act that saved venue names before past gigs had their own table (previous_gigs), to check
+// the names are carried over by 20261206120000_past_gigs.sql.
+const OLDACT = '00000000-0000-4000-8000-000000000099';
 for (const file of migrations) {
+  if (file.endsWith('20261206120000_past_gigs.sql')) {
+    await db.exec(`
+      insert into auth.users (id, raw_user_meta_data) values ('${OLDACT}', '{"role":"artist"}');
+      insert into public.artist_profiles (user_id, name, previous_gigs) values ('${OLDACT}', 'Old Act', array['La Dame de Canton', ' la dame de canton ', 'Supersonic', '']);
+    `);
+  }
   try { await db.exec(readFileSync(file, 'utf8')); console.log(`migrated ${file.split('/').pop()}`); }
   catch (e) { console.log(`MIGRATION FAILED ${file}: ${e.message}`); process.exit(1); }
 }
@@ -233,7 +242,7 @@ await expectRows('D confirms → confirmed act, Call filled', D, `select confirm
 console.log('\nStorage: photos and riders');
 await as(VENUE2, () => q(`insert into venue_profiles (user_id, name) values ($1, 'Le Truskel')`, [VENUE2]));
 const put = (bucket, path) => [`insert into storage.objects (bucket_id, name) values ($1, $2) returning id`, [bucket, path]];
-await expectRows('four buckets exist (posters since 28 Nov), only venue photos are public', A, `select id, public from storage.buckets order by id`, [], (r) => r.length === 4 && r.find((b) => b.id === 'venue-photos').public && !r.find((b) => b.id === 'riders').public);
+await expectRows('five buckets exist (posters since 28 Nov, past gig proofs since 6 Dec), only venue photos are public', A, `select id, public from storage.buckets order by id`, [], (r) => r.length === 5 && r.filter((b) => b.public).length === 1 && r.find((b) => b.id === 'venue-photos').public && !r.find((b) => b.id === 'riders').public);
 await expectRows('venue uploads a photo to its folder', VENUE, ...put('venue-photos', `${venueId}/stage.jpg`), (r) => r.length === 1);
 await expectError('venue cannot upload into another venue\'s folder', VENUE2, ...put('venue-photos', `${venueId}/fake.jpg`), 'row-level security');
 await expectError('an artist cannot upload venue photos', A, ...put('venue-photos', `${venueId}/a.jpg`), 'row-level security');
@@ -250,6 +259,49 @@ await expectRows('visitors cannot read riders', 'anon', `select name from storag
 await expectRows('an odd path does not break the rider query', A, ...put('riders', `${art[A]}/old/rider-v1.pdf`), (r) => r.length === 1);
 await expectRows('artist B cannot delete A\'s photo', B, `delete from storage.objects where bucket_id = 'artist-photos' returning id`, [], (r) => r.length === 0);
 await expectRows('artist A deletes their own photo', A, `delete from storage.objects where bucket_id = 'artist-photos' returning id`, [], (r) => r.length === 1);
+
+console.log('\nPast gigs with proof');
+const [{ id: oldArt }] = await q(`select id from artist_profiles where user_id = $1`, [OLDACT]);
+await expectRows('saved venue names became gigs waiting for proof (repeats and blanks dropped)', OLDACT, `select venue_name, status, town, played_on from past_gigs order by venue_name`, [], (r) => r.length === 2 && r.every((g) => g.status === 'waiting_for_proof' && g.town === null && g.played_on === null) && r[0].venue_name === 'La Dame de Canton');
+await expectError('previous_gigs is gone', OLDACT, `select previous_gigs from artist_profiles`, [], 'previous_gigs');
+const gig = (u, fields) => as(u, () => q(`insert into past_gigs (artist_id, venue_name, town, played_on, proof_path, proof_url) values ($1, $2, $3, $4, $5, $6) returning id, status`, [art[u], fields.venue ?? 'Le Truskel', fields.town ?? 'Paris', fields.date ?? '2025-03-14', fields.path ?? null, fields.url ?? null]));
+const [noProof] = await expectRows('A adds a gig without proof: waiting for proof', A, `insert into past_gigs (artist_id, venue_name, town, played_on) values ($1, 'Supersonic', 'Paris', '2025-05-02') returning id, status`, [art[A]], (r) => r[0]?.status === 'waiting_for_proof') ?? [{}];
+const [withLink] = (await gig(A, { url: 'https://www.instagram.com/p/abc' }));
+await expectRows('A adds a gig with a link: to check', A, `select status from past_gigs where id = $1`, [withLink.id], (r) => r[0]?.status === 'to_check');
+await expectRows('A adds a gig with a file in its own folder: to check', A, `insert into past_gigs (artist_id, venue_name, town, played_on, proof_path) values ($1, 'Les Vinyles', 'Rennes', '2024-11-20', $2) returning status`, [art[A], `${art[A]}/poster.jpg`], (r) => r[0]?.status === 'to_check');
+await expectError('proof in another act\'s folder is refused', A, `insert into past_gigs (artist_id, venue_name, town, played_on, proof_path) values ($1, 'X', 'Paris', '2024-01-01', $2)`, [art[A], `${art[B]}/poster.jpg`], 'past_gigs_proof_path_check');
+await expectError('a non-https link is refused', A, `insert into past_gigs (artist_id, venue_name, town, played_on, proof_url) values ($1, 'X', 'Paris', '2024-01-01', 'javascript:alert(1)')`, [art[A]], 'past_gigs_proof_url_check');
+await expectError('proof needs a town and a date', A, `insert into past_gigs (artist_id, venue_name, proof_url) values ($1, 'X', 'https://example.com/x')`, [art[A]], 'past_gigs_proof_needs_town_and_date');
+await expectError('a gig in the future is refused', A, `insert into past_gigs (artist_id, venue_name, town, played_on) values ($1, 'X', 'Paris', current_date + 3)`, [art[A]], 'past_gig_in_future');
+await expectError('an act cannot add a gig to another act', B, `insert into past_gigs (artist_id, venue_name, town, played_on) values ($1, 'X', 'Paris', '2024-01-01')`, [art[A]], 'row-level security');
+await expectError('a venue cannot add past gigs', VENUE, `insert into past_gigs (artist_id, venue_name, town, played_on) values ($1, 'X', 'Paris', '2024-01-01')`, [art[A]], 'row-level security');
+await expectError('the act cannot mark its own gig valid', A, `update past_gigs set status = 'valid' where id = $1`, [withLink.id], 'permission denied');
+await expectError('…nor write a check reason', A, `update past_gigs set check_reason = 'ok' where id = $1`, [withLink.id], 'permission denied');
+await expectError('…nor insert one already valid', A, `insert into past_gigs (artist_id, venue_name, status) values ($1, 'X', 'valid')`, [art[A]], 'permission denied');
+await expectRows('A sees all its gigs', A, `select status from past_gigs`, [], (r) => r.length === 3);
+await expectRows('a venue sees none of A\'s unchecked gigs', VENUE, `select id from past_gigs where artist_id = $1`, [art[A]], (r) => r.length === 0);
+await expectRows('another act sees none either', B, `select id from past_gigs where artist_id = $1`, [art[A]], (r) => r.length === 0);
+await expectError('visitors cannot see past gigs', 'anon', `select * from past_gigs`, [], 'permission denied');
+await q(`update past_gigs set status = 'valid', checked_by = 'claude-test', checked_at = now() where id = $1`, [withLink.id]);
+await expectRows('once the check marks it valid, a venue sees it', VENUE, `select venue_name, status from past_gigs where artist_id = $1`, [art[A]], (r) => r.length === 1 && r[0].status === 'valid');
+await expectRows('…and other acts too', B, `select id from past_gigs where artist_id = $1`, [art[A]], (r) => r.length === 1);
+await expectError('…but still not visitors', 'anon', `select id from past_gigs`, [], 'permission denied');
+await expectRows('a venue cannot change it', VENUE, `update past_gigs set venue_name = 'Fake' where id = $1 returning id`, [withLink.id], (r) => r.length === 0);
+await expectRows('a venue cannot delete it', VENUE, `delete from past_gigs where id = $1 returning id`, [withLink.id], (r) => r.length === 0);
+await expectRows('changing the date of a checked gig sends it back to be checked', A, `update past_gigs set played_on = '2025-03-15' where id = $1 returning status, checked_at`, [withLink.id], (r) => r[0]?.status === 'to_check' && r[0].checked_at === null);
+await expectRows('…so venues no longer see it', VENUE, `select id from past_gigs where artist_id = $1`, [art[A]], (r) => r.length === 0);
+await expectRows('adding proof later moves it to check', A, `update past_gigs set proof_url = 'https://www.facebook.com/events/1' where id = $1 returning status`, [noProof.id], (r) => r[0]?.status === 'to_check');
+await expectRows('removing the proof puts it back to waiting', A, `update past_gigs set proof_url = null where id = $1 returning status`, [noProof.id], (r) => r[0]?.status === 'waiting_for_proof');
+await expectRows('the old act fills in town and date for a carried-over name', OLDACT, `update past_gigs set town = 'Paris', played_on = '2023-06-21' where artist_id = $1 and venue_name = 'Supersonic' returning status`, [oldArt], (r) => r[0]?.status === 'waiting_for_proof');
+await expectRows('A deletes its own gig', A, `delete from past_gigs where id = $1 returning id`, [noProof.id], (r) => r.length === 1);
+await expectRows('the proofs bucket exists and is private', A, `select public from storage.buckets where id = 'past-gig-proofs'`, [], (r) => r.length === 1 && r[0].public === false);
+await expectRows('A uploads a proof into its folder', A, ...put('past-gig-proofs', `${art[A]}/poster.jpg`), (r) => r.length === 1);
+await expectError('B cannot upload into A\'s folder', B, ...put('past-gig-proofs', `${art[A]}/fake.jpg`), 'row-level security');
+await expectRows('A reads its proof', A, `select name from storage.objects where bucket_id = 'past-gig-proofs'`, [], (r) => r.length === 1);
+await expectRows('B cannot read A\'s proof', B, `select name from storage.objects where bucket_id = 'past-gig-proofs'`, [], (r) => r.length === 0);
+await expectRows('a venue cannot read A\'s proof', VENUE, `select name from storage.objects where bucket_id = 'past-gig-proofs'`, [], (r) => r.length === 0);
+await expectRows('visitors cannot read proofs', 'anon', `select name from storage.objects where bucket_id = 'past-gig-proofs'`, [], (r) => r.length === 0);
+await expectRows('B cannot delete A\'s proof', B, `delete from storage.objects where bucket_id = 'past-gig-proofs' returning id`, [], (r) => r.length === 0);
 
 console.log('\nCancelling');
 await expectRows('venue cancels the first Call', VENUE, `update availabilities set status = 'cancelled' where id = $1 returning status, cancelled_at is not null as stamped`, [call], (r) => r[0].status === 'cancelled' && r[0].stamped);

@@ -14,6 +14,7 @@
     "check:meta": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON design-system/scripts/check-component-meta.mts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@fullcalendar/core": "6.1.22",
     "@fullcalendar/daygrid": "6.1.22",
     "@fullcalendar/react": "6.1.22",
