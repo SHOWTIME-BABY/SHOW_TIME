@@ -21,6 +21,8 @@ export function sampleVenueProfile(lang: Locale): VenueProfileValues {
     gear: {},
     address: "Port de la Gare, 75013 Paris",
     city: "Paris 13e",
+    place: { town: "Paris 13e", lat: 48.8358, lng: 2.3797 },
+    capacityRange: "200_to_500",
     capacity: "250",
     loadInNotes: fr ? "Accès par la passerelle côté quai, sonnez au bar" : "Gangway on the quay side, ring at the bar",
     contacts: [{ id: "tom", name: "Tom", role: fr ? "Ingé son" : "Sound engineer", phone: "+33 6 12 34 56 78" }],

@@ -1,16 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeftIcon, EyeIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { CheckIcon, ChevronLeftIcon, EyeIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import type { Locale } from "@/i18n/config";
 import type { VenueProfileCopy } from "@/i18n/app/venue-profile";
-import { format as fill, venueTypes, type VenueOnboardingCopy, type VenueType } from "@/i18n/app/venue-onboarding";
+import { capacityRanges, format as fill, venueTypes, type CapacityRange, type VenueOnboardingCopy, type VenueType } from "@/i18n/app/venue-onboarding";
 import { plural } from "@/i18n/app/venue-app";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { ChoiceChips } from "@/components/showtime/choice-chips";
+import { CityField, searchFrenchAddresses } from "@/components/showtime/city-field";
 import { CountedTextarea, Field, fieldIds } from "@/components/showtime/field";
 import { EmptyState } from "@/components/showtime/empty-state";
 import { EquipmentChecklist, type EquipmentGroup } from "@/components/showtime/equipment-checklist";
@@ -31,7 +32,13 @@ export type VenueProfileValues = {
   ticked: string[];
   gear: Record<string, GearItem[]>;
   address: string;
+  /** The town shown to artists ("Paris 11e"), from the picked address. */
   city: string;
+  /** The picked address's town and position (decision 3 Dec 2026, review round 4); none when typed freely. */
+  place?: { town: string; lat: number; lng: number };
+  /** venue_profiles.capacity_range, picked as chips in onboarding (review round 2026-12-03 round 5). */
+  capacityRange: CapacityRange | "";
+  /** The exact number, optional (docs/data-model.md: "for a venue that wants to give it later"). */
   capacity: string;
   loadInNotes: string;
   contacts: VenueContact[];
@@ -53,8 +60,14 @@ type VenueProfileEditorProps = {
   demand?: { item: string; count: number };
   /** Every change, as it happens (autosave). */
   onChange?: (profile: VenueProfileValues) => void;
+  /** Where the autosave is, when a real save sits behind onChange. Without it, every change reads as saved. */
+  saveState?: SaveState;
+  /** The venue page artists see, when it exists: "See it as an artist" then links to it too. */
+  publicHref?: string;
   initialSection?: Section;
 };
+
+export type SaveState = "idle" | "saving" | "saved" | "failed";
 
 const PHONE = /^\+?[\d\s.()-]{6,}$/;
 
@@ -63,7 +76,7 @@ const PHONE = /^\+?[\d\s.()-]{6,}$/;
 // each ticked when complete, a completeness card that says what to add next, and "See it as an
 // artist". Fields reuse the onboarding pieces; "On the night" holds the load-in note and the
 // contacts a Call can attach (decision 25 Nov 2026).
-export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, demand, onChange, initialSection = "basics", ...props }: VenueProfileEditorProps) {
+export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, demand, onChange, saveState, publicHref, initialSection = "basics", ...props }: VenueProfileEditorProps) {
   const [profile, setProfile] = useState(props.profile);
   const [section, setSection] = useState<Section>(initialSection);
   // Phones: the list of sections, then one section on its own screen (review 28 Nov 2026).
@@ -82,7 +95,7 @@ export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, dem
     basics: !!(profile.name.trim() && profile.venueType && profile.description.trim()),
     photos: profile.photos.length >= 3,
     equipment: profile.ticked.length > 0,
-    place: !!(profile.address.trim() && profile.capacity),
+    place: !!(profile.address.trim() && (profile.capacityRange || profile.capacity)),
     night: !!(profile.loadInNotes.trim() || profile.contacts.length),
     links: profile.links.length > 0,
   };
@@ -90,7 +103,7 @@ export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, dem
     basics: profile.name && profile.venueType ? `${profile.name} · ${o.venueTypes[profile.venueType]}` : t.sections.basics.empty,
     photos: profile.photos.length ? plural(t.summaries.photos, profile.photos.length) : t.sections.photos.empty,
     equipment: profile.ticked.length ? plural(t.summaries.equipment, profile.ticked.length) : t.sections.equipment.empty,
-    place: [profile.capacity ? fill(t.summaries.capacity, { n: profile.capacity }) : null, profile.city || null].filter(Boolean).join(" · ") || t.sections.place.empty,
+    place: [capacityLabel(profile, o), profile.city || null].filter(Boolean).join(" · ") || t.sections.place.empty,
     night: [profile.loadInNotes.trim() ? t.summaries.loadIn : null, profile.contacts.length ? plural(t.summaries.contacts, profile.contacts.length) : null].filter(Boolean).join(" · ") || t.sections.night.empty,
     links: profile.links.length ? plural(t.summaries.links, profile.links.length) : t.sections.links.empty,
   };
@@ -104,8 +117,8 @@ export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, dem
       <header className="flex flex-wrap items-start justify-between gap-md">
         <div className="flex flex-col gap-1">
           <h1 className="text-display-sm font-title">{t.title}</h1>
-          <p role="status" className="text-label text-muted-foreground">
-            {saved ? t.savedJustNow : t.saved}
+          <p role="status" className={cn("text-label text-muted-foreground", saveState === "failed" && "text-error")}>
+            {saveState === "saving" ? t.saving : saveState === "failed" ? t.saveFailed : saved ? t.savedJustNow : t.saved}
           </p>
         </div>
         <Button variant="outline" onClick={() => setAsArtist(!asArtist)} aria-pressed={asArtist}>
@@ -116,11 +129,22 @@ export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, dem
 
       {asArtist ? (
         <div className="flex max-w-2xl flex-col gap-md">
-          <Notice tone="info">{t.asArtist}</Notice>
+          <Notice
+            tone="info"
+            action={
+              publicHref ? (
+                <Button asChild size="sm" variant="outline">
+                  <a href={publicHref}>{t.openVenuePage}</a>
+                </Button>
+              ) : undefined
+            }
+          >
+            {t.asArtist}
+          </Notice>
           <VenuePreview
             venue={{
               name: profile.name,
-              details: [o.venueTypes[profile.venueType as VenueType] ?? null, profile.city || null, profile.capacity ? fill(o.review.capacity, { n: profile.capacity }) : null].filter(Boolean).join(" · "),
+              details: [o.venueTypes[profile.venueType as VenueType] ?? null, profile.city || null, capacityLabel(profile, o)].filter(Boolean).join(" · "),
               description: profile.description,
               coverSrc: profile.photos[0]?.src,
               onStage,
@@ -175,14 +199,40 @@ export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, dem
 
             <TabsPrimitive.Content value="place" className="flex flex-col gap-md outline-none">
               <SectionHeading>{t.sections.place.title}</SectionHeading>
-              <div className="grid gap-md sm:grid-cols-[minmax(0,1fr)_11rem]">
+              {/* The address as onboarding asks it: suggested as you type, the town found from it (review round 2026-12-03 round 4). */}
+              <div className="flex flex-col gap-sm">
                 <Field label={o.basics.address} htmlFor="profile-address">
-                  <Input id="profile-address" autoComplete="street-address" maxLength={300} value={profile.address} onChange={(e) => update({ address: e.target.value })} />
+                  <CityField
+                    id="profile-address"
+                    value={{ name: profile.address, lat: profile.place?.lat, lng: profile.place?.lng, town: profile.place?.town }}
+                    onChange={(next) => {
+                      const place = next.lat !== undefined && next.lng !== undefined ? { town: next.town ?? "", lat: next.lat, lng: next.lng } : undefined;
+                      update({ address: next.name.slice(0, 300), place, city: place?.town ?? "" });
+                    }}
+                    search={searchFrenchAddresses}
+                    listLabel={o.basics.addresses}
+                  />
                 </Field>
-                <Field label={o.basics.capacity} htmlFor="profile-capacity" hint={o.basics.capacityHint}>
-                  <Input id="profile-capacity" inputMode="numeric" value={profile.capacity} onChange={(e) => update({ capacity: e.target.value.replace(/\D/g, "") })} aria-describedby={fieldIds("profile-capacity").message} />
-                </Field>
+                {profile.place?.town ? (
+                  <p className="flex items-center gap-xs text-caption text-muted-foreground">
+                    <CheckIcon aria-hidden className="size-4 shrink-0 text-primary" />
+                    {fill(o.basics.addressPlaced, { town: profile.place.town })}
+                  </p>
+                ) : null}
               </div>
+              {/* Capacity as onboarding's chips (review round 2026-12-03 round 5), the exact number optional beside them. */}
+              <Field label={o.basics.capacity} group hint={o.basics.capacityHint}>
+                <ChoiceChips
+                  type="single"
+                  aria-label={o.basics.capacity}
+                  options={capacityRanges.map((value) => ({ value, label: o.capacityRanges[value] }))}
+                  value={profile.capacityRange}
+                  onValueChange={(value) => update({ capacityRange: value as CapacityRange | "" })}
+                />
+              </Field>
+              <Field label={t.exactCapacity} htmlFor="profile-capacity" hint={t.exactCapacityHint} className="sm:max-w-[14rem]">
+                <Input id="profile-capacity" inputMode="numeric" maxLength={6} value={profile.capacity} onChange={(e) => update({ capacity: e.target.value.replace(/\D/g, "") })} aria-describedby={fieldIds("profile-capacity").message} />
+              </Field>
             </TabsPrimitive.Content>
 
             <TabsPrimitive.Content value="night" className="outline-none">
@@ -198,6 +248,13 @@ export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, dem
       )}
     </div>
   );
+}
+
+/** "250 capacity" when the venue gave the number, else its range ("100–200 capacity"). */
+function capacityLabel(profile: VenueProfileValues, o: VenueOnboardingCopy) {
+  if (profile.capacity) return fill(o.review.capacity, { n: profile.capacity });
+  if (profile.capacityRange) return fill(o.review.capacityRange, { range: o.capacityRangesShort[profile.capacityRange] });
+  return null;
 }
 
 function EquipmentEditor({
