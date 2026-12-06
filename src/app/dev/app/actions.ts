@@ -211,7 +211,7 @@ export async function saveArtistLineup(members: MemberAnswer[], bandNeeds: strin
   }
   if (rows.length) {
     const { error } = await supabase.from("artist_members").upsert(
-      rows.map(({ needs: _needs, ...row }) => row),
+      rows.map((m) => ({ id: m.id, artist_id: m.artist_id, name: m.name, instruments: m.instruments, position: m.position })),
       { onConflict: "id" },
     );
     if (error) fail("save members", error);
@@ -269,4 +269,15 @@ export async function saveArtistRider() {
   const artistId = await myArtistId(supabase);
   const { error } = await supabase.from("artist_profiles").update({ technical_rider_path: `${artistId}/rider.pdf` }).eq("id", artistId);
   if (error) fail("save the rider", error);
+}
+
+/** An artist follows or unfollows a venue (Follow on the venue page). */
+export async function followVenue(venueId: string, following: boolean) {
+  const { supabase } = await client();
+  if (!UUID.test(String(venueId))) fail("follow: not a venue", null);
+  const artistId = await myArtistId(supabase);
+  const { error } = following
+    ? await supabase.from("follows").upsert({ artist_id: artistId, venue_id: venueId }, { onConflict: "artist_id,venue_id", ignoreDuplicates: true })
+    : await supabase.from("follows").delete().eq("artist_id", artistId).eq("venue_id", venueId);
+  if (error) fail("follow the venue", error);
 }

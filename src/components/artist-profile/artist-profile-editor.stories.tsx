@@ -93,7 +93,7 @@ export const LinksCompleteIt: Story = {
 export const PastGigs: Story = {
   play: async ({ canvas }) => {
     // In Basics: type a venue, Enter adds it; × removes one.
-    await userEvent.type(canvas.getByLabelText("Where you've played"), "La Maroquinerie{Enter}");
+    await userEvent.type(canvas.getByRole("textbox", { name: "Where you've played" }), "La Maroquinerie{Enter}");
     const list = canvas.getByRole("list", { name: "Where you've played" });
     await expect(list).toHaveTextContent("La Maroquinerie");
     await userEvent.click(canvas.getByRole("button", { name: "Remove Supersonic" }));
