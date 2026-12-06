@@ -18,6 +18,10 @@ export const Outline: Story = { args: { variant: "outline", children: "Retain" }
 export const Ghost: Story = { args: { variant: "ghost", children: "Not yet" } };
 export const Link: Story = { args: { variant: "link", children: "See the venue" } };
 export const Destructive: Story = { args: { variant: "destructive", children: "Cancel the Call" } };
+export const Overlay: Story = {
+  args: { variant: "overlay", size: "icon", className: "size-10", "aria-label": "Share", children: <PlusIcon /> },
+  decorators: [(Story) => <div className="flex h-32 w-64 items-start justify-end rounded-card bg-gradient-to-br from-primary to-secondary p-inset-md">{Story()}</div>],
+};
 export const Large: Story = { args: { size: "lg", children: "Continue to photos" } };
 export const Icon: Story = { args: { size: "icon", "aria-label": "Add", children: <PlusIcon /> } };
 export const Disabled: Story = { args: { disabled: true } };

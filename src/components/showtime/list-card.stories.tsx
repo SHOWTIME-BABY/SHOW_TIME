@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, fn } from "storybook/test";
 import { ListCard, ListCardItem } from "./list-card";
 
 const meta = {
@@ -51,5 +51,24 @@ export const RunningOrder: Story = {
   ),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("listitem", { current: true })).toHaveTextContent("The Low End");
+  },
+};
+
+export const Buttons: Story = {
+  args: {
+    "aria-label": "Lineup",
+    children: (
+      <>
+        <ListCardItem onClick={fn()}>
+          <span className="flex-1">Léa · vocals</span>
+        </ListCardItem>
+        <ListCardItem onClick={fn()}>
+          <span className="flex-1">Sam · drums</span>
+        </ListCardItem>
+      </>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole("button")).toHaveLength(2);
   },
 };

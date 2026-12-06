@@ -881,11 +881,13 @@
       "category": "molecules",
       "type": "container",
       "priority": "high",
-      "description": "A card of rows split by hairlines: music, lineup, gigs, a Call's lineup and backline, the running order. ListCardItem is one row, plain or a whole-row link.",
+      "description": "A card of rows split by hairlines: music, lineup, gigs, a Call's lineup and backline, the running order. ListCardItem is one row: plain, a whole-row link, or a whole-row button. ListCardButton is the button row alone, for a custom <li>.",
       "import": "@/components/showtime/list-card",
       "exports": [
         "ListCard",
-        "ListCardItem"
+        "ListCardItem",
+        "ListCardButton",
+        "rowInteractive"
       ],
       "meta": "src/components/showtime/list-card.meta.ts",
       "story": "Showtime/ListCard",
@@ -1015,6 +1017,27 @@
         "segmented",
         "status tabs",
         "stage filter"
+      ]
+    },
+    {
+      "name": "ProfileCompletion",
+      "layer": "showtime",
+      "category": "molecules",
+      "type": "display",
+      "priority": "low",
+      "description": "How far a profile is filled in: a title with the percentage, a thin bar, and what to add next. Under the section list of the venue and artist profile editors.",
+      "import": "@/components/showtime/profile-completion",
+      "exports": [
+        "ProfileCompletion"
+      ],
+      "meta": "src/components/showtime/profile-completion.meta.ts",
+      "story": "Showtime/ProfileCompletion",
+      "keywords": [
+        "profile completion",
+        "progress",
+        "percent complete",
+        "completeness",
+        "progress bar"
       ]
     },
     {

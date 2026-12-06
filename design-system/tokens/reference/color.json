@@ -89,6 +89,23 @@
         "$value": "#2b2929",
         "$description": "The brand's ink: the print's black (logo, posters, app icon). Brand only: no semantic token uses it (ADR 0010)."
       }
+    },
+    "white": {
+      "$type": "color",
+      "$value": "#ffffff",
+      "$description": "Pure white. Icons and text on a photo, over a scrim."
+    },
+    "black-alpha": {
+      "50": {
+        "$type": "color",
+        "$value": "#00000080",
+        "$description": "Black at 50% opacity. Scrim behind controls on a photo; dialog and sheet backdrop."
+      },
+      "70": {
+        "$type": "color",
+        "$value": "#000000b3",
+        "$description": "Black at 70% opacity. Scrim under the pointer."
+      }
     }
   }
 }
