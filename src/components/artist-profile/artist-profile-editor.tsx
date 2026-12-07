@@ -82,9 +82,12 @@ type ArtistProfileEditorProps = {
   onChange?: (profile: ArtistProfileValues) => void;
   /** Where the autosave is, when a real save sits behind onChange. Without it, every change reads as saved. */
   saveState?: SaveState;
-  /** auto (as built): every change to onChange. section / bar: a Save button (review round 2026-12-07 round 1). */
+  /**
+   * section (default, decision 7 Dec 2026): Save / Cancel per section. bar: one save bar (review
+   * round 2026-12-07 round 1, option B, not chosen). auto: every change to onChange (until 7 Dec 2026).
+   */
   saveMode?: SaveMode;
-  /** profileSaveCopy(lang): needed with saveMode section or bar. */
+  /** The save wording; default copy.save. */
   saveCopy?: ProfileSaveCopy;
   /** With saveMode section or bar: saves the changed sections; throw to show it failed. */
   onSave?: SaveSections<ArtistProfileValues, Section>;
@@ -101,10 +104,11 @@ type ArtistProfileEditorProps = {
 // pattern, Wonder: Venue Desktop Profile Edit). Same sections as onboarding asked, in any order,
 // each ticked when complete, with a completeness card that says what to add next. Genres use
 // react-select here (roadmap: tiles in onboarding, react-select for editing later).
-export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres, popularGenres, genreCopy, equipment, hrefs, onChange, saveState, saveMode = "auto", saveCopy, onSave, pastGigsIn = "basics", pastGigs, pastGigCount = 0, initialSection = "basics", ...props }: ArtistProfileEditorProps) {
+export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres, popularGenres, genreCopy, equipment, hrefs, onChange, saveState, saveMode = "section", saveCopy: ownSaveCopy, onSave, pastGigsIn = "basics", pastGigs, pastGigCount = 0, initialSection = "basics", ...props }: ArtistProfileEditorProps) {
   const sections: Section[] = pastGigsIn === "section" ? ["basics", "photos", "lineup", "genres", "music", "gigs", "stage", "links"] : ["basics", "photos", "lineup", "genres", "music", "stage", "links"];
   const manual = saveMode !== "auto";
-  const save = useSectionSave<ArtistProfileValues, Section>({ initial: props.profile, fields: sectionFields, onSave });
+  const saveCopy = ownSaveCopy ?? t.save;
+  const save = useSectionSave<ArtistProfileValues, Section>({ initial: props.profile, fields: sectionFields, onSave, guardLeaving: manual });
   const profile = save.values;
   const [section, setSection] = useState<Section>(initialSection);
   // Phones: the list of sections, then one section on its own screen (review 28 Nov 2026).
@@ -169,14 +173,8 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
           </p>
         </div>
         <Button asChild variant="outline">
-          <Link
-            href={hrefs.profile}
-            onClick={(e) => {
-              if (!manual || !save.dirty.length) return;
-              e.preventDefault();
-              save.guard(save.dirty, () => window.location.assign(hrefs.profile));
-            }}
-          >
+          {/* Leaving with unsaved changes asks first: useSectionSave guards every link. */}
+          <Link href={hrefs.profile}>
             <EyeIcon aria-hidden />
             {t.viewProfile}
           </Link>

@@ -60,7 +60,7 @@ export default {
       "Confirming something that can't be undone (cancel a Call)": "Not this: CancelCallDialog or a destructive dialog.",
     },
     usage: {
-      useCases: ["Venue and artist profile editors with saveMode section (switching section, back to the list on phones, View profile) or bar (View profile)"],
+      useCases: ["Venue and artist profile editors: switching section, back to the list on phones, any link (the app menus, View profile) while a section is unsaved"],
       commonPatterns: [{ name: "From the hook", composition: "<UnsavedChangesDialog copy={saveCopy} {...save.dialog} sections={save.dialog.sections.map(sectionTitle)} failed={save.state === 'failed'} />" }],
       antiPatterns: [
         { scenario: "Don't save in red (destructive).", reason: "Nothing is deleted that was saved; it only drops the last edits.", alternative: "Outline button." },
@@ -70,5 +70,5 @@ export default {
     },
   },
 
-  sources: ["Review round 2026-12-07 round 1 (option A asks on switching section; both ask before leaving)", "Dialog meta: short decisions in a Dialog, always a DialogTitle"],
+  sources: ["Review round 2026-12-07 round 1 and docs/context.md, decision 7 Dec 2026 (save per section: asks on switching section and before leaving)", "Dialog meta: short decisions in a Dialog, always a DialogTitle"],
 } satisfies ComponentMeta;

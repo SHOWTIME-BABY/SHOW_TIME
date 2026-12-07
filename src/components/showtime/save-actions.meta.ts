@@ -26,8 +26,8 @@ export default {
   variants: {
     axes: { layout: ["section", "bar"], state: ["clean", "dirty", "saving"] },
     purpose: {
-      "layout.section": "Option A of review round 2026-12-07 round 1: each section of a profile editor saves on its own (benchmark venues.md §1).",
-      "layout.bar": "Option B: one save for the whole page, like OpenSea's primary in a bottom bar; the bar appears only once something changed.",
+      "layout.section": "The profile editors' layout (decision 7 Dec 2026, review round 2026-12-07 round 1, option A): each section saves on its own (benchmark venues.md §1).",
+      "layout.bar": "Option B of the round, not chosen: one save for the whole page, like OpenSea's primary in a bottom bar. Kept for screens without sections; ask Mía before using it.",
       "state.clean": "section: Cancel and Save are there but disabled, so people learn where Save is. bar: hidden.",
       "state.dirty": "Cancel and Save active. bar: shows with a pink dot and 'Unsaved changes'.",
       "state.saving": "Both disabled, Save reads 'Saving…'.",
@@ -59,13 +59,13 @@ export default {
     priority: "medium",
     keywords: ["save button", "save bar", "unsaved changes", "enregistrer", "modifications non enregistrées", "form footer", "contextual save bar"],
     selectionCriteria: {
-      "A profile editor with sections, Mía's chosen save model": "The layout picked in review round 2026-12-07 round 1 (see docs/context.md), on both editors alike.",
+      "A profile editor with sections": "layout='section' (decision 7 Dec 2026, docs/context.md), on both editors alike.",
       "A form that is one step of a setup (onboarding, Post a Call)": "Not this: the step's own Continue / Publish button.",
       "A setting that takes effect at once (notifications)": "Not this: Switch, no Save.",
       "Adding one item to a list inside a section (a contact)": "The item's own small form button, not this; the section's Save still saves the list.",
     },
     usage: {
-      useCases: ["Venue profile editor (saveMode section or bar)", "Artist profile editor (saveMode section or bar)"],
+      useCases: ["Venue profile editor (Save per section)", "Artist profile editor (Save per section)"],
       commonPatterns: [
         { name: "Per section", composition: "In the section card, after the TabsPrimitive.Content panels: <SaveActions layout=\"section\" dirty={save.isDirty(section)} onSave={() => save.save([section])} onCancel={() => save.discard([section])} />." },
         { name: "One bar", composition: "Last child of the editor's page column: <SaveActions layout=\"bar\" dirty={save.dirty.length > 0} onSave={() => save.save()} onCancel={() => save.discard()} className=\"max-md:bottom-20\" />." },
@@ -80,7 +80,8 @@ export default {
   },
 
   sources: [
-    "Review round 2026-12-07 round 1 (src/design-review/rounds/2026-12-07-round-1.stories.tsx)",
+    "Review round 2026-12-07 round 1 (src/design-review/rounds/2026-12-07-round-1.stories.tsx): Mía picked A, save per section",
+    "docs/context.md (decision 7 Dec 2026: save per section)",
     "Mobbin benchmark venues.md §1: each section saves on its own; Airtasker's footer under the section; OpenSea's primary in the bottom bar (annotations.md, OpenSea 5)",
     "Mobbin benchmark artists.md §1: Behance, Spotify: the button stays disabled until there's something valid to send",
     "ADR 0006: disabled controls",

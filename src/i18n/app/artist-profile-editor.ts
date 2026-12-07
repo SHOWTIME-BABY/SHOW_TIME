@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import { profileSaveCopy } from "./profile-save";
 
 // Copy for the artist's profile editor (no Wonder screen: built on the venue editor's pattern).
 // Field labels reuse onboarding's copy (artistOnboardingCopy) where the act first met them.
@@ -6,6 +7,8 @@ import type { Locale } from "@/i18n/config";
 const copy = {
   en: {
     title: "Edit profile",
+    /** Saving with a button, per section (decision 7 Dec 2026). */
+    save: profileSaveCopy("en"),
     saved: "Saved automatically",
     savedJustNow: "Saved automatically · just now",
     saving: "Saving…",
@@ -65,6 +68,7 @@ const copy = {
   },
   fr: {
     title: "Modifier le profil",
+    save: profileSaveCopy("fr"),
     saved: "Enregistré automatiquement",
     savedJustNow: "Enregistré automatiquement · à l’instant",
     saving: "Enregistrement…",

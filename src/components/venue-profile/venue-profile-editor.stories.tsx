@@ -36,7 +36,7 @@ export const Basics: Story = {
     await expect(canvas.getByText("Add a link so artists can hear what plays here.")).toBeVisible();
     await expect(canvas.getByRole("tab", { name: /Photos ?, complete/ })).toBeVisible();
     await userEvent.type(canvas.getByLabelText("Venue name"), " II");
-    await expect(canvas.getByText("Saved automatically · just now")).toBeVisible();
+    await expect(canvas.getByRole("status")).toHaveTextContent("Unsaved changes");
   },
 };
 
@@ -53,12 +53,15 @@ export const OnTheNightAndLinks: Story = {
   args: { initialSection: "night" },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add a contact" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Save contact" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Add contact" }));
     await expect(canvas.getByText("Enter the contact's name.", { selector: "[role=alert]" })).toBeVisible();
     await userEvent.type(canvas.getByLabelText("Name"), "Inès");
     await userEvent.type(canvas.getByLabelText("Phone"), "06 98 76 54 32");
-    await userEvent.click(canvas.getByRole("button", { name: "Save contact" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Add contact" }));
     await expect(canvas.getByRole("list", { name: "Who acts can call" })).toHaveTextContent("Inès");
+    // The section's Save keeps it (decision 7 Dec 2026), then switching section asks nothing.
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(await canvas.findByText("Saved · just now")).toBeVisible();
     // Adding a link completes the profile.
     await userEvent.click(canvas.getByRole("tab", { name: /Links/ }));
     await userEvent.type(canvas.getByLabelText("Link"), "https://www.instagram.com/ladamedecanton");
@@ -76,10 +79,10 @@ export const SeeItAsAnArtist: Story = {
   },
 };
 
-// With a Save button per section (review round 2026-12-07 round 1, option A): a change lights the
+// Save per section (decision 7 Dec 2026, review round 2026-12-07 round 1): a change lights the
 // section's Save and its dot; switching section asks first.
 export const SaveBySection: Story = {
-  args: { saveMode: "section", saveCopy: profileSaveCopy("en"), onSave: fn(async () => {}) },
+  args: { onSave: fn(async () => {}) },
   play: async ({ canvas, args }) => {
     await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
     await userEvent.type(canvas.getByLabelText("Venue name"), " II");
@@ -93,7 +96,7 @@ export const SaveBySection: Story = {
   },
 };
 
-// With one save bar for the page (option B): it appears once something changed and saves it all.
+// One save bar for the page (option B of the round, not chosen; saveMode="bar").
 export const SaveBar: Story = {
   args: { saveMode: "bar", saveCopy: profileSaveCopy("en"), onSave: fn(async () => {}) },
   play: async ({ canvas, args }) => {

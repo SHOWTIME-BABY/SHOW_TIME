@@ -66,7 +66,7 @@ export const Basics: Story = {
     await expect(canvas.getByText("Profile 86% complete")).toBeVisible();
     await expect(canvas.getByRole("tab", { name: /Lineup ?, complete/ })).toHaveTextContent("3 people");
     await userEvent.type(canvas.getByLabelText("About the act"), " We bring our own amps.");
-    await expect(canvas.getByText("Saved automatically · just now")).toBeVisible();
+    await expect(canvas.getByRole("status")).toHaveTextContent("Unsaved changes");
   },
 };
 
@@ -130,16 +130,20 @@ export const PastGigs: Story = {
   },
 };
 
+// Saving failed: the header says so and the change stays, to try again.
 export const SaveFailed: Story = {
-  args: { saveState: "failed" },
+  args: { onSave: fn(async () => Promise.reject(new Error("offline"))) },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("status")).toHaveTextContent("Your last change didn't save.");
+    await userEvent.type(canvas.getByLabelText("About the act"), " Very loud.");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("Your changes didn't save."));
+    await expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled();
   },
 };
 
-// With a Save button per section (review round 2026-12-07 round 1, option A): Cancel puts it back.
+// Save per section (decision 7 Dec 2026): Cancel puts the section back as last saved.
 export const SaveBySection: Story = {
-  args: { saveMode: "section", saveCopy: profileSaveCopy("en"), onSave: fn(async () => {}) },
+  args: { onSave: fn(async () => {}) },
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByLabelText("About the act"), " Very loud.");
     await expect(canvas.getByText("Unsaved changes")).toBeVisible();
@@ -149,7 +153,7 @@ export const SaveBySection: Story = {
   },
 };
 
-// One save bar (option B): changes in two sections, then View profile asks about both.
+// One save bar (option B of the round, not chosen): changes in two sections, then View profile asks about both.
 export const SaveBarLeaving: Story = {
   args: { saveMode: "bar", saveCopy: profileSaveCopy("en"), onSave: fn(async () => {}) },
   play: async ({ canvas }) => {

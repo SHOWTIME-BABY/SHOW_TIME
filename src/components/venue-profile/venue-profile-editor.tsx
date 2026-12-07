@@ -77,9 +77,12 @@ type VenueProfileEditorProps = {
   onChange?: (profile: VenueProfileValues) => void;
   /** Where the autosave is, when a real save sits behind onChange. Without it, every change reads as saved. */
   saveState?: SaveState;
-  /** auto (as built): every change to onChange. section / bar: a Save button (review round 2026-12-07 round 1). */
+  /**
+   * section (default, decision 7 Dec 2026): Save / Cancel per section. bar: one save bar (review
+   * round 2026-12-07 round 1, option B, not chosen). auto: every change to onChange (until 7 Dec 2026).
+   */
   saveMode?: SaveMode;
-  /** profileSaveCopy(lang): needed with saveMode section or bar. */
+  /** The save wording; default copy.save. */
   saveCopy?: ProfileSaveCopy;
   /** With saveMode section or bar: saves the changed sections; throw to show it failed. */
   onSave?: SaveSections<VenueProfileValues, Section>;
@@ -97,9 +100,10 @@ const PHONE = /^\+?[\d\s.()-]{6,}$/;
 // each ticked when complete, a completeness card that says what to add next, and "See it as an
 // artist". Fields reuse the onboarding pieces; "On the night" holds the load-in note and the
 // contacts a Call can attach (decision 25 Nov 2026).
-export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, demand, onChange, saveState, saveMode = "auto", saveCopy, onSave, publicHref, initialSection = "basics", ...props }: VenueProfileEditorProps) {
+export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, demand, onChange, saveState, saveMode = "section", saveCopy: ownSaveCopy, onSave, publicHref, initialSection = "basics", ...props }: VenueProfileEditorProps) {
   const manual = saveMode !== "auto";
-  const save = useSectionSave<VenueProfileValues, Section>({ initial: props.profile, fields: sectionFields, onSave });
+  const saveCopy = ownSaveCopy ?? t.save;
+  const save = useSectionSave<VenueProfileValues, Section>({ initial: props.profile, fields: sectionFields, onSave, guardLeaving: manual });
   const profile = save.values;
   const [section, setSection] = useState<Section>(initialSection);
   // Phones: the list of sections, then one section on its own screen (review 28 Nov 2026).

@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * How a profile editor saves (review round 2026-12-07 round 1):
- * - "auto": every change goes to onChange as it happens (autosave, as built in Sprint 2).
- * - "section": Save / Cancel at the bottom of the open section; switching section or leaving with
- *   unsaved changes asks first.
- * - "bar": one save bar at the bottom of the page saves every changed section at once.
+ * - "section" (chosen, decision 7 Dec 2026): Save / Cancel at the bottom of the open section;
+ *   switching section or leaving with unsaved changes asks first.
+ * - "bar" (option B, not chosen): one save bar at the bottom of the page saves every changed section.
+ * - "auto" (until 7 Dec 2026): every change goes to onChange as it happens.
  */
 export type SaveMode = "auto" | "section" | "bar";
 
@@ -25,10 +25,13 @@ export function useSectionSave<V extends object, S extends string>({
   initial,
   fields,
   onSave,
+  guardLeaving = false,
 }: {
   initial: V;
   fields: Record<S, (keyof V)[]>;
   onSave?: SaveSections<V, S>;
+  /** Ask before a link or closing the tab leaves changes unsaved. */
+  guardLeaving?: boolean;
 }) {
   const [values, setValues] = useState(initial);
   const [saved, setSaved] = useState(initial);
@@ -74,6 +77,34 @@ export function useSectionSave<V extends object, S extends string>({
     if (changedSections.length) setAsking({ sections: changedSections, then });
     else then();
   }
+
+  // Leaving the page with unsaved changes: a link click goes through guard() (any same-tab link,
+  // the app's menus included); closing or reloading the tab gets the browser's own prompt.
+  const latest = useRef({ dirty, guard });
+  useEffect(() => {
+    latest.current = { dirty, guard };
+  });
+  useEffect(() => {
+    if (!guardLeaving) return;
+    const beforeUnload = (event: BeforeUnloadEvent) => {
+      if (latest.current.dirty.length) event.preventDefault();
+    };
+    const click = (event: MouseEvent) => {
+      const { dirty: unsaved, guard: ask } = latest.current;
+      if (!unsaved.length || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      ask(unsaved, () => window.location.assign(link.href));
+    };
+    window.addEventListener("beforeunload", beforeUnload);
+    document.addEventListener("click", click, true);
+    return () => {
+      window.removeEventListener("beforeunload", beforeUnload);
+      document.removeEventListener("click", click, true);
+    };
+  }, [guardLeaving]);
 
   const dialog = {
     open: !!asking,
