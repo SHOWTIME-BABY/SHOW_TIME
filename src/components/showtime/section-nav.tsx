@@ -24,6 +24,18 @@ type SectionNavProps = {
   className?: string;
 };
 
+/**
+ * A section's summary that says what's there, then what's missing ("MMT · Paris · add a bio"),
+ * so an unticked section never looks complete. `empty` when nothing is there yet.
+ */
+export function sectionSummary(present: (string | null | undefined)[], missing: string[], copy: { empty: string; add: string; and: string }) {
+  const there = present.filter(Boolean) as string[];
+  if (!there.length) return copy.empty;
+  if (!missing.length) return there.join(" · ");
+  const items = missing.length > 1 ? `${missing.slice(0, -1).join(", ")} ${copy.and} ${missing.at(-1)}` : missing[0];
+  return [...there, copy.add.replace("{items}", items)].join(" · ");
+}
+
 // The sections of a profile editor (Wonder: Venue Desktop Profile Edit; benchmark venues.md §1:
 // Airtasker's step list on the left). Unlike StepList (a setup done in order), sections are
 // visited in any order and each says whether it's complete. Vertical Radix tabs: use inside

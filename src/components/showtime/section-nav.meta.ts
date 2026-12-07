@@ -8,7 +8,7 @@ export default {
     type: "navigation",
     description: "The sections of a profile editor, visited in any order: each shows a tick when complete (or a dashed circle), a one-line summary of what's there or what's missing, and a pink dot when it has unsaved changes. Vertical Radix tabs.",
     path: "src/components/showtime/section-nav.tsx",
-    exports: ["SectionNav", "SectionNavItem"],
+    exports: ["SectionNav", "SectionNavItem", "sectionSummary"],
     story: "Showtime/SectionNav",
     wonder: ["Venue Desktop Profile Edit (section list)"],
   },
@@ -59,10 +59,14 @@ export default {
     },
     usage: {
       useCases: ["Venue profile editor", "Artist profile editor"],
-      commonPatterns: [{ name: "Editor", composition: "<TabsPrimitive.Root orientation='vertical'><SectionNav …/><TabsPrimitive.Content value='photos'>…</TabsPrimitive.Content></TabsPrimitive.Root>" }],
+      commonPatterns: [
+        { name: "Summary that says what's missing", composition: "summary: sectionSummary([name, city], missingItems, copy.sections.basics) → 'MMT · Paris · add a bio' (or the empty text when nothing is there)." },
+        { name: "Editor", composition: "<TabsPrimitive.Root orientation='vertical'><SectionNav …/><TabsPrimitive.Content value='photos'>…</TabsPrimitive.Content></TabsPrimitive.Root>" }
+      ],
       antiPatterns: [
         { scenario: "Numbers on the sections.", reason: "They suggest an order; a profile is edited in any order.", alternative: "Ticks for done, dashed circles for missing." },
         { scenario: "A summary that only says 'Incomplete'.", reason: "It doesn't say what to add.", alternative: "Say what's missing ('Add your website') or what's there ('6 photos')." },
+        { scenario: "A summary of what's there on a section that isn't complete ('MMT · Paris' without the bio).", reason: "It looks complete; Mía read the missing tick as caused by something else (7 Dec 2026).", alternative: "sectionSummary: what's there, then 'add a bio'." },
         { scenario: "Showing unsaved by swapping the tick for another icon.", reason: "Done and unsaved are separate facts; mixing them hides one.", alternative: "Keep the tick or dashed circle, add the dot after the title." },
       ],
     },

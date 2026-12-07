@@ -18,7 +18,7 @@ import { CountedTextarea, Field, fieldIds } from "@/components/showtime/field";
 import { GenreSelect } from "@/components/showtime/genre-select";
 import { SectionHeading } from "@/components/showtime/section-heading";
 import { ProfileCompletion } from "@/components/showtime/profile-completion";
-import { SectionNav, type SectionNavItem } from "@/components/showtime/section-nav";
+import { SectionNav, sectionSummary, type SectionNavItem } from "@/components/showtime/section-nav";
 import { MemberEditor, type Member } from "@/components/artist-onboarding/member-editor";
 import { MusicLinksEditor, playableLinks } from "@/components/artist-onboarding/music-links-editor";
 import { PhotoEditor, type EditablePhoto } from "@/components/venue-onboarding/photos-step";
@@ -142,12 +142,18 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
     lineup: profile.members.length > 0 && profile.members.every((m) => m.name.trim() && m.instruments.length),
     genres: profile.genres.length > 0,
     music: playable.length > 0,
+    // Optional (Mía, 7 Dec 2026): ticked once there's a gig, under review included, or when it's all
+    // that's missing; never counted in the percentage.
     gigs: pastGigCount > 0,
     stage: profile.needs.length > 0 || profile.members.some((m) => m.needs.length) || !!profile.riderName,
     links: profile.socials.length > 0,
   };
   const summaries: Record<Section, string> = {
-    basics: profile.name && profile.city ? `${profile.name} · ${profile.city}` : t.sections.basics.empty,
+    basics: sectionSummary(
+      [profile.name.trim(), profile.city.trim()],
+      (["name", "city", "bio"] as const).filter((f) => !profile[f].trim()).map((f) => t.sections.basics.items[f]),
+      t.sections.basics,
+    ),
     photos: profile.photos.length ? plural(t.summaries.photos, profile.photos.length) : t.sections.photos.empty,
     lineup: profile.members.length ? plural(t.summaries.people, people) : t.sections.lineup.empty,
     genres: profile.genres.length ? genres.filter((g) => profile.genres.includes(g.value)).map((g) => g.label).slice(0, 3).join(", ") : t.sections.genres.empty,
@@ -157,9 +163,12 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
     links: profile.socials.length ? plural(t.summaries.links, profile.socials.length) : t.sections.links.empty,
   };
   const sectionTitle = (s: Section) => (s === "gigs" ? t.pastGigs.section.title : t.sections[s].title);
+  // Past gigs are optional: they don't count in the percentage or the next hint.
+  const counted = sections.filter((s) => s !== "gigs");
+  const percent = Math.round((counted.filter((s) => done[s]).length / counted.length) * 100);
+  const nextMissing = counted.find((s) => !done[s]);
+  if (!nextMissing) done.gigs = true;
   const items: SectionNavItem[] = sections.map((s) => ({ value: s, title: sectionTitle(s), summary: summaries[s], done: done[s], unsaved: manual && save.isDirty(s) }));
-  const percent = Math.round((sections.filter((s) => done[s]).length / sections.length) * 100);
-  const nextMissing = sections.find((s) => !done[s]);
   const shownGear = allGear ? equipment : equipment.slice(0, 10);
 
   return (
@@ -187,7 +196,7 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
           <ProfileCompletion
             percent={percent}
             label={t.complete.replace("{n}", String(percent))}
-            hint={nextMissing === "gigs" ? t.pastGigs.nextHint : nextMissing ? t.nextHints[nextMissing] : t.nextHints.done}
+            hint={nextMissing ? t.nextHints[nextMissing as Exclude<Section, "gigs">] : t.nextHints.done}
           />
         </div>
 

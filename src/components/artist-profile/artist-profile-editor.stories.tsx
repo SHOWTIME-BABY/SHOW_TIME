@@ -167,3 +167,21 @@ export const SaveBarLeaving: Story = {
     await userEvent.click(within(dialog).getByRole("button", { name: "Don't save" }));
   },
 };
+
+// L'essentiel without a bio: unticked, and its summary says what to add (Mía, 7 Dec 2026).
+export const MissingBio: Story = {
+  args: { profile: { ...meta.args.profile, bio: "" } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("tab", { name: /^Basics/ })).toHaveTextContent("The Low End · Paris · add a bio");
+    await expect(canvas.getByRole("tab", { name: /^Basics/ })).not.toHaveTextContent("complete");
+  },
+};
+
+// Past gigs are optional: never in the percentage, and ticked once everything else is done.
+export const PastGigsOptional: Story = {
+  args: { pastGigsIn: "section", pastGigCount: 0, profile: { ...meta.args.profile, socials: [{ platform: "Instagram", url: "https://instagram.com/thelowend" }] } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Profile 100% complete")).toBeVisible();
+    await expect(canvas.getByRole("tab", { name: /Past gigs ?, complete/ })).toBeVisible();
+  },
+};

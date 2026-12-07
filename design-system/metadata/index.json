@@ -1116,7 +1116,8 @@
       "import": "@/components/showtime/section-nav",
       "exports": [
         "SectionNav",
-        "SectionNavItem"
+        "SectionNavItem",
+        "sectionSummary"
       ],
       "meta": "src/components/showtime/section-nav.meta.ts",
       "story": "Showtime/SectionNav",

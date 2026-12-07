@@ -109,3 +109,11 @@ export const SaveBar: Story = {
     await waitFor(() => expect(canvas.queryByRole("region", { name: "Unsaved changes" })).toBeNull());
   },
 };
+
+// L'essentiel without a description: its summary says what to add.
+export const MissingDescription: Story = {
+  args: { profile: { ...sampleVenueProfile("en"), description: "" } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("tab", { name: /^Basics/ })).toHaveTextContent(/· add a description/);
+  },
+};

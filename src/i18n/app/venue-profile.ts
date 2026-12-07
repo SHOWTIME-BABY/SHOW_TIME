@@ -23,7 +23,7 @@ const copy = {
     sectionsLabel: "Profile sections",
     doneLabel: "complete",
     sections: {
-      basics: { title: "Basics", empty: "Name, description, type" },
+      basics: { title: "Basics", empty: "Name, description, type", add: "add {items}", and: "and", items: { name: "a name", venueType: "the type of venue", description: "a description" } },
       photos: { title: "Photos", empty: "Add photos of the room" },
       equipment: { title: "Equipment", empty: "Tick what's on your stage" },
       place: { title: "Capacity & address", empty: "Where you are and how many fit" },
@@ -97,7 +97,7 @@ const copy = {
     sectionsLabel: "Sections du profil",
     doneLabel: "complète",
     sections: {
-      basics: { title: "L’essentiel", empty: "Nom, description, type" },
+      basics: { title: "L’essentiel", empty: "Nom, description, type", add: "ajoutez {items}", and: "et", items: { name: "un nom", venueType: "le type de salle", description: "une description" } },
       photos: { title: "Photos", empty: "Ajoutez des photos de la salle" },
       equipment: { title: "Équipement", empty: "Cochez ce qu’il y a sur scène" },
       place: { title: "Jauge et adresse", empty: "Où vous êtes, combien de personnes" },

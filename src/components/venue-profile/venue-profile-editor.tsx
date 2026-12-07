@@ -21,7 +21,7 @@ import { ListCard, ListCardItem } from "@/components/showtime/list-card";
 import { Notice } from "@/components/showtime/notice";
 import { SectionHeading } from "@/components/showtime/section-heading";
 import { ProfileCompletion } from "@/components/showtime/profile-completion";
-import { SectionNav, type SectionNavItem } from "@/components/showtime/section-nav";
+import { SectionNav, sectionSummary, type SectionNavItem } from "@/components/showtime/section-nav";
 import { VenuePreview } from "@/components/showtime/venue-preview";
 import { PhotoEditor, PhotoTips, type EditablePhoto } from "@/components/venue-onboarding/photos-step";
 import type { VenueContact } from "@/components/post-call/post-call-form";
@@ -137,7 +137,11 @@ export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, dem
     links: profile.links.length > 0,
   };
   const summaries: Record<Section, string> = {
-    basics: profile.name && profile.venueType ? `${profile.name} · ${o.venueTypes[profile.venueType]}` : t.sections.basics.empty,
+    basics: sectionSummary(
+      [profile.name.trim(), profile.venueType ? o.venueTypes[profile.venueType] : null],
+      [!profile.name.trim() && t.sections.basics.items.name, !profile.venueType && t.sections.basics.items.venueType, !profile.description.trim() && t.sections.basics.items.description].filter(Boolean) as string[],
+      t.sections.basics,
+    ),
     photos: profile.photos.length ? plural(t.summaries.photos, profile.photos.length) : t.sections.photos.empty,
     equipment: profile.ticked.length ? plural(t.summaries.equipment, profile.ticked.length) : t.sections.equipment.empty,
     place: [capacityLabel(profile, o), profile.city || null].filter(Boolean).join(" · ") || t.sections.place.empty,
