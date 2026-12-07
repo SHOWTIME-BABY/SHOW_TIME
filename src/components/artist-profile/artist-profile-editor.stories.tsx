@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, screen, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
+import { profileSaveCopy } from "@/i18n/app/profile-save";
 import { artistOnboardingCopy } from "@/i18n/app/artist-onboarding";
 import { artistProfileEditorCopy } from "@/i18n/app/artist-profile-editor";
 import { venueAppCopy } from "@/i18n/app/venue-app";
@@ -133,5 +134,32 @@ export const SaveFailed: Story = {
   args: { saveState: "failed" },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("status")).toHaveTextContent("Your last change didn't save.");
+  },
+};
+
+// With a Save button per section (review round 2026-12-07 round 1, option A): Cancel puts it back.
+export const SaveBySection: Story = {
+  args: { saveMode: "section", saveCopy: profileSaveCopy("en"), onSave: fn(async () => {}) },
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByLabelText("About the act"), " Very loud.");
+    await expect(canvas.getByText("Unsaved changes")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await expect(canvas.getByLabelText("About the act")).toHaveValue("Loud guitars, quiet vocals.");
+    await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
+  },
+};
+
+// One save bar (option B): changes in two sections, then View profile asks about both.
+export const SaveBarLeaving: Story = {
+  args: { saveMode: "bar", saveCopy: profileSaveCopy("en"), onSave: fn(async () => {}) },
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByLabelText("About the act"), " Very loud.");
+    await userEvent.click(canvas.getByRole("tab", { name: /Links/ }));
+    await userEvent.type(canvas.getByLabelText("Link"), "https://www.instagram.com/thelowend");
+    await userEvent.click(canvas.getByRole("button", { name: "Add a link" }));
+    await userEvent.click(canvas.getByRole("link", { name: "View profile" }));
+    const dialog = await screen.findByRole("dialog", { name: "Save your changes?" });
+    await expect(dialog).toHaveTextContent("“Basics” and “Links”");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Don't save" }));
   },
 };
