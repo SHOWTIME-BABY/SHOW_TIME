@@ -64,6 +64,7 @@ function NoContact() {
         editBacklineHref="#"
         closeHref="#"
         contacts={[]}
+        onSaveContact={async (c) => ({ id: "new", name: c.name, role: c.role ?? undefined, phone: c.phone })}
         onPublish={() => {}}
       />
     </div>

@@ -8,7 +8,7 @@ import { PostCallForm, type NewCall } from "@/components/post-call/post-call-for
 import { CancelCallDialog } from "@/components/showtime/cancel-call-dialog";
 import { Button } from "@/components/ui/button";
 import type { VenueCalendarCopy } from "@/i18n/app/venue-calendar";
-import { cancelCall, editCall, postCalls, type CallResult } from "../../call-actions";
+import { cancelCall, editCall, postCalls, saveContact, type CallResult } from "../../call-actions";
 
 type Props = Omit<React.ComponentProps<typeof PostCallForm>, "onPublish" | "saving" | "saveError" | "footer"> & {
   /** Where to go once saved (the Calendar, on the night just posted). */
@@ -44,6 +44,7 @@ export function PostCallLive({ doneHref, edit, ...props }: Props) {
       saving={saving}
       saveError={error}
       onPublish={publish}
+      onSaveContact={saveContact}
       footer={
         edit ? (
           <CancelCallDialog

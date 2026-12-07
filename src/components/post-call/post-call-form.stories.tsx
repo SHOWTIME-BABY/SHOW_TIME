@@ -148,7 +148,7 @@ export const Saving: Story = { args: { initial: savedCall, saving: true } };
 export const SaveRefused: Story = { args: { initial: savedCall, saveError: "You already have a Call on Sat 24 Oct. Pick another day." } };
 
 // No saved contact (review round 2026-12-06-3, option B), an empty state and « Add a contact »;
-// « Remove » goes back to no contact, and the night publishes without one.
+// « Cancel » goes back to no contact, and the night publishes without one.
 export const NoContactYet: Story = {
   args: { contacts: [] },
   play: async ({ canvas, userEvent, args }) => {
@@ -157,9 +157,40 @@ export const NoContactYet: Story = {
     await expect(canvas.getByText(/No one yet\. Add the person acts call/)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Add a contact" }));
     await expect(canvas.getByLabelText("Name")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Remove" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
     await expect(canvas.queryByLabelText("Name")).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "Publish 1 Call" }));
     await expect(args.onPublish).toHaveBeenCalledWith([expect.objectContaining({ night_contact: null })], expect.anything());
+  },
+};
+
+// « Save contact » checks the fields, saves the contact right away and picks it as a chip.
+export const SaveAContact: Story = {
+  args: { contacts: [], onSaveContact: fn(async (c: { name: string; role: string | null; phone: string }) => ({ id: "ines", name: c.name, role: c.role ?? undefined, phone: c.phone })) },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add a contact" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save contact" }));
+    await expect(canvas.getByText("Enter the contact's name.", { selector: "[role=alert]" })).toBeVisible();
+    await expect(args.onSaveContact).not.toHaveBeenCalled();
+    await userEvent.type(canvas.getByLabelText("Name"), "Inès");
+    await userEvent.selectOptions(canvas.getByLabelText("Role (optional)"), "Sound engineer");
+    await userEvent.type(canvas.getByLabelText("Phone"), "06 98 76 54 32");
+    await userEvent.click(canvas.getByRole("button", { name: "Save contact" }));
+    await expect(args.onSaveContact).toHaveBeenCalledWith({ name: "Inès", role: "Sound engineer", phone: "06 98 76 54 32" });
+    await expect(await canvas.findByRole("radio", { name: "Inès · Sound engineer" })).toBeChecked();
+    await expect(canvas.queryByLabelText("Name")).toBeNull();
+  },
+};
+
+// The save was refused: the fields stay, with a message.
+export const SaveContactFailed: Story = {
+  args: { contacts: [], onSaveContact: fn(async () => null) },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add a contact" }));
+    await userEvent.type(canvas.getByLabelText("Name"), "Inès");
+    await userEvent.type(canvas.getByLabelText("Phone"), "06 98 76 54 32");
+    await userEvent.click(canvas.getByRole("button", { name: "Save contact" }));
+    await expect(await canvas.findByText(/Couldn't save the contact/)).toBeVisible();
+    await expect(canvas.getByLabelText("Name")).toHaveValue("Inès");
   },
 };

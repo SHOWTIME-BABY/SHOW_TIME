@@ -104,6 +104,11 @@ type PostCallFormProps = {
   saveError?: string;
   /** Under the button, e.g. "Cancel this night" when editing. */
   footer?: React.ReactNode;
+  /**
+   * Saves a new contact to venue_contacts right away (« Save contact »); resolves to the saved
+   * contact, or null when it couldn't. Without it, a new contact is only saved with the Call.
+   */
+  onSaveContact?: (contact: { name: string; role: string | null; phone: string }) => Promise<VenueContact | null>;
   /** The Calls to insert, and the venue profile's load-in note (saved back when it changed). */
   onPublish: (calls: NewCall[], venue: { load_in_notes: string | null }) => void;
 };
@@ -121,7 +126,10 @@ export function PostCallForm(props: PostCallFormProps) {
   const initial = props.initial;
   const editing = !!initial;
   // No saved contact: an empty state and « Add a contact » (review round 2026-12-06-3, option B).
-  const contactButton = props.contacts.length === 0;
+  const [addedContacts, setAddedContacts] = useState<VenueContact[]>([]);
+  // Saved here, until the page's own list has them too (the server action refreshes it).
+  const contacts = [...props.contacts, ...addedContacts.filter((c) => !props.contacts.some((p) => p.id === c.id))];
+  const contactButton = contacts.length === 0;
   const [title, setTitle] = useState(initial?.title ?? "");
   // A Call per day at most: a pre-filled day is dropped if it's past or already has one.
   const [dates, setDates] = useState<Date[]>(() =>
@@ -147,6 +155,10 @@ export function PostCallForm(props: PostCallFormProps) {
   const [loadInNotes, setLoadInNotes] = useState(props.loadInNotes ?? "");
   const [contactChoice, setContactChoice] = useState<string>(initial?.contact ?? props.contacts[0]?.id ?? (contactButton ? "none" : "new"));
   const [newContact, setNewContact] = useState({ name: "", role: "", phone: "" });
+  // « Save contact »: tried once (shows the field errors), saving, or refused.
+  const [contactTried, setContactTried] = useState(false);
+  const [contactSaving, setContactSaving] = useState(false);
+  const [contactFailed, setContactFailed] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const sorted = [...dates].sort((a, b) => a.getTime() - b.getTime());
@@ -217,6 +229,30 @@ export function PostCallForm(props: PostCallFormProps) {
   };
   // Errors show once the venue tries to publish, then update as it fixes them.
   const shown: Partial<typeof errors> = submitted ? errors : { deadline: errors.deadline };
+  const contactErrors = { name: newContact.name.trim() ? undefined : t.errors.contactName, phone: PHONE.test(newContact.phone.trim()) ? undefined : t.errors.contactPhone };
+  if (contactTried) {
+    shown.contactName = contactErrors.name;
+    shown.contactPhone = contactErrors.phone;
+  }
+
+  function closeNewContact(choice: string) {
+    setContactChoice(choice);
+    setNewContact({ name: "", role: "", phone: "" });
+    setContactTried(false);
+    setContactFailed(false);
+  }
+
+  async function saveContact() {
+    setContactTried(true);
+    setContactFailed(false);
+    if (!props.onSaveContact || contactErrors.name || contactErrors.phone) return;
+    setContactSaving(true);
+    const saved = await props.onSaveContact({ name: newContact.name.trim(), role: newContact.role.trim() || null, phone: newContact.phone.trim() }).catch(() => null);
+    setContactSaving(false);
+    if (!saved) return setContactFailed(true);
+    setAddedContacts((list) => [...list, saved]);
+    closeNewContact(saved.id);
+  }
   // The list beside Publish only fills once it was pressed (the fields show their own errors).
   const problems = submitted ? (Object.values(errors).filter(Boolean) as string[]) : [];
 
@@ -520,7 +556,7 @@ export function PostCallForm(props: PostCallFormProps) {
                 value={contactChoice}
                 onValueChange={(value) => value && setContactChoice(value)}
                 options={[
-                  ...props.contacts.map((c) => ({ value: c.id, label: c.role ? `${c.name} · ${c.role}` : c.name })),
+                  ...contacts.map((c) => ({ value: c.id, label: c.role ? `${c.name} · ${c.role}` : c.name })),
                   { value: "new", label: t.contactNew },
                   { value: "none", label: t.contactNone },
                 ]}
@@ -556,20 +592,21 @@ export function PostCallForm(props: PostCallFormProps) {
                   </Field>
                 </div>
                 <p className="text-label text-muted-foreground">{t.contactSaved}</p>
-                {contactButton ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="w-fit"
-                    onClick={() => {
-                      setContactChoice("none");
-                      setNewContact({ name: "", role: "", phone: "" });
-                    }}
-                  >
-                    {t.contactRemove}
-                  </Button>
+                {contactFailed ? (
+                  <p role="alert" className="text-caption text-error">
+                    {t.errors.contactFailed}
+                  </p>
                 ) : null}
+                <div className="flex flex-wrap gap-sm">
+                  {props.onSaveContact ? (
+                    <Button type="button" variant="outline" onClick={saveContact} disabled={contactSaving}>
+                      {contactSaving ? t.contactSaving : t.contactSave}
+                    </Button>
+                  ) : null}
+                  <Button type="button" variant="ghost" onClick={() => closeNewContact(contacts[0]?.id ?? "none")} disabled={contactSaving}>
+                    {t.contactCancel}
+                  </Button>
+                </div>
               </div>
             )}
           </Section>

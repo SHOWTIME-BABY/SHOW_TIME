@@ -115,6 +115,15 @@ async function saveLoadInNotes(supabase: Client, venueId: string, notes: unknown
   if (error) console.error("[calls] save the load-in note:", error.message);
 }
 
+/** « Save contact » in Post a Call: a new contact for this venue, saved before the Call is. */
+export async function saveContact(contact: { name: string; role: string | null; phone: string }): Promise<{ id: string; name: string; role?: string; phone: string } | null> {
+  if (!contact || typeof contact !== "object" || "id" in contact) return null;
+  const { supabase, venueId } = await client();
+  const id = await nightContact(supabase, venueId, contact).catch(() => null);
+  if (!id) return null;
+  return { id, name: text(contact.name, 120), role: orNull(text(contact.role, 80)) ?? undefined, phone: text(contact.phone, 40) };
+}
+
 const isTaken = (error: { code?: string; message: string }) => error.code === "23505" && error.message.includes("one_per_night");
 
 /** Publish: one Call per chosen night, all at once. */
