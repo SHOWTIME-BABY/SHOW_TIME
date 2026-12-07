@@ -71,8 +71,9 @@ function Artist({ mode, section = "genres" }: { mode: SaveMode; section?: "basic
   );
 }
 
-function Venue({ mode }: { mode: SaveMode }) {
+function Venue({ mode, section = "basics", contactButton }: { mode: SaveMode; section?: "basics" | "night"; contactButton?: string }) {
   const onboarding = venueOnboardingCopy("fr");
+  const copy = venueProfileCopy("fr");
   return (
     <VenueAppShell
       copy={venueAppCopy("fr").shell}
@@ -81,13 +82,13 @@ function Venue({ mode }: { mode: SaveMode }) {
       hrefs={{ calendar: "#", applicants: "#", inbox: "#", profile: "#", settings: "#" }}
     >
       <VenueProfileEditor
-        copy={venueProfileCopy("fr")}
+        copy={contactButton ? { ...copy, night: { ...copy.night, save: contactButton } } : copy}
         onboarding={onboarding}
         lang="fr"
         groups={groupEquipment(equipmentTags, onboarding, "fr")}
         models={groupModels(gearModels)}
         profile={sampleVenueProfile("fr")}
-        initialSection="basics"
+        initialSection={section}
         saveMode={mode}
         saveCopy={profileSaveCopy("fr")}
         onSave={fakeSave}
@@ -183,7 +184,11 @@ const proposals: Proposal[] = [
     problem:
       "With a Save button, the venue’s Le soir du concert section would have two « Enregistrer »: the small form that adds a contact (« Enregistrer le contact ») and the section’s Save. Adding a contact only puts it in the list; the section’s Save is what keeps it.",
     proposal:
-      "If you pick A or B, rename the small form’s button « Ajouter le contact » (and keep « Annuler »), so « Enregistrer » only ever means saving. Nothing to see yet: it’s one word in the copy, done with the option you pick.",
+      "If you pick A or B, rename the small form’s button « Ajouter le contact » (and keep « Annuler »), so « Enregistrer » only ever means saving. Both screens show option A, where the clash is plainest: the form’s button sits right above the section’s « Enregistrer ».",
+    beforeLabel: "Now: « Enregistrer le contact »",
+    afterLabel: "Proposed: « Ajouter le contact »",
+    before: <Frame id="venue-contact-now" label="Venue · laptop: Le soir du concert, « Ajouter un contact » clicked (shown with option A’s Save)" />,
+    after: <Frame id="venue-contact-renamed" label="The same, the form’s button renamed" />,
     refs: ["src/i18n/app/venue-profile.ts (night.save)", "Decision 2 Dec 2026: « Enregistrer le contact » in Post a Call saves the contact right away (commit 6e15121): that one stays"],
   },
 ];
@@ -261,3 +266,10 @@ const venuePhone =
 export const VenueAutoPhone: Story = { render: () => <Venue mode="auto" />, play: venuePhone("auto") };
 export const VenueSectionPhone: Story = { render: () => <Venue mode="section" />, play: venuePhone("section") };
 export const VenueBarPhone: Story = { render: () => <Venue mode="bar" />, play: venuePhone("bar") };
+
+// Proposal 2: the add-contact form open, under option A's Save.
+const openContactForm: Story["play"] = async ({ canvas }) => {
+  await userEvent.click(await canvas.findByRole("button", { name: "Ajouter un contact" }));
+};
+export const VenueContactNow: Story = { render: () => <Venue mode="section" section="night" />, play: openContactForm };
+export const VenueContactRenamed: Story = { render: () => <Venue mode="section" section="night" contactButton="Ajouter le contact" />, play: openContactForm };
