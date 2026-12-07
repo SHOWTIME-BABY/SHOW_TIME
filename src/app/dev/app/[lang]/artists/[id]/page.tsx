@@ -8,7 +8,7 @@ import { ArtistAppShell } from "@/components/artist-app/artist-app-shell";
 import { ArtistProfile } from "@/components/artist-app/artist-profile";
 import { VenueAppShell } from "@/components/venue-app/venue-app-shell";
 import { artistView, readArtist, readGigs } from "../../../artist-data";
-import { appHrefs, signedIn } from "../../../session";
+import { appHrefs, signedIn, venueShellHrefs } from "../../../session";
 import { readVenue, venueLine, venuePhotoUrl } from "../../../venue-data";
 import { artistShellHrefs } from "../../profile/artist-profile-page";
 
@@ -48,7 +48,7 @@ export default async function ArtistPublicPage({ params }: { params: Promise<{ l
         copy={venueAppCopy(lang).shell}
         active="applicants"
         venue={{ name: venue.name, details: venueLine(venue, venueOnboardingCopy(lang), true), coverSrc: venue.photos[0] ? venuePhotoUrl(supabase, venue.photos[0]) : undefined }}
-        hrefs={{ calendar: `/dev/calendar/${lang}`, applicants: `/dev/applicants/${lang}`, inbox: `/dev/messages/${lang}`, profile: hrefs.profile, settings: `/dev/settings/${lang}` }}
+        hrefs={venueShellHrefs(lang)}
       >
         {page}
       </VenueAppShell>

@@ -38,8 +38,8 @@ type Client = Awaited<ReturnType<typeof client>>["supabase"];
 const today = () => new Date().toISOString().slice(0, 10);
 const oneOf = <T extends string>(list: readonly T[], value: unknown): T | null => (list.includes(value as T) ? (value as T) : null);
 
-/** One Call's columns from the form, checked. Null when it can't be saved as sent. */
-function callColumns(call: NewCall, nightContactId: string | null, { allowPast = false } = {}) {
+/** One Call's columns from the form, checked; null when it can't be saved as sent. The night contact is added once it's saved. */
+function callColumns(call: NewCall, { allowPast = false } = {}) {
   const date = text(call?.date, 10);
   if (!DAY.test(date) || Number.isNaN(Date.parse(date)) || (!allowPast && date < today())) return null;
   const doors = text(call.doors_time, 5);
@@ -73,7 +73,6 @@ function callColumns(call: NewCall, nightContactId: string | null, { allowPast =
     pay_amount: payType === "fixed_rate" ? Math.round(amount * 100) / 100 : null,
     door_split_artist_percent: payType === "door_split" ? split : null,
     pay_timing: payType === "other" ? null : oneOf(PAY_TIMINGS, call.pay_timing),
-    night_contact_id: nightContactId,
     perks: (Array.isArray(call.perks) ? call.perks : []).map((p) => text(p, 80)).filter(Boolean).slice(0, 10),
     desired_artist_count: acts,
     min_audience: oneOf(AUDIENCES, call.min_audience),
@@ -101,12 +100,23 @@ async function nightContact(supabase: Client, venueId: string, choice: NewCall["
   return data.id as string;
 }
 
-async function genreIds(supabase: Client, slugs: unknown): Promise<number[]> {
+/** Genre ids for the picked slugs. Null when they couldn't be read: never treat that as "no genres". */
+async function genreIds(supabase: Client, slugs: unknown): Promise<number[] | null> {
   const wanted = cleanSlugs(slugs, 20);
   if (!wanted.length) return [];
   const { data, error } = await supabase.from("genre_tags").select("id").in("slug", wanted);
-  if (error) console.error("[calls] read genres:", error.message);
+  if (error) {
+    console.error("[calls] read genres:", error.message);
+    return null;
+  }
   return (data ?? []).map((g) => g.id as number);
+}
+
+/** Removes a contact just saved for a Call that then couldn't be posted, so a retry doesn't add it twice. */
+async function forgetNewContact(supabase: Client, venueId: string, contactId: string | null, choice: NewCall["night_contact"]) {
+  if (!contactId || !choice || "id" in choice) return;
+  const { error } = await supabase.from("venue_contacts").delete().eq("id", contactId).eq("venue_id", venueId);
+  if (error) console.error("[calls] remove the unused contact:", error.message);
 }
 
 /** The venue profile's load-in note, edited in Post a Call and saved back (decision 26 Nov 2026). */
@@ -132,18 +142,23 @@ export async function postCalls(calls: NewCall[], venue: { load_in_notes: string
   const list = (Array.isArray(calls) ? calls : []).slice(0, 60);
   if (!list.length) return { ok: false, error: "failed" };
 
-  // The form sends the same contact and genres for every night.
-  const contactId = await nightContact(supabase, venueId, list[0].night_contact);
-  const rows = list.map((c) => callColumns(c, contactId));
-  if (rows.some((r) => !r)) return { ok: false, error: "failed" };
-  const dates = rows.map((r) => r!.date);
+  // Check every night and read the genres before saving anything, so a refused Publish leaves
+  // nothing behind. The form sends the same contact and genres for every night.
+  const checked = list.map((c) => callColumns(c));
+  if (checked.some((r) => !r)) return { ok: false, error: "failed" };
+  const dates = checked.map((r) => r!.date);
   if (new Set(dates).size !== dates.length) return { ok: false, error: "failed" };
+  const genres = await genreIds(supabase, list[0].genres);
+  if (!genres) return { ok: false, error: "failed" };
 
+  const choice = list[0].night_contact;
+  const contactId = await nightContact(supabase, venueId, choice);
   const { data, error } = await supabase
     .from("availabilities")
-    .insert(rows.map((r) => ({ ...r!, venue_id: venueId })))
+    .insert(checked.map((r) => ({ ...r!, night_contact_id: contactId, venue_id: venueId })))
     .select("id, date");
   if (error) {
+    await forgetNewContact(supabase, venueId, contactId, choice);
     if (isTaken(error)) {
       const { data: live } = await supabase.from("availabilities").select("date").eq("venue_id", venueId).neq("status", "cancelled").in("date", dates);
       return { ok: false, error: "taken", dates: (live ?? []).map((r) => r.date as string) };
@@ -153,13 +168,13 @@ export async function postCalls(calls: NewCall[], venue: { load_in_notes: string
   }
 
   const ids = (data ?? []).map((r) => r.id as string);
-  const genres = await genreIds(supabase, list[0].genres);
   if (genres.length) {
     const { error: genreError } = await supabase.from("availability_genres").insert(ids.flatMap((id) => genres.map((g) => ({ availability_id: id, genre_tag_id: g }))));
     if (genreError) {
       // Calls can't be deleted (they're cancelled), so take back what was just posted.
       console.error("[calls] save genres:", genreError.message);
       await supabase.from("availabilities").update({ status: "cancelled" }).in("id", ids);
+      await forgetNewContact(supabase, venueId, contactId, choice);
       return { ok: false, error: "failed" };
     }
   }
@@ -177,23 +192,21 @@ export async function editCall(id: string, call: NewCall, venue: { load_in_notes
     return { ok: false, error: "failed" };
   }
 
-  const contactId = await nightContact(supabase, venueId, call?.night_contact);
   // A night already past can be kept as it is, not moved to another past day.
-  const columns = callColumns(call, contactId, { allowPast: call?.date === before.date });
-  if (!columns) return { ok: false, error: "failed" };
-
-  const { error } = await supabase.from("availabilities").update(columns).eq("id", id).eq("venue_id", venueId);
-  if (error) {
-    if (isTaken(error)) return { ok: false, error: "taken", dates: [columns.date] };
-    console.error("[calls] edit:", error.message);
-    return { ok: false, error: "failed" };
-  }
-
-  // Genres: add the new ones first, then remove the dropped ones, so a failure never empties them.
+  const checked = callColumns(call, { allowPast: call?.date === before.date });
+  if (!checked) return { ok: false, error: "failed" };
   const wanted = await genreIds(supabase, call.genres);
+  if (!wanted) return { ok: false, error: "failed" };
+
+  // Order: new genres, then the Call itself, then the dropped genres. A failure before the Call is
+  // saved changes nothing the venue would notice (added genres are taken back), so "failed" means
+  // the edit didn't happen.
   const had = (before.availability_genres as { genre_tag_id: number }[]).map((g) => g.genre_tag_id);
   const added = wanted.filter((g) => !had.includes(g));
   const dropped = had.filter((g) => !wanted.includes(g));
+  const takeBackAdded = async () => {
+    if (added.length) await supabase.from("availability_genres").delete().eq("availability_id", id).in("genre_tag_id", added);
+  };
   if (added.length) {
     const { error: addError } = await supabase.from("availability_genres").insert(added.map((g) => ({ availability_id: id, genre_tag_id: g })));
     if (addError) {
@@ -201,12 +214,28 @@ export async function editCall(id: string, call: NewCall, venue: { load_in_notes
       return { ok: false, error: "failed" };
     }
   }
+
+  const choice = call?.night_contact;
+  let contactId: string | null;
+  try {
+    contactId = await nightContact(supabase, venueId, choice);
+  } catch {
+    await takeBackAdded();
+    return { ok: false, error: "failed" };
+  }
+  const { error } = await supabase.from("availabilities").update({ ...checked, night_contact_id: contactId }).eq("id", id).eq("venue_id", venueId);
+  if (error) {
+    await takeBackAdded();
+    await forgetNewContact(supabase, venueId, contactId, choice);
+    if (isTaken(error)) return { ok: false, error: "taken", dates: [checked.date] };
+    console.error("[calls] edit:", error.message);
+    return { ok: false, error: "failed" };
+  }
+
   if (dropped.length) {
     const { error: dropError } = await supabase.from("availability_genres").delete().eq("availability_id", id).in("genre_tag_id", dropped);
-    if (dropError) {
-      console.error("[calls] remove genres:", dropError.message);
-      return { ok: false, error: "failed" };
-    }
+    // The edit is saved; a genre that stayed behind shows up again in the form, so it's logged only.
+    if (dropError) console.error("[calls] remove genres:", dropError.message);
   }
   await saveLoadInNotes(supabase, venueId, venue?.load_in_notes);
   return { ok: true, ids: [id] };

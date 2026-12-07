@@ -9,8 +9,10 @@ export function proxy(request: NextRequest) {
   // Private admin pages (waitlist numbers): browser password prompt.
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return adminGate(request);
 
-  // Signed-in app pages (only the dev sign-up for now): keep the Supabase session fresh.
-  if (pathname.startsWith("/dev/sign-up/")) return refreshSession(request);
+  // Signed-in app pages (the dev sign-up and the screens on real data): keep the Supabase session
+  // fresh. Server Components can't save a refreshed session, so without this the session ends
+  // about an hour after sign-in (the access token's lifetime).
+  if (pathname.startsWith("/dev/sign-up/") || pathname.startsWith("/dev/app/")) return refreshSession(request);
 
   // English: served as is.
   if (pathname === "/en" || pathname.startsWith("/en/")) return;

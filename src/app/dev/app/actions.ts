@@ -3,6 +3,7 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import type { PastGig } from "@/components/artist-app/types";
 import { pastGig, type PastGigRow } from "./artist-data";
+import { replaceRows, tagIds } from "./replace";
 import { UUID, cleanLinks, cleanMusic, cleanNames, cleanSlugs, orNull, position, proofLink, text } from "./validate";
 
 // Saving the signed-in person's profile from the profile editors, as that person: the access
@@ -162,18 +163,23 @@ export async function saveArtistProfile(answers: ArtistProfileFields) {
   if (error) fail("save the act", error);
 }
 
-/** Genres, 1 to 5 slugs (replaces the list). */
+/** Wraps a replaceRows step so its error is logged and thrown like the others here. */
+async function step(name: string, run: () => Promise<unknown>) {
+  try {
+    await run();
+  } catch (error) {
+    fail(name, error as Error);
+  }
+}
+
+/** Genres, 1 to 5 slugs (replaces the list; a failed save never leaves it empty). */
 export async function saveArtistGenres(slugs: string[]) {
   const { supabase } = await client();
   const artistId = await myArtistId(supabase);
-  const wanted = cleanSlugs(slugs, 5);
-  const { error: clearError } = await supabase.from("artist_genres").delete().eq("artist_id", artistId);
-  if (clearError) fail("clear genres", clearError);
-  if (!wanted.length) return;
-  const { data: tags, error } = await supabase.from("genre_tags").select("id").in("slug", wanted);
-  if (error) fail("read genres", error);
-  const { error: insertError } = await supabase.from("artist_genres").insert(tags.map((t) => ({ artist_id: artistId, genre_tag_id: t.id })));
-  if (insertError) fail("save genres", insertError);
+  await step("save genres", async () => {
+    const ids = await tagIds(supabase, "genre_tags", cleanSlugs(slugs, 5));
+    await replaceRows(supabase, "artist_genres", { artist_id: artistId }, ["genre_tag_id"], [...ids.values()].map((id) => ({ genre_tag_id: id })));
+  });
 }
 
 export type MemberAnswer = { id: string; name: string; instruments: string[]; needs: string[] };
@@ -217,25 +223,18 @@ export async function saveArtistLineup(members: MemberAnswer[], bandNeeds: strin
     if (error) fail("save members", error);
   }
 
-  const { error: clearError } = await supabase.from("artist_backline_requirements").delete().eq("artist_id", artistId);
-  if (clearError) fail("clear needs", clearError);
+  // Needs: the act's own (no member) and each member's, added before the old ones are removed.
   const band = cleanSlugs(bandNeeds, 60);
-  const slugs = [...new Set([...band, ...rows.flatMap((m) => m.needs)])];
-  if (slugs.length) {
-    const { data: tags, error } = await supabase.from("equipment_tags").select("id, slug").in("slug", slugs);
-    if (error) fail("read equipment", error);
-    const tagId = new Map(tags.map((t) => [t.slug as string, t.id as number]));
+  await step("save needs", async () => {
+    const tagId = await tagIds(supabase, "equipment_tags", [...new Set([...band, ...rows.flatMap((m) => m.needs)])]);
     const needs = [
       ...band.map((slug) => ({ slug, member_id: null as string | null })),
       ...rows.flatMap((m) => m.needs.map((slug) => ({ slug, member_id: m.id as string | null }))),
     ]
       .filter((n) => tagId.has(n.slug))
-      .map((n) => ({ artist_id: artistId, equipment_tag_id: tagId.get(n.slug)!, member_id: n.member_id }));
-    if (needs.length) {
-      const { error: insertError } = await supabase.from("artist_backline_requirements").insert(needs);
-      if (insertError) fail("save needs", insertError);
-    }
-  }
+      .map((n) => ({ equipment_tag_id: tagId.get(n.slug)!, member_id: n.member_id }));
+    await replaceRows(supabase, "artist_backline_requirements", { artist_id: artistId }, ["equipment_tag_id", "member_id"], needs, { byId: true });
+  });
 
   // The older {instrument, count} lineup is still read by some screens (lineup_members migration).
   const counts = new Map<string, number>();
