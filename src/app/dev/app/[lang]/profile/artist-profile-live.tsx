@@ -4,12 +4,12 @@ import { useRef } from "react";
 import { ArtistProfileEditor, type ArtistProfileValues } from "@/components/artist-profile/artist-profile-editor";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { saveArtistGenres, saveArtistLineup, saveArtistPhotos, saveArtistProfile, saveArtistRider } from "../../actions";
-import { changed, useAutosave } from "./autosave";
+import { changed } from "./changed";
 
-type Props = Omit<React.ComponentProps<typeof ArtistProfileEditor>, "onChange" | "saveState"> & { artistId: string };
+type Props = Omit<React.ComponentProps<typeof ArtistProfileEditor>, "onChange" | "saveState" | "saveMode" | "onSave"> & { artistId: string };
 
-// The act's profile editor saving to the test project as you go. Each part saves on its own when it
-// changed: the act's fields, genres, lineup with each member's needs, photos and the rider (both
+// The act's profile editor saving to the test project with a Save button per section. Each part sends
+// only when it changed: the act's fields, genres, lineup with each member's needs, photos and the rider (both
 // uploaded from the browser, to artist-photos/<artist id>/ and riders/<artist id>/rider.pdf).
 export function ArtistProfileLive({ artistId, ...props }: Props) {
   const uploaded = useRef(new Map<string, string>());
@@ -25,7 +25,9 @@ export function ArtistProfileLive({ artistId, ...props }: Props) {
     return path;
   }
 
-  const { state, change } = useAutosave<ArtistProfileValues>(props.profile, async (next, last) => {
+  // Save (per section, decision 7 Dec 2026): next is the last saved values with that section's
+  // changes, so only the parts that changed are sent.
+  async function save(next: ArtistProfileValues, last: ArtistProfileValues) {
     const fields = (v: ArtistProfileValues) => ({
       name: v.name,
       city: v.city,
@@ -50,7 +52,7 @@ export function ArtistProfileLive({ artistId, ...props }: Props) {
       if (error) throw error;
       await saveArtistRider();
     }
-  });
+  }
 
-  return <ArtistProfileEditor {...props} onChange={change} saveState={state} />;
+  return <ArtistProfileEditor {...props} onSave={save} />;
 }

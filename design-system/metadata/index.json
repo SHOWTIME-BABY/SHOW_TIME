@@ -1064,6 +1064,29 @@
       ]
     },
     {
+      "name": "SaveActions",
+      "layer": "showtime",
+      "category": "molecules",
+      "type": "interactive",
+      "priority": "medium",
+      "description": "Cancel / Save for an editor that saves with a button instead of automatically: at the bottom of the open section's card (section), or as a bar stuck to the bottom of the screen that appears while anything is unsaved and saves every changed section at once (bar).",
+      "import": "@/components/showtime/save-actions",
+      "exports": [
+        "SaveActions"
+      ],
+      "meta": "src/components/showtime/save-actions.meta.ts",
+      "story": "Showtime/SaveActions",
+      "keywords": [
+        "save button",
+        "save bar",
+        "unsaved changes",
+        "enregistrer",
+        "modifications non enregistrées",
+        "form footer",
+        "contextual save bar"
+      ]
+    },
+    {
       "name": "SectionHeading",
       "layer": "showtime",
       "category": "atoms",
@@ -1089,11 +1112,12 @@
       "category": "molecules",
       "type": "navigation",
       "priority": "medium",
-      "description": "The sections of a profile editor, visited in any order: each shows a tick when complete (or a dashed circle) and a one-line summary of what's there or what's missing. Vertical Radix tabs.",
+      "description": "The sections of a profile editor, visited in any order: each shows a tick when complete (or a dashed circle), a one-line summary of what's there or what's missing, and a pink dot when it has unsaved changes. Vertical Radix tabs.",
       "import": "@/components/showtime/section-nav",
       "exports": [
         "SectionNav",
-        "SectionNavItem"
+        "SectionNavItem",
+        "sectionSummary"
       ],
       "meta": "src/components/showtime/section-nav.meta.ts",
       "story": "Showtime/SectionNav",
@@ -1229,6 +1253,27 @@
         "thread",
         "message list",
         "unread"
+      ]
+    },
+    {
+      "name": "UnsavedChangesDialog",
+      "layer": "showtime",
+      "category": "organisms",
+      "type": "container",
+      "priority": "low",
+      "description": "Asked before leaving changes unsaved in an editor with a Save button: names the sections changed, then Save (saves and goes on) or Don't save (undoes them and goes on). Closing it stays where you were.",
+      "import": "@/components/showtime/unsaved-changes-dialog",
+      "exports": [
+        "UnsavedChangesDialog"
+      ],
+      "meta": "src/components/showtime/unsaved-changes-dialog.meta.ts",
+      "story": "Showtime/UnsavedChangesDialog",
+      "keywords": [
+        "unsaved changes",
+        "discard changes",
+        "leave page",
+        "enregistrer vos modifications",
+        "ne pas enregistrer"
       ]
     },
     {

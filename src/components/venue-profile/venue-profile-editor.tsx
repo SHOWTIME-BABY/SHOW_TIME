@@ -21,10 +21,14 @@ import { ListCard, ListCardItem } from "@/components/showtime/list-card";
 import { Notice } from "@/components/showtime/notice";
 import { SectionHeading } from "@/components/showtime/section-heading";
 import { ProfileCompletion } from "@/components/showtime/profile-completion";
-import { SectionNav, type SectionNavItem } from "@/components/showtime/section-nav";
+import { SectionNav, sectionSummary, type SectionNavItem } from "@/components/showtime/section-nav";
 import { VenuePreview } from "@/components/showtime/venue-preview";
 import { PhotoEditor, PhotoTips, type EditablePhoto } from "@/components/venue-onboarding/photos-step";
 import type { VenueContact } from "@/components/post-call/post-call-form";
+import { SaveActions } from "@/components/showtime/save-actions";
+import { UnsavedChangesDialog } from "@/components/showtime/unsaved-changes-dialog";
+import { useSectionSave, type SaveMode, type SaveSections } from "@/components/showtime/section-save";
+import type { ProfileSaveCopy } from "@/i18n/app/profile-save";
 
 export type VenueProfileValues = {
   name: string;
@@ -49,6 +53,15 @@ export type VenueProfileValues = {
 
 type Section = "basics" | "photos" | "equipment" | "place" | "night" | "links";
 const sections: Section[] = ["basics", "photos", "equipment", "place", "night", "links"];
+/** What each section saves. */
+const sectionFields: Record<Section, (keyof VenueProfileValues)[]> = {
+  basics: ["name", "venueType", "description"],
+  photos: ["photos"],
+  equipment: ["ticked", "gear"],
+  place: ["address", "city", "place", "capacityRange", "capacity"],
+  night: ["loadInNotes", "contacts"],
+  links: ["links"],
+};
 
 type VenueProfileEditorProps = {
   copy: VenueProfileCopy;
@@ -64,6 +77,15 @@ type VenueProfileEditorProps = {
   onChange?: (profile: VenueProfileValues) => void;
   /** Where the autosave is, when a real save sits behind onChange. Without it, every change reads as saved. */
   saveState?: SaveState;
+  /**
+   * section (default, decision 7 Dec 2026): Save / Cancel per section. bar: one save bar (review
+   * round 2026-12-07 round 1, option B, not chosen). auto: every change to onChange (until 7 Dec 2026).
+   */
+  saveMode?: SaveMode;
+  /** The save wording; default copy.save. */
+  saveCopy?: ProfileSaveCopy;
+  /** With saveMode section or bar: saves the changed sections; throw to show it failed. */
+  onSave?: SaveSections<VenueProfileValues, Section>;
   /** The venue page artists see, when it exists: "See it as an artist" then links to it too. */
   publicHref?: string;
   initialSection?: Section;
@@ -78,20 +100,33 @@ const PHONE = /^\+?[\d\s.()-]{6,}$/;
 // each ticked when complete, a completeness card that says what to add next, and "See it as an
 // artist". Fields reuse the onboarding pieces; "On the night" holds the load-in note and the
 // contacts a Call can attach (decision 25 Nov 2026).
-export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, demand, onChange, saveState, publicHref, initialSection = "basics", ...props }: VenueProfileEditorProps) {
-  const [profile, setProfile] = useState(props.profile);
+export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, demand, onChange, saveState, saveMode = "section", saveCopy: ownSaveCopy, onSave, publicHref, initialSection = "basics", ...props }: VenueProfileEditorProps) {
+  const manual = saveMode !== "auto";
+  const saveCopy = ownSaveCopy ?? t.save;
+  const save = useSectionSave<VenueProfileValues, Section>({ initial: props.profile, fields: sectionFields, onSave, guardLeaving: manual });
+  const profile = save.values;
   const [section, setSection] = useState<Section>(initialSection);
   // Phones: the list of sections, then one section on its own screen (review 28 Nov 2026).
-  const [phoneSection, setPhoneSection] = useState(false);
+  const [phoneSection, setPhoneSection] = useState(initialSection !== "basics");
   const [saved, setSaved] = useState(false);
   const [asArtist, setAsArtist] = useState(false);
 
   function update(patch: Partial<VenueProfileValues>) {
-    const next = { ...profile, ...patch };
-    setProfile(next);
+    save.update(patch);
+    if (manual) return;
     setSaved(true);
-    onChange?.(next);
+    onChange?.({ ...profile, ...patch });
   }
+
+  // With a Save button, leaving changes unsaved asks first (switching section only in "section"
+  // mode: in "bar" mode the bar stays on screen across sections).
+  const openSection = (next: Section) => (saveMode === "section" ? save.guard([section], () => setSection(next)) : setSection(next));
+  const backToList = () => (saveMode === "section" ? save.guard([section], () => setPhoneSection(false)) : setPhoneSection(false));
+  const sc = saveCopy;
+  const status = !manual || !sc
+    ? saveState === "saving" ? t.saving : saveState === "failed" ? t.saveFailed : saved ? t.savedJustNow : t.saved
+    : save.state === "saving" ? sc.saving : save.state === "failed" ? sc.failed : save.dirty.length ? sc.unsaved : save.state === "saved" ? sc.savedJustNow : sc.saved;
+  const failed = manual ? save.state === "failed" : saveState === "failed";
 
   const done: Record<Section, boolean> = {
     basics: !!(profile.name.trim() && profile.venueType && profile.description.trim()),
@@ -102,14 +137,18 @@ export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, dem
     links: profile.links.length > 0,
   };
   const summaries: Record<Section, string> = {
-    basics: profile.name && profile.venueType ? `${profile.name} · ${o.venueTypes[profile.venueType]}` : t.sections.basics.empty,
+    basics: sectionSummary(
+      [profile.name.trim(), profile.venueType ? o.venueTypes[profile.venueType] : null],
+      [!profile.name.trim() && t.sections.basics.items.name, !profile.venueType && t.sections.basics.items.venueType, !profile.description.trim() && t.sections.basics.items.description].filter(Boolean) as string[],
+      t.sections.basics,
+    ),
     photos: profile.photos.length ? plural(t.summaries.photos, profile.photos.length) : t.sections.photos.empty,
     equipment: profile.ticked.length ? plural(t.summaries.equipment, profile.ticked.length) : t.sections.equipment.empty,
     place: [capacityLabel(profile, o), profile.city || null].filter(Boolean).join(" · ") || t.sections.place.empty,
     night: [profile.loadInNotes.trim() ? t.summaries.loadIn : null, profile.contacts.length ? plural(t.summaries.contacts, profile.contacts.length) : null].filter(Boolean).join(" · ") || t.sections.night.empty,
     links: profile.links.length ? plural(t.summaries.links, profile.links.length) : t.sections.links.empty,
   };
-  const items: SectionNavItem[] = sections.map((s) => ({ value: s, title: t.sections[s].title, summary: summaries[s], done: done[s] }));
+  const items: SectionNavItem[] = sections.map((s) => ({ value: s, title: t.sections[s].title, summary: summaries[s], done: done[s], unsaved: manual && save.isDirty(s) }));
   const percent = Math.round((sections.filter((s) => done[s]).length / sections.length) * 100);
   const nextMissing = sections.find((s) => !done[s]);
   const onStage = groups.flatMap((g) => g.items.filter((i) => profile.ticked.includes(i.id)).map((i) => i.label));
@@ -119,8 +158,9 @@ export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, dem
       <header className="flex flex-wrap items-start justify-between gap-md">
         <div className="flex flex-col gap-1">
           <h1 className="text-display-sm font-title">{t.title}</h1>
-          <p role="status" className={cn("text-label text-muted-foreground", saveState === "failed" && "text-error")}>
-            {saveState === "saving" ? t.saving : saveState === "failed" ? t.saveFailed : saved ? t.savedJustNow : t.saved}
+          <p role="status" className={cn("flex items-center gap-xs text-label text-muted-foreground", failed && "text-error")}>
+            {manual && save.dirty.length && !failed ? <span aria-hidden className="size-2 shrink-0 rounded-full bg-primary" /> : null}
+            {status}
           </p>
         </div>
         <Button variant="outline" onClick={() => setAsArtist(!asArtist)} aria-pressed={asArtist}>
@@ -155,14 +195,14 @@ export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, dem
           />
         </div>
       ) : (
-        <TabsPrimitive.Root value={section} onValueChange={(v) => setSection(v as Section)} orientation="vertical" activationMode="manual" className="grid items-start gap-lg lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <TabsPrimitive.Root value={section} onValueChange={(v) => openSection(v as Section)} orientation="vertical" activationMode="manual" className="grid items-start gap-lg lg:grid-cols-[17rem_minmax(0,1fr)]">
           <div className={cn("flex flex-col gap-md", phoneSection && "max-lg:hidden")} onClick={(e) => (e.target as HTMLElement).closest("[role=tab]") && setPhoneSection(true)}>
-            <SectionNav items={items} aria-label={t.sectionsLabel} doneLabel={t.doneLabel} />
+            <SectionNav items={items} aria-label={t.sectionsLabel} doneLabel={t.doneLabel} unsavedLabel={sc?.unsavedLabel} />
             <ProfileCompletion percent={percent} label={fill(t.complete, { n: percent })} hint={nextMissing ? t.nextHints[nextMissing] : t.nextHints.done} />
           </div>
 
           <div className={cn("flex flex-col gap-sm", !phoneSection && "max-lg:hidden")}>
-            <Button variant="ghost" className="w-fit px-0 lg:hidden" onClick={() => setPhoneSection(false)}>
+            <Button variant="ghost" className="w-fit px-0 lg:hidden" onClick={backToList}>
               <ChevronLeftIcon aria-hidden />
               {t.title}
             </Button>
@@ -238,10 +278,23 @@ export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, dem
             <TabsPrimitive.Content value="links" className="outline-none">
               <LinksEditor copy={t.links} links={profile.links} onChange={(links) => update({ links })} />
             </TabsPrimitive.Content>
+
+            {saveMode === "section" && sc ? (
+              <SaveActions copy={sc} layout="section" dirty={save.isDirty(section)} saving={save.state === "saving"} onSave={() => save.save([section])} onCancel={() => save.discard([section])} />
+            ) : null}
           </div>
           </div>
         </TabsPrimitive.Root>
       )}
+
+      {saveMode === "bar" && sc ? (
+        // Above the venue app's phone tab bar (VenueAppShell: h-16 below lg).
+        <SaveActions copy={sc} layout="bar" dirty={save.dirty.length > 0} saving={save.state === "saving"} onSave={() => save.save()} onCancel={() => save.discard()} className="max-lg:bottom-16" />
+      ) : null}
+
+      {manual && sc ? (
+        <UnsavedChangesDialog copy={sc} {...save.dialog} sections={save.dialog.sections.map((s) => t.sections[s as Section].title)} failed={save.state === "failed"} />
+      ) : null}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import { profileSaveCopy } from "./profile-save";
 
 // Copy for the artist's profile editor (no Wonder screen: built on the venue editor's pattern).
 // Field labels reuse onboarding's copy (artistOnboardingCopy) where the act first met them.
@@ -6,6 +7,8 @@ import type { Locale } from "@/i18n/config";
 const copy = {
   en: {
     title: "Edit profile",
+    /** Saving with a button, per section (decision 7 Dec 2026). */
+    save: profileSaveCopy("en"),
     saved: "Saved automatically",
     savedJustNow: "Saved automatically · just now",
     saving: "Saving…",
@@ -14,7 +17,7 @@ const copy = {
     sectionsLabel: "Profile sections",
     doneLabel: "complete",
     sections: {
-      basics: { title: "Basics", empty: "Name, city, bio" },
+      basics: { title: "Basics", empty: "Name, city, bio", add: "add {items}", and: "and", items: { name: "a name", city: "your city", bio: "a bio" } },
       photos: { title: "Photos", empty: "Add a band photo" },
       lineup: { title: "Lineup", empty: "Who's in the band" },
       genres: { title: "Genres", empty: "What you play" },
@@ -48,7 +51,6 @@ const copy = {
     pastGigs: {
       section: { title: "Past gigs", empty: "Where you've played" },
       summary: { one: "1 gig", other: "{n} gigs" },
-      nextHint: "Say where you've played: venues trust acts other venues booked.",
     },
     genresIntro: "Pick 1 to 5. Venues looking for these see you first.",
     musicIntro: "Spotify, SoundCloud, Bandcamp, YouTube or Vimeo. Videos show on your profile under Videos.",
@@ -65,6 +67,7 @@ const copy = {
   },
   fr: {
     title: "Modifier le profil",
+    save: profileSaveCopy("fr"),
     saved: "Enregistré automatiquement",
     savedJustNow: "Enregistré automatiquement · à l’instant",
     saving: "Enregistrement…",
@@ -73,7 +76,7 @@ const copy = {
     sectionsLabel: "Sections du profil",
     doneLabel: "complète",
     sections: {
-      basics: { title: "L’essentiel", empty: "Nom, ville, bio" },
+      basics: { title: "L’essentiel", empty: "Nom, ville, bio", add: "ajoutez {items}", and: "et", items: { name: "un nom", city: "votre ville", bio: "une bio" } },
       photos: { title: "Photos", empty: "Ajoutez une photo du groupe" },
       lineup: { title: "Formation", empty: "Qui est dans le groupe" },
       genres: { title: "Genres", empty: "Ce que vous jouez" },
@@ -107,7 +110,6 @@ const copy = {
     pastGigs: {
       section: { title: "Concerts passés", empty: "Où vous avez joué" },
       summary: { one: "1 concert", other: "{n} concerts" },
-      nextHint: "Indiquez où vous avez joué : les salles font confiance aux groupes que d’autres ont programmés.",
     },
     genresIntro: "Choisissez-en 1 à 5. Les salles qui les cherchent vous voient en premier.",
     musicIntro: "Spotify, SoundCloud, Bandcamp, YouTube ou Vimeo. Les vidéos s’affichent sur votre profil, sous Vidéos.",

@@ -5,12 +5,12 @@ import { VenueProfileEditor, type VenueProfileValues } from "@/components/venue-
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { saveVenuePhotos, saveVenueStage, type VenueGearAnswer } from "@/app/dev/sign-up/actions";
 import { saveVenueContacts, saveVenueProfile } from "../../actions";
-import { changed, useAutosave } from "./autosave";
+import { changed } from "./changed";
 
-type Props = Omit<React.ComponentProps<typeof VenueProfileEditor>, "onChange" | "saveState"> & { venueId: string };
+type Props = Omit<React.ComponentProps<typeof VenueProfileEditor>, "onChange" | "saveState" | "saveMode" | "onSave"> & { venueId: string };
 
-// The venue profile editor saving to the test project as you go. Each part saves on its own when
-// it changed: the venue's fields, photos (uploaded from the browser to venue-photos/<venue id>/,
+// The venue profile editor saving to the test project with a Save button per section. Each part
+// sends only when it changed: the venue's fields, photos (uploaded from the browser to venue-photos/<venue id>/,
 // as files are too big for a Server Action), equipment with its gear details, contacts.
 export function VenueProfileLive({ venueId, ...props }: Props) {
   // A new file is uploaded once, then known by its path (keyed by its local preview URL).
@@ -27,7 +27,9 @@ export function VenueProfileLive({ venueId, ...props }: Props) {
     return path;
   }
 
-  const { state, change } = useAutosave<VenueProfileValues>(props.profile, async (next, last) => {
+  // Save (per section, decision 7 Dec 2026): next is the last saved values with that section's
+  // changes, so only the parts that changed are sent.
+  async function save(next: VenueProfileValues, last: VenueProfileValues) {
     const fields = (v: VenueProfileValues) => ({
       name: v.name,
       venueType: v.venueType,
@@ -60,9 +62,9 @@ export function VenueProfileLive({ venueId, ...props }: Props) {
     }
 
     if (changed(next.contacts, last.contacts)) await saveVenueContacts(next.contacts);
-  });
+  }
 
-  return <VenueProfileEditor {...props} onChange={change} saveState={state} />;
+  return <VenueProfileEditor {...props} onSave={save} />;
 }
 
 /** The storage path inside a venue-photos public URL. */

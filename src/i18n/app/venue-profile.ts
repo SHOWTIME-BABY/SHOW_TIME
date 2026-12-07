@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import { profileSaveCopy } from "./profile-save";
 import { contactRoleCopy } from "./contact-roles";
 
 // Copy for the venue profile editor (Wonder: Venue Desktop Profile Edit). The fields themselves
@@ -7,6 +8,8 @@ import { contactRoleCopy } from "./contact-roles";
 const copy = {
   en: {
     title: "Venue profile",
+    /** Saving with a button, per section (decision 7 Dec 2026). */
+    save: profileSaveCopy("en"),
     saved: "Saved automatically",
     savedJustNow: "Saved automatically · just now",
     saving: "Saving…",
@@ -20,7 +23,7 @@ const copy = {
     sectionsLabel: "Profile sections",
     doneLabel: "complete",
     sections: {
-      basics: { title: "Basics", empty: "Name, description, type" },
+      basics: { title: "Basics", empty: "Name, description, type", add: "add {items}", and: "and", items: { name: "a name", venueType: "the type of venue", description: "a description" } },
       photos: { title: "Photos", empty: "Add photos of the room" },
       equipment: { title: "Equipment", empty: "Tick what's on your stage" },
       place: { title: "Capacity & address", empty: "Where you are and how many fit" },
@@ -61,7 +64,7 @@ const copy = {
       role: "Role",
       roles: contactRoleCopy("en"),
       phone: "Phone",
-      save: "Save contact",
+      save: "Add contact",
       cancel: "Cancel",
       remove: "Remove {name}",
       nameRequired: "Enter the contact's name.",
@@ -80,6 +83,7 @@ const copy = {
   },
   fr: {
     title: "Profil de la salle",
+    save: profileSaveCopy("fr"),
     saved: "Enregistré automatiquement",
     savedJustNow: "Enregistré automatiquement · à l’instant",
     saving: "Enregistrement…",
@@ -93,7 +97,7 @@ const copy = {
     sectionsLabel: "Sections du profil",
     doneLabel: "complète",
     sections: {
-      basics: { title: "L’essentiel", empty: "Nom, description, type" },
+      basics: { title: "L’essentiel", empty: "Nom, description, type", add: "ajoutez {items}", and: "et", items: { name: "un nom", venueType: "le type de salle", description: "une description" } },
       photos: { title: "Photos", empty: "Ajoutez des photos de la salle" },
       equipment: { title: "Équipement", empty: "Cochez ce qu’il y a sur scène" },
       place: { title: "Jauge et adresse", empty: "Où vous êtes, combien de personnes" },
@@ -134,7 +138,7 @@ const copy = {
       role: "Rôle",
       roles: contactRoleCopy("fr"),
       phone: "Téléphone",
-      save: "Enregistrer le contact",
+      save: "Ajouter le contact",
       cancel: "Annuler",
       remove: "Retirer {name}",
       nameRequired: "Indiquez le nom du contact.",

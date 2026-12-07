@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, screen, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
+import { profileSaveCopy } from "@/i18n/app/profile-save";
 import { artistOnboardingCopy } from "@/i18n/app/artist-onboarding";
 import { artistProfileEditorCopy } from "@/i18n/app/artist-profile-editor";
 import { venueAppCopy } from "@/i18n/app/venue-app";
@@ -65,7 +66,7 @@ export const Basics: Story = {
     await expect(canvas.getByText("Profile 86% complete")).toBeVisible();
     await expect(canvas.getByRole("tab", { name: /Lineup ?, complete/ })).toHaveTextContent("3 people");
     await userEvent.type(canvas.getByLabelText("About the act"), " We bring our own amps.");
-    await expect(canvas.getByText("Saved automatically · just now")).toBeVisible();
+    await expect(canvas.getByRole("status")).toHaveTextContent("Unsaved changes");
   },
 };
 
@@ -129,9 +130,58 @@ export const PastGigs: Story = {
   },
 };
 
+// Saving failed: the header says so and the change stays, to try again.
 export const SaveFailed: Story = {
-  args: { saveState: "failed" },
+  args: { onSave: fn(async () => Promise.reject(new Error("offline"))) },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("status")).toHaveTextContent("Your last change didn't save.");
+    await userEvent.type(canvas.getByLabelText("About the act"), " Very loud.");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("Your changes didn't save."));
+    await expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled();
+  },
+};
+
+// Save per section (decision 7 Dec 2026): Cancel puts the section back as last saved.
+export const SaveBySection: Story = {
+  args: { onSave: fn(async () => {}) },
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByLabelText("About the act"), " Very loud.");
+    await expect(canvas.getByText("Unsaved changes")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await expect(canvas.getByLabelText("About the act")).toHaveValue("Loud guitars, quiet vocals.");
+    await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
+  },
+};
+
+// One save bar (option B of the round, not chosen): changes in two sections, then View profile asks about both.
+export const SaveBarLeaving: Story = {
+  args: { saveMode: "bar", saveCopy: profileSaveCopy("en"), onSave: fn(async () => {}) },
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByLabelText("About the act"), " Very loud.");
+    await userEvent.click(canvas.getByRole("tab", { name: /Links/ }));
+    await userEvent.type(canvas.getByLabelText("Link"), "https://www.instagram.com/thelowend");
+    await userEvent.click(canvas.getByRole("button", { name: "Add a link" }));
+    await userEvent.click(canvas.getByRole("link", { name: "View profile" }));
+    const dialog = await screen.findByRole("dialog", { name: "Save your changes?" });
+    await expect(dialog).toHaveTextContent("“Basics” and “Links”");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Don't save" }));
+  },
+};
+
+// L'essentiel without a bio: unticked, and its summary says what to add (Mía, 7 Dec 2026).
+export const MissingBio: Story = {
+  args: { profile: { ...meta.args.profile, bio: "" } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("tab", { name: /^Basics/ })).toHaveTextContent("The Low End · Paris · add a bio");
+    await expect(canvas.getByRole("tab", { name: /^Basics/ })).not.toHaveTextContent("complete");
+  },
+};
+
+// Past gigs are optional: never in the percentage, and ticked once everything else is done.
+export const PastGigsOptional: Story = {
+  args: { pastGigsIn: "section", pastGigCount: 0, profile: { ...meta.args.profile, socials: [{ platform: "Instagram", url: "https://instagram.com/thelowend" }] } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Profile 100% complete")).toBeVisible();
+    await expect(canvas.getByRole("tab", { name: /Past gigs ?, complete/ })).toBeVisible();
   },
 };
