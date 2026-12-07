@@ -646,6 +646,29 @@
       ]
     },
     {
+      "name": "ContactRoleField",
+      "layer": "showtime",
+      "category": "molecules",
+      "type": "input",
+      "priority": "low",
+      "description": "A venue contact's role: the usual roles in a dropdown (sound engineer, stage manager, venue manager, booker), then « Other », which opens a text field.",
+      "import": "@/components/showtime/contact-role-field",
+      "exports": [
+        "ContactRoleField"
+      ],
+      "meta": "src/components/showtime/contact-role-field.meta.ts",
+      "story": "Showtime/ContactRoleField",
+      "keywords": [
+        "role",
+        "contact",
+        "sound engineer",
+        "technician",
+        "dropdown",
+        "select",
+        "other"
+      ]
+    },
+    {
       "name": "CountedTextarea",
       "layer": "showtime",
       "category": "atoms",

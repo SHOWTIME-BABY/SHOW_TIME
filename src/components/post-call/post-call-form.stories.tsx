@@ -147,10 +147,10 @@ export const Editing: Story = {
 export const Saving: Story = { args: { initial: savedCall, saving: true } };
 export const SaveRefused: Story = { args: { initial: savedCall, saveError: "You already have a Call on Sat 24 Oct. Pick another day." } };
 
-// Review round 2026-12-06-3, option B: no saved contact, an empty state and « Add a contact »;
+// No saved contact (review round 2026-12-06-3, option B), an empty state and « Add a contact »;
 // « Remove » goes back to no contact, and the night publishes without one.
 export const NoContactYet: Story = {
-  args: { contacts: [], contactEmpty: "button" },
+  args: { contacts: [] },
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Saturday, 24 October/ }));
     await userEvent.type(canvas.getByLabelText("€ per act"), "120");

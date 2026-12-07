@@ -45,7 +45,7 @@ function Edit() {
 }
 
 // A venue with no saved contact, scrolled to « Le soir même ».
-function NoContact({ contactEmpty }: { contactEmpty: "fields" | "button" }) {
+function NoContact() {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     box.current?.querySelector("#call-load-in-notes")?.scrollIntoView({ block: "start" });
@@ -64,7 +64,6 @@ function NoContact({ contactEmpty }: { contactEmpty: "fields" | "button" }) {
         editBacklineHref="#"
         closeHref="#"
         contacts={[]}
-        contactEmpty={contactEmpty}
         onPublish={() => {}}
       />
     </div>
@@ -139,8 +138,8 @@ const proposals: Proposal[] = [
     ],
     stacked: true,
     options: [
-      { label: "A · Fields open (live now)", content: <Framed id="review-2026-12-06-round-3--screen-contact-fields" label="Contact fields" /> },
-      { label: "B · Empty state + button", content: <Framed id="review-2026-12-06-round-3--screen-contact-button" label="Contact empty state" />, highlight: true },
+      { label: "A · Fields open (was live)", content: <p className="text-body text-muted-foreground">Removed once B was chosen (7 Dec 2026): Name, Rôle and Téléphone opened straight away.</p> },
+      { label: "B · Empty state + button (chosen, with the role dropdown)", content: <Framed id="review-2026-12-06-round-3--screen-contact-button" label="Contact empty state" />, highlight: true },
     ],
   },
   {
@@ -197,8 +196,7 @@ type Story = StoryObj<typeof meta>;
 export const Decide: Story = {};
 
 export const ScreenEdit: Story = { render: () => <Edit /> };
-export const ScreenContactFields: Story = { render: () => <NoContact contactEmpty="fields" /> };
-export const ScreenContactButton: Story = { render: () => <NoContact contactEmpty="button" /> };
+export const ScreenContactButton: Story = { render: () => <NoContact /> };
 export const ScreenDialogEmpty: Story = { render: () => <Dialog applicants={0} /> };
 export const ScreenDialogApplied: Story = { render: () => <Dialog applicants={3} /> };
 export const ScreenVisitorFeed: Story = { render: () => <VisitorFeed /> };

@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import { contactRoleCopy } from "./contact-roles";
 
 // Copy for the venue profile editor (Wonder: Venue Desktop Profile Edit). The fields themselves
 // reuse the onboarding copy (venueOnboardingCopy): same words where the venue first met them.
@@ -58,7 +59,7 @@ const copy = {
       add: "Add a contact",
       name: "Name",
       role: "Role",
-      rolePlaceholder: "Sound engineer",
+      roles: contactRoleCopy("en"),
       phone: "Phone",
       save: "Save contact",
       cancel: "Cancel",
@@ -131,7 +132,7 @@ const copy = {
       add: "Ajouter un contact",
       name: "Nom",
       role: "Rôle",
-      rolePlaceholder: "Ingé son",
+      roles: contactRoleCopy("fr"),
       phone: "Téléphone",
       save: "Enregistrer le contact",
       cancel: "Annuler",

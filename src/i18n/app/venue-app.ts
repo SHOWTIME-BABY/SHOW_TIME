@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import { contactRoleCopy } from "./contact-roles";
 import type { VenueAppCopy } from "@/components/venue-app/venue-app-shell";
 import type { WaitingOnYouCopy } from "@/components/showtime/waiting-on-you";
 
@@ -87,7 +88,7 @@ const copy = {
       contactNew: "Someone else",
       contactName: "Name",
       contactRole: "Role",
-      contactRolePlaceholder: "Sound engineer",
+      contactRoles: contactRoleCopy("en"),
       contactPhone: "Phone",
       contactSaved: "Saved to your venue's contacts for next time.",
       contactEmpty: "No one yet. Add the person acts call when they arrive: the sound engineer, the stage manager.",
@@ -204,7 +205,7 @@ const copy = {
       contactNew: "Quelqu’un d’autre",
       contactName: "Nom",
       contactRole: "Rôle",
-      contactRolePlaceholder: "Ingé son",
+      contactRoles: contactRoleCopy("fr"),
       contactPhone: "Téléphone",
       contactSaved: "Enregistré dans les contacts de la salle pour la prochaine fois.",
       contactEmpty: "Personne pour l’instant. Ajoutez la personne que les groupes appellent en arrivant : l’ingé son, le régisseur.",

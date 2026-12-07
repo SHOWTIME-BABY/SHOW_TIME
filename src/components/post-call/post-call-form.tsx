@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { AvailabilityCard } from "@/components/showtime/availability-card";
 import { ChoiceChips } from "@/components/showtime/choice-chips";
 import { audienceCopy, audienceMinimums, type AudienceMinimum } from "@/i18n/app/audience";
+import { ContactRoleField } from "@/components/showtime/contact-role-field";
 import { Field, fieldIds } from "@/components/showtime/field";
 import { GenreSelect, type GenreOption } from "@/components/showtime/genre-select";
 import { NumberStepper } from "@/components/showtime/number-stepper";
@@ -103,11 +104,6 @@ type PostCallFormProps = {
   saveError?: string;
   /** Under the button, e.g. "Cancel this night" when editing. */
   footer?: React.ReactNode;
-  /**
-   * A venue with no saved contact: "fields" opens Name / Role / Phone straight away; "button" says
-   * who to add and shows them on « Add a contact ». Review round 2026-12-06-3 decides; then one goes.
-   */
-  contactEmpty?: "fields" | "button";
   /** The Calls to insert, and the venue profile's load-in note (saved back when it changed). */
   onPublish: (calls: NewCall[], venue: { load_in_notes: string | null }) => void;
 };
@@ -124,7 +120,8 @@ export function PostCallForm(props: PostCallFormProps) {
 
   const initial = props.initial;
   const editing = !!initial;
-  const contactButton = props.contactEmpty === "button" && props.contacts.length === 0;
+  // No saved contact: an empty state and « Add a contact » (review round 2026-12-06-3, option B).
+  const contactButton = props.contacts.length === 0;
   const [title, setTitle] = useState(initial?.title ?? "");
   // A Call per day at most: a pre-filled day is dropped if it's past or already has one.
   const [dates, setDates] = useState<Date[]>(() =>
@@ -544,7 +541,7 @@ export function PostCallForm(props: PostCallFormProps) {
                     />
                   </Field>
                   <Field label={`${t.contactRole} ${t.optional}`} htmlFor="contact-role">
-                    <Input id="contact-role" value={newContact.role} placeholder={t.contactRolePlaceholder} onChange={(event) => setNewContact((c) => ({ ...c, role: event.target.value }))} />
+                    <ContactRoleField id="contact-role" copy={t.contactRoles} value={newContact.role} onChange={(role) => setNewContact((c) => ({ ...c, role }))} />
                   </Field>
                   <Field label={t.contactPhone} htmlFor="contact-phone" error={shown.contactPhone}>
                     <Input

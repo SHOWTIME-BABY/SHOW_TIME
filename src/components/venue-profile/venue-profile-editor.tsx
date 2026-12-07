@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { ChoiceChips } from "@/components/showtime/choice-chips";
 import { CityField, searchFrenchAddresses } from "@/components/showtime/city-field";
+import { ContactRoleField } from "@/components/showtime/contact-role-field";
 import { CountedTextarea, Field, fieldIds } from "@/components/showtime/field";
 import { EmptyState } from "@/components/showtime/empty-state";
 import { EquipmentChecklist, type EquipmentGroup } from "@/components/showtime/equipment-checklist";
@@ -375,7 +376,7 @@ function NightEditor({ copy: t, loadInNotes, contacts, onChange }: { copy: Venue
                 <Input id="new-contact-name" autoComplete="off" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} aria-invalid={tried && !!errors.name} aria-describedby={fieldIds("new-contact-name").message} />
               </Field>
               <Field label={n.role} htmlFor="new-contact-role">
-                <Input id="new-contact-role" placeholder={n.rolePlaceholder} value={draft.role} onChange={(e) => setDraft({ ...draft, role: e.target.value })} />
+                <ContactRoleField id="new-contact-role" copy={n.roles} value={draft.role} onChange={(role) => setDraft({ ...draft, role })} />
               </Field>
               <Field label={n.phone} htmlFor="new-contact-phone" error={tried ? errors.phone : undefined}>
                 <Input id="new-contact-phone" type="tel" autoComplete="off" value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} aria-invalid={tried && !!errors.phone} aria-describedby={fieldIds("new-contact-phone").message} />
