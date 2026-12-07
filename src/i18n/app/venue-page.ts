@@ -1,7 +1,7 @@
 import type { Locale } from "@/i18n/config";
 
 // Copy for the venue page as artists see it (Wonder: Artist Venue Profile). Glossary: a Call is
-// "Date" in French, a venue "lieu".
+// "Date" in French, a venue "salle".
 
 const copy = {
   en: {
@@ -39,7 +39,7 @@ const copy = {
     stats: { gigs: { one: "concert sur Showtime", other: "concerts sur Showtime" }, openCalls: { one: "date ouverte", other: "dates ouvertes" } },
     openCalls: "Dates ouvertes",
     seeAll: "Tout voir ({n})",
-    noOpenCalls: "Pas de date ouverte pour l’instant. Suivez le lieu pour être prévenu de la prochaine.",
+    noOpenCalls: "Pas de date ouverte pour l’instant. Suivez la salle pour être prévenu de la prochaine.",
     lookingFor: { one: "Cherche 1 groupe", other: "Cherche {n} groupes" },
     confirmedOf: "{confirmed} sur {total} groupes confirmés",
     onStage: "Sur scène ici",

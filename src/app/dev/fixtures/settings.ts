@@ -24,7 +24,7 @@ export function sampleVenueAffected(lang: Locale): AffectedNight[] {
 export function sampleArtistAffected(lang: Locale): AffectedNight[] {
   const fr = lang === "fr";
   return [
-    { id: "boule", name: fr ? "Le Grand Ampli · sam. 12 sept." : "Le Grand Ampli · Sat 12 Sept", impact: fr ? "Le lieu est prévenu de votre désistement" : "The venue is told you dropped out" },
+    { id: "boule", name: fr ? "Le Grand Ampli · sam. 12 sept." : "Le Grand Ampli · Sat 12 Sept", impact: fr ? "La salle est prévenue de votre désistement" : "The venue is told you dropped out" },
     { id: "truskel", name: fr ? "Le Truskel · ven. 2 oct." : "Le Truskel · Fri 2 Oct", impact: fr ? "Votre candidature est retirée" : "Your application is withdrawn" },
   ];
 }

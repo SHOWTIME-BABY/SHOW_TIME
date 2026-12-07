@@ -17,6 +17,7 @@ import { CityField } from "@/components/showtime/city-field";
 import { CountedTextarea, Field, fieldIds } from "@/components/showtime/field";
 import { GenreSelect } from "@/components/showtime/genre-select";
 import { SectionHeading } from "@/components/showtime/section-heading";
+import { ProfileCompletion } from "@/components/showtime/profile-completion";
 import { SectionNav, type SectionNavItem } from "@/components/showtime/section-nav";
 import { MemberEditor, type Member } from "@/components/artist-onboarding/member-editor";
 import { MusicLinksEditor, playableLinks } from "@/components/artist-onboarding/music-links-editor";
@@ -84,7 +85,7 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
   const [profile, setProfile] = useState(props.profile);
   const [section, setSection] = useState<Section>(initialSection);
   // Phones: the list of sections, then one section on its own screen (review 28 Nov 2026).
-  const [phoneSection, setPhoneSection] = useState(false);
+  const [phoneSection, setPhoneSection] = useState(initialSection !== "basics");
   const [saved, setSaved] = useState(false);
   const [allGear, setAllGear] = useState(false);
   const [riderError, setRiderError] = useState<string | undefined>();
@@ -144,13 +145,11 @@ export function ArtistProfileEditor({ copy: t, onboarding: o, photoCopy, genres,
       <TabsPrimitive.Root value={section} onValueChange={(v) => setSection(v as Section)} orientation="vertical" activationMode="manual" className="grid items-start gap-lg md:grid-cols-[16rem_minmax(0,1fr)]">
         <div className={cn("flex flex-col gap-md", phoneSection && "max-md:hidden")} onClick={(e) => (e.target as HTMLElement).closest("[role=tab]") && setPhoneSection(true)}>
           <SectionNav items={items} aria-label={t.sectionsLabel} doneLabel={t.doneLabel} />
-          <div className="flex flex-col gap-sm rounded-card bg-card p-inset-md">
-            <p className="text-label font-title">{t.complete.replace("{n}", String(percent))}</p>
-            <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-secondary">
-              <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
-            </span>
-            <p className="text-caption text-muted-foreground">{nextMissing === "gigs" ? t.pastGigs.nextHint : nextMissing ? t.nextHints[nextMissing] : t.nextHints.done}</p>
-          </div>
+          <ProfileCompletion
+            percent={percent}
+            label={t.complete.replace("{n}", String(percent))}
+            hint={nextMissing === "gigs" ? t.pastGigs.nextHint : nextMissing ? t.nextHints[nextMissing] : t.nextHints.done}
+          />
         </div>
 
         <div className={cn("flex flex-col gap-sm", !phoneSection && "max-md:hidden")}>

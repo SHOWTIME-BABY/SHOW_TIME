@@ -27,6 +27,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Avatar } from "@/components/showtime/avatar";
 import { BookingCalendar } from "@/components/showtime/booking-calendar";
+import { CancelCallDialog } from "@/components/showtime/cancel-call-dialog";
 import { ChoiceChips } from "@/components/showtime/choice-chips";
 import { EmptyState } from "@/components/showtime/empty-state";
 import { GroupHeading } from "@/components/showtime/group-heading";
@@ -43,6 +44,10 @@ type VenueCalendarProps = {
   /** "YYYY-MM-DD" from the server. */
   today: string;
   hrefs: { postCall: string; applicants: string; message: string };
+  /** The day to open on ("YYYY-MM-DD"), e.g. the night just posted. Default: the next Call. */
+  initialDate?: string;
+  /** Cancels a Call (List → More → Cancel this night, through CancelCallDialog); resolves false when it couldn't. Omitted: the item does nothing. */
+  onCancel?: (call: VenueCall) => Promise<boolean>;
 };
 
 type View = "month" | "list";
@@ -58,13 +63,13 @@ const isComplete = (call: VenueCall) => call.status === "filled" || confirmedCou
 // switch. Three counters say what needs the venue, the month shows the Calls with the selected
 // day's Call beside it, and the List view splits Upcoming / Past / Cancelled. Cancelled Calls only
 // appear in the List (decision 18 Nov 2026).
-export function VenueCalendar({ copy, lang, calls, today, hrefs }: VenueCalendarProps) {
+export function VenueCalendar({ copy, lang, calls, today, hrefs, onCancel, initialDate }: VenueCalendarProps) {
   const t = copy;
   const dateLocale = lang === "fr" ? fr : enGB;
   const [view, setView] = useState<View>("month");
-  const [month, setMonth] = useState(today.slice(0, 7));
   const firstUpcoming = calls.filter((c) => c.date >= today && c.status !== "cancelled").sort((a, b) => a.date.localeCompare(b.date))[0];
-  const [selected, setSelected] = useState(firstUpcoming?.date ?? today);
+  const [selected, setSelected] = useState(initialDate ?? firstUpcoming?.date ?? today);
+  const [month, setMonth] = useState((initialDate ?? today).slice(0, 7));
 
   const live = calls.filter((c) => c.status !== "cancelled");
   const upcoming = live.filter((c) => c.date >= today).sort((a, b) => a.date.localeCompare(b.date));
@@ -126,7 +131,7 @@ export function VenueCalendar({ copy, lang, calls, today, hrefs }: VenueCalendar
           </div>
         </div>
       ) : (
-        <CallList copy={t} lang={lang} calls={calls} today={today} />
+        <CallList copy={t} lang={lang} calls={calls} today={today} onCancel={onCancel} />
       )}
     </div>
   );
@@ -303,7 +308,7 @@ function NextGig({ copy: t, lang, calls, today, hrefs }: { copy: VenueCalendarCo
   );
 }
 
-function CallList({ copy: t, lang, calls, today }: { copy: VenueCalendarCopy; lang: Locale; calls: VenueCall[]; today: string }) {
+function CallList({ copy: t, lang, calls, today, onCancel }: { copy: VenueCalendarCopy; lang: Locale; calls: VenueCall[]; today: string; onCancel?: VenueCalendarProps["onCancel"] }) {
   const dateLocale = lang === "fr" ? fr : enGB;
   const [tab, setTab] = useState<ListTab>("upcoming");
   const [filter, setFilter] = useState<ListFilter>("all");
@@ -356,7 +361,7 @@ function CallList({ copy: t, lang, calls, today }: { copy: VenueCalendarCopy; la
                     {list
                       .filter((c) => c.date.startsWith(m))
                       .map((c) => (
-                        <CallRow key={c.id} copy={t} lang={lang} call={c} past={key === "past"} />
+                        <CallRow key={c.id} copy={t} lang={lang} call={c} past={key === "past"} onCancel={onCancel} />
                       ))}
                   </ul>
                 </section>
@@ -369,8 +374,9 @@ function CallList({ copy: t, lang, calls, today }: { copy: VenueCalendarCopy; la
   );
 }
 
-function CallRow({ copy: t, lang, call, past }: { copy: VenueCalendarCopy; lang: Locale; call: VenueCall; past: boolean }) {
+function CallRow({ copy: t, lang, call, past, onCancel }: { copy: VenueCalendarCopy; lang: Locale; call: VenueCall; past: boolean; onCancel?: VenueCalendarProps["onCancel"] }) {
   const dateLocale = lang === "fr" ? fr : enGB;
+  const [cancelling, setCancelling] = useState(false);
   const confirmed = call.lineup.filter((a) => a.status === "accepted");
   const shortlisted = call.lineup.filter((a) => a.status === "retained");
   const cancelled = call.status === "cancelled";
@@ -445,9 +451,21 @@ function CallRow({ copy: t, lang, call, past }: { copy: VenueCalendarCopy; lang:
               <DropdownMenuItem asChild>
                 <Link href={call.hrefs.edit}>{t.list.edit}</Link>
               </DropdownMenuItem>
-              <DropdownMenuItem variant="destructive">{t.list.cancel}</DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onSelect={() => onCancel && setCancelling(true)}>
+                {t.list.cancel}
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+        ) : null}
+        {onCancel ? (
+          <CancelCallDialog
+            copy={t.cancelDialog}
+            name={`${call.title} · ${format(parseISO(call.date), "EEE d MMM", { locale: dateLocale })}`}
+            applicants={call.pending + call.lineup.length}
+            open={cancelling}
+            onOpenChange={setCancelling}
+            onConfirm={() => onCancel(call)}
+          />
         ) : null}
       </span>
     </li>

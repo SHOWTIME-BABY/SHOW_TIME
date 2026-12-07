@@ -81,6 +81,15 @@ const copy = {
       empty: { upcoming: "No Calls coming up. Post one to start getting applications.", past: "No past Calls yet.", cancelled: "No cancelled Calls." },
       emptyFilter: "No Call matches this filter.",
     },
+    cancelDialog: {
+      title: "Cancel {name}?",
+      body: "The night leaves your calendar and the artists' feed. It stays under Cancelled in the List. This can't be undone.",
+      told: { none: "No one has applied yet.", one: "1 act who applied is told.", other: "{n} acts who applied are told." },
+      confirm: "Cancel the night",
+      cancelling: "Cancelling…",
+      keep: "Keep it",
+      failed: "Couldn't cancel. Check your connection and try again.",
+    },
   },
   fr: {
     title: "Calendrier",
@@ -156,6 +165,15 @@ const copy = {
       cancel: "Annuler cette soirée",
       empty: { upcoming: "Aucune date à venir. Publiez-en une pour recevoir des candidatures.", past: "Pas encore de date passée.", cancelled: "Aucune date annulée." },
       emptyFilter: "Aucune date ne correspond à ce filtre.",
+    },
+    cancelDialog: {
+      title: "Annuler {name} ?",
+      body: "La soirée quitte votre calendrier et le fil des artistes. Elle reste dans « Annulées » de la Liste. C'est définitif.",
+      told: { none: "Personne n'a encore candidaté.", one: "Le groupe qui a candidaté est prévenu.", other: "Les {n} groupes qui ont candidaté sont prévenus." },
+      confirm: "Annuler la soirée",
+      cancelling: "Annulation…",
+      keep: "La garder",
+      failed: "Annulation impossible. Vérifiez votre connexion et réessayez.",
     },
   },
 };

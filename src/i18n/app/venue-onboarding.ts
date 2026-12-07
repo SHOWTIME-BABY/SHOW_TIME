@@ -1,7 +1,7 @@
 import type { Locale } from "@/i18n/config";
 
 // Copy for the venue onboarding (Wonder: "Venue Onboarding Basics / Photos / Review").
-// Vocabulary follows docs/glossary.md: a venue is "lieu" in French, never "salle".
+// Vocabulary follows docs/glossary.md: a venue is "salle" in French (decided 7 Dec 2026), not "lieu".
 // Venue types match the `venue_type` enum (migration 20261123130000_venue_type.sql).
 
 export const venueTypes = ["bar", "cafe_concert", "club", "concert_hall", "arts_venue", "restaurant", "other"] as const;
@@ -159,7 +159,7 @@ const copy = {
     } satisfies Record<VenueType, string>,
   },
   fr: {
-    stepsLabel: "Création du lieu",
+    stepsLabel: "Création de la salle",
     steps: [
       { title: "L'essentiel", description: "Nom, type, adresse" },
       { title: "Photos", description: "Ce que les artistes voient en premier" },
@@ -169,22 +169,22 @@ const copy = {
     stepOf: "Étape {n} sur {total}",
     saveAndExit: "Enregistrer et finir plus tard",
     basics: {
-      title: "Présentez votre lieu aux artistes",
+      title: "Présentez votre salle aux artistes",
       intro: "Pré-rempli avec votre inscription à la liste d'attente quand c'était possible. Comptez cinq minutes en tout.",
-      name: "Nom du lieu",
-      nameRequired: "Votre lieu a besoin d'un nom.",
-      type: "Quel type de lieu ?",
+      name: "Nom de la salle",
+      nameRequired: "Votre salle a besoin d'un nom.",
+      type: "Quel type de salle ?",
       address: "Adresse",
       addresses: "Adresses",
       addressPlaced: "{town} : la ville que voient les artistes, et votre place sur la carte.",
       capacity: "Jauge",
       capacityHint: "Facultatif. Les artistes filtrent par jauge : ça aide les bons groupes à vous trouver.",
       description: "En quelques mots",
-      descriptionPlaceholder: "À quoi ressemble le lieu, qu'est-ce que vous programmez, comment vous accueillez les groupes ?",
+      descriptionPlaceholder: "À quoi ressemble la salle, qu'est-ce que vous programmez, comment vous accueillez les groupes ?",
       next: "Continuer vers les photos",
     },
     photos: {
-      title: "Montrez votre lieu aux artistes",
+      title: "Montrez votre salle aux artistes",
       intro: "Glissez pour réorganiser, ou utilisez le menu ⋯ d'une photo. La première est la couverture : c'est celle que les artistes voient en premier.",
       formats: "JPEG, PNG, WebP ou AVIF, 10 Mo maximum chacune.",
       badType: "{name} n'est pas un fichier JPEG, PNG, WebP ou AVIF.",
@@ -195,14 +195,14 @@ const copy = {
       addedOne: "Photo ajoutée.",
       added: "{n} photos ajoutées.",
       tipsTitle: "Ce qui aide les artistes à se décider",
-      tips: ["La scène, vue depuis le public", "Le lieu plein, un bon soir", "Le backline, pour qu'ils connaissent le matériel"],
-      avoid: "À éviter : lieu vide, logos, flyers",
+      tips: ["La scène, vue depuis le public", "La salle pleine, un bon soir", "Le backline, pour qu'ils connaissent le matériel"],
+      avoid: "À éviter : salle vide, logos, flyers",
       back: "Retour",
       next: "Continuer vers votre scène",
       grid: {
         cover: "Couverture",
         add: "+ Ajouter des photos",
-        photoAlt: "Photo {n} de votre lieu",
+        photoAlt: "Photo {n} de votre salle",
         remove: "Retirer la photo {n}",
         more: "Plus d'actions pour la photo {n}",
         makeCover: "En faire la couverture",
@@ -241,8 +241,8 @@ const copy = {
     },
     review: {
       title: "Voici ce que verront les artistes",
-      intro: "Vous pourrez tout modifier plus tard dans le profil de votre lieu.",
-      summaryLabel: "Votre lieu pour l'instant",
+      intro: "Vous pourrez tout modifier plus tard dans le profil de votre salle.",
+      summaryLabel: "Votre salle pour l'instant",
       capacity: "jauge {n}",
       capacityRange: "jauge {range}",
       photos: "{n} photos, couverture choisie",

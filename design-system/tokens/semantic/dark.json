@@ -98,6 +98,21 @@
         "$type": "color",
         "$value": "{color.white-alpha.12}",
         "$description": "State layer while a control is pressed."
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "{color.black-alpha.50}",
+        "$description": "Dark round behind a control or label sitting on a photo (Back, Share, photo count), so it reads on any picture."
+      },
+      "scrim-strong": {
+        "$type": "color",
+        "$value": "{color.black-alpha.70}",
+        "$description": "Scrim under the pointer, and behind small text on a photo."
+      },
+      "on-scrim": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Icon or text on a scrim."
       }
     },
     "focus": {

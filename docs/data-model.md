@@ -76,6 +76,7 @@ One row per gig the act played before Showtime (`past_gigs`). Venues trust acts 
 - applications_close_at (nullable): when applications close. Shown to artists as "10 days left · Applications close 5 Sept"; set in Post a Call. After it, applying is refused but the Call stays visible. Null = open until the date
 - desired_artist_count (e.g. "looking for 3 acts") — editable by the venue at any time, even after some slots are filled
 - status: `open` (0 confirmed) | `partially_filled` (some confirmed, still accepting more) | `filled` (desired_artist_count reached) | `cancelled`
+- One live Call per venue per night: a second Call on the same date is refused unless the first is cancelled (unique index, 7 Dec 2026). Calls are cancelled, never deleted
 - description/notes
 - **Reopening**: if a venue raises `desired_artist_count` on an already-`filled` Availability, status drops back to `partially_filled` and it becomes visible in feeds/calendar again — same row, not a new one. Its existing Booking (see below) stays attached, so an artist applying to the reopened slot can already see the confirmed lineup before applying.
 

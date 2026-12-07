@@ -16,7 +16,7 @@ import {
   type ChipOption,
 } from "@/components/showtime/choice-chips";
 import { Field, fieldIds } from "@/components/showtime/field";
-import { ListCard } from "@/components/showtime/list-card";
+import { ListCard, ListCardItem } from "@/components/showtime/list-card";
 import { SectionHeading } from "@/components/showtime/section-heading";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -190,12 +190,7 @@ export function MemberEditor({
         </SectionHeading>
         <ListCard aria-label={t.title}>
           {members.map((m) => (
-            <li key={m.id}>
-              <button
-                type="button"
-                onClick={() => setEditing(m.id)}
-                className="flex w-full items-center gap-sm px-inset-md py-3 text-left outline-none hover:bg-overlay-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
-              >
+            <ListCardItem key={m.id} onClick={() => setEditing(m.id)}>
                 <Avatar kind="act" size="sm" name={m.name || "?"} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="text-label font-title">
@@ -220,8 +215,7 @@ export function MemberEditor({
                   aria-hidden
                   className="size-4 text-muted-foreground"
                 />
-              </button>
-            </li>
+            </ListCardItem>
           ))}
         </ListCard>
         {maxMembers === undefined || members.length < maxMembers ? (

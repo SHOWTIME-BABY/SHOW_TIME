@@ -157,7 +157,7 @@ export async function venuePageData(
     doors_time: string;
     title: string | null;
     desired_artist_count: number;
-    availability_genres: { genre_tags: { slug: string; label_en: string; label_fr: string } | null }[];
+    availability_genres: { genre_tags: { slug: string; label_en: string; label_fr: string | null } | null }[];
     pay_type?: "fixed_rate" | "door_split" | "other";
     pay_amount?: number | null;
     door_split_artist_percent?: number | null;
@@ -198,7 +198,7 @@ export async function venuePageData(
     gigsOnShowtime: pastRows.length,
     followed: !!followed.data,
     calls: ((calls ?? []) as unknown as CallRow[]).map((c) => {
-      const genres = c.availability_genres.flatMap((g) => (g.genre_tags ? [fr ? g.genre_tags.label_fr : g.genre_tags.label_en] : []));
+      const genres = c.availability_genres.flatMap((g) => (g.genre_tags ? [fr ? (g.genre_tags.label_fr ?? g.genre_tags.label_en) : g.genre_tags.label_en] : []));
       return {
         id: c.id,
         date: c.date,

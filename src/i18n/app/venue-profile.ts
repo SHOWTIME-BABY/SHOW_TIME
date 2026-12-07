@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import { contactRoleCopy } from "./contact-roles";
 
 // Copy for the venue profile editor (Wonder: Venue Desktop Profile Edit). The fields themselves
 // reuse the onboarding copy (venueOnboardingCopy): same words where the venue first met them.
@@ -58,7 +59,7 @@ const copy = {
       add: "Add a contact",
       name: "Name",
       role: "Role",
-      rolePlaceholder: "Sound engineer",
+      roles: contactRoleCopy("en"),
       phone: "Phone",
       save: "Save contact",
       cancel: "Cancel",
@@ -78,7 +79,7 @@ const copy = {
     },
   },
   fr: {
-    title: "Profil du lieu",
+    title: "Profil de la salle",
     saved: "Enregistré automatiquement",
     savedJustNow: "Enregistré automatiquement · à l’instant",
     saving: "Enregistrement…",
@@ -87,8 +88,8 @@ const copy = {
     exactCapacityHint: "Facultatif, si vous la connaissez. Les artistes voient le chiffre plutôt que la fourchette.",
     seeAsArtist: "Voir comme un artiste",
     backToEditing: "Revenir à l’édition",
-    asArtist: "Voici ce que les artistes voient de votre lieu.",
-    openVenuePage: "Ouvrir la page du lieu",
+    asArtist: "Voici ce que les artistes voient de votre salle.",
+    openVenuePage: "Ouvrir la page de la salle",
     sectionsLabel: "Sections du profil",
     doneLabel: "complète",
     sections: {
@@ -131,7 +132,7 @@ const copy = {
       add: "Ajouter un contact",
       name: "Nom",
       role: "Rôle",
-      rolePlaceholder: "Ingé son",
+      roles: contactRoleCopy("fr"),
       phone: "Téléphone",
       save: "Enregistrer le contact",
       cancel: "Annuler",

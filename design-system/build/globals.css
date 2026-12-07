@@ -20,6 +20,9 @@
   --st-color-action-destructive-default: #ff6b78;
   --st-color-overlay-hover: #ffffff0f;
   --st-color-overlay-pressed: #ffffff1f;
+  --st-color-overlay-scrim: #00000080;
+  --st-color-overlay-scrim-strong: #000000b3;
+  --st-color-overlay-on-scrim: #ffffff;
   --st-color-focus-ring: #e682b8;
   --st-color-status-availability-open: #e8a33d;
   --st-color-status-availability-partially-filled: #e8a33d;
@@ -129,6 +132,9 @@
   --color-border-error: var(--st-color-border-error);
   --color-overlay-hover: var(--st-color-overlay-hover);
   --color-overlay-pressed: var(--st-color-overlay-pressed);
+  --color-scrim: var(--st-color-overlay-scrim);
+  --color-scrim-strong: var(--st-color-overlay-scrim-strong);
+  --color-on-scrim: var(--st-color-overlay-on-scrim);
   --color-brand-paper: var(--st-color-brand-paper);
   --color-brand-paper-soft: var(--st-color-brand-paper-soft);
   --color-brand-ink: var(--st-color-brand-ink);

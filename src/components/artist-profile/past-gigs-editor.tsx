@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { CityField, type CitySuggestion } from "@/components/showtime/city-field";
 import { Field, fieldIds } from "@/components/showtime/field";
-import { ListCard } from "@/components/showtime/list-card";
+import { ListCard, ListCardButton } from "@/components/showtime/list-card";
 import { StatusBadge } from "@/components/showtime/status-badge";
 import { cn } from "@/lib/utils";
 
@@ -77,14 +77,7 @@ export function PastGigsEditor({ copy: c, lang, gigs: initial, onSave, onRemove,
             // badge keeps its place (round 2026-12-06-2, Mía's note).
             <li key={gig.id} className="@container">
               <div className="flex flex-col @md:flex-row @md:items-center @md:gap-sm">
-              <button
-                type="button"
-                className={cn(
-                  "flex min-w-0 flex-1 items-center gap-sm px-inset-md py-3 text-left outline-none hover:bg-overlay-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset",
-                  needsProof(gig) && "@md:pr-0",
-                )}
-                onClick={() => setOpen({ gig })}
-              >
+              <ListCardButton className={cn("min-w-0 flex-1", needsProof(gig) && "@md:pr-0")} onClick={() => setOpen({ gig })}>
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="truncate text-body font-title">{gig.venueName}</span>
                   <span className={cn("text-caption", gig.town && gig.playedOn ? "text-muted-foreground" : "text-warning")}>{pastGigLine(gig, lang, c.noDate)}</span>
@@ -92,7 +85,7 @@ export function PastGigsEditor({ copy: c, lang, gigs: initial, onSave, onRemove,
                 </span>
                 <StatusBadge group="pastGig" status={gig.status} lang={lang} className="shrink-0" />
                 {needsProof(gig) ? null : <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
-              </button>
+              </ListCardButton>
               {needsProof(gig) ? (
                 <Button size="sm" variant="outline" className="mb-3 ml-inset-md w-fit shrink-0 @md:mr-inset-md @md:mb-0 @md:ml-0" onClick={() => setOpen({ gig, focusProof: true })}>
                   <PaperclipIcon aria-hidden />
@@ -104,9 +97,7 @@ export function PastGigsEditor({ copy: c, lang, gigs: initial, onSave, onRemove,
             </li>
           ))}
         </ListCard>
-      ) : (
-        <p className="rounded-card bg-card px-inset-md py-3 text-body text-muted-foreground">{c.empty}</p>
-      )}
+      ) : null}
       <Button variant="outline" className="w-fit" onClick={() => setOpen({})} disabled={gigs.length >= PAST_GIGS_MAX}>
         <PlusIcon aria-hidden />
         {c.add}

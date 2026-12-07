@@ -93,15 +93,17 @@ export function VenuePage({ copy: t, lang, venue, needs, hrefs, onFollow }: Venu
           <div aria-hidden className="h-72 w-full bg-secondary md:rounded-card" />
         )}
         <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-between p-inset-md">
-          <Link href={hrefs.back} aria-label={t.back} className="pointer-events-auto flex size-10 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur hover:bg-black/70">
-            <ArrowLeftIcon aria-hidden className="size-5" />
-          </Link>
-          <button type="button" onClick={share} aria-label={t.share} className="pointer-events-auto flex size-10 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur hover:bg-black/70">
+          <Button asChild variant="overlay" size="icon" className="pointer-events-auto size-10">
+            <Link href={hrefs.back} aria-label={t.back}>
+              <ArrowLeftIcon aria-hidden className="size-5" />
+            </Link>
+          </Button>
+          <Button variant="overlay" size="icon" className="pointer-events-auto size-10" onClick={share} aria-label={t.share}>
             <ShareIcon aria-hidden className="size-4.5" />
-          </button>
+          </Button>
         </div>
         {venue.photos.length > 1 ? (
-          <span aria-hidden className="absolute right-inset-md bottom-inset-md rounded-full bg-black/60 px-2.5 py-1 text-caption text-white tabular-nums">
+          <span aria-hidden className="absolute right-inset-md bottom-inset-md rounded-full bg-scrim-strong px-2.5 py-1 text-caption text-on-scrim tabular-nums">
             {photo + 1} / {venue.photos.length}
           </span>
         ) : null}

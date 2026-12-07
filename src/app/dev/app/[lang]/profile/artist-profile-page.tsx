@@ -16,14 +16,14 @@ import { appHrefs } from "../../session";
 import { ArtistProfileLive } from "./artist-profile-live";
 import { PastGigsLive } from "./past-gigs-live";
 
-/** The artist app's frame on real pages: Profile is real, the other tabs still open the sample screens. */
+/** The artist app's frame on real pages: Calls and Profile are real, the other tabs still open the sample screens. */
 export function artistShellHrefs(lang: Locale) {
   const sample = `/dev/artist/${lang}`;
-  return { calls: sample, applications: `${sample}/applications`, inbox: `${sample}/inbox`, profile: appHrefs(lang).myProfile, notifications: `${sample}/notifications` };
+  return { calls: appHrefs(lang).calls, applications: `${sample}/applications`, inbox: `${sample}/inbox`, profile: appHrefs(lang).myProfile, notifications: `${sample}/notifications` };
 }
 
 // The act's profile editor on real data (the artist side of /dev/app/<lang>/profile).
-export async function ArtistProfilePage({ supabase, userId, lang, openGigId }: { supabase: SupabaseClient; userId: string; lang: Locale; openGigId?: string }) {
+export async function ArtistProfilePage({ supabase, userId, lang, openGigId, openSection }: { supabase: SupabaseClient; userId: string; lang: Locale; openGigId?: string; openSection?: "photos" }) {
   const artist = await readArtist(supabase, { userId });
   if (!artist) redirect(appHrefs(lang).signUp);
   const label = (row: { label_en: string; label_fr: string | null }) => (lang === "fr" ? (row.label_fr ?? row.label_en) : row.label_en);
@@ -48,6 +48,7 @@ export async function ArtistProfilePage({ supabase, userId, lang, openGigId }: {
         profile={profile}
         hrefs={{ profile: appHrefs(lang).myProfile }}
         pastGigCount={artist.past_gigs.length}
+        initialSection={openSection}
         pastGigs={<PastGigsLive artistId={artist.id} copy={pastGigsCopy(lang)} lang={lang} gigs={pastGigs(artist, true)} today={format(new Date(), "yyyy-MM-dd")} openGigId={openGigId} />}
       />
     </ArtistAppShell>

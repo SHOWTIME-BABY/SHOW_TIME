@@ -13,7 +13,7 @@ export default {
   },
 
   props: {
-    variant: { type: '"default" | "secondary" | "outline" | "ghost" | "link" | "destructive"', default: "default", description: "Visual weight; see variants.purpose." },
+    variant: { type: '"default" | "secondary" | "outline" | "ghost" | "link" | "destructive" | "overlay"', default: "default", description: "Visual weight; see variants.purpose." },
     size: { type: '"default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg"', default: "default", description: "lg is the screens' main action (48px on phones, 40px from md up)." },
     asChild: { type: "boolean", default: "false", description: "Render the child (a Next <Link>) with button styles." },
     type: { type: '"button" | "submit"', description: "Use submit in forms." },
@@ -22,7 +22,7 @@ export default {
 
   variants: {
     axes: {
-      variant: ["default", "secondary", "outline", "ghost", "link", "destructive"],
+      variant: ["default", "secondary", "outline", "ghost", "link", "destructive", "overlay"],
       size: ["default", "xs", "sm", "lg", "icon", "icon-xs", "icon-sm", "icon-lg"],
     },
     purpose: {
@@ -32,6 +32,7 @@ export default {
       "variant.ghost": "Quiet actions: Not yet, Cancel in a dialog, icon buttons in toolbars.",
       "variant.link": "An action that reads like a link inside text.",
       "variant.destructive": "Actions that remove or cancel something for others: Cancel the Call, Drop out.",
+      "variant.overlay": "Icon buttons sitting on a photo (Back and Share over a gig or venue cover): a dark round scrim that reads on any picture. With size=icon and className size-10.",
       "size.default": "Toolbars, rows, dialogs on desktop (36px).",
       "size.xs": "Dense tables only.",
       "size.sm": "Inside cards and rows.",
@@ -43,6 +44,7 @@ export default {
     },
     invalidCombinations: [
       { axes: { variant: "link", size: "icon" }, reason: "A link-styled icon button has no visible affordance." },
+      { axes: { variant: "overlay", size: "default" }, reason: "Text on a scrim over a photo is hard to read; overlay is for icon buttons only." },
       { axes: { variant: "destructive", size: "xs" }, reason: "Destructive actions need a comfortable target and room for a clear label." },
     ],
   },
@@ -65,6 +67,9 @@ export default {
       "ghost-hover": "hover:bg-accent",
       "destructive-bg": "bg-destructive",
       "destructive-text": "text-destructive-foreground",
+      "overlay-bg": "bg-scrim",
+      "overlay-hover": "hover:bg-scrim-strong",
+      "overlay-text": "text-on-scrim",
       focus: "focus-visible:ring-ring/50",
     },
     typography: { "lg-text": "text-body" },
@@ -79,6 +84,7 @@ export default {
       "Primary + dismiss pair in a dialog": "default + ghost.",
       "Cancelling a Call, dropping out of a gig": "destructive, inside a confirmation.",
       "Going to another page": "asChild with <Link>, so it stays a link.",
+      "Back or Share on top of a cover photo": "variant=overlay size=icon, className size-10.",
     },
     usage: {
       useCases: ["Continue in onboarding", "Post a Call", "Confirm an act", "Apply"],
@@ -92,6 +98,7 @@ export default {
         { scenario: "Disabling Continue until the form is valid.", reason: "The user can't tell what's missing; the onboarding validates on press and focuses the first problem.", alternative: "Keep it enabled; show Field errors on submit." },
         { scenario: "Icon-only button without aria-label.", reason: "No accessible name (axe fails the story).", alternative: "aria-label, or visible text." },
         { scenario: "Button with onClick={() => router.push(…)} for navigation.", reason: "Loses link semantics (open in new tab, prefetch).", alternative: "<Button asChild><Link href=…>…</Link></Button>." },
+        { scenario: "Hand-drawing a round button on a photo with bg-black/50 text-white.", reason: "Raw black and white skip the tokens, and each screen drifts (audit, 6 Dec 2026).", alternative: "variant=overlay." },
         { scenario: "Overriding colour with className (bg-red-500).", reason: "Colours come from tokens with checked contrast (ADR 0008).", alternative: "Pick a variant; add a token if a new one is truly needed." },
       ],
     },
