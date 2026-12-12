@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowDownIcon, ArrowUpIcon, Building2Icon, GripVerticalIcon, ImageIcon, MoreHorizontalIcon, CheckIcon, ChevronRightIcon, EuroIcon, MapPinIcon, MegaphoneIcon, MessageCircleIcon, PhoneIcon, SpeakerIcon, UserPlusIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, Building2Icon, ClockIcon, GripVerticalIcon, ImageIcon, MoreHorizontalIcon, CheckIcon, ChevronRightIcon, EuroIcon, MapPinIcon, MegaphoneIcon, MessageCircleIcon, PhoneIcon, SpeakerIcon, UserPlusIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { VenueGigCopy } from "@/i18n/app/venue-gig";
 import { CommKit, missingFromKit, type ActKit } from "./comm-kit";
 import { plural } from "@/i18n/app/venue-app";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Field } from "@/components/showtime/field";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar } from "@/components/showtime/avatar";
 import { LineupSlots } from "@/components/showtime/lineup-slots";
@@ -16,6 +19,7 @@ import { SectionHeading } from "@/components/showtime/section-heading";
 import { cn } from "@/lib/utils";
 
 export type GigAct = { id: string; name: string; meta: string; photoSrc?: string; soundcheck?: string; messageHref: string; kit?: ActKit };
+/** A slot's set, "21:30" – "22:15"; both "" until the venue sets the time (end "" without a set length). */
 export type GigSlot = { start: string; end: string };
 
 export type VenueGigData = {
@@ -63,6 +67,8 @@ type GigOverviewProps = {
   onDownloadKit?: (actId: string) => void;
   /** Sends `message` in the act's thread, asking for what's missing from its kit. */
   onRequestKit?: (actId: string, message: string) => void;
+  /** Saves each act's set and soundcheck time ("" = not decided); false keeps the dialog open with an error. */
+  onSetTimes?: (times: { id: string; setTime: string; soundcheck: string }[]) => Promise<boolean>;
 };
 
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
@@ -72,7 +78,7 @@ const fill = (text: string, values: Record<string, string | number>) => text.rep
 // order moves with arrow buttons rather than drag and drop, so it works with a keyboard and a screen
 // reader; each slot keeps its time. "What the acts see" is their Gig page in one card. When an act
 // drops out, the notice comes first, with the quickest way to fill the slot.
-export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, onGoWithFewer, onReorder, onPosterChange, onDownloadKit, onRequestKit }: GigOverviewProps) {
+export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, onGoWithFewer, onReorder, onPosterChange, onDownloadKit, onRequestKit, onSetTimes }: GigOverviewProps) {
   const [acts, setActs] = useState(gig.acts);
   const [openKit, setOpenKit] = useState<string | null>(null);
   const listFormat = new Intl.ListFormat(lang, { type: "conjunction" });
@@ -81,6 +87,8 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
   const [announcement, setAnnouncement] = useState("");
   const [poster, setPoster] = useState(gig.poster);
   const [posterError, setPosterError] = useState<string | undefined>();
+  const [settingTimes, setSettingTimes] = useState(false);
+  const slotText = (slot: GigSlot) => (slot.start ? (slot.end ? `${slot.start} – ${slot.end}` : slot.start) : t.lineup.noTime);
   const total = gig.slots.length;
   const openSlots = gig.slots.slice(acts.length);
   const timesSet = acts.length > 0 && gig.slots.every((s) => s.start);
@@ -115,7 +123,15 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
               <SectionHeading id="gig-lineup">{t.lineup.title}</SectionHeading>
               <p className="text-label text-muted-foreground">{t.lineup.hint}</p>
             </div>
-            <LineupSlots total={total} confirmed={acts.length} shortlisted={gig.shortlisted} label={fill(t.lineup.count, { confirmed: acts.length, total })} />
+            <div className="flex flex-wrap items-center gap-md">
+              <LineupSlots total={total} confirmed={acts.length} shortlisted={gig.shortlisted} label={fill(t.lineup.count, { confirmed: acts.length, total })} />
+              {onSetTimes && acts.length ? (
+                <Button variant="outline" size="sm" onClick={() => setSettingTimes(true)}>
+                  <ClockIcon aria-hidden />
+                  {t.times.open}
+                </Button>
+              ) : null}
+            </div>
           </div>
           <ol aria-labelledby="gig-lineup" className="flex flex-col gap-sm">
             {acts.map((act, i) => (
@@ -156,13 +172,11 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                   <span className="truncate text-caption text-muted-foreground max-md:hidden">{act.meta}</span>
                   {/* Phones (Wonder: Venue Mobile Gig Page): the set and soundcheck under the name. */}
                   <span className="truncate text-caption text-muted-foreground tabular-nums md:hidden">
-                    {[`${gig.slots[i].start} – ${gig.slots[i].end}`, act.soundcheck ? fill(t.lineup.soundcheck, { time: act.soundcheck }).toLowerCase() : null].filter(Boolean).join(" · ")}
+                    {[slotText(gig.slots[i]), act.soundcheck ? fill(t.lineup.soundcheck, { time: act.soundcheck }).toLowerCase() : null].filter(Boolean).join(" · ")}
                   </span>
                 </span>
                 <span className="flex flex-col items-end text-label tabular-nums max-md:hidden">
-                  <span className="font-title">
-                    {gig.slots[i].start} – {gig.slots[i].end}
-                  </span>
+                  <span className={cn("font-title", !gig.slots[i].start && "text-muted-foreground")}>{slotText(gig.slots[i])}</span>
                   {act.soundcheck ? <span className="text-caption text-muted-foreground">{fill(t.lineup.soundcheck, { time: act.soundcheck })}</span> : null}
                 </span>
                 <Badge variant="secondary" className="text-status-application-accepted max-lg:hidden">
@@ -222,9 +236,10 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
               </li>
             ))}
             {openSlots.map((slot, i) => {
-              const dropped = gig.dropOut && gig.dropOut.slot.start === slot.start;
+              // Slots without a time yet all read "": the dropped act's slot is then the first open one.
+              const dropped = gig.dropOut && (slot.start ? gig.dropOut.slot.start === slot.start : i === 0);
               return (
-                <li key={slot.start} className={cn("flex items-center gap-sm rounded-card border border-dashed p-3", dropped && "border-status-availability-open/60")}>
+                <li key={`open-${acts.length + i}`} className={cn("flex items-center gap-sm rounded-card border border-dashed p-3", dropped && "border-status-availability-open/60")}>
                   <span className="w-5 shrink-0 max-md:hidden" />
                   <span className="w-5 text-center text-title-sm font-title tabular-nums">{acts.length + i + 1}</span>
                   <span aria-hidden className={cn("flex size-12 shrink-0 max-md:hidden items-center justify-center rounded-full border border-dashed", dropped ? "border-status-availability-open" : "border-muted-foreground/60")}>
@@ -235,13 +250,9 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                     <span className={cn("text-caption", dropped ? "text-status-availability-open" : "text-muted-foreground", !dropped && "max-md:hidden")}>
                       {dropped ? fill(t.lineup.droppedToday, { name: gig.dropOut!.name }) : fill(t.lineup.openSlotLine, { shortlisted: gig.shortlisted, pending: gig.pending })}
                     </span>
-                    <span className="text-caption text-muted-foreground tabular-nums md:hidden">
-                      {slot.start} – {slot.end}
-                    </span>
+                    <span className="text-caption text-muted-foreground tabular-nums md:hidden">{slotText(slot)}</span>
                   </span>
-                  <span className="text-label font-title tabular-nums max-md:hidden">
-                    {slot.start} – {slot.end}
-                  </span>
+                  <span className={cn("text-label font-title tabular-nums max-md:hidden", !slot.start && "text-muted-foreground")}>{slotText(slot)}</span>
                   {i === 0 ? (
                     <Button asChild size="sm">
                       <Link href={gig.hrefs.applicants}>{t.lineup.review}</Link>
@@ -254,6 +265,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
           <p aria-live="polite" className="sr-only">
             {announcement}
           </p>
+          {onSetTimes && settingTimes ? <SetTimesDialog copy={t} acts={acts} slots={gig.slots} onOpenChange={setSettingTimes} onSave={onSetTimes} /> : null}
         </section>
 
         <section aria-labelledby="gig-schedule" className="flex flex-col gap-md">
@@ -398,7 +410,9 @@ function DropOutNotice({ copy: t, gig, onConfirm, onGoWithFewer }: { copy: Venue
           <h2 id="gig-drop-out" className="text-title-sm font-title">
             {fill(t.dropOut.title, { name: d.name })}
           </h2>
-          <p className="text-body text-muted-foreground">{fill(t.dropOut.line, { slot: `${d.slot.start} – ${d.slot.end}`, call: gig.title })}</p>
+          <p className="text-body text-muted-foreground">
+            {d.slot.start ? fill(t.dropOut.line, { slot: `${d.slot.start} – ${d.slot.end}`, call: gig.title }) : fill(t.dropOut.lineNoTime, { call: gig.title })}
+          </p>
         </div>
         <span className="shrink-0 text-caption text-muted-foreground">{d.ago}</span>
       </div>
@@ -416,9 +430,11 @@ function DropOutNotice({ copy: t, gig, onConfirm, onGoWithFewer }: { copy: Venue
         </div>
       ) : null}
       <div className="flex flex-wrap items-center gap-sm">
-        <Button asChild variant="outline">
-          <Link href={gig.hrefs.applicants}>{plural(t.dropOut.others, d.otherApplicants)}</Link>
-        </Button>
+        {d.otherApplicants > 0 ? (
+          <Button asChild variant="outline">
+            <Link href={gig.hrefs.applicants}>{plural(t.dropOut.others, d.otherApplicants)}</Link>
+          </Button>
+        ) : null}
         {gig.slots.length > 1 ? (
           // Lower acts wanted by one: the dropped act's slot goes away.
           <Button variant="outline" onClick={onGoWithFewer}>
@@ -430,5 +446,76 @@ function DropOutNotice({ copy: t, gig, onConfirm, onGoWithFewer }: { copy: Venue
         </Link>
       </div>
     </section>
+  );
+}
+
+// Set and soundcheck times for every act on the bill, in running order (one dialog for the whole
+// night: venues set them together, often from the sound engineer's plan).
+function SetTimesDialog({
+  copy: t,
+  acts,
+  slots,
+  onOpenChange,
+  onSave,
+}: {
+  copy: VenueGigCopy;
+  acts: GigAct[];
+  slots: GigSlot[];
+  onOpenChange: (open: boolean) => void;
+  onSave: (times: { id: string; setTime: string; soundcheck: string }[]) => Promise<boolean>;
+}) {
+  const [times, setTimes] = useState(() => acts.map((act, i) => ({ id: act.id, setTime: slots[i]?.start ?? "", soundcheck: act.soundcheck ?? "" })));
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const change = (i: number, key: "setTime" | "soundcheck", value: string) => setTimes((all) => all.map((row, j) => (j === i ? { ...row, [key]: value } : row)));
+
+  async function save() {
+    setSaving(true);
+    setFailed(false);
+    const ok = await onSave(times).catch(() => false);
+    setSaving(false);
+    if (ok) onOpenChange(false);
+    else setFailed(true);
+  }
+
+  return (
+    <Dialog open onOpenChange={onOpenChange}>
+      <DialogContent className="flex max-h-[90dvh] flex-col gap-md overflow-y-auto sm:max-w-lg">
+        <DialogTitle>{t.times.title}</DialogTitle>
+        <DialogDescription>{t.times.intro}</DialogDescription>
+        <ol className="flex flex-col gap-md">
+          {acts.map((act, i) => (
+            <li key={act.id} className="flex flex-col gap-sm rounded-card border p-3">
+              <span className="flex items-center gap-sm text-body font-title">
+                <span className="w-5 text-center tabular-nums">{i + 1}</span>
+                <Avatar kind="act" size="xs" name={act.name} src={act.photoSrc} />
+                <span className="truncate">{act.name}</span>
+              </span>
+              <div className="grid grid-cols-2 gap-sm">
+                <Field label={fill(t.times.set, { n: i + 1 })} htmlFor={`set-${act.id}`}>
+                  <Input id={`set-${act.id}`} type="time" className="px-3" value={times[i].setTime} onChange={(e) => change(i, "setTime", e.target.value)} />
+                </Field>
+                <Field label={t.times.soundcheck} htmlFor={`soundcheck-${act.id}`}>
+                  <Input id={`soundcheck-${act.id}`} type="time" className="px-3" value={times[i].soundcheck} onChange={(e) => change(i, "soundcheck", e.target.value)} />
+                </Field>
+              </div>
+            </li>
+          ))}
+        </ol>
+        {failed ? (
+          <p role="alert" className="text-caption text-error">
+            {t.times.failed}
+          </p>
+        ) : null}
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+            {t.times.cancel}
+          </Button>
+          <Button onClick={save} disabled={saving}>
+            {t.times.save}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -32,6 +32,12 @@ export const appHrefs = (lang: Locale) => ({
   calendar: `/dev/app/${lang}/calendar`,
   postCall: `/dev/app/${lang}/calendar/post`,
   editCall: (id: string) => `/dev/app/${lang}/calendar/${id}/edit`,
+  /** A Call's page for its venue: Overview (the night) and Applicants. */
+  callOverview: (id: string) => `/dev/app/${lang}/calendar/${id}`,
+  applicants: (id: string) => `/dev/app/${lang}/calendar/${id}/applicants`,
+  /** The act's applications, and one confirmed gig (by application id). */
+  applications: `/dev/app/${lang}/applications`,
+  gig: (applicationId: string) => `/dev/app/${lang}/gigs/${applicationId}`,
   calls: `/dev/app/${lang}/calls`,
   call: (id: string) => `/dev/app/${lang}/calls/${id}`,
   profile: `/dev/app/${lang}/profile`,

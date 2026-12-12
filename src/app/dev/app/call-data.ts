@@ -70,7 +70,7 @@ export async function readVenueCalls(
   supabase: SupabaseClient,
   venueId: string,
   lang: Locale,
-  hrefs: { review: string; edit: (id: string) => string; lineup: string; share: (id: string) => string },
+  hrefs: { review: (id: string) => string; edit: (id: string) => string; lineup: (id: string) => string; share: (id: string) => string },
 ): Promise<VenueCall[]> {
   const { data, error } = await supabase.from("availabilities").select(VENUE_CALL_COLUMNS).eq("venue_id", venueId).order("date");
   if (error) console.error("[calls] read the venue's Calls:", error.message);
@@ -92,7 +92,7 @@ export async function readVenueCalls(
       // Opening an application isn't tracked yet: every undecided one is "pending".
       newApplications: 0,
       pending: c.applications.filter((a) => a.status === "pending").length,
-      hrefs: { review: hrefs.review, edit: hrefs.edit(c.id), lineup: hrefs.lineup, share: hrefs.share(c.id) },
+      hrefs: { review: hrefs.review(c.id), edit: hrefs.edit(c.id), lineup: hrefs.lineup(c.id), share: hrefs.share(c.id) },
     };
   });
 }
@@ -236,6 +236,14 @@ export async function readOpenCalls(supabase: SupabaseClient, viewer: Viewer, to
   ]);
   if (error) console.error("[calls] read open Calls:", error.message);
   return ((data ?? []) as unknown as OpenCallRow[]).map((c) => toArtistCall(supabase, c, { ...viewer, followed }));
+}
+
+/** Several Calls by id, any status the reader may see (the act's applications, cancelled ones included). */
+export async function readCallsByIds(supabase: SupabaseClient, ids: string[], viewer: Viewer): Promise<Map<string, ArtistCall>> {
+  if (!ids.length) return new Map();
+  const [{ data, error }, followed] = await Promise.all([supabase.from("availabilities").select(columns(viewer)).in("id", ids), followedVenues(supabase, viewer.artist)]);
+  if (error) console.error("[calls] read Calls:", error.message);
+  return new Map(((data ?? []) as unknown as OpenCallRow[]).map((c) => [c.id, toArtistCall(supabase, c, { ...viewer, followed })]));
 }
 
 /** One Call for its page, with the venue's gear and load-in note. Null when the reader may not see it. */

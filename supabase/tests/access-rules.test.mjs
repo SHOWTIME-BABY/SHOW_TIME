@@ -372,7 +372,8 @@ if (!venueKinds.includes('message')) ok('artists\' messages don\'t notify the ve
 const aKinds = await kinds(A);
 ['shortlisted', 'confirmed', 'message', 'cancelled'].forEach((k) =>
   aKinds.includes(k) ? ok(`artist A got "${k}"`) : fail(`artist A got "${k}"`, JSON.stringify(aKinds)));
-await expectRows('D was told "not selected", then got a proposal recommended by A', D, `select kind, referred_by_artist_id from notifications where kind in ('not_selected', 'proposal')`, [], (r) => r.some((n) => n.kind === 'not_selected') && r.some((n) => n.kind === 'proposal' && n.referred_by_artist_id === art[A]));
+// D's "not selected" was undone straight away, so its notice was taken back (12 Dec 2026).
+await expectRows('D\'s undone "not selected" notice is gone; D got a proposal recommended by A', D, `select kind, referred_by_artist_id from notifications where kind in ('not_selected', 'proposal')`, [], (r) => !r.some((n) => n.kind === 'not_selected') && r.some((n) => n.kind === 'proposal' && n.referred_by_artist_id === art[A]));
 await expectRows('D was not told about the recommendation before the venue approved it', D, `select kind from notifications where kind = 'recommended'`, [], (r) => r.length === 0);
 const cancelledTo = (await q(`select recipient_user_id as u from notifications where kind = 'cancelled' and availability_id = $1`, [call])).map((r) => r.u).sort();
 if (JSON.stringify(cancelledTo) === JSON.stringify([A, B].sort())) ok('cancelling tells the acts on the bill, not the one who dropped out'); else fail('cancelling tells the acts on the bill, not the one who dropped out', JSON.stringify(cancelledTo));
@@ -571,6 +572,43 @@ for (let i = 0; i < 5; i++) {
   await as(E, () => q(`select apply_to_call($1)`, [loopCall]));
 }
 await expectRows('applying and withdrawing in a loop tells the venue twice a day at most', VENUE, `select kind, count(*)::int as n from notifications where application_id = $1 group by kind order by kind`, [loopApp], (r) => r.length === 2 && r.every((k) => k.n === 2));
+
+console.log('\nUndo in Applicants (12 Dec)');
+{
+  const [{ id: undoCall }] = await as(VENUE, () => q(`insert into availabilities (venue_id, date, doors_time, pay_type, desired_artist_count) values ($1, current_date + 80, '20:00', 'other', 2) returning id`, [venueId]));
+  const [{ id: bApp }] = await as(B, () => q(`select apply_to_call($1) as id`, [undoCall]));
+  const notices = (kind) => [`select id from notifications where application_id = $1 and kind = $2`, [bApp, kind]];
+  await as(VENUE, () => q(`select shortlist_application($1)`, [bApp]));
+  await expectRows('shortlisting tells B', B, ...notices('shortlisted'), (r) => r.length === 1);
+  await expectError('an act cannot undo a shortlist', B, `select undo_shortlist($1)`, [bApp], 'not_your_call');
+  await expectError('another venue cannot either', VENUE2, `select undo_shortlist($1)`, [bApp], 'not_your_call');
+  await expectRows('the venue undoes the shortlist → pending', VENUE, `select undo_shortlist($1)`, [bApp], () => true);
+  await expectRows('…and B no longer has the unread notice', B, ...notices('shortlisted'), (r) => r.length === 0);
+  await expectRows('…and is still pending', B, `select status from applications where id = $1`, [bApp], (r) => r[0].status === 'pending');
+  await expectError('undoing a shortlist that is not one is refused', VENUE, `select undo_shortlist($1)`, [bApp], 'cannot_undo');
+
+  await as(VENUE, () => q(`select shortlist_application($1)`, [bApp]));
+  await q(`update notifications set read_at = now() where application_id = $1`, [bApp]);
+  await expectRows('the venue offers B the slot (Confirm)', VENUE, `select confirm_application($1) as s`, [bApp], (r) => r[0].s === 'retained');
+  await expectError('a shortlist with an offer cannot be undone as a shortlist', VENUE, `select undo_shortlist($1)`, [bApp], 'cannot_undo');
+  await expectError('an act cannot withdraw the venue\'s offer', B, `select withdraw_offer($1)`, [bApp], 'not_your_call');
+  await expectRows('the venue takes its offer back', VENUE, `select withdraw_offer($1)`, [bApp], () => true);
+  await expectRows('…B is shortlisted, nobody confirmed', VENUE, `select status, venue_confirmed, artist_confirmed from applications where id = $1`, [bApp], (r) => r[0].status === 'retained' && !r[0].venue_confirmed && !r[0].artist_confirmed);
+  await expectRows('…a read notice stays', B, ...notices('shortlisted'), (r) => r.length === 1);
+
+  await expectRows('Not selected on a shortlisted act', VENUE, `select decline_application($1)`, [bApp], () => true);
+  await expectRows('…tells B', B, ...notices('not_selected'), (r) => r.length === 1);
+  await expectRows('Undo puts B back on the shortlist', VENUE, `select undo_decline($1, true)`, [bApp], () => true);
+  await expectRows('…shortlisted, without a second "shortlisted" notice', B, `select (select status from applications where id = $1) as status, (select count(*)::int from notifications where application_id = $1 and kind = 'shortlisted') as n`, [bApp], (r) => r[0].status === 'retained' && r[0].n === 1);
+  await expectRows('…and the "not selected" notice is taken back', B, ...notices('not_selected'), (r) => r.length === 0);
+
+  await as(B, () => q(`select confirm_application($1)`, [bApp]));
+  await expectError('once the act said yes, the venue cannot undo the shortlist', VENUE, `select undo_shortlist($1)`, [bApp], 'cannot_undo');
+  await as(VENUE, () => q(`select confirm_application($1)`, [bApp]));
+  await expectError('…nor take back an offer once the act is on the bill', VENUE, `select withdraw_offer($1)`, [bApp], 'cannot_undo');
+  await expectError('visitors cannot call the Undo functions', 'anon', `select undo_shortlist($1)`, [bApp], 'permission denied');
+  await expectError('nobody calls take_back_notice directly', VENUE, `select take_back_notice($1, 'shortlisted')`, [bApp], 'permission denied');
+}
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 process.exit(failures.length ? 1 : 0);

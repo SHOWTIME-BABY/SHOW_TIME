@@ -77,5 +77,7 @@ export const ConfirmFromShortlist: Story = {
     await userEvent.click(await screen.findByRole("button", { name: "Confirm Night Tram" }));
     await expect(args.onDecision).toHaveBeenCalledWith("confirm", expect.objectContaining({ id: "night-tram", status: "accepted" }));
     await expect(canvas.getByText("2 of 3 acts confirmed")).toBeVisible();
+    // Night Tram had already said yes, so they're on the bill: no Undo (sprint 4, 12 Dec 2026).
+    await expect(canvas.queryByRole("button", { name: "Undo" })).toBeNull();
   },
 };

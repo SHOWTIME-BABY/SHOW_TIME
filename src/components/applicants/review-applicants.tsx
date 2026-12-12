@@ -57,7 +57,7 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Applications opened in this visit lose their "new" dot (saving it comes with sign-in).
   const [seen, setSeen] = useState<Set<string>>(() => new Set());
-  const [undo, setUndo] = useState<{ before: ReviewApplication; text: string } | null>(null);
+  const [undo, setUndo] = useState<{ before: ReviewApplication; text: string; final?: boolean } | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const list = useMemo(() => {
@@ -105,12 +105,14 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
     onDecision?.(decision, updated);
 
     if (undoTimer.current) clearTimeout(undoTimer.current);
-    setUndo({ before: current, text: t.actions.moved.replace("{name}", current.artist.name).replace("{stage}", t.stages[updated.status]) });
+    // Once both sides said yes the act is on the bill and has been told: that isn't undone here
+    // (leaving the bill is a drop-out), so the toast only says what happened.
+    setUndo({ before: current, text: t.actions.moved.replace("{name}", current.artist.name).replace("{stage}", t.stages[updated.status]), final: updated.status === "accepted" });
     undoTimer.current = setTimeout(() => setUndo(null), 8000);
   }
 
   function undoLast() {
-    if (!undo) return;
+    if (!undo || undo.final) return;
     const { before } = undo;
     setApplications((all) => all.map((a) => (a.id === before.id ? before : a)));
     setStage(before.status);
@@ -263,12 +265,14 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
                   <div className="sticky bottom-0 flex flex-col">
                     <div aria-live="polite" className="flex justify-center px-inset-md pb-4 empty:hidden">
                       {undo ? (
-                        <div className="flex h-11 items-center gap-md rounded-card border bg-secondary pr-2 pl-4 text-label">
+                        <div className={`flex h-11 items-center gap-md rounded-card border bg-secondary pl-4 text-label ${undo.final ? "pr-4" : "pr-2"}`}>
                           {undo.text}
-                          <Button variant="ghost" size="sm" onClick={undoLast} className="text-primary hover:text-primary">
-                            <Undo2Icon aria-hidden />
-                            {t.actions.undo}
-                          </Button>
+                          {undo.final ? null : (
+                            <Button variant="ghost" size="sm" onClick={undoLast} className="text-primary hover:text-primary">
+                              <Undo2Icon aria-hidden />
+                              {t.actions.undo}
+                            </Button>
+                          )}
                         </div>
                       ) : null}
                     </div>

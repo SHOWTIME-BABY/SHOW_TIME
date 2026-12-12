@@ -22,6 +22,17 @@ const copy = {
       review: "Review applicants",
       people: { one: "1 person", other: "{n} people" },
       droppedToday: "{name} dropped out today",
+      noTime: "Time to set",
+    },
+    times: {
+      open: "Set the times",
+      title: "Set and soundcheck times",
+      intro: "Confirmed acts see these on their Gig page. Leave a time empty if it isn't decided yet.",
+      set: "Set {n}",
+      soundcheck: "Soundcheck",
+      save: "Save the times",
+      cancel: "Cancel",
+      failed: "Couldn't save the times. Try again.",
     },
     kit: {
       open: "Comm kit",
@@ -74,6 +85,7 @@ const copy = {
     dropOut: {
       title: "{name} dropped out",
       line: "Their slot ({slot}) is open again, and {call} is back in artists' feeds.",
+      lineNoTime: "Their slot is open again, and {call} is back in artists' feeds.",
       reasons: { illness: "Illness or injury", member_unavailable: "A member can't make it", double_booked: "Double booked", other: "Other reason" },
       suggestion: "{name} is already shortlisted for this night",
       confirm: "Confirm {name}",
@@ -119,6 +131,17 @@ const copy = {
       review: "Voir les candidatures",
       people: { one: "1 personne", other: "{n} personnes" },
       droppedToday: "{name} s’est désisté aujourd’hui",
+      noTime: "Horaire à fixer",
+    },
+    times: {
+      open: "Fixer les horaires",
+      title: "Horaires de passage et de balance",
+      intro: "Les groupes confirmés les voient sur leur page de date. Laissez vide ce qui n’est pas encore décidé.",
+      set: "Passage {n}",
+      soundcheck: "Balance",
+      save: "Enregistrer les horaires",
+      cancel: "Annuler",
+      failed: "Les horaires n’ont pas été enregistrés. Réessayez.",
     },
     kit: {
       open: "Kit com",
@@ -171,6 +194,7 @@ const copy = {
     dropOut: {
       title: "{name} s’est désisté",
       line: "Leur place ({slot}) est de nouveau libre, et {call} réapparaît dans le fil des artistes.",
+      lineNoTime: "Leur place est de nouveau libre, et {call} réapparaît dans le fil des artistes.",
       reasons: { illness: "Maladie ou blessure", member_unavailable: "Un membre n’est pas disponible", double_booked: "Deux dates le même soir", other: "Autre raison" },
       suggestion: "{name} est déjà présélectionné pour cette soirée",
       confirm: "Confirmer {name}",

@@ -25,6 +25,8 @@ type MyApplicationsProps = {
   today: string;
   /** Call pages live at `${callBase}/${id}`, conversations at `${inbox}/${applicationId}`; the Calls feed. */
   hrefs: { callBase: string; calls: string; inbox: string; gigBase?: string };
+  /** confirm_application as the act. The list shows the result at once. */
+  onConfirm?: (application: ArtistApplication) => void;
 };
 
 // The artist's Applications (benchmark artists.md §4: LinkedIn job tracker, Alan orders; no Wonder
@@ -34,7 +36,7 @@ type MyApplicationsProps = {
 // offered first) and "Waiting on the venue". Only a shortlisted application the artist hasn't
 // confirmed has buttons: Confirm availability opens a dialog with the terms; if the venue already
 // offered the slot, the act joins the bill.
-export function MyApplications({ copy, lang, today, hrefs, ...props }: MyApplicationsProps) {
+export function MyApplications({ copy, lang, today, hrefs, onConfirm, ...props }: MyApplicationsProps) {
   const t = copy.applications;
   const [applications, setApplications] = useState(props.applications);
   const [tab, setTab] = useState<Tab>("active");
@@ -86,6 +88,7 @@ export function MyApplications({ copy, lang, today, hrefs, ...props }: MyApplica
     setApplications((list) => list.map((x) => (x.id !== a.id ? x : joins ? join({ ...x, artistConfirmed: true }) : { ...x, artistConfirmed: true })));
     setDone(fill(joins ? t.done.joined : t.done.waiting, { venue: a.call.venue.name }));
     setConfirming(null);
+    onConfirm?.(a);
   }
 
   return (

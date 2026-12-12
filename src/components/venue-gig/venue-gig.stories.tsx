@@ -54,6 +54,22 @@ export const Overview: Story = {
   },
 };
 
+// Set and soundcheck times (sprint 4, 12 Dec 2026): one dialog for every confirmed act, in running
+// order; an empty time means "not decided yet".
+export const SetTheTimes: Story = {
+  args: { onSetTimes: fn(async () => true) },
+  play: async ({ canvas, canvasElement, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Set the times" }));
+    const dialog = within(canvasElement.ownerDocument.body).getByRole("dialog", { name: "Set and soundcheck times" });
+    const soundcheck = within(dialog).getAllByLabelText("Soundcheck")[0];
+    await userEvent.clear(soundcheck);
+    await userEvent.type(soundcheck, "18:15");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save the times" }));
+    await expect(args.onSetTimes).toHaveBeenCalledWith(expect.arrayContaining([expect.objectContaining({ id: "les-marees", soundcheck: "18:15" })]));
+    await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole("dialog")).toBeNull());
+  },
+};
+
 export const DropOut: Story = {
   args: { gig: sampleVenueGig("en", "#", true) },
   play: async ({ canvas, args }) => {

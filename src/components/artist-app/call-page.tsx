@@ -55,13 +55,15 @@ type CallPageProps = {
   signUpHref?: string;
   /** Applying isn't open yet (the Call is on real data before applications are): Apply is disabled and this says why. */
   applyNote?: string;
+  /** Applying or withdrawing didn't go through (the night closed, a lost connection): said above the bar. */
+  error?: string;
 };
 
 // A Call as the artist sees it (Wonder: Artist Call Page; benchmark: Handshake's "at a glance").
 // Facts first (set, load-in, capacity, and how many of the act's backline needs the venue has),
 // then who's already on the bill, what the venue is looking for, pay, the venue and its gear.
 // The apply bar stays at the bottom; once applied, it shows the application's status instead.
-export function CallPage({ copy, lang, call, artist, today, backHref, onApply, onWithdraw, onFollow, venueHref, equipment, signUpHref, applyNote, ...props }: CallPageProps) {
+export function CallPage({ copy, lang, call, artist, today, backHref, onApply, onWithdraw, onFollow, venueHref, equipment, signUpHref, applyNote, error, ...props }: CallPageProps) {
   const t = copy.call;
   const [application, setApplication] = useState(props.application);
   const [following, setFollowing] = useState(call.venue.followed);
@@ -285,6 +287,11 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-10 border-t bg-background">
+        {error ? (
+          <p role="alert" className="mx-auto max-w-3xl px-inset-md pt-sm text-caption text-error md:px-inset-lg">
+            {error}
+          </p>
+        ) : null}
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-md px-inset-md pt-md pb-[max(var(--spacing-md),env(safe-area-inset-bottom))] md:px-inset-lg">
           {application && application.status !== "withdrawn" ? (
             <>
