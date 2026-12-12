@@ -344,7 +344,7 @@ await expectRows('unticking the amp removes its details', VENUE, `delete from ve
 await expectRows('the details are gone', VENUE, `select id from venue_gear`, [], (r) => r.length === 0);
 
 console.log('\nGig details');
-await expectRows('venue adds a load-in note', VENUE, `update venue_profiles set load_in_notes = 'Side door, rue Lacuée' where id = $1 returning load_in_notes`, [venueId], (r) => r[0].load_in_notes === 'Side door, rue Lacuée');
+await expectRows('venue adds a load-in note', VENUE, `update venue_profiles set load_in_notes = 'Side door, rue Lacuée' where id = $1 returning id`, [venueId], (r) => r.length === 1);
 const [{ id: tom }] = await expectRows('venue saves a contact for the night', VENUE, `insert into venue_contacts (venue_id, name, role, phone) values ($1, 'Tom', 'Sound engineer', '+33 6 00 00 00 00') returning id`, [venueId], (r) => r.length === 1) ?? [{}];
 await expectError('another venue cannot add a contact for it', VENUE2, `insert into venue_contacts (venue_id, name) values ($1, 'Eve')`, [venueId], 'row-level security');
 await expectRows('venue attaches Tom to a Call and says when it pays', VENUE, `update availabilities set night_contact_id = $1, pay_timing = 'on_the_night' where id = $2 returning night_contact_id`, [tom, call3], (r) => r[0].night_contact_id === tom);
@@ -503,6 +503,51 @@ await expectRows('an act deleting its account withdraws its open applications', 
 await expectRows('…so the venue sees it withdrawn', VENUE, `select status from applications where id = $1`, [dApp], (r) => r[0]?.status === 'withdrawn');
 await expectError('signed-out visitors cannot run it', 'anon', `select prepare_account_deletion()`, [], 'permission denied');
 void cApp;
+
+console.log('\nSecurity scan fixes (scan of 7 Dec)');
+const NOTE = `select venue_load_in_notes($1) as n`;
+await expectError('visitors cannot read load-in notes', 'anon', `select load_in_notes from venue_profiles`, [], 'permission denied');
+await expectError('signed-in users cannot read the column either', VENUE2, `select load_in_notes from venue_profiles`, [], 'permission denied');
+await expectRows('visitors still read the rest of a venue', 'anon', `select name, city from venue_profiles where id = $1`, [venueId], (r) => r.length === 1);
+await expectRows('the venue reads its own note', VENUE, NOTE, [venueId], (r) => r[0].n === 'Side door, rue Lacuée');
+await expectRows('an act confirmed on one of its Calls reads it', A, NOTE, [venueId], (r) => r[0].n === 'Side door, rue Lacuée');
+await expectRows('another venue gets nothing', VENUE2, NOTE, [venueId], (r) => r[0].n === null);
+await expectError('visitors cannot ask for it', 'anon', NOTE, [venueId], 'permission denied');
+
+const E = id(8);
+await q(`insert into auth.users (id, raw_user_meta_data) values ($1, '{"role":"artist"}')`, [E]);
+const [{ id: artE }] = await as(E, () => q(`insert into artist_profiles (user_id, name) values ($1, 'Écume') returning id`, [E]));
+await as(E, () => q(`insert into storage.objects (bucket_id, name) values ('riders', $1)`, [`${artE}/rider.pdf`]));
+const proposeCalls = [];
+for (const day of [60, 61, 62, 63]) {
+  const [{ id: c }] = await as(VENUE, () => q(`insert into availabilities (venue_id, date, doors_time, pay_type) values ($1, current_date + ${day}, '20:00', 'other') returning id`, [venueId]));
+  proposeCalls.push(c);
+}
+const propose = (c) => q(`insert into applications (availability_id, artist_id, status, initiated_by, venue_confirmed) values ($1, $2, 'retained', 'venue', true) returning id`, [c, artE]);
+const [{ id: eApp }] = await propose(proposeCalls[0]);
+const riderOfE = [`select name from storage.objects where bucket_id = 'riders' and name like $1`, [`${artE}/%`]];
+await expectRows('a venue that only proposed a Call cannot read the act\'s rider', VENUE, ...riderOfE, (r) => r.length === 0);
+await q(`update applications set artist_confirmed = true where id = $1`, [eApp]);
+await expectRows('…it can once the act says yes', VENUE, ...riderOfE, (r) => r.length === 1);
+await propose(proposeCalls[1]);
+await propose(proposeCalls[2]);
+try { await propose(proposeCalls[3]); fail('a 4th proposal to the same act in a day is refused', 'no error'); }
+catch (e) {
+  if (e.message.includes('too_many_proposals')) ok('a 4th proposal to the same act in a day is refused');
+  else fail('a 4th proposal to the same act in a day is refused', e.message);
+}
+await as(VENUE, () => q(`update availabilities set status = 'cancelled' where id = $1`, [proposeCalls[1]]));
+await expectRows('an act only proposed a Call is not told it was cancelled', E, `select id from notifications where kind = 'cancelled'`, [], (r) => r.length === 0);
+await as(VENUE, () => q(`update availabilities set status = 'cancelled' where id = $1`, [proposeCalls[0]]));
+await expectRows('…but is once it said yes', E, `select id from notifications where kind = 'cancelled'`, [], (r) => r.length === 1);
+
+const [{ id: bare }] = await as(A, () => q(`insert into past_gigs (artist_id, venue_name, town, played_on) values ($1, 'Le Pop-Up', 'Paris', '2024-06-01') returning id`, [art[A]]));
+await expectRows('A renames itself', A, `update artist_profiles set name = 'The Low End Trio' where user_id = $1 returning name`, [A], (r) => r.length === 1);
+await expectRows('…so its checked gig goes back to be checked', A, `select status, checked_at from past_gigs where id = $1`, [withLink.id], (r) => r[0]?.status === 'to_check' && r[0]?.checked_at === null);
+await expectRows('…and gigs without proof stay as they were', A, `select status from past_gigs where id = $1`, [bare], (r) => r[0]?.status === 'waiting_for_proof');
+await expectError('a proof path with encoded dots is refused', A, `insert into past_gigs (artist_id, venue_name, town, played_on, proof_path) values ($1, 'X', 'Paris', '2024-01-01', $2)`, [art[A], `${art[A]}/%2e%2e/${art[B]}/poster.jpg`], 'past_gigs_proof_path_check');
+await expectError('a proof path in a subfolder is refused', A, `insert into past_gigs (artist_id, venue_name, town, played_on, proof_path) values ($1, 'X', 'Paris', '2024-01-01', $2)`, [art[A], `${art[A]}/sub/poster.jpg`], 'past_gigs_proof_path_check');
+await expectRows('a proof path as the app writes it is fine', A, `insert into past_gigs (artist_id, venue_name, town, played_on, proof_path) values ($1, 'X', 'Paris', '2024-01-01', $2) returning id`, [art[A], `${art[A]}/0b6c2b9e-6a0f-4a52-9a43-1c1f0b0f8d1e-my-poster.jpg`], (r) => r.length === 1);
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 process.exit(failures.length ? 1 : 0);

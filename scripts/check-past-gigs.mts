@@ -42,7 +42,12 @@ export type GigToCheck = {
   playedOn: string;
   /** As read: the verdict is saved only if the gig hasn't changed since. */
   updatedAt?: string;
-  proof: { kind: "file"; mediaType: string; data: Buffer } | { kind: "link"; url: string };
+  proof:
+    | { kind: "file"; mediaType: string; data: Buffer }
+    | { kind: "link"; url: string }
+    // A proof the job can never read (odd path, missing file): a person decides, so it doesn't
+    // stay at the head of the queue and block every gig behind it.
+    | { kind: "unreadable"; why: string };
 };
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
@@ -75,6 +80,7 @@ const isPartner = (venue: string) => PARTNER_VENUES.includes(venue.normalize("NF
 
 /** Asks Claude about one gig. Never throws for a verdict it can't reach: that's "unsure". */
 export async function checkGig(client: Anthropic, gig: GigToCheck): Promise<Verdict> {
+  if (gig.proof.kind === "unreadable") return { status: "unsure", reason: "Le fichier de preuve est illisible : l'équipe regarde.", checkedBy: "format-rule" };
   if (isPartner(gig.venueName)) return { status: "unsure", reason: "Lieu partenaire : l'équipe vérifie elle-même.", checkedBy: "partner-rule" };
 
   const facts = `Act: ${gig.actName}\nVenue: ${gig.venueName}\nTown: ${gig.town}\nDate (YYYY-MM-DD): ${gig.playedOn}`;
@@ -123,14 +129,18 @@ export async function checkGig(client: Anthropic, gig: GigToCheck): Promise<Verd
     }
     return { status: "unsure", reason: "La vérification n'a pas abouti : l'équipe regarde.", checkedBy: MODEL };
   } catch (error) {
-    // Rate limits and outages: leave the gig to check for the next run rather than guessing.
-    if (error instanceof Anthropic.APIError) throw error;
+    // Rate limits, outages and lost connections: leave the gig for the next run rather than guessing.
+    // Any other refusal (a file the API won't take, a bad request) would fail the same way every
+    // day, so a person decides.
+    if (error instanceof Anthropic.APIError && (error.status === undefined || error.status === 429 || error.status >= 500)) throw error;
+    if (error instanceof Anthropic.APIError) return { status: "unsure", reason: "La vérification automatique n'a pas pu lire cette preuve : l'équipe regarde.", checkedBy: MODEL };
     return { status: "unsure", reason: "La réponse de la vérification était illisible : l'équipe regarde.", checkedBy: MODEL };
   }
 }
 
 type Row = {
   id: string;
+  artist_id: string;
   venue_name: string;
   town: string | null;
   played_on: string | null;
@@ -144,7 +154,7 @@ type Row = {
 async function gigsToCheck(supabase: SupabaseClient, limit: number): Promise<GigToCheck[]> {
   const { data, error } = await supabase
     .from("past_gigs")
-    .select("id, venue_name, town, played_on, proof_path, proof_url, updated_at, artist_profiles(name)")
+    .select("id, artist_id, venue_name, town, played_on, proof_path, proof_url, updated_at, artist_profiles(name)")
     .eq("status", "to_check")
     .order("updated_at")
     .limit(limit);
@@ -155,8 +165,19 @@ async function gigsToCheck(supabase: SupabaseClient, limit: number): Promise<Gig
     const base = { id: row.id, actName: row.artist_profiles.name, venueName: row.venue_name, town: row.town, playedOn: row.played_on, updatedAt: row.updated_at };
     if (row.proof_url) gigs.push({ ...base, proof: { kind: "link", url: row.proof_url } });
     else if (row.proof_path) {
+      // Same rule as the past_gigs_proof_path_check constraint, checked again before the service
+      // role (which can read every file) downloads anything.
+      if (!new RegExp(`^${row.artist_id}/[A-Za-z0-9_-][A-Za-z0-9._-]*$`).test(row.proof_path) || row.proof_path.includes("..")) {
+        gigs.push({ ...base, proof: { kind: "unreadable", why: "proof path outside the act's folder" } });
+        continue;
+      }
       const { data: file, error: fileError } = await supabase.storage.from(BUCKET).download(row.proof_path);
       if (fileError || !file) {
+        const status = Number((fileError as { status?: number; statusCode?: string } | null)?.status ?? (fileError as { statusCode?: string } | null)?.statusCode);
+        if (status >= 400 && status < 500) {
+          gigs.push({ ...base, proof: { kind: "unreadable", why: `storage answered ${status}` } });
+          continue;
+        }
         console.error(`  ${row.id}: couldn't read the proof (${fileError?.message}); next run`);
         continue;
       }

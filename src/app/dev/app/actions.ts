@@ -304,7 +304,8 @@ export async function savePastGig(answers: PastGigFields): Promise<PastGig> {
   if (proof === null) Object.assign(fields, { proof_path: null, proof_url: null });
   else if (proof && "path" in proof) {
     const path = text(proof.path, 300);
-    if (!path.startsWith(`${artistId}/`) || path.includes("..")) fail("save the gig: proof outside the act's folder", null);
+    // Same rule as the past_gigs_proof_path_check constraint: one file in the act's own folder.
+    if (!new RegExp(`^${artistId}/[A-Za-z0-9_-][A-Za-z0-9._-]*$`).test(path) || path.includes("..")) fail("save the gig: proof outside the act's folder", null);
     Object.assign(fields, { proof_path: path, proof_url: null });
   } else if (proof && "url" in proof) {
     const url = proofLink(proof.url);
