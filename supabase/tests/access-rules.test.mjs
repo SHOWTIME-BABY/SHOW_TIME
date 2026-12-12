@@ -302,7 +302,8 @@ await expectRows('…and other acts too', B, `select id from past_gigs where art
 await expectError('…but still not visitors', 'anon', `select id from past_gigs`, [], 'permission denied');
 await expectRows('a venue cannot change it', VENUE, `update past_gigs set venue_name = 'Fake' where id = $1 returning id`, [withLink.id], (r) => r.length === 0);
 await expectRows('a venue cannot delete it', VENUE, `delete from past_gigs where id = $1 returning id`, [withLink.id], (r) => r.length === 0);
-await expectRows('changing the date of a checked gig sends it back to be checked', A, `update past_gigs set played_on = '2025-03-15' where id = $1 returning status, checked_at`, [withLink.id], (r) => r[0]?.status === 'to_check' && r[0].checked_at === null);
+await expectRows('changing the date of a checked gig sends it back to be checked', A, `update past_gigs set played_on = '2025-03-15' where id = $1 returning status`, [withLink.id], (r) => r[0]?.status === 'to_check');
+await expectRows('…and clears when it was checked', A, `select checked_at from my_past_gigs() where id = $1`, [withLink.id], (r) => r[0]?.checked_at === null);
 await expectRows('…so venues no longer see it', VENUE, `select id from past_gigs where artist_id = $1`, [art[A]], (r) => r.length === 0);
 await expectRows('adding proof later moves it to check', A, `update past_gigs set proof_url = 'https://www.facebook.com/events/1' where id = $1 returning status`, [noProof.id], (r) => r[0]?.status === 'to_check');
 await expectRows('removing the proof puts it back to waiting', A, `update past_gigs set proof_url = null where id = $1 returning status`, [noProof.id], (r) => r[0]?.status === 'waiting_for_proof');
@@ -543,11 +544,33 @@ await expectRows('…but is once it said yes', E, `select id from notifications 
 
 const [{ id: bare }] = await as(A, () => q(`insert into past_gigs (artist_id, venue_name, town, played_on) values ($1, 'Le Pop-Up', 'Paris', '2024-06-01') returning id`, [art[A]]));
 await expectRows('A renames itself', A, `update artist_profiles set name = 'The Low End Trio' where user_id = $1 returning name`, [A], (r) => r.length === 1);
-await expectRows('…so its checked gig goes back to be checked', A, `select status, checked_at from past_gigs where id = $1`, [withLink.id], (r) => r[0]?.status === 'to_check' && r[0]?.checked_at === null);
+await expectRows('…so its checked gig goes back to be checked', A, `select status, checked_at from my_past_gigs() where id = $1`, [withLink.id], (r) => r[0]?.status === 'to_check' && r[0]?.checked_at === null);
 await expectRows('…and gigs without proof stay as they were', A, `select status from past_gigs where id = $1`, [bare], (r) => r[0]?.status === 'waiting_for_proof');
 await expectError('a proof path with encoded dots is refused', A, `insert into past_gigs (artist_id, venue_name, town, played_on, proof_path) values ($1, 'X', 'Paris', '2024-01-01', $2)`, [art[A], `${art[A]}/%2e%2e/${art[B]}/poster.jpg`], 'past_gigs_proof_path_check');
 await expectError('a proof path in a subfolder is refused', A, `insert into past_gigs (artist_id, venue_name, town, played_on, proof_path) values ($1, 'X', 'Paris', '2024-01-01', $2)`, [art[A], `${art[A]}/sub/poster.jpg`], 'past_gigs_proof_path_check');
 await expectRows('a proof path as the app writes it is fine', A, `insert into past_gigs (artist_id, venue_name, town, played_on, proof_path) values ($1, 'X', 'Paris', '2024-01-01', $2) returning id`, [art[A], `${art[A]}/0b6c2b9e-6a0f-4a52-9a43-1c1f0b0f8d1e-my-poster.jpg`], (r) => r.length === 1);
+
+await q(`update past_gigs set status = 'valid', checked_by = 'claude-test', checked_at = now(), check_reason = 'ok' where id = $1`, [withLink.id]);
+await expectError('others cannot read a valid gig\'s proof link', VENUE, `select proof_url from past_gigs where id = $1`, [withLink.id], 'permission denied');
+await expectError('…nor who checked it', B, `select checked_by from past_gigs where id = $1`, [withLink.id], 'permission denied');
+await expectRows('…but still see the gig itself', VENUE, `select venue_name, status from past_gigs where id = $1`, [withLink.id], (r) => r[0]?.status === 'valid');
+await expectRows('the act reads its own gigs in full', A, `select proof_url, check_reason from my_past_gigs() where id = $1`, [withLink.id], (r) => r[0]?.proof_url === 'https://www.instagram.com/p/abc');
+await expectRows('my_past_gigs() gives another user none of A\'s', B, `select id from my_past_gigs() where artist_id = $1`, [art[A]], (r) => r.length === 0);
+await expectError('visitors cannot call my_past_gigs()', 'anon', `select * from my_past_gigs()`, [], 'permission denied');
+
+const [{ id: chatCall }] = await as(VENUE, () => q(`select id from availabilities where id = $1`, [call3]));
+await expectError('a message cannot be backdated', A, `insert into gig_chat_messages (availability_id, sender_user_id, sender_artist_id, body, created_at) values ($1, $2, $3, 'hi', '2020-01-01')`, [chatCall, A, art[A]], 'permission denied');
+await expectRows('…written normally it gets the time it was sent', A, `insert into gig_chat_messages (availability_id, sender_user_id, sender_artist_id, body) values ($1, $2, $3, 'hi') returning created_at > now() - interval '1 minute' as fresh`, [chatCall, A, art[A]], (r) => r[0]?.fresh === true);
+const [{ id: a3app }] = await q(`select id from applications where availability_id = $1 and artist_id = $2`, [call3, art[A]]);
+await expectError('a private message cannot be backdated', VENUE, `insert into messages (application_id, sender, sender_user_id, body, created_at) values ($1, 'venue', $2, 'hi', '2020-01-01')`, [a3app, VENUE], 'permission denied');
+
+const [{ id: loopCall }] = await as(VENUE, () => q(`insert into availabilities (venue_id, date, doors_time, pay_type) values ($1, current_date + 70, '20:00', 'other') returning id`, [venueId]));
+const [{ id: loopApp }] = await as(E, () => q(`select apply_to_call($1) as id`, [loopCall]));
+for (let i = 0; i < 5; i++) {
+  await as(E, () => q(`select withdraw_application($1)`, [loopApp]));
+  await as(E, () => q(`select apply_to_call($1)`, [loopCall]));
+}
+await expectRows('applying and withdrawing in a loop tells the venue twice a day at most', VENUE, `select kind, count(*)::int as n from notifications where application_id = $1 group by kind order by kind`, [loopApp], (r) => r.length === 2 && r.every((k) => k.n === 2));
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 process.exit(failures.length ? 1 : 0);

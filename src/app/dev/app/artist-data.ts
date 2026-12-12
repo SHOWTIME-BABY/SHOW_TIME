@@ -12,7 +12,7 @@ import { cleanLinks, cleanMusic } from "./validate";
 // Photos and the rider are in private buckets, so they come as links that expire after an hour.
 
 const ARTIST_COLUMNS =
-  "id, user_id, name, bio, photos, music_embeds, video_links, technical_rider_path, social_links, home_city, home_lat, home_lng, usual_audience, artist_genres(genre_tags(slug, label_en, label_fr)), artist_members(id, name, instruments, position), artist_backline_requirements(member_id, equipment_tags(slug, label_en, label_fr)), past_gigs(id, venue_name, town, played_on, status, check_reason, proof_path, proof_url, created_at)";
+  "id, user_id, name, bio, photos, music_embeds, video_links, technical_rider_path, social_links, home_city, home_lat, home_lng, usual_audience, artist_genres(genre_tags(slug, label_en, label_fr)), artist_members(id, name, instruments, position), artist_backline_requirements(member_id, equipment_tags(slug, label_en, label_fr)), past_gigs(id, venue_name, town, played_on, status, created_at)";
 
 type Label = { slug: string; label_en: string; label_fr: string | null };
 export type ArtistRow = {
@@ -32,7 +32,10 @@ export type ArtistRow = {
   artist_genres: { genre_tags: Label | null }[];
   artist_members: { id: string; name: string; instruments: string[]; position: number }[];
   artist_backline_requirements: { member_id: string | null; equipment_tags: Label | null }[];
-  /** As the access rules let the reader see them: the act gets all of its own, others the checked ones. */
+  /**
+   * As the access rules let the reader see them: the act gets all of its own (with proof and reason,
+   * through my_past_gigs()), others the checked ones without them.
+   */
   past_gigs: PastGigRow[];
 };
 
@@ -42,9 +45,10 @@ export type PastGigRow = {
   town: string | null;
   played_on: string | null;
   status: PastGigStatus;
-  check_reason: string | null;
-  proof_path: string | null;
-  proof_url: string | null;
+  /** Only on the act's own gigs (my_past_gigs()); other readers can't select these columns. */
+  check_reason?: string | null;
+  proof_path?: string | null;
+  proof_url?: string | null;
   created_at: string;
 };
 
@@ -70,7 +74,20 @@ export async function readArtist(supabase: SupabaseClient, by: { userId: string 
   const query = supabase.from("artist_profiles").select(ARTIST_COLUMNS);
   const { data, error } = await ("userId" in by ? query.eq("user_id", by.userId) : query.eq("id", by.id)).maybeSingle();
   if (error) console.error("[profiles] read the act:", error.message);
-  return (data as unknown as ArtistRow | null) ?? null;
+  const artist = (data as unknown as ArtistRow | null) ?? null;
+  if (!artist) return null;
+  // The act's own gigs come in full (proof, reason) only through my_past_gigs().
+  const { data: mine } = await supabase.rpc("my_past_gigs");
+  const own = (mine ?? []) as (PastGigRow & { artist_id: string })[];
+  if (own.length && own[0].artist_id === artist.id) artist.past_gigs = own;
+  return artist;
+}
+
+/** One of the signed-in act's own gigs, in full. */
+export async function myPastGig(supabase: SupabaseClient, id: string): Promise<PastGigRow | null> {
+  const { data, error } = await supabase.rpc("my_past_gigs").eq("id", id).maybeSingle();
+  if (error) console.error("[profiles] read the gig:", error.message);
+  return (data as PastGigRow | null) ?? null;
 }
 
 const label = (lang: Locale) => (row: Label) => (lang === "fr" ? (row.label_fr ?? row.label_en) : row.label_en);

@@ -76,7 +76,22 @@ const SCHEMA = {
   additionalProperties: false,
 } as const;
 
-const isPartner = (venue: string) => PARTNER_VENUES.includes(venue.normalize("NFC").trim().toLowerCase().replace(/[’']/g, "'"));
+/**
+ * Letters and digits only, accents and lookalike characters folded: "LE TRUSKEL", "Le Truskеl"
+ * (Cyrillic e), "Le-Truskel " and "Le\u200bTruskel" all become "letruskel".
+ */
+const CONFUSABLES: Record<string, string> = { а: "a", е: "e", о: "o", р: "p", с: "c", у: "y", х: "x", і: "i", ј: "j", ѕ: "s", к: "k", м: "m", т: "t", н: "h", в: "b", ı: "i", "0": "o", "1": "l" };
+export const venueKey = (venue: string) =>
+  venue
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/\p{M}/gu, "")
+    .replace(/./gu, (c) => CONFUSABLES[c] ?? c)
+    .replace(/[^a-z0-9]/g, "");
+
+/** A partner if its folded name contains a partner's (so "Bar Le Truskel" and "Truskel" count too). */
+const PARTNER_KEYS = ["truskel", "damedecanton"];
+export const isPartner = (venue: string) => PARTNER_KEYS.some((key) => venueKey(venue).includes(key));
 
 /** Asks Claude about one gig. Never throws for a verdict it can't reach: that's "unsure". */
 export async function checkGig(client: Anthropic, gig: GigToCheck): Promise<Verdict> {

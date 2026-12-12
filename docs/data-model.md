@@ -58,7 +58,7 @@ One row per gig the act played before Showtime (`past_gigs`). Venues trust acts 
 - check_reason (≤500): why it was rejected or is unsure, in a sentence the act reads (French)
 - checked_by: the Claude model that checked it, `partner-rule` / `format-rule` (sent to a person without asking Claude), or `team`
 - checked_at
-- **Who sees what**: the act sees and edits all its own gigs; other signed-in people (venues, other acts) see only `valid` ones, without proof or reason; visitors see none. Proof files: only the act (and the server's check job).
+- **Who sees what**: the act sees and edits all its own gigs; other signed-in people (venues, other acts) see only `valid` ones, without proof, reason or who checked them (column grants since 12 Dec 2026; the act reads its own in full through `my_past_gigs()`); visitors see none. Proof files: only the act (and the server's check job).
 - **The check** (`scripts/check-past-gigs.mts`, daily once scheduled, docs/roadmap.md "Past gigs check"): each `to_check` gig goes to Claude (Opus 5.5) with the act's name, venue, town and date and its proof; Claude answers valid, rejected with a reason, or unsure. Videos, unreadable formats and partner venues (Le Truskel, La Dame de Canton) go straight to `unsure`, for a person. A person settles `unsure` in the dashboard (status and `checked_by = 'team'`).
 - At most 50 per act. Gigs booked on Showtime aren't rows here: they come from accepted applications.
 
