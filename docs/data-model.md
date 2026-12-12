@@ -19,7 +19,7 @@ Rough entity sketch to align on before building. Field lists are starting points
 - equipment: [equipment_tag] — see `EquipmentTag`'s seed list below for the full taxonomy
 - capacity_range (optional): `under_50` | `50_to_100` | `100_to_200` | `200_to_500` | `over_500`, ordered smallest first. What onboarding asks (one tap, chips) and what artists filter on; shown as "jauge 100 à 200" (decided 3 Dec 2026, design review rounds 4 and 5)
 - capacity (optional): the exact number, for a venue that wants to give it later from its profile
-- load_in_notes (≤300): how acts get in ("side door, rue Lacuée"), shown on the Gig page under the address
+- load_in_notes (≤300): how acts get in ("side door, rue Lacuée"), shown on the Gig page under the address. Not a readable column (12 Dec 2026): only the venue and acts confirmed on one of its Calls get it, through `venue_load_in_notes(venue id)`
 
 ### GearModel (Showtime's own gear list)
 - id, equipment_tag_id (fk), brand, model, product_url (maker's page, optional), status: `listed` | `suggested`, suggested_by (fk venue, nullable)
@@ -58,7 +58,7 @@ One row per gig the act played before Showtime (`past_gigs`). Venues trust acts 
 - check_reason (≤500): why it was rejected or is unsure, in a sentence the act reads (French)
 - checked_by: the Claude model that checked it, `partner-rule` / `format-rule` (sent to a person without asking Claude), or `team`
 - checked_at
-- **Who sees what**: the act sees and edits all its own gigs; other signed-in people (venues, other acts) see only `valid` ones, without proof or reason; visitors see none. Proof files: only the act (and the server's check job).
+- **Who sees what**: the act sees and edits all its own gigs; other signed-in people (venues, other acts) see only `valid` ones, without proof, reason or who checked them (column grants since 12 Dec 2026; the act reads its own in full through `my_past_gigs()`); visitors see none. Proof files: only the act (and the server's check job).
 - **The check** (`scripts/check-past-gigs.mts`, daily once scheduled, docs/roadmap.md "Past gigs check"): each `to_check` gig goes to Claude (Opus 5.5) with the act's name, venue, town and date and its proof; Claude answers valid, rejected with a reason, or unsure. Videos, unreadable formats and partner venues (Le Truskel, La Dame de Canton) go straight to `unsure`, for a person. A person settles `unsure` in the dashboard (status and `checked_by = 'team'`).
 - At most 50 per act. Gigs booked on Showtime aren't rows here: they come from accepted applications.
 
@@ -217,7 +217,7 @@ The tables above are written as migrations in `supabase/migrations/` (`…_core_
 
 Tested with `npm run test:db`: it runs every migration in PGlite (Postgres in Node) with stubs for Supabase's roles and `auth.uid()`, then checks the rules (286 on 6 Dec 2026) as real users would hit them (who can see, write, shortlist, confirm, message, upload and read files, and who gets which notification). PGlite isn't Supabase, so a final check on a Supabase test project is still worth doing before going live.
 
-- **Files** (`…_storage.sql`): three Supabase Storage buckets, each file stored under its owner's profile id (`<profile id>/<file name>`). `venue-photos` is public (visitors can browse venues), 10 MB images. `artist-photos` is for logged-in users only, 10 MB images. `riders` is private, 20 MB PDFs: readable by the artist and by any venue the artist applied to (and hasn't withdrawn from). Only the owner uploads, replaces or deletes. The paths are what `photos` and `technical_rider_path` store.
+- **Files** (`…_storage.sql`): three Supabase Storage buckets, each file stored under its owner's profile id (`<profile id>/<file name>`). `venue-photos` is public (visitors can browse venues), 10 MB images. `artist-photos` is for logged-in users only, 10 MB images. `riders` is private, 20 MB PDFs: readable by the artist and by any venue the artist applied to (and hasn't withdrawn from), or whose proposal the artist said yes to: a proposal alone doesn't open the rider (12 Dec 2026). Only the owner uploads, replaces or deletes. The paths are what `photos` and `technical_rider_path` store.
 
 - **Audience and visitor pay** (`…_audience_and_visitor_pay.sql`, 2 Dec): enum `audience_size`, `artist_profiles.usual_audience`, `availabilities.min_audience`; `anon` reads `availabilities` through a column grant that leaves out the pay columns, so a column added later is hidden from visitors until granted.
 - **Application deadline** (`…_application_deadline.sql`, 23 Nov): `applications_close_at` on the Call; `apply_to_call` refuses with `applications_closed` once it has passed.

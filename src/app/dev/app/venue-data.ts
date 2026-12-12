@@ -15,7 +15,7 @@ import { cleanLinks } from "./validate";
 // venue itself), so this file never decides who may see what.
 
 const VENUE_COLUMNS =
-  "id, user_id, name, venue_type, description, address, city, lat, lng, capacity_range, capacity, load_in_notes, photos, social_links, venue_equipment(equipment_tag_id, venue_gear(gear_model_id, quantity, notes, photo_path, position))";
+  "id, user_id, name, venue_type, description, address, city, lat, lng, capacity_range, capacity, photos, social_links, venue_equipment(equipment_tag_id, venue_gear(gear_model_id, quantity, notes, photo_path, position))";
 
 type GearRow = { gear_model_id: number | null; quantity: number; notes: string | null; photo_path: string | null; position: number };
 export type VenueRow = {
@@ -40,7 +40,11 @@ export async function readVenue(supabase: SupabaseClient, by: { userId: string }
   const query = supabase.from("venue_profiles").select(VENUE_COLUMNS);
   const { data, error } = await ("userId" in by ? query.eq("user_id", by.userId) : query.eq("id", by.id)).maybeSingle();
   if (error) console.error("[profiles] read the venue:", error.message);
-  return (data as VenueRow | null) ?? null;
+  if (!data) return null;
+  // The load-in note isn't a readable column: only the venue and acts confirmed on one of its
+  // Calls get it, through venue_load_in_notes(). Visitors and everyone else get null.
+  const { data: notes } = await supabase.rpc("venue_load_in_notes", { p_venue: (data as { id: string }).id });
+  return { ...(data as Omit<VenueRow, "load_in_notes">), load_in_notes: (notes as string | null) ?? null };
 }
 
 export const venuePhotoUrl = (supabase: SupabaseClient, path: string) => supabase.storage.from("venue-photos").getPublicUrl(path).data.publicUrl;
