@@ -14,6 +14,11 @@ const ACT_TYPES = ["band", "solo"] as const;
 const VENUE_ROLES = ["booker", "owner", "technical", "other"] as const;
 const VENUE_KINDS = ["bar", "small", "medium"] as const;
 
+// Limits on confirmation emails, so the form can't be used to flood someone's inbox or burn the
+// sending quota (security scan, 7 Dec 2026). consented_at is when the person last sent the form.
+const RESEND_AFTER_MINUTES = 15; // one email per address per 15 minutes
+const EMAILS_PER_HOUR = 200; // across the whole site; far above real pre-launch traffic
+
 export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promise<WaitlistState> {
   // Honeypot: real people never see or fill this field.
   if (String(form.get("website") ?? "") !== "") return { status: "success" };
@@ -55,7 +60,7 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
 
   const { data: existing, error: readError } = await db
     .from("waitlist_signups")
-    .select("id")
+    .select("id, consented_at")
     .eq("email", email)
     .maybeSingle();
   if (readError) {
@@ -63,12 +68,28 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
     return { status: "error-server" };
   }
 
+  // Same answer whether or not the address was already on the list: the form mustn't tell a
+  // stranger who signed up. An address that got an email a few minutes ago gets no other.
+  const now = Date.now();
+  if (existing && now - new Date(existing.consented_at).getTime() < RESEND_AFTER_MINUTES * 60_000) return { status: "success" };
+
+  const hourAgo = new Date(now - 3_600_000).toISOString();
+  const { count, error: countError } = await db
+    .from("waitlist_signups")
+    .select("id", { count: "exact", head: true })
+    .gt("consented_at", hourAgo);
+  if (countError || (count ?? 0) >= EMAILS_PER_HOUR) {
+    console.error("[waitlist] email limit reached or count failed", count, countError?.message);
+    return { status: "error-server" };
+  }
+
   // If the lead-details migration isn't applied yet, save the signup without them
-  // rather than losing it.
+  // rather than losing it. An address already on the list keeps what its owner gave: someone
+  // else typing it in only sends its owner a fresh link (the old one stops working).
   const save = async (withLead: boolean) => {
     const base = { role, detail: venueName, locale: lang, token_hash: tokenHash, ...(withLead ? lead : {}) };
     return existing
-      ? db.from("waitlist_signups").update(base).eq("id", existing.id)
+      ? db.from("waitlist_signups").update({ token_hash: tokenHash, consented_at: new Date(now).toISOString() }).eq("id", existing.id)
       : db.from("waitlist_signups").insert({ email, source, ...base });
   };
   let { error } = await save(true);
@@ -91,7 +112,7 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
   });
   if (!sent) return { status: "error-server" };
 
-  return { status: existing ? "already" : "success" };
+  return { status: "success" };
 }
 
 async function siteOrigin() {

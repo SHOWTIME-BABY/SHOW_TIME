@@ -1,4 +1,7 @@
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { adminAccess } from "@/lib/admin-auth";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 // Waitlist numbers for the team: http://localhost:3000/admin/waitlist (or showtime.baby/admin/waitlist).
@@ -30,6 +33,9 @@ const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
 
 export default async function WaitlistDashboard() {
   await connection(); // Always fresh: read on every visit.
+  // The proxy asks for the password; checked again here in case a path ever slips past it.
+  const access = adminAccess((await headers()).get("authorization"));
+  if (access !== "open" && access !== "allowed") notFound();
   const { rows, sample, error } = await loadSignups();
   const now = new Date();
 
