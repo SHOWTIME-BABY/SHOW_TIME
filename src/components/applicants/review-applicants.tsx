@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowDownUpIcon, ChevronLeftIcon, ChevronRightIcon, MessageCircleIcon, PencilIcon, SearchIcon, Undo2Icon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
@@ -46,6 +46,9 @@ const stages: ReviewStatus[] = ["pending", "retained", "accepted", "declined"];
 // counts (Employment Hero), one applicant at a time with "3 of 4" and keyboard shortcuts
 // (Wellfound), media first (Deputy), Undo instead of a confirmation (Pin). Shortlisting commits
 // to nothing; Confirm offers the slot, and the act is confirmed once the artist says yes too.
+/** How long a confirm that puts an act on the bill waits before it's sent (Undo works meanwhile). */
+export const CONFIRM_HOLD_MS = 5000;
+
 export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, onDecision, onRaiseActs, ...props }: ReviewApplicantsProps) {
   const [desired, setDesired] = useState(props.call.desiredArtistCount);
   const call: ReviewCall = { ...props.call, desiredArtistCount: desired };
@@ -57,8 +60,20 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Applications opened in this visit lose their "new" dot (saving it comes with sign-in).
   const [seen, setSeen] = useState<Set<string>>(() => new Set());
-  const [undo, setUndo] = useState<{ before: ReviewApplication; text: string; final?: boolean } | null>(null);
+  const [undo, setUndo] = useState<{ before: ReviewApplication; text: string } | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // A confirm that puts an act on the bill is held for a few seconds before it's sent, so Undo can
+  // take it back before the act is told (decision 14 Dec 2026, review round 2026-12-12-1).
+  const held = useRef<{ decision: Exclude<Decision, "undo">; application: ReviewApplication } | null>(null);
+  const onDecisionRef = useRef(onDecision);
+  useEffect(() => {
+    onDecisionRef.current = onDecision;
+  });
+  const sendHeld = useCallback(() => {
+    const h = held.current;
+    held.current = null;
+    if (h) onDecisionRef.current?.(h.decision, h.application);
+  }, []);
 
   const list = useMemo(() => {
     const words = query.trim().toLowerCase();
@@ -102,28 +117,45 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
       setSelectedId(after ? after.id : null);
     }
     setApplications((all) => all.map((a) => (a.id === current.id ? updated : a)));
-    onDecision?.(decision, updated);
 
     if (undoTimer.current) clearTimeout(undoTimer.current);
-    // Once both sides said yes the act is on the bill and has been told: that isn't undone here
-    // (leaving the bill is a drop-out), so the toast only says what happened.
-    setUndo({ before: current, text: t.actions.moved.replace("{name}", current.artist.name).replace("{stage}", t.stages[updated.status]), final: updated.status === "accepted" });
-    undoTimer.current = setTimeout(() => setUndo(null), 8000);
+    sendHeld(); // A confirm still held goes out before the next decision.
+    const text = t.actions.moved.replace("{name}", current.artist.name).replace("{stage}", t.stages[updated.status]);
+    setUndo({ before: current, text });
+    if (updated.status === "accepted") {
+      // On the bill: wait before telling the act, so a mistake can be undone unseen.
+      held.current = { decision, application: updated };
+      undoTimer.current = setTimeout(() => {
+        sendHeld();
+        setUndo(null);
+      }, CONFIRM_HOLD_MS);
+    } else {
+      onDecision?.(decision, updated);
+      undoTimer.current = setTimeout(() => setUndo(null), 8000);
+    }
   }
 
   function undoLast() {
-    if (!undo || undo.final) return;
+    if (!undo) return;
     const { before } = undo;
+    if (undoTimer.current) clearTimeout(undoTimer.current);
     setApplications((all) => all.map((a) => (a.id === before.id ? before : a)));
     setStage(before.status);
     setSelectedId(before.id);
-    onDecision?.("undo", before);
+    // A held confirm was never sent: dropping it is the whole undo.
+    if (held.current) held.current = null;
+    else onDecision?.("undo", before);
     setUndo(null);
   }
 
-  useEffect(() => () => {
-    if (undoTimer.current) clearTimeout(undoTimer.current);
-  }, []);
+  // Leaving the screen sends a held confirm rather than losing it.
+  useEffect(
+    () => () => {
+      if (undoTimer.current) clearTimeout(undoTimer.current);
+      sendHeld();
+    },
+    [sendHeld],
+  );
 
   // Shortcuts (Wellfound): J / K move, S shortlist, C confirm, X not selected. Never while typing.
   const actions = current ? available(current) : [];
@@ -265,14 +297,12 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
                   <div className="sticky bottom-0 flex flex-col">
                     <div aria-live="polite" className="flex justify-center px-inset-md pb-4 empty:hidden">
                       {undo ? (
-                        <div className={`flex h-11 items-center gap-md rounded-card border bg-secondary pl-4 text-label ${undo.final ? "pr-4" : "pr-2"}`}>
+                        <div className="flex h-11 items-center gap-md rounded-card border bg-secondary pr-2 pl-4 text-label">
                           {undo.text}
-                          {undo.final ? null : (
-                            <Button variant="ghost" size="sm" onClick={undoLast} className="text-primary hover:text-primary">
-                              <Undo2Icon aria-hidden />
-                              {t.actions.undo}
-                            </Button>
-                          )}
+                          <Button variant="ghost" size="sm" onClick={undoLast} className="text-primary hover:text-primary">
+                            <Undo2Icon aria-hidden />
+                            {t.actions.undo}
+                          </Button>
                         </div>
                       ) : null}
                     </div>

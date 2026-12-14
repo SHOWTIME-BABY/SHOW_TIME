@@ -10,7 +10,7 @@ import { CallShell, OverviewHeader, PhoneActions } from "./call-frame";
 import { GigOverviewLive } from "./gig-overview-live";
 
 // A Call's Overview for its venue, on real data in the TEST project (sprint 4): the lineup in
-// running order with set and soundcheck times (Set the times; drag or ⋯ to reorder, each slot
+// running order with set and soundcheck times (Edit the times; drag or ⋯ to reorder, each slot
 // keeping its time), open slots, the night hour by hour, Before the night (with the poster) and
 // What the acts see. When an act dropped out, the notice comes first.
 // Open http://localhost:3000/dev/app/fr/calendar/<Call id>, signed in as the venue.

@@ -111,7 +111,7 @@ export const TimesWonder: Story = { render: () => <Overview times={false} /> };
 export const TimesDialog: Story = {
   render: () => <Overview times />,
   play: async ({ canvas }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: "Fixer les horaires" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Modifier les horaires" }));
     await expect(await screen.findByRole("dialog")).toBeInTheDocument();
   },
 };
@@ -130,6 +130,7 @@ export const UndoConfirmed: Story = {
     await userEvent.click(await canvas.findByRole("tab", { name: /Présélectionnées/ }));
     await userEvent.keyboard("c");
     await userEvent.click(await screen.findByRole("button", { name: "Confirmer Night Tram" }));
-    await expect(canvas.queryByRole("button", { name: "Annuler" })).toBeNull();
+    // Decided 14 Dec 2026: the confirm is now held a few seconds with « Annuler », so this shows it.
+    await expect(canvas.getByRole("button", { name: "Annuler" })).toBeVisible();
   },
 };
