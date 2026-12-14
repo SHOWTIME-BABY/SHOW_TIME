@@ -113,6 +113,49 @@ Foundationally, build shared UI (dialogs, forms, dropdowns) on [shadcn/ui](https
 
 **Deferred until validated** (see open questions in `context.md`): payments/escrow, ratings/reviews, multi-city support. Messaging is in scope for Phase 3 (see above): the venue can message any applicant; the artist can start a thread once shortlisted.
 
+## Backend sprints and pace
+
+The backend is built with Claude, one sprint per session, on the test project. Each sprint is a stacked PR. Nothing goes live until the dev has done a security review and Mía has merged it. The plan is Pro. A week's usage limit resets on Saturday. The 5-hour limit fits about one sprint, so 1 or 2 sprints a day at most. Measured 14 Dec 2026 from the session logs; the page "Backend sprint roadmap" (a Claude artifact) shows the same numbers as charts.
+
+**Built** (share of a week's limit):
+
+| Sprint | What | PR | Share |
+|---|---|---|---|
+| 1 | Sign-up and onboarding (with the test project setup) | #56 | ~20% |
+| 2 | Profiles on real data | #57 | ~9% |
+| 2b | Past gigs with proof | #58 | ~6% |
+| 3 | Calls: post, edit, cancel, artist feed | #59 | ~6% |
+| Round | Save button per section | #60 | ~8% |
+| Scan fixes | 16 findings from the 7 Dec scan | #61, #62 | ~8% |
+| 4 | Booking loop | #63 | ~11% |
+| 5 | Messages and group chat | #64 | ~6% |
+
+**Ahead** (proposal):
+
+| Sprint | What | Estimate |
+|---|---|---|
+| 6 | Discovery: venues browse acts, acts follow venues, feed by city and style, calendar view | ~10% |
+| 7 | Gig page: shared schedule and lineup, more acts on a filled Call, acts recommending acts | ~10% |
+| 8 | Dashboards for both sides; messages appear without reloading | ~10% |
+| 9 | Email notifications: new application, accepted, declined | ~8% |
+| 10 | Account settings and account deletion (privacy rules, app stores) | ~8% |
+| 11 | Go-live prep: merge the PRs, apply migrations to the live project | ~5% |
+
+**Security scans**:
+- A change scan (only the new PRs) uses ~10–15% of a week.
+- A complete full scan uses ~75%. The 7 Dec scan used ~59% and stopped after 35 of its 52 researchers. Sprints 2 and 3 and the Save round were in the same week and used the rest.
+- Fixing what a scan finds uses ~8–10%.
+- Run a change scan every 3 or 4 sprints, and one full scan before go-live in a week of its own: no sprints that week. To make it cheaper, run it at medium effort, limited to sign-in, access rules, uploads and Server Actions.
+
+**Pace:** plan 3 or 4 sprints a week, or one full scan, never both. Keep ~20% of each week for everything else (social, emails, design).
+
+| Week | Plan |
+|---|---|
+| 14 → 19 Dec | Sprints 6 and 7, a change scan of sprints 4–7, fixes |
+| 19 → 26 Dec | Sprints 8, 9 and 10, a change scan |
+| 26 Dec → 2 Jan | Full scan of the whole app, fixes |
+| 2 → 9 Jan | The dev's security review, merges, sprint 11, go live |
+
 ## Working with Wonder
 
 - Design screen-by-screen in Wonder against the flows above (start with: venue signup → post availability, artist signup → browse & apply).
