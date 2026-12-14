@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeftIcon, SendIcon, UsersIcon } from "lucide-react";
+import { ChevronLeftIcon, SendIcon, Undo2Icon, UsersIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { VenueGigCopy } from "@/i18n/app/venue-gig";
 import { plural } from "@/i18n/app/venue-app";
@@ -15,6 +15,7 @@ import { GroupChat, type GroupChatItem, type GroupChatPerson } from "@/component
 import { GroupHeading } from "@/components/showtime/group-heading";
 import { StatusBadge, type ApplicationStatus } from "@/components/showtime/status-badge";
 import { ThreadRow } from "@/components/showtime/thread-row";
+import { CONFIRM_HOLD_MS } from "@/components/applicants/review-applicants";
 import { cn } from "@/lib/utils";
 
 export type VenueThreadMessage = { from: "venue" | "artist"; text: string; time: string; seen?: boolean };
@@ -56,6 +57,9 @@ type GigMessagesProps = {
   applicantsHref?: string;
   selectedId?: string;
   onConfirm?: (threadId: string) => void;
+  /** Threads whose Confirm puts the act on the bill (the act already said yes): held a few seconds
+   *  with Undo before onConfirm, as in Applicants (decision 14 Dec 2026). */
+  holdConfirm?: string[];
   onSend?: (threadId: string, text: string) => void;
   /** A conversation was opened from the list (a thread id, or "group"): to mark it read. */
   onOpen?: (threadId: string) => void;
@@ -92,7 +96,7 @@ const fill = (text: string, values: Record<string, string>) => text.replace(/\{(
 // venue writes); then one list, newest first, with a Confirm pill where the venue must act. No
 // turns: "Waiting on you" is the venue's to-do panel. The thread shows where the application
 // stands, with Confirm in its header, and a few quick replies.
-export function GigMessages({ copy: t, lang, title, threads: initial, noMessages, moreInApplicants, applicantsHref, selectedId, onConfirm, onSend, onOpen, group: initialGroup, groupCopy: g, onSendGroup }: GigMessagesProps) {
+export function GigMessages({ copy: t, lang, title, threads: initial, noMessages, moreInApplicants, applicantsHref, selectedId, onConfirm, holdConfirm = [], onSend, onOpen, group: initialGroup, groupCopy: g, onSendGroup }: GigMessagesProps) {
   const m = t.messages;
   const [threads, setThreads] = useState(initial);
   const [openId, setOpenId] = useState(selectedId ?? initial[0]?.id);
@@ -102,6 +106,54 @@ export function GigMessages({ copy: t, lang, title, threads: initial, noMessages
   const [phoneOpen, setPhoneOpen] = useState(false);
   const open = threads.find((th) => th.id === openId);
   const lastGroup = group?.items.findLast((x) => x.type === "message");
+
+  // A confirm that puts an act on the bill waits a few seconds with Undo before it's sent, so the
+  // act is never told by mistake (decision 14 Dec 2026, as in Applicants).
+  const [held, setHeld] = useState<{ id: string; name: string }>();
+  const heldRef = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const onConfirmRef = useRef(onConfirm);
+  useEffect(() => {
+    onConfirmRef.current = onConfirm;
+  });
+  function sendHeld() {
+    const h = heldRef.current;
+    heldRef.current = null;
+    setHeld(undefined);
+    if (h) {
+      clearTimeout(h.timer);
+      onConfirmRef.current?.(h.id);
+    }
+  }
+  function confirm(th: VenueThread) {
+    sendHeld(); // A confirm still held goes out before the next one.
+    if (!holdConfirm.includes(th.id)) return onConfirm?.(th.id);
+    heldRef.current = { id: th.id, timer: setTimeout(sendHeld, CONFIRM_HOLD_MS) };
+    setHeld({ id: th.id, name: th.act.name });
+  }
+  function undoHeld() {
+    if (heldRef.current) clearTimeout(heldRef.current.timer);
+    heldRef.current = null;
+    setHeld(undefined);
+  }
+  // Closing or reloading the tab during the hold would lose the confirm, so the browser asks first
+  // (« Quitter le site ? », its own wording). Leaving inside the app sends it.
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (!heldRef.current) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      const h = heldRef.current;
+      heldRef.current = null;
+      if (h) {
+        clearTimeout(h.timer);
+        onConfirmRef.current?.(h.id);
+      }
+    };
+  }, []);
 
   function sendGroup(body: string) {
     setGroup((x) => x && { ...x, time: "now", unread: false, items: [...x.items, { type: "message", id: `new-${x.items.length}`, author: { name: g?.you ?? "", kind: "venue" }, mine: true, body, time: "now" }] });
@@ -207,6 +259,15 @@ export function GigMessages({ copy: t, lang, title, threads: initial, noMessages
       </nav>
 
       <div className={cn("flex min-h-0 flex-col", phoneOpen ? "max-md:fixed max-md:inset-0 max-md:z-40 max-md:bg-background" : "max-md:hidden")}>
+      {held ? (
+        <div role="status" className="mx-inset-md mt-3 flex h-11 w-fit items-center gap-md rounded-card border bg-secondary pr-2 pl-4 text-label">
+          {fill(m.held, { name: held.name })}
+          <Button variant="ghost" size="sm" onClick={undoHeld} className="text-primary hover:text-primary">
+            <Undo2Icon aria-hidden />
+            {m.undo}
+          </Button>
+        </div>
+      ) : null}
       {openId === GROUP && group && g ? (
         <GroupChat
           back={{ label: m.back, onClick: () => setPhoneOpen(false) }}
@@ -233,8 +294,8 @@ export function GigMessages({ copy: t, lang, title, threads: initial, noMessages
             <Button asChild variant="outline" size="sm" className="max-md:hidden">
               <Link href={open.applicationHref}>{m.viewApplication}</Link>
             </Button>
-            {open.canConfirm ? (
-              <Button size="sm" onClick={() => onConfirm?.(open.id)}>
+            {open.canConfirm && held?.id !== open.id ? (
+              <Button size="sm" onClick={() => confirm(open)}>
                 {fill(m.confirm, { name: open.act.name })}
               </Button>
             ) : null}

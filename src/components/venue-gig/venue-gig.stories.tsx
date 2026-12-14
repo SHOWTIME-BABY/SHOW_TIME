@@ -100,6 +100,46 @@ export const Messages: Story = {
   },
 };
 
+// Velours already said yes, so Confirm puts them on the bill: it's held a few seconds with Undo
+// before it's sent, and closing the tab meanwhile asks first (decisions 14 Dec 2026, as in Applicants).
+const heldConfirm = fn();
+export const MessagesConfirmHeld: Story = {
+  render: () => <GigMessages copy={copy} lang="en" threads={sampleVenueThreads("en", "#")} noMessages={[]} moreInApplicants={0} holdConfirm={["velours"]} onConfirm={heldConfirm} />,
+  play: async ({ canvas }) => {
+    const onConfirm = heldConfirm;
+    onConfirm.mockClear();
+    await userEvent.click(canvas.getByRole("button", { name: "Confirm Velours" }));
+    await expect(onConfirm).not.toHaveBeenCalled();
+    await expect(canvas.getByRole("status")).toHaveTextContent("Velours moved to Confirmed");
+    const leaving = () => {
+      const event = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    await expect(leaving()).toBe(true);
+    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith("velours"), { timeout: 7000 });
+    await expect(leaving()).toBe(false);
+  },
+};
+
+// Undo during the hold: nothing is sent, and closing the tab no longer asks.
+const undoneConfirm = fn();
+export const MessagesConfirmUndo: Story = {
+  render: () => <GigMessages copy={copy} lang="en" threads={sampleVenueThreads("en", "#")} noMessages={[]} moreInApplicants={0} holdConfirm={["velours"]} onConfirm={undoneConfirm} />,
+  play: async ({ canvas }) => {
+    const onConfirm = undoneConfirm;
+    onConfirm.mockClear();
+    await userEvent.click(canvas.getByRole("button", { name: "Confirm Velours" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
+    const event = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(event);
+    await expect(event.defaultPrevented).toBe(false);
+    await new Promise((r) => setTimeout(r, 5500));
+    await expect(onConfirm).not.toHaveBeenCalled();
+    await expect(canvas.getByRole("button", { name: "Confirm Velours" })).toBeVisible();
+  },
+};
+
 // An act withdrew: the venue reads the history, a note replaces the composer (can_send_message()).
 export const MessagesClosed: Story = {
   render: () => {
