@@ -402,13 +402,16 @@ type DropOutSheetProps = {
 };
 
 // Dropping out (Wonder: Artist Drop Out Sheet). Says what happens before asking anything; a
-// reason and a message are required (drop_out_of_gig); "Keep my spot" is the main button.
+// reason and a message are required (drop_out_of_gig); "Keep my spot" is the main button. The
+// drop-out button is never greyed: pressing it early says what's missing (Mía, 15 Dec 2026: a
+// greyed button with no reason given read as broken).
 function DropOutSheet({ open, onOpenChange, copy, lang, gig, others, messageHref, onConfirm }: DropOutSheetProps) {
   const t = copy.gig.dropOut;
   const call = gig.application.call;
   const venue = call.venue.name;
   const [reason, setReason] = useState("");
   const [message, setMessage] = useState("");
+  const [tried, setTried] = useState(false);
   const date = format(parseISO(call.date), "EEE d MMM", { locale: locales[lang] });
   const ready = reason && message.trim();
   const reasons = Object.entries(t.reasons).map(([value, label]) => ({ value, label }));
@@ -417,7 +420,7 @@ function DropOutSheet({ open, onOpenChange, copy, lang, gig, others, messageHref
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="max-h-[92dvh] gap-lg overflow-y-auto rounded-t-card p-inset-lg md:inset-x-auto md:left-1/2 md:w-full md:max-w-xl md:-translate-x-1/2">
+      <SheetContent side="bottom" className="max-h-[92dvh] gap-lg overflow-y-auto rounded-t-card p-inset-lg md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:max-h-[88dvh] md:w-full md:max-w-xl md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-card md:border">
         <div className="flex flex-col gap-1">
           <SheetTitle className="text-title-lg font-title">{fill(t.title, { title: subtitle(call) })}</SheetTitle>
           <SheetDescription className="text-label text-muted-foreground">{fill(gig.setTime ? t.line : t.lineNoSet, { venue, date, time: gig.setTime ?? "" })}</SheetDescription>
@@ -435,14 +438,24 @@ function DropOutSheet({ open, onOpenChange, copy, lang, gig, others, messageHref
         <div className="flex flex-col gap-sm">
           <h3 id="drop-out-why" className="text-label font-title">{fill(t.why, { venue })}</h3>
           <ChoiceChips type="single" aria-labelledby="drop-out-why" options={reasons} value={reason} onValueChange={setReason} />
-          <CountedTextarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={1000} placeholder={t.placeholder} aria-label={t.message} aria-describedby="drop-out-only" />
+          {tried && !reason ? (
+            <p role="alert" className="text-caption text-error">
+              {t.needReason}
+            </p>
+          ) : null}
+          <CountedTextarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={1000} placeholder={t.placeholder} aria-label={t.message} aria-describedby="drop-out-only" aria-invalid={tried && !message.trim() ? true : undefined} />
+          {tried && !message.trim() ? (
+            <p role="alert" className="text-caption text-error">
+              {fill(t.needMessage, { venue })}
+            </p>
+          ) : null}
           <p id="drop-out-only" className="text-caption text-muted-foreground">
             {fill(t.onlyVenue, { venue })}
           </p>
         </div>
 
         <div className="flex flex-col gap-sm">
-          <Button variant="secondary" size="lg" disabled={!ready} onClick={() => ready && onConfirm(reason as DropOutReason, message.trim())}>
+          <Button variant="secondary" size="lg" onClick={() => (ready ? onConfirm(reason as DropOutReason, message.trim()) : setTried(true))}>
             {t.confirm}
           </Button>
           <Button size="lg" onClick={() => onOpenChange(false)}>

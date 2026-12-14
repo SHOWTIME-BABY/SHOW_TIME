@@ -402,9 +402,9 @@ export async function readMyApplications(supabase: SupabaseClient, artist: Artis
 
 /** The act's own application to one Call, for the Call page's bottom bar. */
 export async function readMyApplication(supabase: SupabaseClient, artist: ArtistRow, callId: string) {
-  const { data } = await supabase.from("applications").select("id, status, created_at").eq("artist_id", artist.id).eq("availability_id", callId).maybeSingle();
-  const row = data as { id: string; status: ApplicationStatus; created_at: string } | null;
-  return row ? { id: row.id, status: row.status, appliedOn: day(row.created_at) } : undefined;
+  const { data } = await supabase.from("applications").select("id, status, created_at, venue_confirmed, artist_confirmed").eq("artist_id", artist.id).eq("availability_id", callId).maybeSingle();
+  const row = data as { id: string; status: ApplicationStatus; created_at: string; venue_confirmed: boolean; artist_confirmed: boolean } | null;
+  return row ? { id: row.id, status: row.status, appliedOn: day(row.created_at), venueConfirmed: row.venue_confirmed, artistConfirmed: row.artist_confirmed } : undefined;
 }
 
 /** A confirmed gig (by application id) as the act sees it. Null when it isn't the act's, or the act isn't on the bill. */

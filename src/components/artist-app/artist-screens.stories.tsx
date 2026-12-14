@@ -86,6 +86,28 @@ export const CallPageStory: Story = {
   },
 };
 
+// Shortlisted, and the venue offered the slot: the bar says so and Confirm opens Applications with
+// the confirm dialog (Mía, 15 Dec 2026).
+export const CallPageOffered: Story = {
+  render: () => (
+    <CallPage
+      copy={copy}
+      lang="en"
+      call={supersonic}
+      artist={artist}
+      today={today}
+      backHref="#"
+      application={{ status: "retained", appliedOn: "2026-09-10", venueConfirmed: true, artistConfirmed: false }}
+      confirmHref="/applications?confirm=a-1"
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(`${supersonic.venue.name} offers you the slot`)).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Confirm" })).toHaveAttribute("href", "/applications?confirm=a-1");
+    await expect(canvas.queryByRole("button", { name: "Withdraw application" })).toBeNull();
+  },
+};
+
 // A logged-out visitor (decisions 21 Nov and 2 Dec 2026): the feed without pay and without the bell.
 export const FeedVisitor: Story = {
   args: { signUpHref: "/sign-up", genres: [] },
@@ -326,7 +348,9 @@ export const GigDropOut: Story = {
     await waitFor(() => expect(sheet).toBeVisible());
     await expect(sheet).toHaveTextContent("Velours and Night Tram see the slot as open again");
     const drop = within(sheet).getByRole("button", { name: "Drop out of this gig" });
-    await expect(drop).toBeDisabled();
+    await userEvent.click(drop);
+    await expect(within(sheet).getByText("Pick a reason.")).toBeVisible();
+    await expect(within(sheet).getByText(/Write a few words to/)).toBeVisible();
     await userEvent.click(within(sheet).getByRole("radio", { name: "Illness or injury" }));
     await userEvent.type(within(sheet).getByRole("textbox", { name: "Your message" }), "Our drummer broke his wrist.");
     await userEvent.click(drop);

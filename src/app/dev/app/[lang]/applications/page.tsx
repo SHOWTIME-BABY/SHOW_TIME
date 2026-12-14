@@ -18,8 +18,9 @@ export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-export default async function ApplicationsPage({ params }: { params: Promise<{ lang: string }> }) {
+export default async function ApplicationsPage({ params, searchParams }: { params: Promise<{ lang: string }>; searchParams: Promise<{ confirm?: string }> }) {
   const { lang } = await params;
+  const { confirm } = await searchParams;
   if (!hasLocale(lang)) notFound();
   const { supabase, user, role } = await signedIn(lang);
   const hrefs = appHrefs(lang);
@@ -35,6 +36,7 @@ export default async function ApplicationsPage({ params }: { params: Promise<{ l
         copy={copy}
         lang={lang}
         applications={applications}
+        confirmId={typeof confirm === "string" ? confirm : undefined}
         today={format(new Date(), "yyyy-MM-dd")}
         // Calls open on their page, confirmed gigs on the Gig page, Message on the conversation.
         hrefs={{ callBase: `/dev/app/${lang}/calls`, calls: hrefs.calls, inbox: hrefs.inbox, gigBase: `/dev/app/${lang}/gigs` }}

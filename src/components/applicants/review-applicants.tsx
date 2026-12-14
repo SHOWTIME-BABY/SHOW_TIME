@@ -62,8 +62,10 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
   const [seen, setSeen] = useState<Set<string>>(() => new Set());
   const [undo, setUndo] = useState<{ before: ReviewApplication; text: string } | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // A confirm that puts an act on the bill is held for a few seconds before it's sent, so Undo can
-  // take it back before the act is told (decision 14 Dec 2026, review round 2026-12-12-1).
+  // Every confirm is held for a few seconds before it's sent, so Undo can take it back before the act
+  // is told (decision 14 Dec 2026, review round 2026-12-12-1). All of them, not only the ones that
+  // fill a slot: this screen may not know yet that the act already confirmed its side (Mía, 15 Dec
+  // 2026: « Annuler » answered "the act already replied").
   const held = useRef<{ decision: Exclude<Decision, "undo">; application: ReviewApplication } | null>(null);
   const onDecisionRef = useRef(onDecision);
   useEffect(() => {
@@ -122,8 +124,8 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
     sendHeld(); // A confirm still held goes out before the next decision.
     const text = t.actions.moved.replace("{name}", current.artist.name).replace("{stage}", t.stages[updated.status]);
     setUndo({ before: current, text });
-    if (updated.status === "accepted") {
-      // On the bill: wait before telling the act, so a mistake can be undone unseen.
+    if (decision === "confirm") {
+      // Wait before telling the act, so a mistake can be undone unseen.
       held.current = { decision, application: updated };
       undoTimer.current = setTimeout(() => {
         sendHeld();
