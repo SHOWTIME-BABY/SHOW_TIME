@@ -36,8 +36,8 @@ export default async function ApplicationsPage({ params }: { params: Promise<{ l
         lang={lang}
         applications={applications}
         today={format(new Date(), "yyyy-MM-dd")}
-        // Calls open on their page, confirmed gigs on the Gig page. Messages aren't on real data yet.
-        hrefs={{ callBase: `/dev/app/${lang}/calls`, calls: hrefs.calls, inbox: `/dev/artist/${lang}/inbox`, gigBase: `/dev/app/${lang}/gigs` }}
+        // Calls open on their page, confirmed gigs on the Gig page, Message on the conversation.
+        hrefs={{ callBase: `/dev/app/${lang}/calls`, calls: hrefs.calls, inbox: hrefs.inbox, gigBase: `/dev/app/${lang}/gigs` }}
       />
     </ArtistAppShell>
   );

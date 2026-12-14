@@ -610,5 +610,37 @@ console.log('\nUndo in Applicants (12 Dec)');
   await expectError('nobody calls take_back_notice directly', VENUE, `select take_back_notice($1, 'shortlisted')`, [bApp], 'permission denied');
 }
 
+console.log('\nMessaging screens on real data (sprint 5)');
+{
+  // What the venue's Messages tab and the act's Inbox rely on, beyond the rules above.
+  const [{ id: msgCall }] = await as(VENUE, () => q(`insert into availabilities (venue_id, date, doors_time, pay_type, desired_artist_count) values ($1, current_date + 90, '20:00', 'other', 2) returning id`, [venueId]));
+  const [{ id: aApp }] = await as(A, () => q(`select apply_to_call($1) as id`, [msgCall]));
+  const [{ id: bApp }] = await as(B, () => q(`select apply_to_call($1) as id`, [msgCall]));
+  await expectError('a sender cannot mark their own message read as they send it', VENUE, `insert into messages (application_id, sender, sender_user_id, body, read_at) values ($1, 'venue', $2, 'hi', now())`, [aApp, VENUE], 'permission denied');
+  await expectRows('the venue writes first to an applicant', VENUE, ...msg(aApp, 'venue', VENUE), (r) => r.length === 1);
+  await expectError('nobody edits a message to mark it read (only mark_thread_read does)', A, `update messages set read_at = now() where application_id = $1`, [aApp], 'permission denied');
+  await expectRows('the act reads its thread: the venue\'s message is still unread', A, `select read_at from messages where application_id = $1`, [aApp], (r) => r.length === 1 && r[0].read_at === null);
+  await expectRows('opening it marks it read ("Seen" for the venue)', A, `select mark_thread_read($1)`, [aApp], () => true);
+  await expectRows('…the venue sees it read', VENUE, `select read_at is not null as seen from messages where application_id = $1`, [aApp], (r) => r[0].seen === true);
+  await expectError('another act cannot mark A\'s thread read', B, `select mark_thread_read($1)`, [aApp], 'not_your_application');
+
+  await as(VENUE, () => q(`select decline_application($1)`, [bApp]));
+  await expectRows('the venue can still write to an act it didn\'t select', VENUE, ...msg(bApp, 'venue', VENUE), (r) => r.length === 1);
+  await expectError('…but that act cannot write back (its conversation is closed)', B, ...msg(bApp, 'artist', B), 'row-level security');
+
+  // The group chat follows the bill: an act that drops out leaves it.
+  await as(VENUE, () => q(`select shortlist_application($1)`, [aApp]));
+  await as(A, () => q(`select confirm_application($1)`, [aApp]));
+  await as(VENUE, () => q(`select confirm_application($1)`, [aApp]));
+  await expectRows('the venue opens the night\'s group chat', VENUE, `insert into gig_chat_messages (availability_id, sender_user_id, body) values ($1, $2, 'Load-in at 18:00') returning id`, [msgCall, VENUE], (r) => r.length === 1);
+  await expectRows('A, on the bill, reads it', A, `select id from gig_chat_messages where availability_id = $1`, [msgCall], (r) => r.length === 1);
+  await expectRows('…and sees who else is on the bill (the chat\'s header)', A, `select ba.artist_id from bookings b join booking_artists ba on ba.booking_id = b.id where b.availability_id = $1`, [msgCall], (r) => r.length === 1);
+  await as(A, () => q(`select drop_out_of_gig($1, 'illness', 'Sorry, we have to cancel.')`, [aApp]));
+  await expectRows('after dropping out, A no longer sees the group chat', A, `select id from gig_chat_messages where availability_id = $1`, [msgCall], (r) => r.length === 0);
+  await expectError('…nor writes in it', A, `insert into gig_chat_messages (availability_id, sender_user_id, sender_artist_id, body) values ($1, $2, $3, 'hi')`, [msgCall, A, art[A]], 'row-level security');
+  await expectRows('…but keeps its private thread with the venue', A, ...msg(aApp, 'artist', A), (r) => r.length === 1);
+  await expectError('a group message only sets what it says (no id or time from the sender)', VENUE, `insert into gig_chat_messages (id, availability_id, sender_user_id, body) values (gen_random_uuid(), $1, $2, 'hi')`, [msgCall, VENUE], 'permission denied');
+}
+
 console.log(`\n${passed} passed, ${failures.length} failed`);
 process.exit(failures.length ? 1 : 0);

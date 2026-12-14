@@ -39,6 +39,8 @@ export type VenueThread = {
   canConfirm: boolean;
   /** Short replies to start from ("Yes, the kit is yours"). */
   quickReplies?: string[];
+  /** The venue can't write any more (the act withdrew): this note replaces the composer. */
+  closed?: string;
   applicationHref: string;
 };
 
@@ -55,6 +57,8 @@ type GigMessagesProps = {
   selectedId?: string;
   onConfirm?: (threadId: string) => void;
   onSend?: (threadId: string, text: string) => void;
+  /** A conversation was opened from the list (a thread id, or "group"): to mark it read. */
+  onOpen?: (threadId: string) => void;
   /** The page title, when the list is its own section (Messages, every Call) rather than a Call's tab. */
   title?: string;
   /** The night's group chat (decision 29 Nov 2026): pinned above the conversations. */
@@ -88,7 +92,7 @@ const fill = (text: string, values: Record<string, string>) => text.replace(/\{(
 // venue writes); then one list, newest first, with a Confirm pill where the venue must act. No
 // turns: "Waiting on you" is the venue's to-do panel. The thread shows where the application
 // stands, with Confirm in its header, and a few quick replies.
-export function GigMessages({ copy: t, lang, title, threads: initial, noMessages, moreInApplicants, applicantsHref, selectedId, onConfirm, onSend, group: initialGroup, groupCopy: g, onSendGroup }: GigMessagesProps) {
+export function GigMessages({ copy: t, lang, title, threads: initial, noMessages, moreInApplicants, applicantsHref, selectedId, onConfirm, onSend, onOpen, group: initialGroup, groupCopy: g, onSendGroup }: GigMessagesProps) {
   const m = t.messages;
   const [threads, setThreads] = useState(initial);
   const [openId, setOpenId] = useState(selectedId ?? initial[0]?.id);
@@ -156,6 +160,7 @@ export function GigMessages({ copy: t, lang, title, threads: initial, noMessages
                 e.preventDefault();
                 setOpenId(GROUP);
                 setPhoneOpen(true);
+                onOpen?.(GROUP);
                 setGroup((x) => x && { ...x, unread: false });
               }}
             >
@@ -184,6 +189,7 @@ export function GigMessages({ copy: t, lang, title, threads: initial, noMessages
                 e.preventDefault();
                 setOpenId(th.id);
                 setPhoneOpen(true);
+                onOpen?.(th.id);
                 setThreads((all) => all.map((x) => (x.id === th.id ? { ...x, unread: false } : x)));
               }}
             >
@@ -265,6 +271,9 @@ export function GigMessages({ copy: t, lang, title, threads: initial, noMessages
             ))}
           </ol>
 
+          {open.closed ? (
+            <p className="border-t px-inset-md py-4 text-center text-caption text-muted-foreground">{open.closed}</p>
+          ) : (
           <div className="flex flex-col gap-sm border-t px-inset-md py-3">
             {open.quickReplies?.length ? (
               <div className="flex flex-wrap gap-2">
@@ -301,6 +310,7 @@ export function GigMessages({ copy: t, lang, title, threads: initial, noMessages
               </Button>
             </form>
           </div>
+          )}
         </section>
       ) : (
         <EmptyState>{m.empty}</EmptyState>

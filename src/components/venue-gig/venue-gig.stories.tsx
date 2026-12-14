@@ -100,6 +100,19 @@ export const Messages: Story = {
   },
 };
 
+// An act withdrew: the venue reads the history, a note replaces the composer (can_send_message()).
+export const MessagesClosed: Story = {
+  render: () => {
+    const [first, ...rest] = sampleVenueThreads("en", "#");
+    const withdrawn = { ...first, status: "withdrawn" as const, strip: "Withdrawn · Velours withdrew the application", canConfirm: false, closed: "Velours withdrew, so this conversation is closed." };
+    return <GigMessages copy={copy} lang="en" threads={[withdrawn, ...rest]} noMessages={[]} moreInApplicants={0} />;
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Velours withdrew, so this conversation is closed.")).toBeVisible();
+    await expect(canvas.queryByRole("textbox", { name: "Write to Velours…" })).toBeNull();
+  },
+};
+
 // The night's group chat (decision 29 Nov 2026), pinned above the conversations.
 export const MessagesGroupChat: Story = {
   render: () => <GigMessages copy={copy} lang="en" threads={sampleVenueThreads("en", "#")} noMessages={[]} moreInApplicants={0} group={sampleVenueGroupChat("en")} groupCopy={groupChatCopy("en")} />,

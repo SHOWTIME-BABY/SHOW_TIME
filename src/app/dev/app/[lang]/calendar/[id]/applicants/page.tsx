@@ -4,6 +4,7 @@ import { hasLocale } from "@/i18n/config";
 import { applicantsCopy } from "@/i18n/app/applicants";
 import { UUID } from "../../../../validate";
 import { readApplicants, readVenueCall, reviewCall } from "../../../../booking-data";
+import { unreadOnCall } from "../../../../messages-data";
 import { appHrefs } from "../../../../session";
 import { signedInVenue } from "../../venue-frame";
 import { CallShell } from "../call-frame";
@@ -23,7 +24,7 @@ export default async function ApplicantsPage({ params }: { params: Promise<{ lan
   const call = await readVenueCall(supabase, venue.id, id, lang);
   if (!call) notFound();
   const hrefs = appHrefs(lang);
-  const [review, applications] = await Promise.all([reviewCall(supabase, call, venue.name, lang), readApplicants(supabase, id, lang)]);
+  const [review, applications, unread] = await Promise.all([reviewCall(supabase, call, venue.name, lang), readApplicants(supabase, id, lang), unreadOnCall(supabase, id, venue.user_id)]);
 
   return (
     <CallShell supabase={supabase} venue={venue} lang={lang} callId={id}>
@@ -34,8 +35,9 @@ export default async function ApplicantsPage({ params }: { params: Promise<{ lan
         applications={applications}
         now={new Date().toISOString()}
         callId={id}
-        // Messages aren't on real data yet: the tab and "Message" open the sample screen.
-        hrefs={{ overview: hrefs.callOverview(id), messages: `/dev/call/${lang}/messages`, edit: hrefs.editCall(id) }}
+        // "Message" adds ?application=<id>: the Messages tab opens on that act's conversation.
+        hrefs={{ overview: hrefs.callOverview(id), messages: hrefs.callMessages(id), edit: hrefs.editCall(id) }}
+        unreadMessages={unread || undefined}
       />
     </CallShell>
   );
