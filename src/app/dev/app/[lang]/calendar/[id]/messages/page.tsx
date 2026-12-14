@@ -48,6 +48,7 @@ export default async function CallMessagesPage({ params, searchParams }: { param
           // When what's saved changes (a Confirm, another thread opened), the screen starts again from it.
           key={[messages.selectedId, ...messages.threads.map((t) => `${t.id}:${t.status}:${t.canConfirm}:${t.messages.length}`), messages.group.items.length].join("|")}
           callId={id}
+          actConfirmed={messages.actConfirmed}
           copy={venueGigCopy(lang)}
           lang={lang}
           threads={messages.threads}
