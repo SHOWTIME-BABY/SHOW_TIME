@@ -57,9 +57,6 @@ type GigMessagesProps = {
   applicantsHref?: string;
   selectedId?: string;
   onConfirm?: (threadId: string) => void;
-  /** Threads whose Confirm puts the act on the bill (the act already said yes): held a few seconds
-   *  with Undo before onConfirm, as in Applicants (decision 14 Dec 2026). */
-  holdConfirm?: string[];
   onSend?: (threadId: string, text: string) => void;
   /** A conversation was opened from the list (a thread id, or "group"): to mark it read. */
   onOpen?: (threadId: string) => void;
@@ -96,7 +93,7 @@ const fill = (text: string, values: Record<string, string>) => text.replace(/\{(
 // venue writes); then one list, newest first, with a Confirm pill where the venue must act. No
 // turns: "Waiting on you" is the venue's to-do panel. The thread shows where the application
 // stands, with Confirm in its header, and a few quick replies.
-export function GigMessages({ copy: t, lang, title, threads: initial, noMessages, moreInApplicants, applicantsHref, selectedId, onConfirm, holdConfirm = [], onSend, onOpen, group: initialGroup, groupCopy: g, onSendGroup }: GigMessagesProps) {
+export function GigMessages({ copy: t, lang, title, threads: initial, noMessages, moreInApplicants, applicantsHref, selectedId, onConfirm, onSend, onOpen, group: initialGroup, groupCopy: g, onSendGroup }: GigMessagesProps) {
   const m = t.messages;
   const [threads, setThreads] = useState(initial);
   const [openId, setOpenId] = useState(selectedId ?? initial[0]?.id);
@@ -107,8 +104,9 @@ export function GigMessages({ copy: t, lang, title, threads: initial, noMessages
   const open = threads.find((th) => th.id === openId);
   const lastGroup = group?.items.findLast((x) => x.type === "message");
 
-  // A confirm that puts an act on the bill waits a few seconds with Undo before it's sent, so the
-  // act is never told by mistake (decision 14 Dec 2026, as in Applicants).
+  // Every confirm waits a few seconds with Undo before it's sent, so the act is never told by
+  // mistake (decision 14 Dec 2026, as in Applicants). All of them: this page may not know yet that
+  // the act already said yes in another tab (Mía, 15 Dec 2026).
   const [held, setHeld] = useState<{ id: string; name: string }>();
   const heldRef = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
   const onConfirmRef = useRef(onConfirm);
@@ -126,7 +124,6 @@ export function GigMessages({ copy: t, lang, title, threads: initial, noMessages
   }
   function confirm(th: VenueThread) {
     sendHeld(); // A confirm still held goes out before the next one.
-    if (!holdConfirm.includes(th.id)) return onConfirm?.(th.id);
     heldRef.current = { id: th.id, timer: setTimeout(sendHeld, CONFIRM_HOLD_MS) };
     setHeld({ id: th.id, name: th.act.name });
   }

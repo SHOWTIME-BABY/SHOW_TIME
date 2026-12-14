@@ -100,17 +100,18 @@ export const Messages: Story = {
   },
 };
 
-// Velours already said yes, so Confirm puts them on the bill: it's held a few seconds with Undo
-// before it's sent, and closing the tab meanwhile asks first (decisions 14 Dec 2026, as in Applicants).
+// Every Confirm is held a few seconds with Undo before it's sent, and closing the tab meanwhile asks
+// first (decisions 14 and 15 Dec 2026, as in Applicants). Velours here: the page can't be sure whether
+// the act already said yes in another tab, so the hold doesn't depend on it.
 const heldConfirm = fn();
 export const MessagesConfirmHeld: Story = {
-  render: () => <GigMessages copy={copy} lang="en" threads={sampleVenueThreads("en", "#")} noMessages={[]} moreInApplicants={0} holdConfirm={["velours"]} onConfirm={heldConfirm} />,
+  render: () => <GigMessages copy={copy} lang="en" threads={sampleVenueThreads("en", "#")} noMessages={[]} moreInApplicants={0} onConfirm={heldConfirm} />,
   play: async ({ canvas }) => {
     const onConfirm = heldConfirm;
     onConfirm.mockClear();
     await userEvent.click(canvas.getByRole("button", { name: "Confirm Velours" }));
     await expect(onConfirm).not.toHaveBeenCalled();
-    await expect(canvas.getByRole("status")).toHaveTextContent("Velours moved to Confirmed");
+    await expect(canvas.getByRole("status")).toHaveTextContent("Confirming Velours…");
     const leaving = () => {
       const event = new Event("beforeunload", { cancelable: true });
       window.dispatchEvent(event);
@@ -125,7 +126,7 @@ export const MessagesConfirmHeld: Story = {
 // Undo during the hold: nothing is sent, and closing the tab no longer asks.
 const undoneConfirm = fn();
 export const MessagesConfirmUndo: Story = {
-  render: () => <GigMessages copy={copy} lang="en" threads={sampleVenueThreads("en", "#")} noMessages={[]} moreInApplicants={0} holdConfirm={["velours"]} onConfirm={undoneConfirm} />,
+  render: () => <GigMessages copy={copy} lang="en" threads={sampleVenueThreads("en", "#")} noMessages={[]} moreInApplicants={0} onConfirm={undoneConfirm} />,
   play: async ({ canvas }) => {
     const onConfirm = undoneConfirm;
     onConfirm.mockClear();

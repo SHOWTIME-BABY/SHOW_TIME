@@ -12,12 +12,11 @@ import { decide } from "../../../../booking-actions";
 type Props = Omit<React.ComponentProps<typeof GigMessages>, "onSend" | "onSendGroup" | "onConfirm" | "onOpen"> & {
   callId: string;
   /** Shortlisted acts that already said yes: confirming puts them on the bill. */
-  actConfirmed: string[];
 };
 
 // The venue's Messages tab with sending, Confirm and read markers saved on the test project. The
 // screen shows a message as sent at once; a refused one says why and the tab reloads what's saved.
-export function CallMessagesLive({ callId, actConfirmed, ...props }: Props) {
+export function CallMessagesLive({ callId, ...props }: Props) {
   const router = useRouter();
   const [error, setError] = useState<string>();
   const [round, setRound] = useState(0);
@@ -67,7 +66,6 @@ export function CallMessagesLive({ callId, actConfirmed, ...props }: Props) {
         onSend={(applicationId, body) => void run(sendMessage(applicationId, body), messageError)}
         onSendGroup={(body) => void run(sendGroupMessage(callId, body), messageError)}
         onConfirm={confirm}
-        holdConfirm={actConfirmed}
       />
     </>
   );

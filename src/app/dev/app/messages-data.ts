@@ -160,8 +160,6 @@ export type CallMessages = {
   group: VenueGroupChat;
   /** The thread to open: the one asked for (?application=), else none (the newest). */
   selectedId?: string;
-  /** Shortlisted acts that already said yes: the venue's Confirm puts them on the bill, so it's held a few seconds. */
-  actConfirmed: string[];
 };
 
 /** Applicants shown as photos to write to first; the rest are "+N in Applicants". */
@@ -243,7 +241,6 @@ export async function readCallMessages(
       cancelled: call.status === "cancelled",
     },
     selectedId: wanted?.id,
-    actConfirmed: apps.filter((a) => a.status === "retained" && a.artist_confirmed && !a.venue_confirmed).map((a) => a.id),
   };
 }
 
