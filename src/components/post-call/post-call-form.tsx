@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { useState } from "react";
 import Link from "next/link";
 import { addDays, format as formatDate, isSameDay, parseISO, subDays } from "date-fns";
@@ -98,6 +99,10 @@ type PostCallFormProps = {
   initial?: CallFormValues;
   /** Acts already confirmed on the Call being edited: acts wanted can't go below (the database refuses it). */
   minActs?: number;
+  /** How acts wanted is picked (review round 2026-12-14-1; "stepper" is the built one): a −/+ stepper
+   *  beside its label, chips 1–4 then "More…", one highlighted row whose value is the count line
+   *  (Luma), or two cards "One act / Several acts" with the stepper under "Several" (Eventbrite). */
+  actsPicker?: "stepper" | "chips" | "row" | "cards";
   /** While the Calls are being saved: the button waits. */
   saving?: boolean;
   /** Why saving failed ("You already have a Call on…"), shown under the button. */
@@ -448,13 +453,14 @@ export function PostCallForm(props: PostCallFormProps) {
 
           {/* Lineup */}
           <Section title={t.lineup}>
-            <div className="flex items-center justify-between gap-md">
-              <div className="flex flex-col">
-                <p className="text-body font-title">{t.actsWanted}</p>
-                <p className="text-label text-muted-foreground">{t.actsNote.replace("{count}", looking)}</p>
-              </div>
-              <NumberStepper value={acts} onChange={setActs} min={Math.max(1, props.minActs ?? 0)} max={20} label={t.actsWanted} fewerLabel={t.fewer} moreLabel={t.more} />
-            </div>
+            <ActsPicker
+              layout={props.actsPicker ?? "stepper"}
+              copy={t}
+              acts={acts}
+              setActs={setActs}
+              min={Math.max(1, props.minActs ?? 0)}
+              looking={looking}
+            />
             <Field label={t.lookingFor} htmlFor="call-genres" hint={t.anyGenre}>
               <GenreSelect
                 inputId="call-genres"
@@ -670,6 +676,107 @@ export function PostCallForm(props: PostCallFormProps) {
           </div>
         </aside>
       </div>
+    </div>
+  );
+}
+
+function ActsPicker({
+  layout,
+  copy: t,
+  acts,
+  setActs,
+  min,
+  looking,
+}: {
+  layout: "stepper" | "chips" | "row" | "cards";
+  copy: PostCallCopy;
+  acts: number;
+  setActs: (n: number) => void;
+  min: number;
+  looking: string;
+}) {
+  const [more, setMore] = useState(acts > 4);
+  const [several, setSeveral] = useState(acts > 1);
+  const stepper = (severalMin = min) => (
+    <NumberStepper value={acts} onChange={setActs} min={severalMin} max={20} label={t.actsWanted} fewerLabel={t.fewer} moreLabel={t.more} />
+  );
+  const note = <p className="text-label text-muted-foreground">{t.actsNote.replace("{count}", looking)}</p>;
+
+  if (layout === "chips") {
+    const options = [1, 2, 3, 4].map((n) => ({ value: String(n), label: String(n), disabled: n < min }));
+    return (
+      <Field label={t.actsWanted} group>
+        <div className="flex flex-wrap items-center gap-md">
+          <ChoiceChips
+            type="single"
+            aria-label={t.actsWanted}
+            value={more ? "more" : String(acts)}
+            onValueChange={(value) => {
+              if (!value) return;
+              if (value === "more") {
+                setMore(true);
+                setActs(Math.max(acts, 5));
+              } else {
+                setMore(false);
+                setActs(Number(value));
+              }
+            }}
+            options={[...options, { value: "more", label: t.actsChoice.more }]}
+          />
+          {more ? stepper(Math.max(min, 5)) : null}
+        </div>
+        {note}
+      </Field>
+    );
+  }
+
+  if (layout === "row") {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-md rounded-card border border-primary/40 bg-primary/5 p-inset-md">
+        <div className="flex flex-col gap-0.5">
+          <p className="text-label text-muted-foreground">{t.actsWanted}</p>
+          <p aria-live="polite" className="text-title-md font-title">{looking}</p>
+          <p className="text-label text-muted-foreground">{t.actsChoice.rowNote}</p>
+        </div>
+        {stepper()}
+      </div>
+    );
+  }
+
+  if (layout === "cards") {
+    const card = (on: boolean) =>
+      cn("flex flex-1 flex-col gap-0.5 rounded-card border p-inset-md text-left transition-colors outline-none hover:bg-overlay-hover focus-visible:ring-[3px] focus-visible:ring-ring/50", on ? "border-primary bg-primary/10 ring-1 ring-primary" : "border-border");
+    return (
+      <Field label={t.actsWanted} group>
+        <div role="radiogroup" aria-label={t.actsWanted} className="flex flex-col gap-sm sm:flex-row">
+          <button type="button" role="radio" aria-checked={!several} disabled={min > 1} className={cn(card(!several), "disabled:opacity-50")} onClick={() => { setSeveral(false); setActs(1); }}>
+            <span className="text-body font-title">{t.actsChoice.one}</span>
+            <span className="text-label text-muted-foreground">{t.actsChoice.oneHint}</span>
+          </button>
+          <button type="button" role="radio" aria-checked={several} className={card(several)} onClick={() => { setSeveral(true); setActs(Math.max(acts, 2)); }}>
+            <span className="text-body font-title">{t.actsChoice.several}</span>
+            <span className="text-label text-muted-foreground">{t.actsChoice.severalHint}</span>
+          </button>
+        </div>
+        {several ? (
+          <div className="flex items-center justify-between gap-md">
+            {note}
+            {stepper(Math.max(min, 2))}
+          </div>
+        ) : (
+          note
+        )}
+      </Field>
+    );
+  }
+
+  return (
+    <div className="flex items-center justify-between gap-md">
+      <div className="flex flex-col">
+        <p className="text-body font-title">{t.actsWanted}</p>
+        {note}
+      </div>
+      {stepper()}
     </div>
   );
 }
