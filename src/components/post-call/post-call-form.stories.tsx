@@ -39,8 +39,7 @@ export const PublishTwoCalls: Story = {
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Saturday, 24 October/ }));
     await userEvent.click(canvas.getByRole("button", { name: /Sunday, 25 October/ }));
-    await userEvent.click(canvas.getByRole("button", { name: "Acts wanted: one more" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Acts wanted: one more" }));
+    await userEvent.click(canvas.getByRole("radio", { name: "3" }));
     await userEvent.type(canvas.getByLabelText("€ per act"), "100");
     await expect(canvas.getByText("Looking for 3 acts", { selector: "p" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Publish 2 Calls" }));
