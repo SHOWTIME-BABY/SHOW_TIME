@@ -42,7 +42,9 @@ type CallPageProps = {
   /** "YYYY-MM-DD" from the server. */
   today: string;
   /** The act's application to this Call, if any. */
-  application?: { status: ApplicationStatus; appliedOn: string };
+  application?: { status: ApplicationStatus; appliedOn: string; venueConfirmed?: boolean; artistConfirmed?: boolean };
+  /** Where the act confirms its side (Applications, with the confirm dialog open). Shown once the venue offered the slot. */
+  confirmHref?: string;
   backHref: string;
   onApply?: (application: NewApplication) => void;
   onWithdraw?: () => void;
@@ -63,9 +65,13 @@ type CallPageProps = {
 // Facts first (set, load-in, capacity, and how many of the act's backline needs the venue has),
 // then who's already on the bill, what the venue is looking for, pay, the venue and its gear.
 // The apply bar stays at the bottom; once applied, it shows the application's status instead.
-export function CallPage({ copy, lang, call, artist, today, backHref, onApply, onWithdraw, onFollow, venueHref, equipment, signUpHref, applyNote, error, ...props }: CallPageProps) {
+export function CallPage({ copy, lang, call, artist, today, backHref, onApply, onWithdraw, onFollow, venueHref, equipment, signUpHref, applyNote, error, confirmHref, ...props }: CallPageProps) {
   const t = copy.call;
   const [application, setApplication] = useState(props.application);
+  // Shortlisted and the venue offered the slot: the act's move, said on the bar with Confirm (Mía,
+  // 15 Dec 2026: "Shortlisted" alone hid that the venue was waiting on the act).
+  const offered = application?.status === "retained" && !!application.venueConfirmed && !application.artistConfirmed;
+  const youConfirmed = application?.status === "retained" && !!application.artistConfirmed && !application.venueConfirmed;
   const [following, setFollowing] = useState(call.venue.followed);
   const [applying, setApplying] = useState(false);
 
@@ -297,9 +303,15 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
             <>
               <div className="flex flex-col gap-1">
                 <StatusBadge group="application" status={application.status} lang={lang} />
-                <span className="text-caption text-muted-foreground">{fill(t.applied, { date: shortDate(application.appliedOn, lang) })}</span>
+                <span className="text-caption text-muted-foreground">
+                  {offered ? fill(t.offered, { venue: call.venue.name }) : youConfirmed ? fill(t.youConfirmed, { venue: call.venue.name }) : fill(t.applied, { date: shortDate(application.appliedOn, lang) })}
+                </span>
               </div>
-              {application.status === "pending" || application.status === "retained" ? (
+              {offered && confirmHref ? (
+                <Button asChild size="lg">
+                  <Link href={confirmHref}>{t.confirmSide}</Link>
+                </Button>
+              ) : application.status === "pending" || application.status === "retained" ? (
                 <Button
                   variant="ghost"
                   onClick={() => {

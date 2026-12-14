@@ -46,7 +46,9 @@ export default async function CallPage({ params }: { params: Promise<{ lang: str
       venueHref={venueId ? hrefs.venue(venueId) : undefined}
       venueId={venueId}
       signUpHref={me.user ? undefined : hrefs.signUp}
-      application={application ? { status: application.status, appliedOn: application.appliedOn } : undefined}
+      application={application ? { status: application.status, appliedOn: application.appliedOn, venueConfirmed: application.venueConfirmed, artistConfirmed: application.artistConfirmed } : undefined}
+      // A slot the venue offered is confirmed from Applications, with the dialog already open.
+      confirmHref={application ? `${hrefs.applications}?confirm=${application.id}` : undefined}
       applicationId={application?.id}
       equipment={equipment}
       // The venue looking at its own Call (Preview as an act) can't apply.
