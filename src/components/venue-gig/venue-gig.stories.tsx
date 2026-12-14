@@ -59,7 +59,7 @@ export const Overview: Story = {
 export const SetTheTimes: Story = {
   args: { onSetTimes: fn(async () => true) },
   play: async ({ canvas, canvasElement, args }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Set the times" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Edit the times" }));
     const dialog = within(canvasElement.ownerDocument.body).getByRole("dialog", { name: "Set and soundcheck times" });
     const soundcheck = within(dialog).getAllByLabelText("Soundcheck")[0];
     await userEvent.clear(soundcheck);

@@ -25,7 +25,7 @@ const copy = {
       noTime: "Time to set",
     },
     times: {
-      open: "Set the times",
+      open: "Edit the times",
       title: "Set and soundcheck times",
       intro: "Confirmed acts see these on their Gig page. Leave a time empty if it isn't decided yet.",
       set: "Set {n}",
@@ -134,7 +134,7 @@ const copy = {
       noTime: "Horaire à fixer",
     },
     times: {
-      open: "Fixer les horaires",
+      open: "Modifier les horaires",
       title: "Horaires de passage et de balance",
       intro: "Les groupes confirmés les voient sur leur page de date. Laissez vide ce qui n’est pas encore décidé.",
       set: "Passage {n}",
