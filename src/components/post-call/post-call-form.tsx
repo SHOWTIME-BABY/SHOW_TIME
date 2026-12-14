@@ -99,9 +99,9 @@ type PostCallFormProps = {
   initial?: CallFormValues;
   /** Acts already confirmed on the Call being edited: acts wanted can't go below (the database refuses it). */
   minActs?: number;
-  /** How acts wanted is picked (review round 2026-12-14-1; "stepper" is the built one): a −/+ stepper
-   *  beside its label, chips 1–4 then "More…", one highlighted row whose value is the count line
-   *  (Luma), or two cards "One act / Several acts" with the stepper under "Several" (Eventbrite). */
+  /** How acts wanted is picked. Chips 1–4 then "More…" (default; Mía, review round 2026-12-14-1:
+   *  the −/+ alone at the far right was easy to miss). The others stay for that round's record: the
+   *  old −/+ stepper, a highlighted row with the count line (Luma), two cards "One act / Several". */
   actsPicker?: "stepper" | "chips" | "row" | "cards";
   /** While the Calls are being saved: the button waits. */
   saving?: boolean;
@@ -454,7 +454,7 @@ export function PostCallForm(props: PostCallFormProps) {
           {/* Lineup */}
           <Section title={t.lineup}>
             <ActsPicker
-              layout={props.actsPicker ?? "stepper"}
+              layout={props.actsPicker ?? "chips"}
               copy={t}
               acts={acts}
               setActs={setActs}
