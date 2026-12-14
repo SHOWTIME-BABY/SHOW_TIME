@@ -80,7 +80,15 @@ export const ConfirmFromShortlist: Story = {
     // Undo before it's sent, so they're never told by mistake (decision 14 Dec 2026).
     await expect(args.onDecision).not.toHaveBeenCalled();
     await expect(canvas.getByRole("button", { name: "Undo" })).toBeVisible();
+    // Closing the tab now would lose it, so the browser asks first.
+    const leaving = () => {
+      const event = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    await expect(leaving()).toBe(true);
     await waitFor(() => expect(args.onDecision).toHaveBeenCalledWith("confirm", expect.objectContaining({ id: "night-tram", status: "accepted" })), { timeout: 7000 });
+    await expect(leaving()).toBe(false);
   },
 };
 
