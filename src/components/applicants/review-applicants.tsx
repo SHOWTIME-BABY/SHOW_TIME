@@ -148,7 +148,20 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
     setUndo(null);
   }
 
-  // Leaving the screen sends a held confirm rather than losing it.
+  // Closing or reloading the tab during the hold would lose the confirm (nothing can be sent while
+  // the page goes away), so the browser asks first (decision 14 Dec 2026). Browsers show their own
+  // wording (« Quitter le site ? »); a page can't set the text.
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (!held.current) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
+
+  // Leaving the screen inside the app sends a held confirm rather than losing it.
   useEffect(
     () => () => {
       if (undoTimer.current) clearTimeout(undoTimer.current);
