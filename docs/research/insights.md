@@ -76,11 +76,11 @@ Last updated: 2 Dec 2026.
 
 ## 8. In-app payment of cachets doesn't fit these venues
 
-**Evidence.** T has no *licence d'entrepreneur de spectacles*, so it can't employ artists on a cachet. One of the two venues (notes unclear which) said about a platform handling payment: "Pouvoir modifier les conditions après, pas avant."
+**Evidence.** T has no *licence d'entrepreneur de spectacles*, so it can't employ artists on a cachet. One of the two venues (notes unclear which) said about a platform handling payment: "Pouvoir modifier les conditions après, pas avant." Mía, from playing in a band (14 Dec 2026): at Supersonic the band sent the venue an invoice (*facture*); bands often create an association so they can invoice.
 
 **What it means.** For small venues paying on a door split, Showtime handling payment (escrow, Stripe Connect) solves little and touches a legally sensitive area. Keeping pay informational fits what we heard.
 
-**Touches.** The open question on payments in `docs/context.md`. This is evidence for "pay is informational, settled offline", at least for the MVP.
+**Touches.** The open question on payments in `docs/context.md`. This is evidence for "pay is informational, settled offline", at least for the MVP. Mía's experience shows the other common way: the act invoices the venue through its association, so the venue never employs it. That is the route for payments through Showtime (decision 14 Dec 2026): an act with an association or company can be paid through the app; one without needs another way.
 
 **Ask next time.** What does "modifier les conditions après" mean: changing the split after the night (actual sales), or not being locked in before? Who pays the acts at T, and how?
 
