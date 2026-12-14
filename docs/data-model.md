@@ -232,5 +232,6 @@ Tested with `npm run test:db`: it runs every migration in PGlite (Postgres in No
 
 ## Notes for later phases (not MVP)
 
-- **Payments**: if in scope, needs a Payment/Payout entity tied to Booking, plus Stripe Connect account fields on VenueProfile/ArtistProfile. Significant scope add — confirm before building.
+- **Pay tracking** (planned for sprint 7, decided 14 Dec 2026): per confirmed act on a Booking (on its Application), the amount the venue says it paid, when it marked it paid, when the act confirmed it, and an optional invoice file in a private bucket. Only the venue and that act can read them. No money moves through Showtime.
+- **Payments through Showtime** (direction decided 14 Dec 2026, built after validation): a Payment per paid act, tied to the Booking and the Application, with the amount, Showtime's fee, its status and the Stripe ids; Stripe Connect account fields on VenueProfile and ArtistProfile. The act is paid for a service it invoices, not a cachet. It reuses the pay tracking amount. Significant scope add: legal advice first (see `context.md`).
 - **Reviews/ratings**: natural post-MVP addition once there's booking history to review against.

@@ -111,7 +111,7 @@ Foundationally, build shared UI (dialogs, forms, dropdowns) on [shadcn/ui](https
 - Search/filter refinement
 - Get a handful of real venues + artists using it before building anything past this point
 
-**Deferred until validated** (see open questions in `context.md`): payments/escrow, ratings/reviews, multi-city support. Messaging is in scope for Phase 3 (see above): the venue can message any applicant; the artist can start a thread once shortlisted.
+**Deferred until validated** (see open questions in `context.md`): payments through Showtime (see "Payments: the direction" below), ratings/reviews, multi-city support. Messaging is in scope for Phase 3 (see above): the venue can message any applicant; the artist can start a thread once shortlisted.
 
 ## Backend sprints and pace
 
@@ -135,7 +135,7 @@ The backend is built with Claude, one sprint per session, on the test project. E
 | Sprint | What | Estimate |
 |---|---|---|
 | 6 | Discovery: venues browse acts, acts follow venues, feed by city and style, calendar view | ~10% |
-| 7 | Gig page: shared schedule and lineup, more acts on a filled Call, acts recommending acts | ~10% |
+| 7 | Gig page: shared schedule and lineup, more acts on a filled Call, acts recommending acts; pay tracking: after the night the venue enters what it paid each act and marks it paid, the act confirms, and the act's invoice can be attached (no money moves through Showtime) | ~13% |
 | 8 | Dashboards for both sides; messages appear without reloading | ~10% |
 | 9 | Email notifications: new application, accepted, declined | ~8% |
 | 10 | Account settings and account deletion (privacy rules, app stores) | ~8% |
@@ -146,6 +146,8 @@ The backend is built with Claude, one sprint per session, on the test project. E
 - A complete full scan uses ~75%. The 7 Dec scan used ~59% and stopped after 35 of its 52 researchers. Sprints 2 and 3 and the Save round were in the same week and used the rest.
 - Fixing what a scan finds uses ~8–10%.
 - Run a change scan every 3 or 4 sprints, and one full scan before go-live in a week of its own: no sprints that week. To make it cheaper, run it at medium effort, limited to sign-in, access rules, uploads and Server Actions.
+
+**Payments: the direction** (decided 14 Dec 2026, after go-live and validation): pay goes through Showtime and Showtime takes a cut. The act is paid for a service it provides (a performance it invoices from its own structure), not as an employee on a cachet. It builds on sprint 7's pay tracking: the amount the venue enters after the night becomes the amount it pays, and Showtime's fee is taken from it. Likely stack: Stripe Connect, with Showtime's fee taken by Stripe on each payment and acts and venues verified by Stripe. About 5 or 6 sprints, plus a full security scan. Before building, two answers are needed: legal advice on paying a performance as a service (see the open question in `context.md`), and what venues and acts would accept as a fee.
 
 **Pace:** plan 3 or 4 sprints a week, or one full scan, never both. Keep ~20% of each week for everything else (social, emails, design).
 
