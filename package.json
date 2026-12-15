@@ -17,6 +17,7 @@
     "@fullcalendar/core": "6.1.22",
     "@fullcalendar/daygrid": "6.1.22",
     "@fullcalendar/react": "6.1.22",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.1",
     "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",

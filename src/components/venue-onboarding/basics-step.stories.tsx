@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 import { venueOnboardingCopy } from "@/i18n/app/venue-onboarding";
 import { OnboardingShell } from "./onboarding-shell";
 import { BasicsStep } from "./basics-step";
@@ -40,21 +40,31 @@ export const MissingName: Story = {
   },
 };
 
-export const InvalidCapacity: Story = {
+export const Continues: Story = {
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.type(canvas.getByLabelText("Capacity"), "abc");
+    await userEvent.click(canvas.getByRole("radio", { name: "200–500" }));
     await userEvent.click(canvas.getByRole("button", { name: "Continue to photos" }));
-    await expect(await canvas.findByText("Capacity is a number of people, above 0.")).toBeVisible();
-    await expect(args.onContinue).not.toHaveBeenCalled();
+    await expect(args.onContinue).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "La Dame de Canton", venueType: "bar", capacityRange: "200_to_500" }),
+    );
   },
 };
 
-export const Continues: Story = {
+// The address is suggested as you type; picking one shows the town artists will see and saves its position.
+export const PicksAnAddress: Story = {
+  args: {
+    searchAddresses: async () => [
+      { name: "65 Boulevard Ornano", area: "75018 Paris", fill: "65 Boulevard Ornano, 75018 Paris", town: "Paris 18e", lat: 48.894, lng: 2.348 },
+    ],
+  },
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.type(canvas.getByLabelText("Capacity"), "250");
+    await userEvent.type(canvas.getByRole("combobox", { name: "Address" }), "65 bd ornano");
+    await waitFor(() => expect(canvas.getByRole("listbox", { name: "Addresses" })).toBeVisible());
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await expect(canvas.getByText(/Paris 18e: the town artists see/)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Continue to photos" }));
     await expect(args.onContinue).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "La Dame de Canton", venueType: "bar", capacity: "250" }),
+      expect.objectContaining({ address: "65 Boulevard Ornano, 75018 Paris", place: { town: "Paris 18e", lat: 48.894, lng: 2.348 } }),
     );
   },
 };

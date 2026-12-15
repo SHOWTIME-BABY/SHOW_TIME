@@ -599,6 +599,33 @@
       ]
     },
     {
+      "name": "CityField",
+      "layer": "showtime",
+      "category": "molecules",
+      "type": "input",
+      "priority": "medium",
+      "description": "A place field that suggests French towns (geo.api.gouv.fr) or, with searchFrenchAddresses, French addresses (data.geopf.fr) as you type, and keeps the picked place's position.",
+      "import": "@/components/showtime/city-field",
+      "exports": [
+        "CityField",
+        "CityValue",
+        "CitySuggestion",
+        "searchFrenchTowns",
+        "searchFrenchAddresses"
+      ],
+      "meta": "src/components/showtime/city-field.meta.ts",
+      "story": "Showtime/CityField",
+      "keywords": [
+        "city",
+        "town",
+        "ville",
+        "location",
+        "autocomplete",
+        "address",
+        "home city"
+      ]
+    },
+    {
       "name": "CountedTextarea",
       "layer": "showtime",
       "category": "atoms",

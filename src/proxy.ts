@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE, frenchRewrites } from "@/i18n/config";
+import { refreshSession } from "@/lib/supabase/session";
 
 // French pages live at the root, English under /en (see src/i18n/config.ts).
 export function proxy(request: NextRequest) {
@@ -7,6 +8,9 @@ export function proxy(request: NextRequest) {
 
   // Private admin pages (waitlist numbers): browser password prompt.
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return adminGate(request);
+
+  // Signed-in app pages (only the dev sign-up for now): keep the Supabase session fresh.
+  if (pathname.startsWith("/dev/sign-up/")) return refreshSession(request);
 
   // English: served as is.
   if (pathname === "/en" || pathname.startsWith("/en/")) return;

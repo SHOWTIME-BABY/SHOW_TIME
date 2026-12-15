@@ -17,7 +17,8 @@ Rough entity sketch to align on before building. Field lists are starting points
 - photos: [image_url]
 - social_links: [{platform, url}]
 - equipment: [equipment_tag] — see `EquipmentTag`'s seed list below for the full taxonomy
-- capacity (optional, for artist filtering)
+- capacity_range (optional): `under_50` | `50_to_100` | `100_to_200` | `200_to_500` | `over_500`, ordered smallest first. What onboarding asks (one tap, chips) and what artists filter on; shown as "jauge 100 à 200" (decided 3 Dec 2026, design review rounds 4 and 5)
+- capacity (optional): the exact number, for a venue that wants to give it later from its profile
 - load_in_notes (≤300): how acts get in ("side door, rue Lacuée"), shown on the Gig page under the address
 
 ### GearModel (Showtime's own gear list)

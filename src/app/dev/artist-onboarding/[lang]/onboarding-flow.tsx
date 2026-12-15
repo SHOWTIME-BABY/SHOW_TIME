@@ -16,7 +16,7 @@ export function OnboardingFlow({ copy, lang, genres, equipment, calls, base }: P
   const [stage, setStage] = useState<"signUp" | "role" | "artist">("signUp");
   const [saved, setSaved] = useState<OnboardingResult | null>(null);
 
-  if (stage === "signUp") return <SignUp copy={copy.signUp} onGoogle={() => setStage("role")} onEmail={() => setTimeout(() => setStage("role"), 1200)} />;
+  if (stage === "signUp") return <SignUp copy={copy.signUp} onGoogle={() => setStage("role")} onEmail={() => void setTimeout(() => setStage("role"), 1200)} />;
   if (stage === "role") return <RoleChoice copy={copy.role} waitlistRole="artist" onContinue={() => setStage("artist")} />;
   return (
     <>

@@ -197,3 +197,6 @@ storybook-static
 
 # Social assets rendered by social/render.mjs
 /social/out/
+
+# Copy of every migration for pasting into a new project (node supabase/scripts/combine-migrations.mjs)
+supabase/all-migrations.sql
