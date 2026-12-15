@@ -238,12 +238,27 @@ export async function reviewRecommendation(id: string, offer: boolean): Promise<
   return error ? refused("review the recommendation", error) : { ok: true };
 }
 
+/** The poster an act on the bill would change on this Date: its own with one poster per act, else
+ *  the night's (the access rules decide whether it may). */
+async function myPosterPath(supabase: Awaited<ReturnType<typeof client>>["supabase"], callId: string): Promise<string | null> {
+  const { data } = await supabase.from("availabilities").select("poster_path, poster_per_act").eq("id", callId).maybeSingle();
+  const row = data as { poster_path: string | null; poster_per_act: boolean } | null;
+  if (!row?.poster_per_act) return row?.poster_path ?? null;
+  const { data: me } = await supabase.rpc("my_artist_id");
+  const { data: mine } = await supabase.from("booking_artists").select("poster_path, bookings!inner(availability_id)").eq("bookings.availability_id", callId).eq("artist_id", me as string).maybeSingle();
+  return (mine as { poster_path: string | null } | null)?.poster_path ?? null;
+}
+
 /** An act on the bill adds the concert's poster while there is none (decision 15 Dec 2026). The
  *  file is already in posters/<Call id>/; add_call_poster() checks it and records it on the Date. */
 export async function addCallPoster(callId: string, path: string): Promise<BookingResult> {
   const file = text(path, 300);
   if (!UUID.test(String(callId)) || !/^[0-9a-f-]{36}\/[A-Za-z0-9._-]+$/.test(file) || !file.startsWith(`${callId}/`) || file.includes("..")) return { ok: false, error: "failed" };
   const { supabase } = await client();
+  // Replacing: the old file goes first, while the Date still points to it (the rule that lets an
+  // act delete only a poster it may change checks that), so nothing stays in storage. 15 Dec 2026.
+  const previous = await myPosterPath(supabase, callId);
+  if (previous && previous !== file) await supabase.storage.from("posters").remove([previous]);
   const { error } = await supabase.rpc("add_call_poster", { p_availability: callId, p_path: file });
   return error ? refused("add the poster", error) : { ok: true };
 }
@@ -314,15 +329,9 @@ export async function removePoster(callId: string, lineupId?: string): Promise<B
 export async function removeMyPoster(callId: string): Promise<BookingResult> {
   if (!UUID.test(String(callId))) return { ok: false, error: "failed" };
   const { supabase } = await client();
-  const { data: call } = await supabase.from("availabilities").select("poster_path, poster_per_act").eq("id", callId).maybeSingle();
-  const row = call as { poster_path: string | null; poster_per_act: boolean } | null;
-  if (!row) return { ok: false, error: "failed" };
-  let path = row.poster_path;
-  if (row.poster_per_act) {
-    const { data: me } = await supabase.rpc("my_artist_id");
-    const { data: mine } = await supabase.from("booking_artists").select("poster_path, bookings!inner(availability_id)").eq("bookings.availability_id", callId).eq("artist_id", me as string).maybeSingle();
-    path = (mine as { poster_path: string | null } | null)?.poster_path ?? null;
-  }
+  const { data: call } = await supabase.from("availabilities").select("id").eq("id", callId).maybeSingle();
+  if (!call) return { ok: false, error: "failed" };
+  const path = await myPosterPath(supabase, callId);
   if (path) {
     const { data: gone, error } = await supabase.storage.from("posters").remove([path]);
     if (error || !gone?.length) return { ok: false, error: "failed" };

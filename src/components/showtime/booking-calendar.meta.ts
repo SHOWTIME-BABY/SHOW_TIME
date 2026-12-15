@@ -40,7 +40,7 @@ export default {
     commonPartners: ["VenueCalendar's day panel", "StatusBadge"],
     role: "A table of days; each day is a toggle button (aria-pressed when selected).",
     keyboardSupport: "Tab moves through days, Enter / Space selects. No arrow-key grid navigation (FullCalendar doesn't provide it).",
-    screenReader: "Each day reads 'Tuesday 15 September, Indie night, doors 20:00, 1 of 3 acts confirmed, 4 new applications'; chips are hidden copies of that.",
+    screenReader: "Each day reads 'Tuesday 15 September, Indie concert, doors 20:00, 1 of 3 acts confirmed, 4 new applications'; chips are hidden copies of that.",
   },
 
   tokens: {

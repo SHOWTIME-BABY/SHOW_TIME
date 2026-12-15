@@ -4,19 +4,20 @@ import type { SettingsPrefs } from "@/components/settings/venue-settings";
 import type { FollowedVenue } from "@/components/settings/artist-settings";
 
 // Sample Settings (no sign-in yet). Made-up names except the partners Le Truskel and La Dame de Canton.
+// Emails are always @example.com, a domain reserved so mail can never reach anyone (Mía, 15 Dec 2026).
 
 export function sampleVenuePrefs(lang: Locale): SettingsPrefs {
-  return { email: "programmation@ladamedecanton.fr", locale: lang, emailDigest: true, muted: ["applications_closed"] };
+  return { email: "salle.test@example.com", locale: lang, emailDigest: true, muted: ["applications_closed"] };
 }
 
 export function sampleArtistPrefs(lang: Locale): SettingsPrefs {
-  return { email: "thelowend.band@gmail.com", locale: lang, emailDigest: true, muted: ["not_selected", "group_message"] };
+  return { email: "groupe.test@example.com", locale: lang, emailDigest: true, muted: ["not_selected", "group_message"] };
 }
 
 export function sampleVenueAffected(lang: Locale): AffectedNight[] {
   const fr = lang === "fr";
   return [
-    { id: "indie", name: fr ? "Soirée indé · mar. 15 sept." : "Indie night · Tue 15 Sept", impact: fr ? "2 groupes confirmés sont prévenus de l’annulation" : "2 confirmed acts are told it's cancelled" },
+    { id: "indie", name: fr ? "Concert indé · mar. 15 sept." : "Indie concert · Tue 15 Sept", impact: fr ? "2 groupes confirmés sont prévenus de l’annulation" : "2 confirmed acts are told it's cancelled" },
     { id: "postpunk", name: fr ? "Double plateau post-punk · ven. 25 sept." : "Post-punk double bill · Fri 25 Sept", impact: fr ? "5 candidats sont prévenus de l’annulation" : "5 applicants are told it's cancelled" },
   ];
 }

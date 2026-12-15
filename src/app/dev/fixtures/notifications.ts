@@ -8,8 +8,8 @@ const ago = (now: Date, hours: number) => new Date(now.getTime() - hours * 3_600
 export function sampleArtistNotifications(lang: Locale, now: Date, base: string): ArtistNotification[] {
   const fr = lang === "fr";
   return [
-    { id: "n1", kind: "shortlisted", at: ago(now, 2), read: false, venue: { name: "Le Grand Ampli", coverSrc: "/photos/at-the-mic.jpg" }, call: fr ? "Soirée indé · mar. 15 sept." : "Indie night · Tue 15 Sept", href: `${base}/applications` },
-    { id: "n2", kind: "message", at: ago(now, 2.5), read: false, venue: { name: "Le Grand Ampli", coverSrc: "/photos/at-the-mic.jpg" }, text: fr ? "Un set de 45 minutes, ça vous va ?" : "Could you do a 45-minute set?", call: fr ? "Soirée indé · mar. 15 sept." : "Indie night · Tue 15 Sept", href: `${base}/inbox` },
+    { id: "n1", kind: "shortlisted", at: ago(now, 2), read: false, venue: { name: "Le Grand Ampli", coverSrc: "/photos/at-the-mic.jpg" }, call: fr ? "Concert indé · mar. 15 sept." : "Indie concert · Tue 15 Sept", href: `${base}/applications` },
+    { id: "n2", kind: "message", at: ago(now, 2.5), read: false, venue: { name: "Le Grand Ampli", coverSrc: "/photos/at-the-mic.jpg" }, text: fr ? "Un set de 45 minutes, ça vous va ?" : "Could you do a 45-minute set?", call: fr ? "Concert indé · mar. 15 sept." : "Indie concert · Tue 15 Sept", href: `${base}/inbox` },
     { id: "n3", kind: "confirmed", at: ago(now, 26), read: true, venue: { name: "L’Atelier du Label" }, text: "21:00", call: fr ? "ven. 2 oct." : "Fri 2 Oct", href: `${base}/gig/a-boule` },
     { id: "n4", kind: "new_call", at: ago(now, 50), read: true, venue: { name: "Le Truskel", coverSrc: "/photos/bass-in-the-haze.jpg" }, call: fr ? "jeu. 24 sept. · Rock, Metal · 80 €" : "Thu 24 Sept · Rock, Metal · €80", href: base },
     { id: "n5", kind: "closing_soon", at: ago(now, 74), read: true, venue: { name: "La Fabrique Sonore" }, call: fr ? "La Fabrique Sonore · sam. 26 sept." : "La Fabrique Sonore · Sat 26 Sept", href: base },
@@ -20,7 +20,7 @@ export function sampleArtistNotifications(lang: Locale, now: Date, base: string)
 
 export function sampleVenueNotifications(lang: Locale, now: Date, base: string): VenueNotification[] {
   const fr = lang === "fr";
-  const indie = fr ? "Soirée indé · mar. 15 sept." : "Indie night · Tue 15 Sept";
+  const indie = fr ? "Concert indé · mar. 15 sept." : "Indie concert · Tue 15 Sept";
   return [
     { id: "v1", kind: "applied", at: ago(now, 2), read: false, act: "Kiko & the Tides", call: indie, href: base },
     { id: "v2", kind: "applied", at: ago(now, 4), read: false, act: "Rue Oberkampf", call: fr ? "Double plateau post-punk · sam. 19 sept." : "Post-punk double bill · Sat 19 Sept", href: base },

@@ -9,7 +9,7 @@ const meta = {
   component: CancelCallDialog,
   args: {
     copy: venueCalendarCopy("en").cancelDialog,
-    name: "Indie night · Tue 15 Dec",
+    name: "Indie concert · Tue 15 Dec",
     applicants: 3,
     onConfirm: fn(async () => true),
     trigger: <Button variant="ghost">Cancel this night</Button>,
@@ -23,7 +23,7 @@ type Story = StoryObj<typeof meta>;
 export const WithApplicants: Story = {
   play: async ({ canvas, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Cancel this night" }));
-    const dialog = await screen.findByRole("dialog", { name: "Cancel Indie night · Tue 15 Dec?" });
+    const dialog = await screen.findByRole("dialog", { name: "Cancel Indie concert · Tue 15 Dec?" });
     await expect(dialog).toHaveTextContent("3 acts who applied are told.");
     await userEvent.click(screen.getByRole("button", { name: "Cancel the night" }));
     await expect(args.onConfirm).toHaveBeenCalled();
@@ -43,5 +43,5 @@ export const Failed: Story = {
 };
 
 export const French: Story = {
-  args: { copy: venueCalendarCopy("fr").cancelDialog, name: "Soirée indé · mar. 15 déc.", trigger: <Button variant="ghost">Annuler cette Date</Button> },
+  args: { copy: venueCalendarCopy("fr").cancelDialog, name: "Concert indé · mar. 15 déc.", trigger: <Button variant="ghost">Annuler cette Date</Button> },
 };

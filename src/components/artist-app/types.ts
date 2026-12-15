@@ -154,7 +154,7 @@ export type ArtistGroupChat = {
   applicationId: string;
   /** The night, "YYYY-MM-DD". */
   date: string;
-  /** groupChatName(): "Sun 13 Dec · Garage night". */
+  /** groupChatName(): "Sun 13 Dec · Garage concert". */
   title: string;
   /** Everyone but the act: the venue first, then the other acts on the bill. */
   people: GroupChatPerson[];

@@ -11,8 +11,8 @@ const meta = {
         <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
         <TabsTrigger value="past">Past</TabsTrigger>
       </TabsList>
-      <TabsContent value="upcoming" className="text-label">Indie night · Fri 4 Dec</TabsContent>
-      <TabsContent value="past" className="text-label">Garage night · Sat 14 Nov</TabsContent>
+      <TabsContent value="upcoming" className="text-label">Indie concert · Fri 4 Dec</TabsContent>
+      <TabsContent value="past" className="text-label">Garage concert · Sat 14 Nov</TabsContent>
     </Tabs>
   ),
 } satisfies Meta<typeof Tabs>;
@@ -24,6 +24,6 @@ type Story = StoryObj<typeof meta>;
 export const UpcomingPast: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("tab", { name: "Past" }));
-    await expect(canvas.getByRole("tabpanel")).toHaveTextContent("Garage night");
+    await expect(canvas.getByRole("tabpanel")).toHaveTextContent("Garage concert");
   },
 };

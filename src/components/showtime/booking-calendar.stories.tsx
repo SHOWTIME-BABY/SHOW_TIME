@@ -14,8 +14,8 @@ const copy: BookingCalendarCopy = {
 
 const calls: CalendarCall[] = [
   { id: "c5", date: "2026-09-05", title: "Jazz night", doors: "21:00", status: "filled", confirmed: 3, total: 3, newApplications: 0 },
-  { id: "c12", date: "2026-09-12", title: "Garage night", doors: "20:30", status: "open", confirmed: 0, total: 2, newApplications: 0 },
-  { id: "c15", date: "2026-09-15", title: "Indie night", doors: "20:00", status: "partially_filled", confirmed: 1, total: 3, newApplications: 4 },
+  { id: "c12", date: "2026-09-12", title: "Garage concert", doors: "20:30", status: "open", confirmed: 0, total: 2, newApplications: 0 },
+  { id: "c15", date: "2026-09-15", title: "Indie concert", doors: "20:00", status: "partially_filled", confirmed: 1, total: 3, newApplications: 4 },
   { id: "c19", date: "2026-09-19", title: "Post-punk double bill", doors: "21:00", status: "open", confirmed: 0, total: 2, newApplications: 5 },
   { id: "c26", date: "2026-09-26", title: "Folk evening", doors: "20:30", status: "filled", confirmed: 2, total: 2, newApplications: 0 },
   { id: "c03", date: "2026-10-03", title: "Rock night", doors: "21:00", status: "open", confirmed: 0, total: 3, newApplications: 0 },
@@ -46,7 +46,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Month: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: /Tuesday 15 September, Indie night, doors 20:00, 1 of 3 acts confirmed, 4 new applications/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.getByRole("button", { name: /Tuesday 15 September, Indie concert, doors 20:00, 1 of 3 acts confirmed, 4 new applications/ })).toHaveAttribute("aria-pressed", "true");
     await expect(canvas.getByRole("button", { name: /Thursday 10 September \(today\), no Call/ })).toBeVisible();
     // Cancelled Calls stay off the month.
     await expect(canvas.getByRole("button", { name: /Tuesday 22 September, no Call/ })).toBeVisible();

@@ -131,7 +131,8 @@ create policy "an act on the bill adds a poster" on storage.objects
   with check (bucket_id = 'posters' and public.can_add_poster(public.storage_owner_folder(name)));
 
 -- Records a poster the signed-in act just uploaded: the night's, or its own with one per act.
--- The file it replaces stays in the bucket (acts can't delete files); the venue's replace cleans up.
+-- The app deletes the file it replaces first, while the Date still points to it (see
+-- can_remove_poster below), so nothing stays in the bucket.
 create function public.add_call_poster(p_availability uuid, p_path text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare

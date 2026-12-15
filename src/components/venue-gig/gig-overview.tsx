@@ -42,6 +42,8 @@ export type VenueGigData = {
   orderSharedAt?: string;
   /** The venue already keeps usual times, so the times window doesn't offer to keep them again. */
   usualTimesKept?: boolean;
+  /** The venue's usual changeover and soundcheck lengths, in minutes (Profil), for suggested times. */
+  usualGaps?: { changeover?: number; soundcheck?: number };
   /** The headliner's set when it differs (round 2026-12-15-2, proposal 8). */
   headlinerLengthMinutes?: number;
   /** Acts recommended for the open slot by acts on the bill, not reviewed yet (Recommendation, pending_review). */
@@ -407,7 +409,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
           <p aria-live="polite" className="sr-only">
             {announcement}
           </p>
-          {onSetTimes && settingTimes ? <SetTimesDialog copy={t} acts={acts} slots={gig.slots} onOpenChange={setSettingTimes} onSave={onSetTimes} setLength={timesLook ? gig.setLengthMinutes : undefined} editHref={gig.hrefs.edit} suggest={proposed.suggestTimes || undefined} doors={gig.schedule.doors} headlinerLength={proposed.perActLength ? (openSlots.length === 0 && acts.length > 1 ? (gig.headlinerLengthMinutes ?? gig.setLengthMinutes) : gig.setLengthMinutes) : undefined} onRemember={proposed.rememberTimes ? (onRememberTimes ?? (() => {})) : undefined} /> : null}
+          {onSetTimes && settingTimes ? <SetTimesDialog copy={t} acts={acts} slots={gig.slots} usual={gig.usualGaps} onOpenChange={setSettingTimes} onSave={onSetTimes} setLength={timesLook ? gig.setLengthMinutes : undefined} editHref={gig.hrefs.edit} suggest={proposed.suggestTimes || undefined} doors={gig.schedule.doors} headlinerLength={proposed.perActLength ? (openSlots.length === 0 && acts.length > 1 ? (gig.headlinerLengthMinutes ?? gig.setLengthMinutes) : gig.setLengthMinutes) : undefined} onRemember={proposed.rememberTimes ? (onRememberTimes ?? (() => {})) : undefined} /> : null}
         </section>
 
         <section aria-labelledby="gig-schedule" className="flex flex-col gap-md">
@@ -707,10 +709,13 @@ function SetTimesDialog({
   doors,
   onRemember,
   headlinerLength,
+  usual,
 }: {
   copy: VenueGigCopy;
   acts: GigAct[];
   slots: GigSlot[];
+  /** The venue's usual changeover and soundcheck lengths, for the suggestion. */
+  usual?: { changeover?: number; soundcheck?: number };
   onOpenChange: (open: boolean) => void;
   onSave: (times: { id: string; setTime: string; soundcheck: string }[]) => Promise<boolean>;
   /** Minutes per set, said under the intro with a link to change it (Edit the Call). */
@@ -733,11 +738,12 @@ function SetTimesDialog({
     const next = lengths.map((v, j) => (j === index ? value : v));
     setLengths(next);
     if (suggested && doors && setLength) {
-      const flowed = suggestTimes(acts.length, doors, setLength, next.map((v) => Number(v) || setLength)).sets;
+      const flowed = suggestTimes(acts.length, doors, setLength, next.map((v) => Number(v) || setLength), usual).sets;
       setTimes((all) => all.map((row, i) => (i > index ? { ...row, setTime: flowed[i] } : row)));
     }
   }
-  const suggestion = doors && setLength ? suggestTimes(acts.length, doors, setLength, perAct ? lengths.map((v) => Number(v) || setLength) : undefined) : null;
+  const suggestion = doors && setLength ? suggestTimes(acts.length, doors, setLength, perAct ? lengths.map((v) => Number(v) || setLength) : undefined, usual) : null;
+  const gap = usual?.changeover ?? DEFAULT_CHANGEOVER;
   const [times, setTimes] = useState(() =>
     acts.map((act, i) =>
       suggest === "prefill" && empty && suggestion
@@ -791,7 +797,7 @@ function SetTimesDialog({
         {suggested && doors && setLength ? (
           <p className="flex gap-sm rounded-sm bg-primary/10 p-3 text-label">
             <SparklesIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
-            {perAct && headlinerLength && headlinerLength !== setLength ? fill(t.times.suggestedRoles, { doors, n: setLength, headliner: headlinerLength, gap: CHANGEOVER }) : fill(t.times.suggested, { doors, n: setLength, gap: CHANGEOVER })}
+            {perAct && headlinerLength && headlinerLength !== setLength ? fill(t.times.suggestedRoles, { doors, n: setLength, headliner: headlinerLength, gap }) : fill(t.times.suggested, { doors, n: setLength, gap })}
           </p>
         ) : null}
         <ol className="flex flex-col gap-md">
@@ -863,16 +869,18 @@ function KitStatus({ copy: t, kit, list }: { copy: VenueGigCopy["kit"]; kit: Act
   );
 }
 
-const CHANGEOVER = 15;
+const DEFAULT_CHANGEOVER = 15;
 const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 const toTime = (minutes: number) => `${String(Math.floor(((minutes % 1440) + 1440) % 1440 / 60)).padStart(2, "0")}:${String((((minutes % 60) + 60) % 60)).padStart(2, "0")}`;
 
-/** Usual timings (round 2026-12-15-2): first set 30 min after doors, a 15-minute changeover, and
- *  soundchecks in reverse order (headliner first, 30 min each, 20 from four acts) ending 15 min before doors.
- *  A longer headliner set (proposal 8) only moves the end of the evening, as the headliner plays last. */
-export function suggestTimes(count: number, doors: string, setLength: number, lengths?: number[]) {
+/** Usual timings (round 2026-12-15-2): first set 30 min after doors, a changeover between sets, and
+ *  soundchecks in reverse order (headliner first) ending 15 min before doors. The changeover and
+ *  soundcheck lengths are the venue's usual ones when it kept them (15 Dec 2026), else 15 min and
+ *  30 min a soundcheck (20 from four acts). A longer headliner set only moves the end of the evening. */
+export function suggestTimes(count: number, doors: string, setLength: number, lengths?: number[], usual?: { changeover?: number; soundcheck?: number }) {
   const open = toMinutes(doors);
-  const check = count >= 4 ? 20 : 30;
+  const CHANGEOVER = usual?.changeover ?? DEFAULT_CHANGEOVER;
+  const check = usual?.soundcheck ?? (count >= 4 ? 20 : 30);
   const firstCheck = open - 15 - count * check;
   return {
     // Each set starts after the ones before it and a changeover; with no lengths given, all are setLength.

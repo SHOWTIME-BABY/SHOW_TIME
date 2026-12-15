@@ -63,7 +63,7 @@ export function sampleCalls(lang: Locale, today: string): ArtistCall[] {
       doors: "20:00",
       loadIn: "18:00",
       setLengthMinutes: 45,
-      title: fr ? "Soirée indé" : "Indie night",
+      title: fr ? "Concert indé" : "Indie concert",
       genres: ["rock", "indie", "post-punk", "pop", "folk", "metal", "garage"].map((g) => genre(g, lang)),
       payType: "fixed_rate",
       payAmount: 100,
@@ -284,7 +284,7 @@ export function sampleGig(lang: Locale, today: string, applicationId: string): A
     return {
       application: {
         ...application,
-        call: { ...application.call, venue: { ...application.call.venue, loadInNotes: fr ? "Entrée artistes par la cour, à gauche du bar" : "Artists' entrance through the courtyard, left of the bar" }, payTiming: "on_the_night", title: fr ? "Soirée garage" : "Garage night", loadIn: "18:00", setLengthMinutes: 45, perks: fr ? ["2 tickets boisson par personne", "Repas"] : ["2 drink tickets each", "Catering"], lineup: [...application.call.lineup, { name: you.name, meta: you.meta }], desiredArtistCount: 4 },
+        call: { ...application.call, venue: { ...application.call.venue, loadInNotes: fr ? "Entrée artistes par la cour, à gauche du bar" : "Artists' entrance through the courtyard, left of the bar" }, payTiming: "on_the_night", title: fr ? "Concert garage" : "Garage concert", loadIn: "18:00", setLengthMinutes: 45, perks: fr ? ["2 tickets boisson par personne", "Repas"] : ["2 drink tickets each", "Catering"], lineup: [...application.call.lineup, { name: you.name, meta: you.meta }], desiredArtistCount: 4 },
       },
       setTime: "21:30",
       soundcheck: "18:30",

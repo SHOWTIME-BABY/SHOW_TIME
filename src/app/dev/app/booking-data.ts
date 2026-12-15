@@ -1,4 +1,5 @@
 import "server-only";
+import { usualTimes } from "./usual-times";
 import { addMinutes, differenceInCalendarDays, format, formatDistanceStrict, parseISO } from "date-fns";
 import { enGB, fr } from "date-fns/locale";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -302,6 +303,16 @@ async function readLineup(supabase: SupabaseClient, callId: string): Promise<Lin
   return rows;
 }
 
+/** Whether the venue kept usual times, and its usual changeover and soundcheck lengths (for the
+ *  suggested times; 15 Dec 2026). */
+async function usualGapsOf(supabase: SupabaseClient) {
+  const { data } = await supabase.rpc("my_usual_times");
+  if (!data) return { usualTimesKept: false };
+  const usual = usualTimes(data);
+  const minutes = (v: string) => (Number(v) > 0 && Number(v) < 120 ? Number(v) : undefined);
+  return { usualTimesKept: true, usualGaps: { changeover: minutes(usual.changeover), soundcheck: minutes(usual.soundcheck) } };
+}
+
 /** A signed link to the night's poster (an hour), for the venue and the acts on the bill. */
 async function posterOf(supabase: SupabaseClient, path: string | null) {
   if (!path) return undefined;
@@ -397,7 +408,7 @@ export async function readVenueGig(
     setLengthMinutes: row.set_length_minutes ?? undefined,
     headlinerLengthMinutes: row.set_format === "roles" ? (row.headliner_set_length_minutes ?? undefined) : undefined,
     orderSharedAt: lineup.sharedAt ?? undefined,
-    usualTimesKept: !!(await supabase.rpc("my_usual_times")).data,
+    ...(await usualGapsOf(supabase)),
     acts,
     shortlisted: shortlisted.length,
     pending,

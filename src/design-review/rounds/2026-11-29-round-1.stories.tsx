@@ -60,7 +60,7 @@ const notSelected: Row = { name: "Les Vinyles", line: "Tue 8 Dec · Not selected
 function ArtistBefore() {
   return (
     <List label="Inbox today">
-      <Group heading="Group chat" rows={[{ group: true, name: "Garage night", line: "Le Grand Ampli · Sun 13 Dec", preview: "Night Tram: Hi! Can't wait to play with you all.", time: "16:40", unread: true }]} />
+      <Group heading="Group chat" rows={[{ group: true, name: "Garage concert", line: "Le Grand Ampli · Sun 13 Dec", preview: "Night Tram: Hi! Can't wait to play with you all.", time: "16:40", unread: true }]} />
       <Group heading="Waiting on you" count={2} highlight rows={yourTurn} />
       <Group heading="Waiting on the venue" count={1} rows={theirTurn} />
       <Group heading="Other conversations" count={3} rows={[grandAmpli, peniche, notSelected]} />
@@ -81,7 +81,7 @@ function ArtistAfter() {
         />
       </Group>
       <Group heading="Upcoming gigs" count={1}>
-        <p className="px-3 pt-1 text-caption font-title text-muted-foreground">Sun 13 Dec · Garage night</p>
+        <p className="px-3 pt-1 text-caption font-title text-muted-foreground">Sun 13 Dec · Garage concert</p>
         <Rows rows={[{ ...grandAmpli, line: "Private conversation" }, { group: true, name: "Everyone on the lineup", line: "Le Grand Ampli, Velours, Night Tram", preview: "Night Tram: Hi! Can't wait to play with you all.", time: "16:40", unread: true }]} />
       </Group>
       <Group heading="Past and closed" count={2}>
@@ -101,11 +101,11 @@ function ArtistOneList() {
     <List label="Inbox, one list">
       <Rows
         rows={[
-          { group: true, people: [{ name: "Le Grand Ampli", src: "/photos/bass-in-the-haze.jpg", kind: "venue" }, { name: "Velours", kind: "act" }], name: "Garage night", line: "Group chat · Le Grand Ampli, Velours, Night Tram", preview: "Night Tram: Hi! Can't wait to play with you all.", time: "16:40", unread: true },
+          { group: true, people: [{ name: "Le Grand Ampli", src: "/photos/bass-in-the-haze.jpg", kind: "venue" }, { name: "Velours", kind: "act" }], name: "Garage concert", line: "Group chat · Le Grand Ampli, Velours, Night Tram", preview: "Night Tram: Hi! Can't wait to play with you all.", time: "16:40", unread: true },
           { ...yourTurn[0], todo: "Confirm" },
           yourTurn[1],
           theirTurn[0],
-          { ...grandAmpli, line: "Sun 13 Dec · Garage night · On the lineup" },
+          { ...grandAmpli, line: "Sun 13 Dec · Garage concert · On the lineup" },
         ]}
       />
       <Button variant="link" className="w-fit px-3 text-muted-foreground">
@@ -220,14 +220,14 @@ function Notifs({ each }: { each: boolean }) {
         { title: "Le Grand Ampli: “Dinner at 19:00 for all of you.”", time: "2h" },
         { title: "Velours: “Thanks!”", time: "2h" },
       ]
-    : [{ title: "4 new messages in the Garage night group chat", time: "2m" }];
+    : [{ title: "4 new messages in the Garage concert group chat", time: "2m" }];
   return (
     <ul className="flex w-full max-w-80 flex-col">
       {rows.map((r) => (
         <li key={r.title}>
           <NotificationRow
             unreadLabel="unread"
-            notification={{ ...r, unread: true, detail: "Garage night · Sun 13 Dec", label: { text: "Group chat", tone: "muted" }, image: { name: "Le Grand Ampli", src: "/photos/bass-in-the-haze.jpg" }, action: { label: "Open the chat", href: "#" } }}
+            notification={{ ...r, unread: true, detail: "Garage concert · Sun 13 Dec", label: { text: "Group chat", tone: "muted" }, image: { name: "Le Grand Ampli", src: "/photos/bass-in-the-haze.jpg" }, action: { label: "Open the chat", href: "#" } }}
           />
         </li>
       ))}
@@ -289,7 +289,7 @@ const proposals: Proposal[] = [
     id: "group-notifications",
     title: "Group chat notifications",
     problem: "Today every group chat message notifies everyone else on the lineup. With four acts chatting about gear, the bell fills up with talk, and it's meant for news.",
-    proposal: "At most one notification a day per chat (“4 new messages in the Garage night group chat”); the unread dot and count in Messages carry the rest. Private conversations keep one per venue message.",
+    proposal: "At most one notification a day per chat (“4 new messages in the Garage concert group chat”); the unread dot and count in Messages carry the rest. Private conversations keep one per venue message.",
     refs: ["supabase/migrations/20261129120000_group_chat.sql → notify_gig_chat_message()", "docs/data-model.md → Notification: news only"],
     before: <Notifs each />,
     after: <Notifs each={false} />,

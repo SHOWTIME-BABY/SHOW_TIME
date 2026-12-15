@@ -72,6 +72,22 @@ export const SetTheTimes: Story = {
   },
 };
 
+// The venue kept its usual times on its Profil: suggestions use its own changeover (25 min) and
+// soundcheck length (20 min) instead of 15 and 30 (15 Dec 2026).
+const noTimes = sampleVenueGig("en", "#");
+export const SuggestFromUsualTimes: Story = {
+  args: {
+    onSetTimes: fn(async () => true),
+    gig: { ...noTimes, usualTimesKept: true, usualGaps: { changeover: 25, soundcheck: 20 }, acts: noTimes.acts.map((a) => ({ ...a, soundcheck: undefined, setLength: undefined })), slots: noTimes.slots.map(() => ({ start: "", end: "" })) },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /times/i }));
+    const dialog = within(canvasElement.ownerDocument.body).getByRole("dialog", { name: "Set and soundcheck times" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Suggest times" }));
+    await expect(within(dialog).getByText(/25 minutes between acts/)).toBeVisible();
+  },
+};
+
 export const DropOut: Story = {
   args: { gig: sampleVenueGig("en", "#", true) },
   play: async ({ canvas, args }) => {
@@ -106,8 +122,8 @@ export const Messages: Story = {
 export const MessagesGroupChat: Story = {
   render: () => <GigMessages copy={copy} lang="en" threads={sampleVenueThreads("en", "#")} noMessages={[]} moreInApplicants={0} group={sampleVenueGroupChat("en")} groupCopy={groupChatCopy("en")} />,
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("link", { name: /Tue 15 Sept · Indie night/ }));
-    await expect(canvas.getByRole("heading", { name: "Tue 15 Sept · Indie night" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("link", { name: /Tue 15 Sept · Indie concert/ }));
+    await expect(canvas.getByRole("heading", { name: "Tue 15 Sept · Indie concert" })).toBeVisible();
     await expect(canvas.getByText("Les Marées, The Low End")).toBeVisible();
     await userEvent.type(canvas.getByRole("textbox", { name: "Write to everyone…" }), "Dinner at 19:00.{Enter}");
     await expect(canvas.getByText("Dinner at 19:00.")).toBeVisible();
@@ -119,7 +135,7 @@ export const MessagesGroupChatNotStarted: Story = {
   render: () => <GigMessages copy={copy} lang="en" threads={sampleVenueThreads("en", "#")} noMessages={[]} moreInApplicants={0} group={sampleVenueGroupChat("en", false)} groupCopy={groupChatCopy("en")} />,
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("link", { name: /Write once to the 2 confirmed acts/ })).toHaveTextContent("Start a group chat");
-    await userEvent.click(canvas.getByRole("link", { name: /Tue 15 Sept · Indie night/ }));
+    await userEvent.click(canvas.getByRole("link", { name: /Tue 15 Sept · Indie concert/ }));
     await expect(canvas.getByText(/One message for every act on the lineup/)).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "Write the first message to everyone…" })).toBeVisible();
   },

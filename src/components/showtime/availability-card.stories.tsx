@@ -49,7 +49,7 @@ export const Row: Story = {
       genres: ["Rock", "Indie", "Post-punk"],
       countLine: "1 of 3 acts confirmed",
       when: "Tue 15 Sept · 20:00",
-      subtitle: "Indie night",
+      subtitle: "Indie concert",
       status: "partially_filled",
     },
   },

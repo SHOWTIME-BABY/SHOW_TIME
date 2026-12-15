@@ -26,10 +26,10 @@ export const Month: Story = {
     await expect(canvas.getByText("New applications on 2 Calls")).toBeVisible();
     await expect(canvas.getByText("Next: Sat 12 Sep, 0 of 2 acts")).toBeVisible();
     // The first upcoming Call is open beside the month.
-    await expect(canvas.getByRole("heading", { name: "Garage night" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Garage concert" })).toBeVisible();
     // Picking a day shows its Call, with its lineup.
-    await userEvent.click(canvas.getByRole("button", { name: /Tuesday 15 September, Indie night/ }));
-    const panel = canvas.getByRole("region", { name: "Indie night" });
+    await userEvent.click(canvas.getByRole("button", { name: /Tuesday 15 September, Indie concert/ }));
+    const panel = canvas.getByRole("region", { name: "Indie concert" });
     await expect(within(panel).getByText("1 of 3 acts confirmed")).toBeVisible();
     await expect(within(panel).getByText("1 slot still open")).toBeVisible();
     await expect(within(panel).getByRole("link", { name: /4 new applications/ })).toBeVisible();
@@ -49,7 +49,7 @@ export const List: Story = {
     await userEvent.click(canvas.getByRole("radio", { name: "Lineup complete" }));
     const panel = canvas.getByRole("tabpanel");
     await expect(within(panel).getByText("Folk evening")).toBeVisible();
-    await expect(within(panel).queryByText("Garage night")).toBeNull();
+    await expect(within(panel).queryByText("Garage concert")).toBeNull();
     // Cancelled Calls live only here, not on the month.
     await userEvent.click(canvas.getByRole("tab", { name: /Cancelled 1/ }));
     await expect(within(canvas.getByRole("tabpanel")).getByText("Open mic")).toBeVisible();
@@ -59,6 +59,6 @@ export const List: Story = {
 export const French: Story = {
   args: { copy: venueCalendarCopy("fr"), lang: "fr", calls: sampleVenueCalls("fr", "#") },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: /mardi 15 septembre, Soirée indé, ouverture 20:00, 1 sur 3 groupes confirmés, 4 nouvelles candidatures/ })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: /mardi 15 septembre, Concert indé, ouverture 20:00, 1 sur 3 groupes confirmés, 4 nouvelles candidatures/ })).toBeVisible();
   },
 };

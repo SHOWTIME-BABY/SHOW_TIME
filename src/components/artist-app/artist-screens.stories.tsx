@@ -248,8 +248,8 @@ export const InboxGroupChat: Story = {
   ),
   play: async ({ canvas, userEvent }) => {
     // Newest first: the group chat, named by its date then the night.
-    await expect(within(canvas.getByRole("list", { name: "Conversations" })).getAllByRole("listitem")[0]).toHaveTextContent(/· Garage night.*Night Tram: Hi!/);
-    await expect(canvas.getByRole("heading", { name: /· Garage night$/ })).toBeVisible();
+    await expect(within(canvas.getByRole("list", { name: "Conversations" })).getAllByRole("listitem")[0]).toHaveTextContent(/· Garage concert.*Night Tram: Hi!/);
+    await expect(canvas.getByRole("heading", { name: /· Garage concert$/ })).toBeVisible();
     const chat = canvas.getByRole("list", { name: "Group chat" });
     // Each writer is named, also for screen readers.
     await expect(within(chat).getAllByText("Velours")[0]).toBeVisible();
