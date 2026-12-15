@@ -434,14 +434,15 @@ export function ProofFilm({ copy }: { copy: ProofCopy }) {
   const section = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
   const [p, setP] = useState(0);
-  // Firefox moves less per wheel step than Chrome, so the same film took more scrolling there
-  // (Mía, 16 Dec): a shorter run gives it about the same feel.
+  // Firefox and Safari move less per wheel step than Chrome, so the same film took more
+  // scrolling there (Mía, 16 Dec): a shorter run gives them about the same feel.
   const [short, setShort] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia(WIDE);
     const sync = () => {
       setOn(mq.matches);
-      setShort(/firefox/i.test(navigator.userAgent));
+      const ua = navigator.userAgent;
+      setShort(/firefox/i.test(ua) || (/safari/i.test(ua) && !/chrome|chromium|crios|android/i.test(ua)));
     };
     sync();
     mq.addEventListener("change", sync);
