@@ -123,7 +123,7 @@ Round http://localhost:6006/?path=/story/review-2026-11-29-round-1--decide, all 
 
 - **Artist Messages** (http://localhost:3000/dev/artist/en/inbox): one list, newest first; a shortlist to answer shows a pink "Confirm" pill; "Past and closed (n)" at the end opens the rest. Group chats sit in the list with their people's photos.
 - **Venue Messages tab** (http://localhost:3000/dev/call/en/messages): applicants with no messages yet as a strip of photos (tap to write), the group chat pinned, then one list with "Confirm" where you must act.
-- **Group chat names**: date first, then the night's title, or the acts headliner first ("Tue 15 Sept · Indie night").
+- **Group chat names**: date first, then the night's title, or the acts headliner first ("Tue 15 Sept · Indie concert").
 - **"Messages"** instead of "Inbox" everywhere; **"lineup"** instead of "bill" (French: "programmation" instead of "à l'affiche", since "affiche" is the poster).
 - **Group chat notifications**: at most one a day per chat.
 

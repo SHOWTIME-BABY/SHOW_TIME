@@ -65,7 +65,7 @@ One row per gig the act played before Showtime (`past_gigs`). Venues trust acts 
 
 ### Availability (the venue's calendar post)
 - id, venue_id (fk)
-- title: short name for the night (e.g. "Indie night"), shown on the venue's Calendar, List and Applicants screens and on the artist's Call card. Optional: when empty, screens fall back to the genres wanted ("Rock, Indie")
+- title: short name for the night (e.g. "Indie concert"), shown on the venue's Calendar, List and Applicants screens and on the artist's Call card. Optional: when empty, screens fall back to the genres wanted ("Rock, Indie")
 - set_format (`roles` | `coplateau`, null with one act) and headliner_set_length_minutes (15 Dec 2026): with several acts, a headliner and openers (`set_length_minutes` is then the openers' set, the headliner's is its own) or a co-plateau (one length for all, order decided later). Shown to artists on the Date
 - date, load_in_time, doors_time, set_length_minutes — how venues actually plan a night (when the bands arrive, when the public comes in, how long each act plays). Replaces start_time / end_time. `doors_time` is the time shown on cards and calendar chips
 - end_time (nullable): curfew, when it matters
@@ -92,7 +92,7 @@ One row per gig the act played before Showtime (`past_gigs`). Venues trust acts 
 - status: `pending` | `retained` | `accepted` | `declined` | `withdrawn` | `dropped_out` (a confirmed act left the gig; see the drop-out rules below)
 - dropped_out_at, drop_out_reason (`illness` | `member_unavailable` | `double_booked` | `other`): set when a confirmed act drops out; only the venue sees them
 - initiated_by: `artist` | `venue` — an artist applying starts at `pending`; a venue-approved Recommendation (see below) starts straight at `retained` with `venue_confirmed` already true, since the venue proposing it *is* their confirmation
-- venue_confirmed, artist_confirmed (booleans) — `retained` is the shortlist (shown as "Shortlisted" in the app). A venue can shortlist more acts than it has slots: it commits to nothing. The artist is told ("Le Truskel shortlisted you for Indie night on 15/09. They might reach out with questions.") and from now on either side can write. Each side confirms on its own, in either order (the venue by offering the slot, the artist by saying yes); status only flips to `accepted` once **both** are true
+- venue_confirmed, artist_confirmed (booleans) — `retained` is the shortlist (shown as "Shortlisted" in the app). A venue can shortlist more acts than it has slots: it commits to nothing. The artist is told ("Le Truskel shortlisted you for Indie concert on 15/09. They might reach out with questions.") and from now on either side can write. Each side confirms on its own, in either order (the venue by offering the slot, the artist by saying yes); status only flips to `accepted` once **both** are true
 - referred_by_artist_id (fk, nullable) — set when another artist recommended this applicant (directly, or via an approved Recommendation)
 - performing_as: `full_band` | `individual` | `partial` — who's actually showing up for *this* Candidature, not a description of the act in general
 - members: who's coming (`application_members`), set by the act when applying or confirming, while the application is open and before the night; none listed = everyone. `application_needs(application)` returns what that Call needs: the act-wide needs plus those of the members coming, then the act's changes for that night (`application_need_changes`: add or remove a need, e.g. "this time we bring our own amp"). The act changes both while the application is open; everyone is coming by default. Visible to the act and the Call's venue.
@@ -123,7 +123,7 @@ One row per gig the act played before Showtime (`past_gigs`). Venues trust acts 
 - **Who writes**: the venue's first message opens it; acts on the bill write once it's open (`can_write_gig_chat()`); nobody writes on a cancelled Call. An act confirmed later reads the history; an act that drops out is off the bill, so it leaves the chat. Messages can't be edited.
 - **GigChatRead**: (availability_id, user_id, last_read_at), set by `mark_gig_chat_read()`; unread = messages from others after it. Each person sees only their own.
 - A new message notifies everyone in the chat but the writer (`group_message`), at most once a day per chat: the unread dot and count in Messages carry the rest (review 29 Nov 2026).
-- **Name**: the date, then the Call's `title`, or the acts on the lineup with the headliner (last `set_order`) first when there's no title: “Tue 15 Sept · Indie night”.
+- **Name**: the date, then the Call's `title`, or the acts on the lineup with the headliner (last `set_order`) first when there's no title: “Tue 15 Sept · Indie concert”.
 
 ### ArtistFollow (artist-to-artist)
 - id, follower_artist_id (fk), followee_artist_id (fk), created_at
