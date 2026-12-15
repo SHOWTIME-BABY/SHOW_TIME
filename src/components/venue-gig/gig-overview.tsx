@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/showtime/field";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar } from "@/components/showtime/avatar";
@@ -91,9 +92,13 @@ type GigOverviewProps = {
     kitLayout?: "badge" | "checklist";
     /** Round 2026-12-15-2. Recommended acts in the open slot, to offer the slot or dismiss. */
     recommendations?: boolean;
+    /** Round 2026-12-15-2, proposal 6: the times window offers to keep these times as the venue's usual ones. */
+    rememberTimes?: boolean;
   };
   /** Offers the open slot to a recommended act (approve_recommendation), or dismisses it. */
   onRecommendation?: (id: string, approve: boolean) => void;
+  /** Keeps the saved times as the venue's usual ones (venue profile, « Le soir du concert »). */
+  onRememberTimes?: () => void;
 };
 
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
@@ -103,7 +108,7 @@ const fill = (text: string, values: Record<string, string | number>) => text.rep
 // order moves with arrow buttons rather than drag and drop, so it works with a keyboard and a screen
 // reader; each slot keeps its time. "What the acts see" is their Gig page in one card. When an act
 // drops out, the notice comes first, with the quickest way to fill the slot.
-export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, onGoWithFewer, onReorder, onPosterChange, onDownloadKit, onRequestKit, onSetTimes, onRecommendation, proposed = {} }: GigOverviewProps) {
+export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, onGoWithFewer, onReorder, onPosterChange, onDownloadKit, onRequestKit, onSetTimes, onRecommendation, onRememberTimes, proposed = {} }: GigOverviewProps) {
   const [acts, setActs] = useState(gig.acts);
   const [openKit, setOpenKit] = useState<string | null>(null);
   const listFormat = new Intl.ListFormat(lang, { type: "conjunction" });
@@ -362,7 +367,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
           <p aria-live="polite" className="sr-only">
             {announcement}
           </p>
-          {onSetTimes && settingTimes ? <SetTimesDialog copy={t} acts={acts} slots={gig.slots} onOpenChange={setSettingTimes} onSave={onSetTimes} setLength={timesLook ? gig.setLengthMinutes : undefined} editHref={gig.hrefs.edit} suggest={proposed.suggestTimes} doors={gig.schedule.doors} /> : null}
+          {onSetTimes && settingTimes ? <SetTimesDialog copy={t} acts={acts} slots={gig.slots} onOpenChange={setSettingTimes} onSave={onSetTimes} setLength={timesLook ? gig.setLengthMinutes : undefined} editHref={gig.hrefs.edit} suggest={proposed.suggestTimes} doors={gig.schedule.doors} onRemember={proposed.rememberTimes ? (onRememberTimes ?? (() => {})) : undefined} /> : null}
         </section>
 
         <section aria-labelledby="gig-schedule" className="flex flex-col gap-md">
@@ -657,6 +662,7 @@ function SetTimesDialog({
   editHref,
   suggest,
   doors,
+  onRemember,
 }: {
   copy: VenueGigCopy;
   acts: GigAct[];
@@ -669,7 +675,10 @@ function SetTimesDialog({
   /** Round 2026-12-15-2: suggested times from doors, set length and a 15-minute changeover. */
   suggest?: "button" | "prefill";
   doors?: string;
+  /** Shown: a box to keep these times as the venue's usual ones, called after a save when ticked. */
+  onRemember?: () => void;
 }) {
+  const [remember, setRemember] = useState(true);
   const empty = !slots.some((s) => s.start) && !acts.some((a) => a.soundcheck);
   const suggestion = doors && setLength ? suggestTimes(acts.length, doors, setLength) : null;
   const [times, setTimes] = useState(() =>
@@ -689,6 +698,7 @@ function SetTimesDialog({
     setFailed(false);
     const ok = await onSave(times).catch(() => false);
     setSaving(false);
+    if (ok && onRemember && remember) onRemember();
     if (ok) onOpenChange(false);
     else setFailed(true);
   }
@@ -750,6 +760,17 @@ function SetTimesDialog({
           <p role="alert" className="text-caption text-error">
             {t.times.failed}
           </p>
+        ) : null}
+        {onRemember ? (
+          <div className="flex items-start gap-sm rounded-sm bg-secondary p-3">
+            <Checkbox id="remember-times" checked={remember} onCheckedChange={(v) => setRemember(v === true)} className="mt-0.5" aria-describedby="remember-times-hint" />
+            <label htmlFor="remember-times" className="flex flex-col gap-0.5">
+              <span className="text-label font-title">{t.times.remember}</span>
+              <span id="remember-times-hint" className="text-caption text-muted-foreground">
+                {t.times.rememberHint}
+              </span>
+            </label>
+          </div>
         ) : null}
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>

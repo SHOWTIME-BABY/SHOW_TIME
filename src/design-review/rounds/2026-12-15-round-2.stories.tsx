@@ -7,6 +7,13 @@ import { sampleVenueGig } from "@/app/dev/fixtures/venue-gig";
 import { sampleArtist, sampleGig } from "@/app/dev/fixtures/artist-calls";
 import { GigOverview, type VenueGigData } from "@/components/venue-gig/gig-overview";
 import { GigPage } from "@/components/artist-app/gig-page";
+import { VenueProfileEditor } from "@/components/venue-profile/venue-profile-editor";
+import { venueProfileCopy } from "@/i18n/app/venue-profile";
+import { venueOnboardingCopy } from "@/i18n/app/venue-onboarding";
+import { groupEquipment, groupModels } from "@/components/venue-onboarding/equipment-groups";
+import { equipmentTags } from "@/app/dev/fixtures/equipment-tags";
+import { gearModels } from "@/app/dev/fixtures/gear-models";
+import { sampleVenueProfile } from "@/app/dev/fixtures/venue-profile";
 import { ReviewRound, type Proposal } from "../review-round";
 
 // Round 2 (15 Dec 2026): what round 2026-12-15-1 sent back, plus a gap Mía found testing. Every
@@ -61,6 +68,23 @@ function Overview({ gig = base, proposed }: { gig?: VenueGigData; proposed?: Pro
 const gigFr = sampleGig("fr", "2026-09-12", "a-boule")!;
 function ActGig({ hidden }: { hidden: boolean }) {
   return <GigPage copy={artistAppCopy("fr")} lang="fr" gig={gigFr} backline={sampleArtist("fr").backline} today="2026-09-12" hrefs={{ back: "#", message: "#" }} acts={[]} orderHidden={hidden} />;
+}
+
+// Proposal 6: the profile's « Le soir du concert » with the usual times filled in.
+function Profile() {
+  const onboarding = venueOnboardingCopy("fr");
+  return (
+    <VenueProfileEditor
+      copy={venueProfileCopy("fr")}
+      onboarding={onboarding}
+      lang="fr"
+      groups={groupEquipment(equipmentTags, onboarding, "fr")}
+      models={groupModels(gearModels)}
+      profile={{ ...sampleVenueProfile("fr"), usualTimes: { loadIn: "17:30", doors: "20:00", setLength: "45", changeover: "15", soundcheck: "30", curfew: "00:30" } }}
+      initialSection="night"
+      showUsualTimes
+    />
+  );
 }
 
 // A story of this round at laptop size (1280 × 860), shrunk to fit its column.
@@ -174,6 +198,28 @@ const proposals: Proposal[] = [
     ],
   },
   {
+    id: "usual-times",
+    title: "Remembering the venue's usual times",
+    problem:
+      "Most venues run every concert on the same pattern (arrival, doors, set length, time between acts, soundcheck length, end), but Showtime asks for the times concert by concert and only knows the doors time and set length of each Date.",
+    proposal:
+      "The venue's usual times live in its profile, in « Le soir du concert » under « Vos horaires habituels », where they can always be changed, and proposal 1's suggestions use them. A: the venue fills them in there. B (recommended): the first time it saves a concert's times, the window offers « Garder ces horaires comme habituels » (ticked), with where to change them later; the profile then shows them filled in.",
+    refs: [
+      "Mía, 15 Dec 2026: store the venue's standard times, ask once they're first set, editable afterwards",
+      "Profile « Le soir du concert » (decision 7 Dec 2026): what only confirmed acts need on the night",
+      "Data model: would add the usual times to venue_profiles; a Date can still differ (doors time and set length stay on the Call)",
+    ],
+    stacked: true,
+    options: [
+      { label: "A: set in the profile", content: <Frame id="usual-profile" label="Profil › Le soir du concert" /> },
+      {
+        label: "B: asked when the times are first saved, then in the profile",
+        highlight: true,
+        content: pair({ id: "usual-ask", label: "Times window, first concert" }, { id: "usual-profile", label: "Profil › Le soir du concert" }),
+      },
+    ],
+  },
+  {
     id: "recommendations",
     title: "Where the venue sees a recommended act",
     problem:
@@ -199,7 +245,7 @@ const meta = {
     title: "Round 2: the concert's Aperçu, again",
     date: "15 Dec 2026",
     intro:
-      "What round 1 sent back (times, the poster, the kit), your note on keeping the running order from the acts, and where recommended acts show. Real screens in French; open one full size to click it. Nothing is saved here.",
+      "What round 1 sent back (times, the poster, the kit), your notes on keeping the running order from the acts and on remembering usual times, and where recommended acts show. Real screens in French; open one full size to click it. Nothing is saved here.",
     proposals,
   },
 } satisfies Meta<typeof ReviewRound>;
@@ -290,5 +336,22 @@ export const RecoProposed: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/Recommandé par Les Marées/)).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Proposer la place" })).toBeVisible();
+  },
+};
+
+// 6. Usual times.
+export const UsualProfile: Story = {
+  render: () => <Profile />,
+  play: async ({ canvas }) => {
+    (await canvas.findByRole("heading", { name: "Vos horaires habituels" })).scrollIntoView({ block: "center" });
+    await expect(canvas.getByLabelText("Ouverture")).toHaveValue("20:00");
+  },
+};
+export const UsualAsk: Story = {
+  render: () => <Overview gig={noTimes} proposed={{ suggestTimes: "button", rememberTimes: true }} />,
+  play: async (context) => {
+    await openTimes(context);
+    await userEvent.click(screen.getByRole("button", { name: "Proposer des horaires" }));
+    await expect(screen.getByRole("checkbox", { name: /Garder ces horaires comme habituels/ })).toBeChecked();
   },
 };
