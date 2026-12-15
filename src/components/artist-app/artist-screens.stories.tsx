@@ -375,7 +375,7 @@ export const GigAddPoster: Story = {
 export const GigOwnPoster: Story = {
   render: () => (
     <ArtistAppShell copy={copy.shell} active="applications" actName={artist.actName} hrefs={hrefs} hideTabsOnPhone>
-      <GigPage copy={copy} lang="en" gig={gigBoule} backline={artist.backline} today={today} hrefs={gigHrefs} acts={sampleActs("en")} posterOwn posterReplace onPosterUpload={fn()} />
+      <GigPage copy={copy} lang="en" gig={gigBoule} backline={artist.backline} today={today} hrefs={gigHrefs} acts={sampleActs("en")} posterOwn posterReplace onPosterUpload={fn()} onPosterRemove={fn()} />
     </ArtistAppShell>
   ),
   play: async ({ canvas, userEvent }) => {
@@ -384,6 +384,9 @@ export const GigOwnPoster: Story = {
     await userEvent.upload(input, new File(["x"], "low-end-poster.png", { type: "image/png" }));
     await expect(canvas.getByText("Added by you")).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Download the poster" })).toHaveAttribute("download", "low-end-poster.png");
+    // Removed without replacing it: the dashed area to add one comes back.
+    await userEvent.click(canvas.getByRole("button", { name: "Remove" }));
+    await expect(canvas.getByLabelText(/Made your poster\? Add it/)).toBeInTheDocument();
   },
 };
 

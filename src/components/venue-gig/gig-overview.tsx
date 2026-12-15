@@ -942,6 +942,8 @@ export function CommunicationPanel({
   onVenueOnlyChange,
   onPosterChange,
   onActPosterChange,
+  onPosterRemove,
+  onActPosterRemove,
   onRequestKit,
   onDownloadKit,
 }: {
@@ -960,6 +962,9 @@ export function CommunicationPanel({
   onVenueOnlyChange?: (on: boolean) => void;
   onPosterChange?: (file: File) => void;
   onActPosterChange?: (actId: string, file: File) => void;
+  /** Remove the night's poster, or one act's, without replacing it (15 Dec 2026). */
+  onPosterRemove?: () => void;
+  onActPosterRemove?: (actId: string) => void;
   onRequestKit?: (actId: string, message: string) => void;
   onDownloadKit?: (actId: string) => void;
 }) {
@@ -997,6 +1002,12 @@ export function CommunicationPanel({
       </label>
     </Button>
   );
+  const removeButton = (label: string, onRemove: () => void) => (
+    <Button variant="ghost" size="sm" className="shrink-0" onClick={onRemove}>
+      {t.communication.remove}
+      <span className="sr-only"> · {label}</span>
+    </Button>
+  );
   const row = "flex items-center gap-sm px-inset-md py-3";
 
   const posterRows = perAct ? (
@@ -1009,6 +1020,12 @@ export function CommunicationPanel({
             <span className="truncate text-label font-title">{act.name}</span>
             <span className="truncate text-caption text-muted-foreground">{own ? fill(t.communication.actPosterAdded, { name: own.name, act: act.name }) : t.communication.actPosterNone}</span>
           </span>
+          {own && onActPosterRemove
+            ? removeButton(fill(t.communication.actPoster, { name: act.name }), () => {
+                setActPosters((all) => ({ ...all, [act.id]: undefined }));
+                onActPosterRemove(act.id);
+              })
+            : null}
           {fileButton(!!own, fill(t.communication.actPoster, { name: act.name }), (file) => pick(file, act.id))}
         </li>
       );
@@ -1022,6 +1039,12 @@ export function CommunicationPanel({
           {poster ? (posterAddedBy ? fill(t.communication.addedBy, { name: poster.name, act: posterAddedBy }) : fill(t.checklist.posterAdded, { name: poster.name })) : t.checklist.posterHint}
         </span>
       </span>
+      {poster && onPosterRemove
+        ? removeButton(t.checklist.poster, () => {
+            setPoster(undefined);
+            onPosterRemove();
+          })
+        : null}
       {fileButton(!!poster, t.checklist.poster, (file) => pick(file))}
     </li>
   );

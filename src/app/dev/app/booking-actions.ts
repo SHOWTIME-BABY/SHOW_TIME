@@ -293,6 +293,44 @@ export async function setPosterPerAct(callId: string, on: boolean): Promise<Book
   return data?.length ? { ok: true } : { ok: false, error: "failed" };
 }
 
+/** The venue removes the night's poster, or one act's (lineupId), without replacing it. */
+export async function removePoster(callId: string, lineupId?: string): Promise<BookingResult> {
+  if (!UUID.test(String(callId)) || (lineupId !== undefined && !UUID.test(String(lineupId)))) return { ok: false, error: "failed" };
+  const { supabase } = await client();
+  const table = lineupId ? "booking_artists" : "availabilities";
+  const id = lineupId ?? callId;
+  const { data: old } = await supabase.from(table).select("poster_path").eq("id", id).maybeSingle();
+  const clear = lineupId ? { poster_path: null } : { poster_path: null, poster_added_by: null };
+  const { data, error } = await supabase.from(table).update(clear).eq("id", id).select("id");
+  if (error) return refused("remove the poster", error);
+  if (!data?.length) return { ok: false, error: "failed" };
+  const previous = (old as { poster_path: string | null } | null)?.poster_path;
+  if (previous) await supabase.storage.from("posters").remove([previous]);
+  return { ok: true };
+}
+
+/** An act on the bill removes the poster it may change: the night's when an act added it, or its
+ *  own with one poster per act. The file goes first (the rule checks the Date still points to it). */
+export async function removeMyPoster(callId: string): Promise<BookingResult> {
+  if (!UUID.test(String(callId))) return { ok: false, error: "failed" };
+  const { supabase } = await client();
+  const { data: call } = await supabase.from("availabilities").select("poster_path, poster_per_act").eq("id", callId).maybeSingle();
+  const row = call as { poster_path: string | null; poster_per_act: boolean } | null;
+  if (!row) return { ok: false, error: "failed" };
+  let path = row.poster_path;
+  if (row.poster_per_act) {
+    const { data: me } = await supabase.rpc("my_artist_id");
+    const { data: mine } = await supabase.from("booking_artists").select("poster_path, bookings!inner(availability_id)").eq("bookings.availability_id", callId).eq("artist_id", me as string).maybeSingle();
+    path = (mine as { poster_path: string | null } | null)?.poster_path ?? null;
+  }
+  if (path) {
+    const { data: gone, error } = await supabase.storage.from("posters").remove([path]);
+    if (error || !gone?.length) return { ok: false, error: "failed" };
+  }
+  const { error } = await supabase.rpc("remove_call_poster", { p_availability: callId });
+  return error ? refused("remove the poster", error) : { ok: true };
+}
+
 /** Only the venue adds posters, or the acts on the bill can too (the default). */
 export async function setPostersVenueOnly(callId: string, on: boolean): Promise<BookingResult> {
   if (!UUID.test(String(callId))) return { ok: false, error: "failed" };

@@ -636,7 +636,8 @@ console.log('\nConcert times and order (15 Dec)');
   await expectRows('…the venue sees it, and who added it', VENUE, `select poster_path, poster_added_by from availabilities where id = $1`, [call], (r) => r[0].poster_path === `${call}/by-a.jpg` && r[0].poster_added_by === art[A]);
   await expectRows('another act on the bill replaces a poster an act added', B, ...put('posters', `${call}/by-b.jpg`), (r) => r.length === 1);
   await expectRows('…and records it', B, `select add_call_poster($1, $2)`, [call, `${call}/by-b.jpg`], () => true);
-  await expectRows('…an act cannot delete a poster', A, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/by-b.jpg`], (r) => r.length === 0);
+  await expectRows('…an act not on the bill cannot delete it', D, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/by-b.jpg`], (r) => r.length === 0);
+  await expectRows('…nor any other poster file of the Date', A, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/by-a.jpg`], (r) => r.length === 0);
   await expectRows('the venue posts its own poster', VENUE, `update availabilities set poster_path = $2, poster_added_by = null where id = $1 returning id`, [call, `${call}/by-b.jpg`], (r) => r.length === 1);
   await expectError('…an act cannot upload over the venue\'s poster', A, ...put('posters', `${call}/over.jpg`), 'row-level security');
   await expectError('…nor record one over it', A, `select add_call_poster($1, $2)`, [call, `${call}/by-a.jpg`], 'venue_poster');
@@ -652,6 +653,28 @@ console.log('\nConcert times and order (15 Dec)');
   await expectError('…nor record one', A, `select add_call_poster($1, $2)`, [call, `${call}/a-mine.jpg`], 'venue_only');
   await expectRows('…another venue cannot turn it off', VENUE2, `update availabilities set posters_venue_only = false where id = $1 returning id`, [call], (r) => r.length === 0);
   await expectRows('…an act cannot turn it off', A, `update availabilities set posters_venue_only = false where id = $1 returning id`, [call], (r) => r.length === 0);
+  await expectRows('back to the defaults', VENUE, `update availabilities set posters_venue_only = false, poster_per_act = false where id = $1 returning id`, [call], (r) => r.length === 1);
+  // Removing a poster (15 Dec 2026): whoever may add it may remove it, without replacing it.
+  await expectError('an act cannot upload while the venue\'s poster is there', A, ...put('posters', `${call}/oops.jpg`), 'row-level security');
+  await expectRows('the venue removes its own poster', VENUE, `update availabilities set poster_path = null where id = $1 returning id`, [call], (r) => r.length === 1);
+  await expectRows('…A uploads one by mistake', A, ...put('posters', `${call}/oops.jpg`), (r) => r.length === 1);
+  await expectRows('…and records it', A, `select add_call_poster($1, $2)`, [call, `${call}/oops.jpg`], () => true);
+  await expectRows('an act not on the bill cannot delete it', D, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/oops.jpg`], (r) => r.length === 0);
+  await expectError('…nor clear it', D, `select remove_call_poster($1)`, [call], 'not_on_the_bill');
+  await expectRows('B, on the bill, deletes the file', B, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/oops.jpg`], (r) => r.length === 1);
+  await expectRows('…and clears it from the Date', B, `select remove_call_poster($1)`, [call], () => true);
+  await expectRows('…the Date has no poster', VENUE, `select poster_path, poster_added_by from availabilities where id = $1`, [call], (r) => r[0].poster_path === null && r[0].poster_added_by === null);
+  await expectError('…nothing left to clear', A, `select remove_call_poster($1)`, [call], 'no_poster');
+  await expectRows('the venue posts a poster', VENUE, `update availabilities set poster_path = $2 where id = $1 returning id`, [call, `${call}/by-b.jpg`], (r) => r.length === 1);
+  await expectRows('…an act cannot delete the venue\'s file', A, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/by-b.jpg`], (r) => r.length === 0);
+  await expectError('…nor clear it', A, `select remove_call_poster($1)`, [call], 'venue_poster');
+  await expectRows('one poster per act again', VENUE, `update availabilities set poster_per_act = true where id = $1 returning id`, [call], (r) => r.length === 1);
+  await expectRows('…B cannot delete A\'s own poster', B, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/a-mine.jpg`], (r) => r.length === 0);
+  await expectRows('…A deletes its own', A, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/a-mine.jpg`], (r) => r.length === 1);
+  await expectRows('…and clears it', A, `select remove_call_poster($1)`, [call], () => true);
+  await expectRows('…A has no poster, the night\'s is untouched', VENUE, `select (select ba.poster_path from booking_artists ba join bookings b on b.id = ba.booking_id where b.availability_id = $1 and ba.artist_id = $2) as mine, (select poster_path from availabilities where id = $1) as night`, [call, art[A]], (r) => r[0].mine === null && r[0].night === `${call}/by-b.jpg`);
+  await expectRows('…with « only the venue », an act cannot delete', VENUE, `update availabilities set posters_venue_only = true, poster_per_act = false where id = $1 returning id`, [call], (r) => r.length === 1);
+  await expectError('…nor clear', A, `select remove_call_poster($1)`, [call], 'venue_only');
   await expectRows('back to the defaults', VENUE, `update availabilities set posters_venue_only = false, poster_per_act = false where id = $1 returning id`, [call], (r) => r.length === 1);
 }
 

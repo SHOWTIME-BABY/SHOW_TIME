@@ -153,7 +153,7 @@ function CommunicationTab({ perAct, addedBy }: { perAct?: boolean; addedBy?: str
         tabs={{ overview: { href: "#" }, communication: { href: "#" }, applicants: { href: "#" }, messages: { href: "#" } }}
       />
       <div className="mx-auto w-full max-w-3xl px-inset-lg py-lg">
-        <CommunicationPanel bare copy={venueGigCopy("fr")} lang="fr" acts={gig.acts} poster={addedBy ? { name: "affiche-garage.jpg" } : gig.poster} posterAddedBy={addedBy} perAct={perAct} onPerActChange={fn()} onVenueOnlyChange={fn()} onPosterChange={fn()} onActPosterChange={fn()} onRequestKit={fn()} onDownloadKit={fn()} />
+        <CommunicationPanel bare copy={venueGigCopy("fr")} lang="fr" acts={gig.acts} poster={addedBy ? { name: "affiche-garage.jpg" } : gig.poster} posterAddedBy={addedBy} perAct={perAct} onPerActChange={fn()} onVenueOnlyChange={fn()} onPosterChange={fn()} onActPosterChange={fn()} onPosterRemove={fn()} onActPosterRemove={fn()} onRequestKit={fn()} onDownloadKit={fn()} />
       </div>
     </div>
   );
@@ -173,7 +173,11 @@ export const Communication: Story = {
 };
 export const CommunicationPosterByAnAct: Story = {
   render: () => <CommunicationTab addedBy="The Low End" />,
-  play: async ({ canvas }) => {
+  play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByText("affiche-garage.jpg · ajoutée par The Low End")).toBeVisible();
+    // A mistake: removed without replacing it.
+    await userEvent.click(canvas.getByRole("button", { name: /Retirer/ }));
+    await expect(canvas.getByText("Ajouter l’affiche", { exact: false })).toBeVisible();
+    await expect(canvas.queryByText(/ajoutée par The Low End/)).toBeNull();
   },
 };

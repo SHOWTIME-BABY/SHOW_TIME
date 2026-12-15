@@ -55,6 +55,8 @@ type GigPageProps = {
   /** The act may replace the poster that's there: its own with one poster per act, or the night's
    *  when another act added it (never the venue's). Mía, 15 Dec 2026. */
   posterReplace?: boolean;
+  /** Remove the poster without replacing it (with posterReplace, or one the act just added). */
+  onPosterRemove?: () => void;
   /** One poster per act: the poster is the act's own (the wording changes). */
   posterOwn?: boolean;
 };
@@ -67,16 +69,18 @@ const locales = { en: enGB, fr };
 // open slots you can recommend an act for; what's on stage and what to bring. "Can't play
 // anymore?" opens the drop-out sheet (Wonder: Artist Drop Out Sheet, decision 23 Nov 2026).
 // A cancelled night stays readable with a banner saying what happened.
-export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, onRecommend, acts, orderHidden: hiddenProp, lineupOrder = "billing", posterEmpty = "upload", onPosterUpload, posterReplace = false, posterOwn = false }: GigPageProps) {
+export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, onRecommend, acts, orderHidden: hiddenProp, lineupOrder = "billing", posterEmpty = "upload", onPosterUpload, posterReplace = false, posterOwn = false, onPosterRemove }: GigPageProps) {
   const [added, setAdded] = useState<{ name: string; src: string }>();
   const [posterError, setPosterError] = useState<string>();
   const [over, setOver] = useState(false);
   // What the act just added (or replaced) wins over what the page loaded with.
-  const poster = added ?? gig.poster;
+  const [removed, setRemoved] = useState(false);
+  const poster = removed ? undefined : (added ?? gig.poster);
   function addPoster(file: File | undefined) {
     if (!file) return;
     if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type) || file.size > 10 * 1024 * 1024) return setPosterError(copy.gig.posterBadType);
     setPosterError(undefined);
+    setRemoved(false);
     setAdded({ name: file.name, src: URL.createObjectURL(file) });
     onPosterUpload?.(file);
   }
@@ -321,7 +325,7 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
           ) : null}
         </section>
 
-        {!gig.poster && !added && posterEmpty && !dropped ? (
+        {!poster && posterEmpty && !dropped ? (
           <section aria-labelledby="gig-poster" className="flex flex-col gap-sm">
             <SectionHeading id="gig-poster">{t.poster}</SectionHeading>
             {posterEmpty === "upload" ? (
@@ -383,6 +387,20 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
                         {t.posterReplace}
                         <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => addPoster(e.target.files?.[0])} />
                       </label>
+                    </Button>
+                  ) : null}
+                  {(posterReplace || added) && onPosterRemove ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="w-fit"
+                      onClick={() => {
+                        setRemoved(true);
+                        setAdded(undefined);
+                        onPosterRemove();
+                      }}
+                    >
+                      {t.posterRemove}
                     </Button>
                   ) : null}
                 </div>

@@ -167,3 +167,65 @@ $$;
 
 revoke execute on function public.add_call_poster(uuid, text) from public, anon;
 grant execute on function public.add_call_poster(uuid, text) to authenticated;
+
+-- Removing a poster (Mía, 15 Dec 2026): whoever may add it may remove it, e.g. after a mistake,
+-- without having to replace it. The venue already can (its policies, 28 Nov). An act may remove the
+-- night's poster when an act added it, or its own with one per act; never with « only the venue ».
+-- The file goes first (this policy checks the Date still points to it), then remove_call_poster().
+create function public.can_remove_poster(p_name text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.availabilities a
+    where a.id::text = public.storage_owner_folder(p_name) and not a.posters_venue_only and public.is_on_booking(a.id)
+      and (
+        (not a.poster_per_act and a.poster_path = p_name and a.poster_added_by is not null)
+        or (a.poster_per_act and exists (
+          select 1 from public.booking_artists ba
+          join public.bookings b on b.id = ba.booking_id
+          join public.artist_profiles ap on ap.id = ba.artist_id
+          where b.availability_id = a.id and ap.user_id = auth.uid() and ba.poster_path = p_name
+        ))
+      )
+  )
+$$;
+
+revoke execute on function public.can_remove_poster(text) from public, anon;
+grant execute on function public.can_remove_poster(text) to authenticated;
+
+create policy "an act on the bill removes a poster it may change" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'posters' and public.can_remove_poster(name));
+
+create function public.remove_call_poster(p_availability uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid;
+  call public.availabilities;
+begin
+  select ap.id into me from public.artist_profiles ap
+  join public.booking_artists ba on ba.artist_id = ap.id
+  join public.bookings b on b.id = ba.booking_id
+  where ap.user_id = auth.uid() and b.availability_id = p_availability;
+  if me is null then
+    raise exception 'not_on_the_bill';
+  end if;
+  select * into call from public.availabilities where id = p_availability for update;
+  if call.posters_venue_only then
+    raise exception 'venue_only';
+  end if;
+  if call.poster_per_act then
+    update public.booking_artists ba set poster_path = null
+    from public.bookings b
+    where b.id = ba.booking_id and b.availability_id = p_availability and ba.artist_id = me;
+  elsif call.poster_path is null then
+    raise exception 'no_poster';
+  elsif call.poster_added_by is null then
+    raise exception 'venue_poster';
+  else
+    update public.availabilities set poster_path = null, poster_added_by = null where id = p_availability;
+  end if;
+end;
+$$;
+
+revoke execute on function public.remove_call_poster(uuid) from public, anon;
+grant execute on function public.remove_call_poster(uuid) to authenticated;

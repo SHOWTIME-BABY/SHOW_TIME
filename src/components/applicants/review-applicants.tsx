@@ -43,6 +43,8 @@ type ReviewApplicantsProps = {
   /** Recommended acts (not applied) pinned at the top of « En attente » (round 2026-12-15-3, decided:
    *  "pinned", the default), or in their own first stage. false: shown like any application. */
   recommendations?: "pinned" | "stage" | false;
+  /** The icon on recommended acts' rows (ApplicantRow; round 2026-12-15-4). */
+  recommendedIcon?: React.ComponentProps<typeof ApplicantRow>["recommendedIcon"];
   /** Offers the slot to a recommended act (true) or dismisses the recommendation. */
   onRecommendation?: (application: ReviewApplication, offer: boolean) => void;
 };
@@ -58,7 +60,7 @@ const stages: ReviewStatus[] = ["pending", "retained", "accepted", "declined"];
 /** How long a confirm that puts an act on the bill waits before it's sent (Undo works meanwhile). */
 export const CONFIRM_HOLD_MS = 5000;
 
-export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, onDecision, onRaiseActs, recommendations = "pinned", onRecommendation, ...props }: ReviewApplicantsProps) {
+export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, onDecision, onRaiseActs, recommendations = "pinned", onRecommendation, recommendedIcon, ...props }: ReviewApplicantsProps) {
   const [desired, setDesired] = useState(props.call.desiredArtistCount);
   const call: ReviewCall = { ...props.call, desiredArtistCount: desired };
   const [confirming, setConfirming] = useState(false);
@@ -312,6 +314,7 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
                             selected={a.id === current?.id}
                             unseenLabel={t.list.unseen}
                             onSelect={() => select(a.id)}
+                            recommendedIcon={recommendedIcon}
                           />
                         </li>
                       ))}

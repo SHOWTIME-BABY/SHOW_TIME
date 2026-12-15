@@ -6,9 +6,9 @@ import { GigPage } from "@/components/artist-app/gig-page";
 import { Notice } from "@/components/showtime/notice";
 import { bookingCopy } from "@/i18n/app/booking";
 import { supabaseBrowser } from "@/lib/supabase/browser";
-import { addCallPoster, dropOut, recommendAct } from "../../../booking-actions";
+import { addCallPoster, removeMyPoster, dropOut, recommendAct } from "../../../booking-actions";
 
-type Props = Omit<React.ComponentProps<typeof GigPage>, "onDropOut" | "onRecommend" | "onPosterUpload"> & { callId: string };
+type Props = Omit<React.ComponentProps<typeof GigPage>, "onDropOut" | "onRecommend" | "onPosterUpload" | "onPosterRemove"> & { callId: string };
 
 // The act's Gig page with Drop out and Recommend saved on the test project. A refused step says
 // why, and the page shows the night as it really is.
@@ -45,6 +45,7 @@ export function GigPageLive({ callId, ...props }: Props) {
         onRecommend={(artistId) => void run(recommendAct(callId, artistId), false)}
         // The poster goes from the browser to posters/<Call id>/ (too big for a Server Action), then
         // is recorded on the Date; the access rules allow it only while the Date has none.
+        onPosterRemove={() => void run(removeMyPoster(callId), true)}
         onPosterUpload={(file) =>
           void run(
             (async () => {
