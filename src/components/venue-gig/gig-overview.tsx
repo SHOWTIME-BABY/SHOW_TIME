@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowDownIcon, ArrowUpIcon, Building2Icon, CircleAlertIcon, ClockIcon, DownloadIcon, EyeOffIcon, GripVerticalIcon, ImageIcon, MoreHorizontalIcon, CheckIcon, ChevronRightIcon, EuroIcon, MapPinIcon, MegaphoneIcon, MessageCircleIcon, PhoneIcon, SendIcon, SparklesIcon, SpeakerIcon, UploadIcon, UserPlusIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, BellIcon, Building2Icon, CircleAlertIcon, ClockIcon, DownloadIcon, EyeOffIcon, GripVerticalIcon, ImageIcon, MoreHorizontalIcon, CheckIcon, ChevronRightIcon, EuroIcon, MapPinIcon, MegaphoneIcon, MessageCircleIcon, PhoneIcon, SendIcon, SparklesIcon, SpeakerIcon, UploadIcon, UserPlusIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { VenueGigCopy } from "@/i18n/app/venue-gig";
 import { CommKit, missingFromKit, type ActKit } from "./comm-kit";
@@ -579,7 +579,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                       </span>
                       {missing.length ? (
                         <Button variant="outline" size="sm" className="shrink-0" onClick={() => onRequestKit?.(act.id, fill(t.kit.requestMessage, { items: listFormat.format(missing.map((m) => t.kit.items[m])) }))}>
-                          <SendIcon aria-hidden />
+                          <BellIcon aria-hidden />
                           {t.checklist.kitAsk}
                           <span className="sr-only"> {act.name}</span>
                         </Button>
@@ -1091,7 +1091,7 @@ export function CommunicationPanel({
         </span>
         {missing.length ? (
           <Button variant="outline" size="sm" className="shrink-0" onClick={() => onRequestKit?.(act.id, fill(t.kit.requestMessage, { items }))}>
-            <SendIcon aria-hidden />
+            <BellIcon aria-hidden />
             {t.checklist.kitAsk}
             <span className="sr-only"> {act.name}</span>
           </Button>
