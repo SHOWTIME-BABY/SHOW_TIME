@@ -45,6 +45,8 @@ type GigPageProps = {
   /** Round 2026-12-15-2: the venue hasn't shared the running order yet. The bill lists the acts by
    *  name, with no positions or set times, and « Votre set » says the order is to come. */
   orderHidden?: boolean;
+  /** Round 2026-12-15-2, proposal 7: stage order with roles, or billing order (headliner on top, as on a poster). */
+  lineupOrder?: "stage" | "billing";
 };
 
 const locales = { en: enGB, fr };
@@ -55,7 +57,7 @@ const locales = { en: enGB, fr };
 // open slots you can recommend an act for; what's on stage and what to bring. "Can't play
 // anymore?" opens the drop-out sheet (Wonder: Artist Drop Out Sheet, decision 23 Nov 2026).
 // A cancelled night stays readable with a banner saying what happened.
-export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, onRecommend, acts, orderHidden = false }: GigPageProps) {
+export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, onRecommend, acts, orderHidden = false, lineupOrder }: GigPageProps) {
   const t = copy.gig;
   const call = gig.application.call;
   const venue = call.venue.name;
@@ -69,7 +71,12 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
   const played = days < 0;
   const upcoming = !played && !cancelled && !dropped;
 
-  const bill = gig.bill.filter((act) => !(dropped && act.you)).sort(orderHidden ? (a, b) => a.name.localeCompare(b.name) : (a, b) => (a.setOrder ?? 99) - (b.setOrder ?? 99));
+  const bill = gig.bill
+    .filter((act) => !(dropped && act.you))
+    .sort(orderHidden ? (a, b) => a.name.localeCompare(b.name) : lineupOrder === "billing" ? (a, b) => (b.setOrder ?? 0) - (a.setOrder ?? 0) : (a, b) => (a.setOrder ?? 99) - (b.setOrder ?? 99));
+  const full = call.desiredArtistCount <= bill.length && bill.length > 1;
+  const lastOnStage = Math.max(...bill.map((a) => a.setOrder ?? 0));
+  const roleOf = (act: (typeof bill)[number]) => (!lineupOrder || !full || orderHidden ? null : act.setOrder === lastOnStage ? t.headliner : act.setOrder === 1 ? t.opener : null);
   const openSlots = Math.max(0, call.desiredArtistCount - bill.length);
   const others = bill.filter((act) => !act.you).map((act) => act.name);
 
@@ -243,12 +250,12 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
         {/* Running order: the whole bill (one shared Booking), open slots as dashed rows. */}
         <section className="flex flex-col gap-sm">
           <SectionHeading trailing={<span className="text-label text-muted-foreground">{fill(t.confirmedCount, { n: bill.length, total: bill.length + openSlots })}</span>}>
-            {orderHidden ? t.lineupTitle : t.runningOrder}
+            {orderHidden || lineupOrder === "billing" ? t.lineupTitle : t.runningOrder}
           </SectionHeading>
-          <ListCard as={orderHidden ? "ul" : "ol"} aria-label={orderHidden ? t.lineupTitle : t.runningOrder}>
+          <ListCard as={orderHidden ? "ul" : "ol"} aria-label={orderHidden || lineupOrder === "billing" ? t.lineupTitle : t.runningOrder}>
             {bill.map((act, i) => (
-              <ListCardItem key={act.name} current={act.you}>
-                {orderHidden ? null : <span className={cn("w-4 text-label tabular-nums", act.you ? "text-primary" : "text-muted-foreground")}>{i + 1}</span>}
+              <ListCardItem key={act.name} current={act.you} className={cn(lineupOrder && roleOf(act) === t.headliner && "bg-primary/5")}>
+                {orderHidden || lineupOrder === "billing" ? null : <span className={cn("w-4 text-label tabular-nums", act.you ? "text-primary" : "text-muted-foreground")}>{i + 1}</span>}
                 <Avatar kind="act" name={act.name} src={act.photoSrc} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-body">
@@ -256,8 +263,10 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
                     {act.you ? <span className="text-muted-foreground"> · {t.you}</span> : null}
                   </span>
                   <span className="truncate text-caption text-muted-foreground">{act.meta}</span>
+                  {roleOf(act) ? <span className="text-caption font-title text-primary">{roleOf(act)}</span> : null}
                 </span>
-                {act.setTime && !orderHidden ? <span className={cn("text-label tabular-nums", act.you ? "font-title" : "text-muted-foreground")}>{act.setTime}</span> : null}
+                {act.setTime && !orderHidden && lineupOrder === "billing" ? <span className={cn("text-label tabular-nums", act.you ? "font-title" : "text-muted-foreground")}>{fill(t.onAt, { time: act.setTime })}</span> : null}
+                {act.setTime && !orderHidden && lineupOrder !== "billing" ? <span className={cn("text-label tabular-nums", act.you ? "font-title" : "text-muted-foreground")}>{act.setTime}</span> : null}
               </ListCardItem>
             ))}
             {Array.from({ length: openSlots }, (_, i) => (

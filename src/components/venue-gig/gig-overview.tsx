@@ -94,6 +94,8 @@ type GigOverviewProps = {
     recommendations?: boolean;
     /** Round 2026-12-15-2, proposal 6: the times window offers to keep these times as the venue's usual ones. */
     rememberTimes?: boolean;
+    /** Round 2026-12-15-2, proposal 7: the list in stage order with roles and the headliner stressed, or in billing order (headliner on top). */
+    lineupOrder?: "stage" | "billing";
   };
   /** Offers the open slot to a recommended act (approve_recommendation), or dismisses it. */
   onRecommendation?: (id: string, approve: boolean) => void;
@@ -164,7 +166,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
           <div className="flex flex-wrap items-end justify-between gap-md">
             <div className="flex flex-col gap-1">
               <SectionHeading id="gig-lineup">{t.lineup.title}</SectionHeading>
-              <p className="text-label text-muted-foreground">{proposed.order ? t.lineup.hintDrag : t.lineup.hint}</p>
+              <p className="text-label text-muted-foreground">{proposed.lineupOrder === "stage" ? t.lineup.stageHint : proposed.lineupOrder === "billing" ? t.lineup.billingHint : proposed.order ? t.lineup.hintDrag : t.lineup.hint}</p>
             </div>
             <div className="flex flex-wrap items-center gap-md">
               <LineupSlots total={total} confirmed={acts.length} shortlisted={gig.shortlisted} label={fill(t.lineup.count, { confirmed: acts.length, total })} />
@@ -191,7 +193,11 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
             </div>
           ) : null}
           <ol aria-labelledby="gig-lineup" className="flex flex-col gap-sm">
-            {acts.map((act, i) => (
+            {(proposed.lineupOrder === "billing" ? [...acts].reverse() : acts).map((act, k) => {
+              // In billing order the list is reversed; i stays the act's place on stage.
+              const i = proposed.lineupOrder === "billing" ? acts.length - 1 - k : k;
+              const role = proposed.lineupOrder && acts.length > 1 && openSlots.length === 0 ? (i === acts.length - 1 ? "headliner" : i === 0 ? "opener" : null) : null;
+              return (
               <li
                 key={act.id}
                 draggable
@@ -217,18 +223,19 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                 }}
                 data-dragging={dragging === i}
                 data-over={over === i && dragging !== i}
-                className="flex flex-col gap-sm rounded-card border bg-card p-3 transition data-[dragging=true]:opacity-40 data-[over=true]:ring-2 data-[over=true]:ring-primary"
+                className={cn("flex flex-col gap-sm rounded-card border bg-card p-3 transition data-[dragging=true]:opacity-40 data-[over=true]:ring-2 data-[over=true]:ring-primary", role === "headliner" && "border-primary/50 bg-primary/5")}
               >
                 <div className="flex items-center gap-sm">
                 {/* Drag with a mouse; the ⋯ menu has the same moves for keyboards and screen readers (as PhotoGrid). */}
                 <GripVerticalIcon aria-hidden className="size-5 shrink-0 cursor-grab text-muted-foreground max-md:hidden" />
-                <span className="w-5 text-center text-title-sm font-title tabular-nums">{i + 1}</span>
-                <Avatar kind="act" size="lg" name={act.name} src={act.photoSrc} className="max-md:hidden" />
+                {proposed.lineupOrder === "billing" ? null : <span className="w-5 text-center text-title-sm font-title tabular-nums">{i + 1}</span>}
+                <Avatar kind="act" size={role === "headliner" && proposed.lineupOrder === "billing" ? "xl" : "lg"} name={act.name} src={act.photoSrc} className="max-md:hidden" />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-body font-title">{act.name}</span>
                   <span className="truncate text-caption text-muted-foreground max-md:hidden">{act.meta}</span>
                   {proposed.kit && act.kit ? <KitStatus copy={t.kit} kit={act.kit} list={(items) => listFormat.format(items)} /> : null}
-                  {proposed.order && acts.length > 1 && (i === 0 || i === acts.length - 1) && openSlots.length === 0 ? (
+                  {role ? <span className="text-caption font-title text-primary">{role === "headliner" ? t.lineup.headliner : t.lineup.opener}</span> : null}
+                  {!proposed.lineupOrder && proposed.order && acts.length > 1 && (i === 0 || i === acts.length - 1) && openSlots.length === 0 ? (
                     <span className="text-caption font-title text-primary">{i === 0 ? t.lineup.opener : t.lineup.headliner}</span>
                   ) : null}
                   {/* Phones (Wonder: Venue Mobile Gig Page): the set and soundcheck under the name. */}
@@ -237,7 +244,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                   </span>
                 </span>
                 <span className="flex flex-col items-end text-label tabular-nums max-md:hidden">
-                  <span className={cn("font-title", !gig.slots[i].start && "text-muted-foreground")}>{slotText(gig.slots[i])}</span>
+                  <span className={cn("font-title", !gig.slots[i].start && "text-muted-foreground")}>{proposed.lineupOrder === "billing" && gig.slots[i].start ? fill(t.lineup.onAt, { time: gig.slots[i].start }) : slotText(gig.slots[i])}</span>
                   {act.soundcheck ? <span className="text-caption text-muted-foreground">{fill(t.lineup.soundcheck, { time: act.soundcheck })}</span> : null}
                 </span>
                 <Badge variant="secondary" className="text-status-application-accepted max-lg:hidden">
@@ -302,7 +309,8 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                   />
                 ) : null}
               </li>
-            ))}
+              );
+            })}
             {openSlots.map((slot, i) => {
               // Slots without a time yet all read "": the dropped act's slot is then the first open one.
               const dropped = gig.dropOut && (slot.start ? gig.dropOut.slot.start === slot.start : i === 0);

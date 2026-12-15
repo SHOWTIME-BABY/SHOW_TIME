@@ -66,9 +66,14 @@ function Overview({ gig = base, proposed }: { gig?: VenueGigData; proposed?: Pro
 }
 
 const gigFr = sampleGig("fr", "2026-09-12", "a-boule")!;
-function ActGig({ hidden }: { hidden: boolean }) {
-  return <GigPage copy={artistAppCopy("fr")} lang="fr" gig={gigFr} backline={sampleArtist("fr").backline} today="2026-09-12" hrefs={{ back: "#", message: "#" }} acts={[]} orderHidden={hidden} />;
+// The same concert with its bill full (three acts wanted), for proposal 7's roles.
+const gigFull = { ...gigFr, application: { ...gigFr.application, call: { ...gigFr.application.call, desiredArtistCount: 3 } } };
+function ActGig({ hidden, order, isFull = false }: { hidden: boolean; order?: "stage" | "billing"; isFull?: boolean }) {
+  return <GigPage copy={artistAppCopy("fr")} lang="fr" gig={isFull ? gigFull : gigFr} backline={sampleArtist("fr").backline} today="2026-09-12" hrefs={{ back: "#", message: "#" }} acts={[]} orderHidden={hidden} lineupOrder={order} />;
 }
+const toBill: Story["play"] = async ({ canvas }) => {
+  (await canvas.findByRole("heading", { name: /^(Ordre de passage|Programmation)$/ })).scrollIntoView({ block: "center" });
+};
 
 // Proposal 6: the profile's « Le soir du concert » with the usual times filled in.
 function Profile() {
@@ -220,6 +225,27 @@ const proposals: Proposal[] = [
     ],
   },
   {
+    id: "lineup-order",
+    title: "Which way up the lineup reads: on stage, or on the poster",
+    problem:
+      "On a poster the headliner is on top and the openers below, though the headliner plays last. Our lists number the acts in stage order, so the opener sits on top as « 1 » and the headliner at the bottom: read like a poster, that's upside down, and an opener seeing itself first may think it headlines.",
+    proposal:
+      "Three ways. A: keep stage order (top = first on stage) but say so (« Du premier au dernier sur scène »), name the roles « Première partie » and « Tête d’affiche », and stress the headliner's row. B: poster order everywhere: headliner on top with a bigger photo, no numbers, and each act says « Joue à 22:30 » so the stage order stays clear. C (recommended): each side reads it the way it uses it: the venue's Aperçu in stage order (A), because it runs the evening hour by hour; the acts' Gig page in poster order (B), the way the concert is announced.",
+    refs: [
+      "Mía, 15 Dec 2026: on posters the act on top is the headliner, who plays last",
+      "Benchmark artists.md §7, Spotify event lineup: headliner first, big photo tiles, then rows",
+      "Benchmark artists.md §7, Shazam concert guide: practical facts and times first",
+      "Proposal 2: roles appear once the bill is full",
+    ],
+    stacked: true,
+    options: [
+      { label: "Now: stage order, numbers only", content: pair({ id: "lineup-now-venue", label: "Venue: Aperçu" }, { id: "lineup-now-act", label: "Act: Gig page" }) },
+      { label: "A: stage order, roles named", content: pair({ id: "lineup-stage-venue", label: "Venue: Aperçu" }, { id: "lineup-stage-act", label: "Act: Gig page" }) },
+      { label: "B: poster order everywhere", content: pair({ id: "lineup-billing-venue", label: "Venue: Aperçu" }, { id: "lineup-billing-act", label: "Act: Gig page" }) },
+      { label: "C: venue in stage order, acts in poster order", highlight: true, content: pair({ id: "lineup-stage-venue", label: "Venue: Aperçu" }, { id: "lineup-billing-act", label: "Act: Gig page" }) },
+    ],
+  },
+  {
     id: "recommendations",
     title: "Where the venue sees a recommended act",
     problem:
@@ -245,7 +271,7 @@ const meta = {
     title: "Round 2: the concert's Aperçu, again",
     date: "15 Dec 2026",
     intro:
-      "What round 1 sent back (times, the poster, the kit), your notes on keeping the running order from the acts and on remembering usual times, and where recommended acts show. Real screens in French; open one full size to click it. Nothing is saved here.",
+      "What round 1 sent back (times, the poster, the kit), your notes on keeping the running order from the acts, on remembering usual times and on which way up the lineup reads, and where recommended acts show. Real screens in French; open one full size to click it. Nothing is saved here.",
     proposals,
   },
 } satisfies Meta<typeof ReviewRound>;
@@ -353,5 +379,29 @@ export const UsualAsk: Story = {
     await openTimes(context);
     await userEvent.click(screen.getByRole("button", { name: "Proposer des horaires" }));
     await expect(screen.getByRole("checkbox", { name: /Garder ces horaires comme habituels/ })).toBeChecked();
+  },
+};
+
+// 7. Which way up the lineup reads.
+export const LineupNowVenue: Story = { render: () => <Overview gig={full} /> };
+export const LineupNowAct: Story = { render: () => <ActGig hidden={false} isFull />, play: toBill };
+export const LineupStageVenue: Story = {
+  render: () => <Overview gig={full} proposed={{ lineupOrder: "stage" }} />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Tête d’affiche")).toBeVisible();
+  },
+};
+export const LineupStageAct: Story = { render: () => <ActGig hidden={false} order="stage" isFull />, play: toBill };
+export const LineupBillingVenue: Story = {
+  render: () => <Overview gig={full} proposed={{ lineupOrder: "billing" }} />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Joue à 22:30")).toBeVisible();
+  },
+};
+export const LineupBillingAct: Story = {
+  render: () => <ActGig hidden={false} order="billing" isFull />,
+  play: async (context) => {
+    await toBill(context);
+    await expect(context.canvas.getByText("Joue à 22:30")).toBeVisible();
   },
 };
