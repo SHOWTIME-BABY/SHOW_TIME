@@ -50,8 +50,13 @@ type GigPageProps = {
   /** With no poster yet, the « Affiche » section is a dashed area where the act adds it for everyone
    *  (Mía, 15 Dec 2026: "upload", the default). "waiting": waiting for the venue. false: hidden (the look before). */
   posterEmpty?: "waiting" | "upload" | false;
-  /** The act added the poster (with posterEmpty "upload"). */
+  /** The act added the poster (with posterEmpty "upload", or posterReplace). */
   onPosterUpload?: (file: File) => void;
+  /** The act may replace the poster that's there: its own with one poster per act, or the night's
+   *  when another act added it (never the venue's). Mía, 15 Dec 2026. */
+  posterReplace?: boolean;
+  /** One poster per act: the poster is the act's own (the wording changes). */
+  posterOwn?: boolean;
 };
 
 const locales = { en: enGB, fr };
@@ -62,11 +67,12 @@ const locales = { en: enGB, fr };
 // open slots you can recommend an act for; what's on stage and what to bring. "Can't play
 // anymore?" opens the drop-out sheet (Wonder: Artist Drop Out Sheet, decision 23 Nov 2026).
 // A cancelled night stays readable with a banner saying what happened.
-export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, onRecommend, acts, orderHidden: hiddenProp, lineupOrder = "billing", posterEmpty = "upload", onPosterUpload }: GigPageProps) {
+export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, onRecommend, acts, orderHidden: hiddenProp, lineupOrder = "billing", posterEmpty = "upload", onPosterUpload, posterReplace = false, posterOwn = false }: GigPageProps) {
   const [added, setAdded] = useState<{ name: string; src: string }>();
   const [posterError, setPosterError] = useState<string>();
   const [over, setOver] = useState(false);
-  const poster = gig.poster ?? added;
+  // What the act just added (or replaced) wins over what the page loaded with.
+  const poster = added ?? gig.poster;
   function addPoster(file: File | undefined) {
     if (!file) return;
     if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type) || file.size > 10 * 1024 * 1024) return setPosterError(copy.gig.posterBadType);
@@ -334,8 +340,8 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
                 className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-card border border-dashed px-md py-lg text-center transition hover:bg-overlay-hover has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 data-[over=true]:border-primary data-[over=true]:bg-primary/5"
               >
                 <UploadIcon aria-hidden className="mb-1 size-5 text-muted-foreground" />
-                <span className="text-label font-title text-primary">{t.posterUpload}</span>
-                <span className="max-w-sm text-caption text-muted-foreground">{fill(t.posterUploadHint, { venue: call.venue.name })}</span>
+                <span className="text-label font-title text-primary">{posterOwn ? t.posterUploadOwn : t.posterUpload}</span>
+                <span className="max-w-sm text-caption text-muted-foreground">{fill(posterOwn ? t.posterUploadOwnHint : t.posterUploadHint, { venue: call.venue.name })}</span>
                 <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => addPoster(e.target.files?.[0])} />
               </label>
             ) : (
@@ -363,15 +369,30 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
                 <img src={poster.src} alt="" className="h-28 w-20 shrink-0 rounded-sm object-cover" />
               )}
               <div className="flex flex-col gap-sm">
-                {added && !gig.poster ? <p className="text-caption font-title text-primary">{t.posterYours}</p> : null}
-                {t.posterIntro ? <p className="text-label text-muted-foreground">{t.posterIntro}</p> : null}
-                <Button asChild variant="outline" size="sm" className="w-fit">
-                  <a href={poster.src} download={poster.name}>
-                    {t.downloadPoster}
-                  </a>
-                </Button>
+                {added ? <p className="text-caption font-title text-primary">{t.posterYours}</p> : null}
+                {t.posterIntro ? <p className="text-label text-muted-foreground">{posterOwn ? t.posterOwnIntro : t.posterIntro}</p> : null}
+                <div className="flex flex-wrap gap-xs">
+                  <Button asChild variant="outline" size="sm" className="w-fit">
+                    <a href={poster.src} download={poster.name}>
+                      {t.downloadPoster}
+                    </a>
+                  </Button>
+                  {(posterReplace || added) && onPosterUpload ? (
+                    <Button asChild variant="ghost" size="sm" className="w-fit has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50">
+                      <label>
+                        {t.posterReplace}
+                        <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => addPoster(e.target.files?.[0])} />
+                      </label>
+                    </Button>
+                  ) : null}
+                </div>
               </div>
             </div>
+            {posterError ? (
+              <p role="alert" className="text-caption text-destructive">
+                {posterError}
+              </p>
+            ) : null}
           </section>
         ) : null}
 

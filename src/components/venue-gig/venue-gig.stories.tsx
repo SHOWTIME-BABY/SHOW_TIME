@@ -153,7 +153,7 @@ function CommunicationTab({ perAct, addedBy }: { perAct?: boolean; addedBy?: str
         tabs={{ overview: { href: "#" }, communication: { href: "#" }, applicants: { href: "#" }, messages: { href: "#" } }}
       />
       <div className="mx-auto w-full max-w-3xl px-inset-lg py-lg">
-        <CommunicationPanel bare copy={venueGigCopy("fr")} lang="fr" acts={gig.acts} poster={addedBy ? { name: "affiche-garage.jpg" } : gig.poster} posterAddedBy={addedBy} perAct={perAct} onPerActChange={fn()} onPosterChange={fn()} onActPosterChange={fn()} onRequestKit={fn()} onDownloadKit={fn()} />
+        <CommunicationPanel bare copy={venueGigCopy("fr")} lang="fr" acts={gig.acts} poster={addedBy ? { name: "affiche-garage.jpg" } : gig.poster} posterAddedBy={addedBy} perAct={perAct} onPerActChange={fn()} onVenueOnlyChange={fn()} onPosterChange={fn()} onActPosterChange={fn()} onRequestKit={fn()} onDownloadKit={fn()} />
       </div>
     </div>
   );
@@ -164,6 +164,8 @@ export const Communication: Story = {
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("link", { name: "Communication" })).toHaveAttribute("aria-current", "page");
     await expect(canvas.getByRole("heading", { name: "Affiche" })).toBeVisible();
+    // Acts can add posters by default.
+    await expect(canvas.getByRole("switch", { name: "Seul le lieu ajoute les affiches" })).toHaveAttribute("aria-checked", "false");
     await userEvent.click(canvas.getByRole("switch", { name: "Une affiche par groupe" }));
     await expect(canvas.getByRole("heading", { name: "Affiches" })).toBeVisible();
     await expect(canvas.getAllByText("Pas encore d’affiche").length).toBeGreaterThan(0);

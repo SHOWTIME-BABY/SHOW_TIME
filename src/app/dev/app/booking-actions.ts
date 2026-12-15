@@ -293,6 +293,15 @@ export async function setPosterPerAct(callId: string, on: boolean): Promise<Book
   return data?.length ? { ok: true } : { ok: false, error: "failed" };
 }
 
+/** Only the venue adds posters, or the acts on the bill can too (the default). */
+export async function setPostersVenueOnly(callId: string, on: boolean): Promise<BookingResult> {
+  if (!UUID.test(String(callId))) return { ok: false, error: "failed" };
+  const { supabase } = await client();
+  const { data, error } = await supabase.from("availabilities").update({ posters_venue_only: on === true }).eq("id", callId).select("id");
+  if (error) return refused("switch who adds posters", error);
+  return data?.length ? { ok: true } : { ok: false, error: "failed" };
+}
+
 /** The poster the venue just uploaded for one act on the bill (its booking_artists row). */
 export async function setActPoster(callId: string, lineupId: string, path: string): Promise<BookingResult> {
   const file = text(path, 300);

@@ -626,6 +626,7 @@ console.log('\nConcert times and order (15 Dec)');
   await expectError('nobody else reads them from the table', A, `select usual_times from venue_profiles`, [], 'permission denied');
   await expectRows('…and my_usual_times() gives an act none', A, `select my_usual_times() as t`, [], (r) => r[0].t === null);
 
+  // Posters (15 Dec 2026): acts add them by default; the venue's two switches.
   await expectError('an act not on the bill cannot add the poster', D, ...put('posters', `${call}/by-d.jpg`), 'row-level security');
   await expectRows('A, on the bill, uploads a poster while there is none', A, ...put('posters', `${call}/by-a.jpg`), (r) => r.length === 1);
   await expectError('…an act not on the bill cannot record it', D, `select add_call_poster($1, $2)`, [call, `${call}/by-a.jpg`], 'not_on_the_bill');
@@ -633,16 +634,25 @@ console.log('\nConcert times and order (15 Dec)');
   await expectError('…nor one in another Date\'s folder', A, `select add_call_poster($1, $2)`, [call, `${call3}/poster.jpg`], 'bad_poster');
   await expectRows('A records it on the Date', A, `select add_call_poster($1, $2)`, [call, `${call}/by-a.jpg`], () => true);
   await expectRows('…the venue sees it, and who added it', VENUE, `select poster_path, poster_added_by from availabilities where id = $1`, [call], (r) => r[0].poster_path === `${call}/by-a.jpg` && r[0].poster_added_by === art[A]);
-  await expectError('once there is a poster, an act cannot upload another', A, ...put('posters', `${call}/second.jpg`), 'row-level security');
-  await expectError('…nor record one', A, `select add_call_poster($1, $2)`, [call, `${call}/by-a.jpg`], 'poster_exists');
-  await expectRows('…nor delete the poster', A, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/by-a.jpg`], (r) => r.length === 0);
-  await expectRows('the venue can still replace it', VENUE, `update availabilities set poster_path = null, poster_added_by = null where id = $1 returning id`, [call], (r) => r.length === 1);
+  await expectRows('another act on the bill replaces a poster an act added', B, ...put('posters', `${call}/by-b.jpg`), (r) => r.length === 1);
+  await expectRows('…and records it', B, `select add_call_poster($1, $2)`, [call, `${call}/by-b.jpg`], () => true);
+  await expectRows('…an act cannot delete a poster', A, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/by-b.jpg`], (r) => r.length === 0);
+  await expectRows('the venue posts its own poster', VENUE, `update availabilities set poster_path = $2, poster_added_by = null where id = $1 returning id`, [call, `${call}/by-b.jpg`], (r) => r.length === 1);
+  await expectError('…an act cannot upload over the venue\'s poster', A, ...put('posters', `${call}/over.jpg`), 'row-level security');
+  await expectError('…nor record one over it', A, `select add_call_poster($1, $2)`, [call, `${call}/by-a.jpg`], 'venue_poster');
   await expectRows('the venue turns on one poster per act', VENUE, `update availabilities set poster_per_act = true where id = $1 returning id`, [call], (r) => r.length === 1);
-  await expectError('…an act on the bill can no longer add the night\'s poster', A, ...put('posters', `${call}/per-act.jpg`), 'row-level security');
   await expectRows('…the venue gives A its own poster', VENUE, `update booking_artists ba set poster_path = $2 from bookings b where b.id = ba.booking_id and b.availability_id = $1 and ba.artist_id = $3 returning ba.id`, [call, `${call}/a-own.jpg`, art[A]], (r) => r.length === 1);
-  await expectRows('…A cannot change it', A, `update booking_artists ba set poster_path = null from bookings b where b.id = ba.booking_id and b.availability_id = $1 returning ba.id`, [call], (r) => r.length === 0);
-  await expectRows('…A sees which poster is its own', A, `select ba.poster_path from booking_artists ba join bookings b on b.id = ba.booking_id where b.availability_id = $1 and ba.artist_id = $2`, [call, art[A]], (r) => r[0]?.poster_path === `${call}/a-own.jpg`);
-  await expectRows('…another venue cannot turn it off', VENUE2, `update availabilities set poster_per_act = false where id = $1 returning id`, [call], (r) => r.length === 0);
+  await expectRows('…A cannot write the column itself', A, `update booking_artists ba set poster_path = null from bookings b where b.id = ba.booking_id and b.availability_id = $1 returning ba.id`, [call], (r) => r.length === 0);
+  await expectRows('…A uploads its own, replacing the venue\'s', A, ...put('posters', `${call}/a-mine.jpg`), (r) => r.length === 1);
+  await expectRows('…and records it', A, `select add_call_poster($1, $2)`, [call, `${call}/a-mine.jpg`], () => true);
+  await expectRows('…only A\'s own poster changed', VENUE, `select ba.artist_id, ba.poster_path from booking_artists ba join bookings b on b.id = ba.booking_id where b.availability_id = $1`, [call], (r) => r.find((x) => x.artist_id === art[A])?.poster_path === `${call}/a-mine.jpg` && r.filter((x) => x.poster_path === `${call}/a-mine.jpg`).length === 1);
+  await expectRows('…the night\'s poster is untouched', VENUE, `select poster_path from availabilities where id = $1`, [call], (r) => r[0].poster_path === `${call}/by-b.jpg`);
+  await expectRows('the venue turns on « only the venue adds posters »', VENUE, `update availabilities set posters_venue_only = true where id = $1 returning id`, [call], (r) => r.length === 1);
+  await expectError('…an act can no longer upload', A, ...put('posters', `${call}/again.jpg`), 'row-level security');
+  await expectError('…nor record one', A, `select add_call_poster($1, $2)`, [call, `${call}/a-mine.jpg`], 'venue_only');
+  await expectRows('…another venue cannot turn it off', VENUE2, `update availabilities set posters_venue_only = false where id = $1 returning id`, [call], (r) => r.length === 0);
+  await expectRows('…an act cannot turn it off', A, `update availabilities set posters_venue_only = false where id = $1 returning id`, [call], (r) => r.length === 0);
+  await expectRows('back to the defaults', VENUE, `update availabilities set posters_venue_only = false, poster_per_act = false where id = $1 returning id`, [call], (r) => r.length === 1);
 }
 
 console.log(`\n${passed} passed, ${failures.length} failed`);

@@ -36,8 +36,11 @@ export default async function GigPage({ params }: { params: Promise<{ lang: stri
         copy={copy}
         lang={lang}
         gig={gig}
-        // One poster per act: only the venue adds them, so the act waits for its own.
-        posterEmpty={gig.posterPerAct ? "waiting" : "upload"}
+        // Acts add posters unless the venue keeps it to itself. They replace their own (one poster
+        // per act) or one another act added, never the venue's poster for the night.
+        posterEmpty={gig.postersVenueOnly ? "waiting" : "upload"}
+        posterReplace={!gig.postersVenueOnly && !gig.posterFromVenue}
+        posterOwn={gig.posterPerAct}
         callId={gig.application.call.id}
         backline={artistSummary(artist, lang).backline}
         today={format(new Date(), "yyyy-MM-dd")}

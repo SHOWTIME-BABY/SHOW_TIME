@@ -51,6 +51,8 @@ export type VenueGigData = {
   poster?: { name: string; src?: string };
   /** One poster per act (the venue's setting): each act's is on GigAct.poster. */
   posterPerAct?: boolean;
+  /** Only the venue adds posters (its switch; off by default). */
+  postersVenueOnly?: boolean;
   /** The act on the bill who added the night's poster. */
   posterAddedBy?: string;
   actsSee: { address: string; loadInNotes?: string; backline: string; pay: string; payTiming?: "on_the_night" | "after_the_night"; contact?: { name: string; role?: string } };
@@ -936,6 +938,8 @@ export function CommunicationPanel({
   bare = false,
   perAct: initialPerAct = false,
   onPerActChange,
+  venueOnly: initialVenueOnly = false,
+  onVenueOnlyChange,
   onPosterChange,
   onActPosterChange,
   onRequestKit,
@@ -951,6 +955,9 @@ export function CommunicationPanel({
   /** One poster per act; switchable when onPerActChange is given. */
   perAct?: boolean;
   onPerActChange?: (on: boolean) => void;
+  /** Only the venue adds posters (off by default: the acts on the bill can too). */
+  venueOnly?: boolean;
+  onVenueOnlyChange?: (on: boolean) => void;
   onPosterChange?: (file: File) => void;
   onActPosterChange?: (actId: string, file: File) => void;
   onRequestKit?: (actId: string, message: string) => void;
@@ -958,6 +965,7 @@ export function CommunicationPanel({
 }) {
   const [poster, setPoster] = useState(initialPoster);
   const [perAct, setPerAct] = useState(initialPerAct);
+  const [venueOnly, setVenueOnly] = useState(initialVenueOnly);
   const [actPosters, setActPosters] = useState<Record<string, { name: string; src?: string } | undefined>>(() => Object.fromEntries(acts.map((a) => [a.id, a.poster])));
   const [error, setError] = useState<string>();
   const listFormat = new Intl.ListFormat(lang, { type: "conjunction" });
@@ -1030,6 +1038,19 @@ export function CommunicationPanel({
       }}
     />
   ) : null;
+  const venueOnlyRow = onVenueOnlyChange ? (
+    <SettingsRow
+      title={t.communication.venueOnly}
+      note={t.communication.venueOnlyNote}
+      switch={{
+        checked: venueOnly,
+        onCheckedChange: (on) => {
+          setVenueOnly(on);
+          onVenueOnlyChange(on);
+        },
+      }}
+    />
+  ) : null;
   const errorLine = error ? (
     <p role="alert" className="px-inset-md pb-3 text-caption text-destructive">
       {error}
@@ -1070,6 +1091,7 @@ export function CommunicationPanel({
           <SectionHeading id="comm-posters">{perAct ? t.communication.posters : t.communication.poster}</SectionHeading>
           <ListCard>
             {perActRow}
+            {venueOnlyRow}
             {posterRows}
           </ListCard>
           {errorLine}
@@ -1093,6 +1115,7 @@ export function CommunicationPanel({
       </div>
       <ul className="flex flex-col divide-y border-b">
         {perActRow}
+        {venueOnlyRow}
         {posterRows}
       </ul>
       {errorLine}

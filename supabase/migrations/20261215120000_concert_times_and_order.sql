@@ -82,71 +82,27 @@ $$;
 revoke execute on function public.my_usual_times() from public, anon;
 grant execute on function public.my_usual_times() to authenticated;
 
--- 4. Acts add the poster -----------------------------------------------------------------------
--- Mía, 15 Dec 2026: an act on the bill may add the concert's poster for everyone (bands often make
--- it). Only while the Date has none: an act can't replace or remove it, the venue still can. The
--- file goes to posters/<Call id>/ like the venue's, then add_call_poster() records it on the Date
--- with who added it.
+-- 4. Posters: who adds them -------------------------------------------------------------------
+-- Mía, 15 Dec 2026. Bands often make the poster, so by default the acts on the bill can add it too.
+-- Two switches, the venue's only:
+--   poster_per_act      one poster per act (some venues make one for each act's own social media,
+--                       often on co-plateaus) instead of one for the night;
+--   posters_venue_only  only the venue adds posters.
+-- With one poster for the night, an act may add it when there's none, or replace one another act
+-- added, never the venue's. With one per act, an act may add or replace its own, even the venue's.
+-- Every file goes to posters/<Call id>/; the functions below record it.
 
 alter table public.availabilities
-  add column poster_added_by uuid references public.artist_profiles (id) on delete set null;
+  add column poster_added_by uuid references public.artist_profiles (id) on delete set null,
+  add column poster_per_act boolean not null default false,
+  add column posters_venue_only boolean not null default false;
 
 comment on column public.availabilities.poster_added_by is
-  'The act on the bill who added the poster; null when the venue did.';
-
-create function public.can_add_poster(p_folder text) returns boolean
-language sql stable security definer set search_path = '' as $$
-  select exists (
-    select 1 from public.availabilities a
-    where a.id::text = p_folder and a.poster_path is null and public.is_on_booking(a.id)
-  )
-$$;
-
-revoke execute on function public.can_add_poster(text) from public, anon;
-grant execute on function public.can_add_poster(text) to authenticated;
-
-create policy "an act on the bill adds the missing poster" on storage.objects
-  for insert to authenticated
-  with check (bucket_id = 'posters' and public.can_add_poster(public.storage_owner_folder(name)));
-
-create function public.add_call_poster(p_availability uuid, p_path text) returns void
-language plpgsql security definer set search_path = '' as $$
-declare
-  me uuid;
-begin
-  select ap.id into me from public.artist_profiles ap
-  join public.booking_artists ba on ba.artist_id = ap.id
-  join public.bookings b on b.id = ba.booking_id
-  where ap.user_id = auth.uid() and b.availability_id = p_availability;
-  if me is null then
-    raise exception 'not_on_the_bill';
-  end if;
-  if p_path is null or p_path !~ ('^' || p_availability::text || '/[A-Za-z0-9._-]+$') or p_path like '%..%'
-     or not exists (select 1 from storage.objects o where o.bucket_id = 'posters' and o.name = p_path) then
-    raise exception 'bad_poster';
-  end if;
-  update public.availabilities set poster_path = p_path, poster_added_by = me
-  where id = p_availability and poster_path is null and not poster_per_act;
-  if not found then
-    raise exception 'poster_exists';
-  end if;
-end;
-$$;
-
-revoke execute on function public.add_call_poster(uuid, text) from public, anon;
-grant execute on function public.add_call_poster(uuid, text) to authenticated;
-
--- 5. One poster per act ------------------------------------------------------------------------
--- Mía, 15 Dec 2026 (round 2026-12-15-3): some venues make a poster for each act, for each act's own
--- social media, often on co-plateaus where the acts don't know each other. The venue (only) turns
--- it on for a Date; each act on the bill then gets its own poster, under posters/<Call id>/ like
--- the shared one, so the acts on the bill can read them. Acts don't add posters in this mode.
-
-alter table public.availabilities
-  add column poster_per_act boolean not null default false;
-
+  'The act on the bill who added the night''s poster; null when the venue did.';
 comment on column public.availabilities.poster_per_act is
-  'The venue makes one poster per act (booking_artists.poster_path) instead of one for the night.';
+  'The Date has one poster per act (booking_artists.poster_path) instead of one for the night.';
+comment on column public.availabilities.posters_venue_only is
+  'Only the venue adds posters; off (the default), the acts on the bill can too.';
 
 alter table public.booking_artists
   add column poster_path text check (char_length(poster_path) <= 300);
@@ -157,11 +113,57 @@ comment on column public.booking_artists.poster_path is
 -- The venue writes it (its update policy on booking_artists); the column grant opens it.
 grant update (poster_path) on public.booking_artists to authenticated;
 
--- An act adds the night's poster only when the Date has one poster for everyone.
-create or replace function public.can_add_poster(p_folder text) returns boolean
+-- May the signed-in act add a poster to this Date right now?
+create function public.can_add_poster(p_folder text) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from public.availabilities a
-    where a.id::text = p_folder and a.poster_path is null and not a.poster_per_act and public.is_on_booking(a.id)
+    where a.id::text = p_folder and not a.posters_venue_only and public.is_on_booking(a.id)
+      and (a.poster_per_act or a.poster_path is null or a.poster_added_by is not null)
   )
 $$;
+
+revoke execute on function public.can_add_poster(text) from public, anon;
+grant execute on function public.can_add_poster(text) to authenticated;
+
+create policy "an act on the bill adds a poster" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'posters' and public.can_add_poster(public.storage_owner_folder(name)));
+
+-- Records a poster the signed-in act just uploaded: the night's, or its own with one per act.
+-- The file it replaces stays in the bucket (acts can't delete files); the venue's replace cleans up.
+create function public.add_call_poster(p_availability uuid, p_path text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid;
+  call public.availabilities;
+begin
+  select ap.id into me from public.artist_profiles ap
+  join public.booking_artists ba on ba.artist_id = ap.id
+  join public.bookings b on b.id = ba.booking_id
+  where ap.user_id = auth.uid() and b.availability_id = p_availability;
+  if me is null then
+    raise exception 'not_on_the_bill';
+  end if;
+  select * into call from public.availabilities where id = p_availability for update;
+  if call.posters_venue_only then
+    raise exception 'venue_only';
+  end if;
+  if p_path is null or p_path !~ ('^' || p_availability::text || '/[A-Za-z0-9._-]+$') or p_path like '%..%'
+     or not exists (select 1 from storage.objects o where o.bucket_id = 'posters' and o.name = p_path) then
+    raise exception 'bad_poster';
+  end if;
+  if call.poster_per_act then
+    update public.booking_artists ba set poster_path = p_path
+    from public.bookings b
+    where b.id = ba.booking_id and b.availability_id = p_availability and ba.artist_id = me;
+  elsif call.poster_path is not null and call.poster_added_by is null then
+    raise exception 'venue_poster';
+  else
+    update public.availabilities set poster_path = p_path, poster_added_by = me where id = p_availability;
+  end if;
+end;
+$$;
+
+revoke execute on function public.add_call_poster(uuid, text) from public, anon;
+grant execute on function public.add_call_poster(uuid, text) to authenticated;

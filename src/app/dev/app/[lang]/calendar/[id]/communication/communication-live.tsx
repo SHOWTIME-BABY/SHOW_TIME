@@ -6,9 +6,9 @@ import { CommunicationPanel } from "@/components/venue-gig/gig-overview";
 import { Notice } from "@/components/showtime/notice";
 import { bookingCopy } from "@/i18n/app/booking";
 import { supabaseBrowser } from "@/lib/supabase/browser";
-import { askForKit, setActPoster, setPoster, setPosterPerAct, type BookingResult } from "../../../../booking-actions";
+import { askForKit, setActPoster, setPoster, setPosterPerAct, setPostersVenueOnly, type BookingResult } from "../../../../booking-actions";
 
-type Props = Omit<React.ComponentProps<typeof CommunicationPanel>, "onPerActChange" | "onPosterChange" | "onActPosterChange" | "onRequestKit" | "bare"> & {
+type Props = Omit<React.ComponentProps<typeof CommunicationPanel>, "onPerActChange" | "onVenueOnlyChange" | "onPosterChange" | "onActPosterChange" | "onRequestKit" | "bare"> & {
   callId: string;
   /** Lineup row id → application id, to ask an act for its kit in its conversation. */
   actApplications: Record<string, string>;
@@ -59,6 +59,7 @@ export function CommunicationLive({ callId, actApplications, ...props }: Props) 
         {...props}
         bare
         onPerActChange={(on) => void run(() => setPosterPerAct(callId, on))}
+        onVenueOnlyChange={(on) => void run(() => setPostersVenueOnly(callId, on))}
         onPosterChange={(file) => void run(() => upload(file, (path) => setPoster(callId, path)))}
         onActPosterChange={(actId, file) => void run(() => upload(file, (path) => setActPoster(callId, actId, path)))}
         onRequestKit={(actId, message) => {

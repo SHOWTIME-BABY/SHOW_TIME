@@ -50,13 +50,14 @@ type CallRow = {
   min_audience: AudienceMinimum | null;
   poster_path: string | null;
   poster_per_act: boolean;
+  posters_venue_only: boolean;
   poster_added_by: string | null;
   night_contact_id: string | null;
   availability_genres: { genre_tags: Label | null }[];
 };
 
 const CALL_COLUMNS =
-  "id, venue_id, date, title, load_in_time, doors_time, end_time, set_length_minutes, headliner_set_length_minutes, set_format, status, pay_type, pay_amount, door_split_artist_percent, pay_timing, desired_artist_count, min_audience, poster_path, poster_per_act, poster_added_by, night_contact_id, availability_genres(genre_tags(slug, label_en, label_fr))";
+  "id, venue_id, date, title, load_in_time, doors_time, end_time, set_length_minutes, headliner_set_length_minutes, set_format, status, pay_type, pay_amount, door_split_artist_percent, pay_timing, desired_artist_count, min_audience, poster_path, poster_per_act, posters_venue_only, poster_added_by, night_contact_id, availability_genres(genre_tags(slug, label_en, label_fr))";
 
 export type VenueCallHeader = {
   id: string;
@@ -410,6 +411,7 @@ export async function readVenueGig(
     riders: { in: lineup.filter((l) => artists.get(l.artist_id)?.technical_rider_path).length, total: lineup.length },
     poster: await posterOf(supabase, row.poster_path),
     posterPerAct: row.poster_per_act,
+    postersVenueOnly: row.posters_venue_only,
     posterAddedBy: row.poster_added_by ? (artists.get(row.poster_added_by)?.name ?? undefined) : undefined,
     actsSee: {
       address: venue?.address ?? "",
@@ -470,11 +472,11 @@ export async function readArtistGig(supabase: SupabaseClient, artist: ArtistRow,
   const [call, lineup, extra, follows] = await Promise.all([
     readOneCall(supabase, app.availability_id, { lang, signedIn: true, artist }),
     readLineup(supabase, app.availability_id),
-    supabase.from("availabilities").select("poster_path, poster_per_act, night_contact_id").eq("id", app.availability_id).maybeSingle(),
+    supabase.from("availabilities").select("poster_path, poster_per_act, posters_venue_only, poster_added_by, night_contact_id").eq("id", app.availability_id).maybeSingle(),
     supabase.from("artist_follows").select("artist_profiles!artist_follows_followee_artist_id_fkey(id, name, home_city)").eq("follower_artist_id", artist.id),
   ]);
   if (!call) return null;
-  const { poster_path, poster_per_act, night_contact_id } = (extra.data ?? {}) as { poster_path: string | null; poster_per_act?: boolean; night_contact_id: string | null };
+  const { poster_path, poster_per_act, posters_venue_only, poster_added_by, night_contact_id } = (extra.data ?? {}) as { poster_path: string | null; poster_per_act?: boolean; posters_venue_only?: boolean; poster_added_by?: string | null; night_contact_id: string | null };
   const shared = !!lineup.sharedAt;
   const [contact, bill] = await Promise.all([
     night_contact_id ? supabase.from("venue_contacts").select("name, role, phone").eq("id", night_contact_id).maybeSingle() : Promise.resolve({ data: null }),
@@ -518,6 +520,9 @@ export async function readArtistGig(supabase: SupabaseClient, artist: ArtistRow,
     bill,
     poster: poster?.src ? { name: poster.name, src: poster.src } : undefined,
     posterPerAct: !!poster_per_act,
+    postersVenueOnly: !!posters_venue_only,
+    // The night's poster came from the venue: acts can't replace it.
+    posterFromVenue: !poster_per_act && !!poster_path && !poster_added_by,
     nightContact: contactRow ? { name: contactRow.name, role: contactRow.role ?? undefined, phone: contactRow.phone ?? undefined } : undefined,
     gearDetails: {},
     following: ((follows.data ?? []) as unknown as Followed[]).flatMap((f) => (f.artist_profiles ? [{ id: f.artist_profiles.id, name: f.artist_profiles.name, meta: f.artist_profiles.home_city ?? "" }] : [])),

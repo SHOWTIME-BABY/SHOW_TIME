@@ -322,6 +322,8 @@ export const Gig: Story = {
   ),
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("link", { name: "Download the poster" })).toHaveAttribute("download", "garage-night-poster.jpg");
+    // The venue's poster for the night: acts can't replace it.
+    await expect(canvas.queryByLabelText("Replace")).toBeNull();
     await expect(canvas.getByRole("region", { name: "Group chat" })).toHaveTextContent("Le Grand Ampli opened a chat with everyone on the lineup.");
     await expect(canvas.getByRole("link", { name: "Open the group chat" })).toHaveAttribute("href", "#group");
     await expect(canvas.getByText("You're on the lineup")).toBeVisible();
@@ -365,6 +367,23 @@ export const GigAddPoster: Story = {
     await userEvent.upload(input, new File(["x"], "our-poster.png", { type: "image/png" }));
     await expect(canvas.getByText("Added by you")).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Download the poster" })).toHaveAttribute("download", "our-poster.png");
+  },
+};
+
+// One poster per act: the act's own, which it may replace (Mía, 15 Dec 2026). The venue's poster
+// for the night (the Gig story) has no Replace.
+export const GigOwnPoster: Story = {
+  render: () => (
+    <ArtistAppShell copy={copy.shell} active="applications" actName={artist.actName} hrefs={hrefs} hideTabsOnPhone>
+      <GigPage copy={copy} lang="en" gig={gigBoule} backline={artist.backline} today={today} hrefs={gigHrefs} acts={sampleActs("en")} posterOwn posterReplace onPosterUpload={fn()} />
+    </ArtistAppShell>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText("Your own poster for this night: share it.")).toBeVisible();
+    const input = canvas.getByLabelText("Replace") as HTMLInputElement;
+    await userEvent.upload(input, new File(["x"], "low-end-poster.png", { type: "image/png" }));
+    await expect(canvas.getByText("Added by you")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Download the poster" })).toHaveAttribute("download", "low-end-poster.png");
   },
 };
 

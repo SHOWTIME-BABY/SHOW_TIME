@@ -41,6 +41,7 @@ export default async function CallCommunicationPage({ params }: { params: Promis
             poster={gig.poster}
             posterAddedBy={gig.posterAddedBy}
             perAct={gig.posterPerAct}
+            venueOnly={gig.postersVenueOnly}
             callId={id}
             actApplications={actApplications}
           />

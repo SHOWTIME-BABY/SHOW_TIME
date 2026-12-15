@@ -175,6 +175,10 @@ export type ArtistGig = {
   poster?: { src: string; name: string };
   /** The venue makes one poster per act: this one is the act's own, and only the venue adds it. */
   posterPerAct?: boolean;
+  /** Only the venue adds posters (its switch): the act can't add or replace one. */
+  postersVenueOnly?: boolean;
+  /** The night's poster is the venue's own: acts can't replace it. */
+  posterFromVenue?: boolean;
   /** The act's Application. */
   application: ArtistApplication;
   /** This act's BookingArtist: set_time, soundcheck_time, set_order (null until the venue sets them). */
