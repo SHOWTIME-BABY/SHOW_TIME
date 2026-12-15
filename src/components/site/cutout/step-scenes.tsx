@@ -155,7 +155,7 @@ export const scenes = (w: SceneWords): Piece[][] => [
     },
     {
       color: "ink",
-      keys: [{ t: 1.1, y: 140 }, { t: 1.6, y: 0 }],
+      keys: [{ t: 0.5, y: 140 }, { t: 1.0, y: 0 }], // early, so it is seen before the tile scrolls past (Mía)
       draw: () => (
         <g>
           {[70, 170, 270, 370, 470, 570, 670, 770, 870].map((x, i) => (
@@ -167,7 +167,7 @@ export const scenes = (w: SceneWords): Piece[][] => [
         </g>
       ),
     },
-    { color: "ink", keys: [{ t: 1.4, a: 0 }, { t: 1.7, a: 1 }], draw: () => label(40, 80, "21:00", 64) },
+    { color: "ink", keys: [{ t: 1.0, a: 0 }, { t: 1.3, a: 1 }], draw: () => label(40, 80, "21:00", 64) },
   ],
 ];
 
