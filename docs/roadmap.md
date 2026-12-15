@@ -103,6 +103,7 @@ Foundationally, build shared UI (dialogs, forms, dropdowns) on [shadcn/ui](https
 - Venue can raise the desired artist count on an already-filled Call — it reopens for applications, still attached to its existing gig page, so a new applicant can see who they'd be sharing the bill with before applying
 - An artist already on a Booking can recommend another artist for one of its open slots (via `ArtistFollow`) — the venue triages it as a candidate first; only on approval does it become something the recommended artist actually sees (a proposal, if they hadn't already applied)
 - Both sides get a dashboard as their home base, not just the one-shot post/apply screens: Venue (tabs — Availabilities / Bookings / Profile), Artist (tabs — Applications / Bookings / Profile)
+- *Progress (12 Dec 2026, sprint 4, test project, branch `claude/backend-booking-loop-c0620b`):* applying (with who's coming and the night's gear changes), withdrawing, the venue's Applicants tab (shortlist, offer, not selected, Undo), both sides confirming, the act's Applications and Gig pages, the venue's Overview (running order, set and soundcheck times, poster, kit request, drop-out notice with its suggestion and « go with fewer »), dropping out and recommending an act all run on real data under `/dev/app/<lang>/`. Still on sample screens: messages and the group chat, and the venue's review of a recommendation.
 
 **Phase 4 — Polish & validate**
 - Notifications (email at minimum: new application, accepted/declined)

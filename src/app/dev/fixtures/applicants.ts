@@ -1,4 +1,4 @@
-// Sample applications for one Call ("Indie night"), for the Applicants preview and stories,
+// Sample applications for one Call ("Indie concert"), for the Applicants preview and stories,
 // until the screens read Supabase. Tags come from the seeded fixtures so labels match the app.
 import type { Locale } from "@/i18n/config";
 import type { ReviewApplication, ReviewCall, Tag } from "@/components/applicants/types";
@@ -21,8 +21,8 @@ const before = (now: Date, hours: number) => new Date(now.getTime() - hours * 3_
 
 export function sampleCall(lang: Locale): ReviewCall {
   return {
-    title: lang === "fr" ? "Soirée indé" : "Indie night",
-    line: lang === "fr" ? "Soirée indé · Mar 15 septembre · La Dame de Canton" : "Indie night · Tue 15 September · La Dame de Canton",
+    title: lang === "fr" ? "Concert indé" : "Indie concert",
+    line: lang === "fr" ? "Concert indé · Mar 15 septembre · La Dame de Canton" : "Indie concert · Tue 15 September · La Dame de Canton",
     setLengthMinutes: 45,
     loadIn: "18:00",
     doors: "20:00",
@@ -204,11 +204,11 @@ export function sampleRail(lang: Locale): RailCall[] {
   const sept = fr ? "Septembre" : "September";
   const oct = fr ? "Octobre" : "October";
   return [
-    { id: "garage-12", title: fr ? "Soirée garage" : "Garage night", day: fr ? "Sam 12" : "Sat 12", month: sept, line: fr ? "2 en attente" : "2 pending", href: "#" },
-    { id: "indie-15", title: fr ? "Soirée indé" : "Indie night", day: fr ? "Mar 15" : "Tue 15", month: sept, line: fr ? "1 sur 3 confirmés" : "1 of 3 confirmed", newCount: 4, href: "#" },
+    { id: "garage-12", title: fr ? "Concert garage" : "Garage concert", day: fr ? "Sam 12" : "Sat 12", month: sept, line: fr ? "2 en attente" : "2 pending", href: "#" },
+    { id: "indie-15", title: fr ? "Concert indé" : "Indie concert", day: fr ? "Mar 15" : "Tue 15", month: sept, line: fr ? "1 sur 3 confirmés" : "1 of 3 confirmed", newCount: 4, href: "#" },
     { id: "postpunk-19", title: fr ? "Double plateau post-punk" : "Post-punk double bill", day: fr ? "Sam 19" : "Sat 19", month: sept, line: fr ? "0 sur 2 confirmés" : "0 of 2 confirmed", newCount: 5, href: "#" },
     { id: "jazz-25", title: fr ? "Scène ouverte jazz" : "Jazz open stage", day: fr ? "Ven 25" : "Fri 25", month: sept, line: fr ? "Programmation complète" : "Lineup complete", href: "#" },
-    { id: "garage-2", title: fr ? "Soirée garage" : "Garage night", day: fr ? "Ven 2" : "Fri 2", month: oct, line: fr ? "Pas encore de candidature" : "No applications yet", href: "#" },
+    { id: "garage-2", title: fr ? "Concert garage" : "Garage concert", day: fr ? "Ven 2" : "Fri 2", month: oct, line: fr ? "Pas encore de candidature" : "No applications yet", href: "#" },
     { id: "halloween-10", title: fr ? "Spéciale Halloween" : "Halloween special", day: fr ? "Sam 10" : "Sat 10", month: oct, line: fr ? "0 sur 3 confirmés" : "0 of 3 confirmed", newCount: 3, href: "#" },
     { id: "folk-aug", title: fr ? "Session folk" : "Folk session", day: fr ? "Sam 22" : "Sat 22", month: fr ? "Août" : "August", line: fr ? "Programmation complète" : "Lineup complete", past: true, href: "#" },
   ];

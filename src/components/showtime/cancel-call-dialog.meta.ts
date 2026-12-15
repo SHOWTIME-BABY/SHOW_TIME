@@ -14,7 +14,7 @@ export default {
 
   props: {
     copy: { type: "VenueCalendarCopy['cancelDialog']", required: true, description: "venueCalendarCopy(lang).cancelDialog." },
-    name: { type: "string", required: true, description: "The night as the venue knows it: 'Indie night · Tue 15 Dec'." },
+    name: { type: "string", required: true, description: "The night as the venue knows it: 'Indie concert · Tue 15 Dec'." },
     applicants: { type: "number", required: true, description: "Live applications (pending, shortlisted, confirmed): the acts the notifications trigger tells." },
     onConfirm: { type: "() => Promise<boolean>", required: true, description: "Cancels the Call (status = 'cancelled'); false shows 'Couldn't cancel' and keeps the dialog open." },
     trigger: { type: "ReactNode", description: "The button that opens it. Omit when opening from a menu item, with open / onOpenChange." },
@@ -48,7 +48,7 @@ export default {
 
   aiHints: {
     priority: "low",
-    keywords: ["cancel call", "cancel night", "annuler la soirée", "cancel date"],
+    keywords: ["cancel call", "cancel night", "annuler la date", "cancel date"],
     selectionCriteria: {
       "A venue cancels one Call": "CancelCallDialog.",
       "Deleting the whole account": "DeleteAccountDialog, which lists every night it cancels.",

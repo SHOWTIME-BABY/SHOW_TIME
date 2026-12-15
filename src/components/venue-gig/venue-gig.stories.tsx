@@ -4,7 +4,9 @@ import { venueGigCopy } from "@/i18n/app/venue-gig";
 import { sampleVenueGig, sampleVenueThreads } from "@/app/dev/fixtures/venue-gig";
 import { sampleVenueGroupChat } from "@/app/dev/fixtures/group-chat";
 import { groupChatCopy } from "@/i18n/app/group-chat";
-import { GigOverview } from "./gig-overview";
+import { CommunicationPanel, GigOverview } from "./gig-overview";
+import { CallPageHeader } from "@/components/venue-app/call-page-header";
+import { applicantsCopy } from "@/i18n/app/applicants";
 import { GigMessages } from "./gig-messages";
 
 const copy = venueGigCopy("en");
@@ -19,17 +21,18 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// Comm kit per act (review 2026-12-02-1, option A): The Low End has no bio or links yet, so the
-// venue asks for them in one tap (a message in their thread).
+// Press kits, on « Communication » since 15 Dec 2026 (round 2026-12-15-3): The Low End has no bio
+// or links yet, so the venue asks for them in one tap (a message in their thread).
 export const CommKitMissing: Story = {
+  render: (args) => (
+    <div className="mx-auto max-w-3xl p-inset-lg">
+      <CommunicationPanel bare copy={copy} lang="en" acts={args.gig.acts} poster={args.gig.poster} onRequestKit={args.onRequestKit} onDownloadKit={args.onDownloadKit} />
+    </div>
+  ),
   play: async ({ canvas, args }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Comm kit for The Low End" }));
-    await expect(canvas.getByText(/Missing for your announcement: a bio and links/)).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("button", { name: "Ask The Low End to add it" }));
+    await expect(canvas.getByText(/Missing: a bio and links/)).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: new RegExp(`${copy.checklist.kitAsk}.*The Low End`) }));
     await expect(args.onRequestKit).toHaveBeenCalledWith("low-end", expect.stringContaining("a bio and links (Instagram, Linktree…)"));
-    await expect(canvas.getByRole("status")).toHaveTextContent("Asked. The Low End got a message.");
-    await userEvent.click(canvas.getByRole("button", { name: "Comm kit for Les Marées" }));
-    await expect(canvas.getByText("Everything you need to announce the night.")).toBeInTheDocument();
   },
 };
 
@@ -48,9 +51,40 @@ export const Overview: Story = {
     await expect(within(lineup).getAllByRole("listitem")[0]).toHaveTextContent(/The Low End.*20:30/);
     await expect(canvas.getByRole("region", { name: "Before the night" })).toHaveTextContent("1 left");
     await expect(canvas.getByRole("region", { name: "What the acts see" })).toHaveTextContent("€100 fixed per act, paid on the night");
-    // No poster yet: the checklist item is a file picker, shared with the acts once added.
-    await expect(canvas.getByRole("region", { name: "What the acts see" })).toHaveTextContent("No poster yet");
-    await expect(canvas.getByLabelText(/Poster for the night/)).toHaveAttribute("type", "file");
+    // The poster and the press kits are on « Communication » now, not here.
+    await expect(canvas.queryByLabelText(/Poster for the night/)).toBeNull();
+  },
+};
+
+// Set and soundcheck times (sprint 4, 12 Dec 2026): one dialog for every confirmed act, in running
+// order; an empty time means "not decided yet".
+export const SetTheTimes: Story = {
+  args: { onSetTimes: fn(async () => true) },
+  play: async ({ canvas, canvasElement, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit the times" }));
+    const dialog = within(canvasElement.ownerDocument.body).getByRole("dialog", { name: "Set and soundcheck times" });
+    const soundcheck = within(dialog).getAllByLabelText("Soundcheck")[0];
+    await userEvent.clear(soundcheck);
+    await userEvent.type(soundcheck, "18:15");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save the times" }));
+    await expect(args.onSetTimes).toHaveBeenCalledWith(expect.arrayContaining([expect.objectContaining({ id: "les-marees", soundcheck: "18:15" })]));
+    await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole("dialog")).toBeNull());
+  },
+};
+
+// The venue kept its usual times on its Profil: suggestions use its own changeover (25 min) and
+// soundcheck length (20 min) instead of 15 and 30 (15 Dec 2026).
+const noTimes = sampleVenueGig("en", "#");
+export const SuggestFromUsualTimes: Story = {
+  args: {
+    onSetTimes: fn(async () => true),
+    gig: { ...noTimes, usualTimesKept: true, usualGaps: { changeover: 25, soundcheck: 20 }, acts: noTimes.acts.map((a) => ({ ...a, soundcheck: undefined, setLength: undefined })), slots: noTimes.slots.map(() => ({ start: "", end: "" })) },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /times/i }));
+    const dialog = within(canvasElement.ownerDocument.body).getByRole("dialog", { name: "Set and soundcheck times" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Suggest times" }));
+    await expect(within(dialog).getByText(/25 minutes between acts/)).toBeVisible();
   },
 };
 
@@ -88,8 +122,8 @@ export const Messages: Story = {
 export const MessagesGroupChat: Story = {
   render: () => <GigMessages copy={copy} lang="en" threads={sampleVenueThreads("en", "#")} noMessages={[]} moreInApplicants={0} group={sampleVenueGroupChat("en")} groupCopy={groupChatCopy("en")} />,
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("link", { name: /Tue 15 Sept · Indie night/ }));
-    await expect(canvas.getByRole("heading", { name: "Tue 15 Sept · Indie night" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("link", { name: /Tue 15 Sept · Indie concert/ }));
+    await expect(canvas.getByRole("heading", { name: "Tue 15 Sept · Indie concert" })).toBeVisible();
     await expect(canvas.getByText("Les Marées, The Low End")).toBeVisible();
     await userEvent.type(canvas.getByRole("textbox", { name: "Write to everyone…" }), "Dinner at 19:00.{Enter}");
     await expect(canvas.getByText("Dinner at 19:00.")).toBeVisible();
@@ -101,7 +135,7 @@ export const MessagesGroupChatNotStarted: Story = {
   render: () => <GigMessages copy={copy} lang="en" threads={sampleVenueThreads("en", "#")} noMessages={[]} moreInApplicants={0} group={sampleVenueGroupChat("en", false)} groupCopy={groupChatCopy("en")} />,
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("link", { name: /Write once to the 2 confirmed acts/ })).toHaveTextContent("Start a group chat");
-    await userEvent.click(canvas.getByRole("link", { name: /Tue 15 Sept · Indie night/ }));
+    await userEvent.click(canvas.getByRole("link", { name: /Tue 15 Sept · Indie concert/ }));
     await expect(canvas.getByText(/One message for every act on the lineup/)).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "Write the first message to everyone…" })).toBeVisible();
   },
@@ -115,5 +149,51 @@ export const MessagesPhone: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("link", { name: /Kiko & the Tides/ }));
     await expect(canvas.getByRole("heading", { name: "Kiko & the Tides" })).toBeVisible();
+  },
+};
+
+// « Communication », its own tab (round 2026-12-15-3, decided): the poster and the press kits, as
+// plain sections. The venue can switch to one poster per act (Mía, 15 Dec 2026).
+function CommunicationTab({ perAct, addedBy }: { perAct?: boolean; addedBy?: string }) {
+  const gig = sampleVenueGig("fr", "2026-09-01");
+  const tabs = applicantsCopy("fr").tabs;
+  return (
+    <div className="min-h-dvh bg-background">
+      <CallPageHeader
+        lang="fr"
+        title={gig.title}
+        status="filled"
+        subtitle="mar. 15 septembre · Ouverture 20:00"
+        current="communication"
+        copy={tabs}
+        tabs={{ overview: { href: "#" }, communication: { href: "#" }, applicants: { href: "#" }, messages: { href: "#" } }}
+      />
+      <div className="mx-auto w-full max-w-3xl px-inset-lg py-lg">
+        <CommunicationPanel bare copy={venueGigCopy("fr")} lang="fr" acts={gig.acts} poster={addedBy ? { name: "affiche-garage.jpg" } : gig.poster} posterAddedBy={addedBy} perAct={perAct} onPerActChange={fn()} onVenueOnlyChange={fn()} onPosterChange={fn()} onActPosterChange={fn()} onPosterRemove={fn()} onActPosterRemove={fn()} onRequestKit={fn()} onDownloadKit={fn()} />
+      </div>
+    </div>
+  );
+}
+
+export const Communication: Story = {
+  render: () => <CommunicationTab />,
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("link", { name: "Communication" })).toHaveAttribute("aria-current", "page");
+    await expect(canvas.getByRole("heading", { name: "Affiche" })).toBeVisible();
+    // Acts can add posters by default.
+    await expect(canvas.getByRole("switch", { name: "Seul le lieu ajoute les affiches" })).toHaveAttribute("aria-checked", "false");
+    await userEvent.click(canvas.getByRole("switch", { name: "Une affiche par groupe" }));
+    await expect(canvas.getByRole("heading", { name: "Affiches" })).toBeVisible();
+    await expect(canvas.getAllByText("Pas encore d’affiche").length).toBeGreaterThan(0);
+  },
+};
+export const CommunicationPosterByAnAct: Story = {
+  render: () => <CommunicationTab addedBy="The Low End" />,
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText("affiche-garage.jpg · ajoutée par The Low End")).toBeVisible();
+    // A mistake: removed without replacing it.
+    await userEvent.click(canvas.getByRole("button", { name: /Retirer/ }));
+    await expect(canvas.getByText("Ajouter l’affiche", { exact: false })).toBeVisible();
+    await expect(canvas.queryByText(/ajoutée par The Low End/)).toBeNull();
   },
 };

@@ -24,12 +24,16 @@ export default async function CalendarPage({ params, searchParams }: { params: P
   const { supabase, venue } = await signedInVenue(lang);
   const hrefs = appHrefs(lang);
   const calls = await readVenueCalls(supabase, venue.id, lang, {
-    // Applicants aren't on real data yet: Review opens the sample screen.
-    review: `/dev/applicants/${lang}`,
-    lineup: `/dev/applicants/${lang}`,
+    review: hrefs.applicants,
+    lineup: hrefs.callOverview,
     edit: hrefs.editCall,
     share: hrefs.call,
   });
+
+  // "Review" in the stats opens the next night with applications waiting (else the next night).
+  const today = format(new Date(), "yyyy-MM-dd");
+  const upcoming = calls.filter((c) => c.date >= today && c.status !== "cancelled");
+  const next = upcoming.find((c) => c.pending > 0) ?? upcoming[0];
 
   return (
     <VenueFrame supabase={supabase} venue={venue} lang={lang}>
@@ -37,9 +41,9 @@ export default async function CalendarPage({ params, searchParams }: { params: P
         copy={venueCalendarCopy(lang)}
         lang={lang}
         calls={calls}
-        today={format(new Date(), "yyyy-MM-dd")}
+        today={today}
         initialDate={typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined}
-        hrefs={{ postCall: hrefs.postCall, applicants: `/dev/applicants/${lang}`, message: `/dev/messages/${lang}` }}
+        hrefs={{ postCall: hrefs.postCall, applicants: next ? hrefs.applicants(next.id) : hrefs.calendar, message: `/dev/messages/${lang}` }}
       />
     </VenueFrame>
   );

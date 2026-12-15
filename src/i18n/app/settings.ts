@@ -118,7 +118,7 @@ const copy = {
         dropped_out: { title: "Un groupe s’est désisté", note: "Toujours activé : vous devrez peut-être trouver quelqu’un vite" },
         lineup_complete: { title: "Programmation complète", note: "Tous les créneaux d’une date sont pris" },
         applications_closed: { title: "Candidatures closes", note: "La date limite d’une date est passée" },
-        group_message: { title: "Discussions de groupe", note: "Au plus une fois par jour et par soirée" },
+        group_message: { title: "Discussions de groupe", note: "Au plus une fois par jour et par concert" },
         shortlisted: { title: "Présélectionné", note: "Une salle pense à vous" },
         confirmed: { title: "Vous êtes programmé", note: "Toujours activé : la salle vous a confirmé" },
         proposal: { title: "Une salle vous propose un créneau", note: "Après la recommandation d’un autre groupe" },

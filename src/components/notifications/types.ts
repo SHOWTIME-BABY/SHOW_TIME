@@ -9,7 +9,7 @@ export type ArtistNotification = {
   at: string;
   read: boolean;
   venue: { name: string; coverSrc?: string };
-  /** "Indie night · Tue 15 Sept", already formatted. */
+  /** "Indie concert · Tue 15 Sept", already formatted. */
   call: string;
   /** "YYYY-MM-DD", for the proposal's title. */
   date?: string;
@@ -30,7 +30,7 @@ export type VenueNotification = {
   act?: string;
   /** Who recommended the act. */
   by?: string;
-  /** "Indie night · Tue 15 Sept", already formatted. */
+  /** "Indie concert · Tue 15 Sept", already formatted. */
   call: string;
   /** lineup_complete: acts confirmed / wanted; applications_closed: how many applied. */
   count?: { n: number; total?: number };

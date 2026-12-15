@@ -372,7 +372,8 @@ if (!venueKinds.includes('message')) ok('artists\' messages don\'t notify the ve
 const aKinds = await kinds(A);
 ['shortlisted', 'confirmed', 'message', 'cancelled'].forEach((k) =>
   aKinds.includes(k) ? ok(`artist A got "${k}"`) : fail(`artist A got "${k}"`, JSON.stringify(aKinds)));
-await expectRows('D was told "not selected", then got a proposal recommended by A', D, `select kind, referred_by_artist_id from notifications where kind in ('not_selected', 'proposal')`, [], (r) => r.some((n) => n.kind === 'not_selected') && r.some((n) => n.kind === 'proposal' && n.referred_by_artist_id === art[A]));
+// D's "not selected" was undone straight away, so its notice was taken back (12 Dec 2026).
+await expectRows('D\'s undone "not selected" notice is gone; D got a proposal recommended by A', D, `select kind, referred_by_artist_id from notifications where kind in ('not_selected', 'proposal')`, [], (r) => !r.some((n) => n.kind === 'not_selected') && r.some((n) => n.kind === 'proposal' && n.referred_by_artist_id === art[A]));
 await expectRows('D was not told about the recommendation before the venue approved it', D, `select kind from notifications where kind = 'recommended'`, [], (r) => r.length === 0);
 const cancelledTo = (await q(`select recipient_user_id as u from notifications where kind = 'cancelled' and availability_id = $1`, [call])).map((r) => r.u).sort();
 if (JSON.stringify(cancelledTo) === JSON.stringify([A, B].sort())) ok('cancelling tells the acts on the bill, not the one who dropped out'); else fail('cancelling tells the acts on the bill, not the one who dropped out', JSON.stringify(cancelledTo));
@@ -571,6 +572,111 @@ for (let i = 0; i < 5; i++) {
   await as(E, () => q(`select apply_to_call($1)`, [loopCall]));
 }
 await expectRows('applying and withdrawing in a loop tells the venue twice a day at most', VENUE, `select kind, count(*)::int as n from notifications where application_id = $1 group by kind order by kind`, [loopApp], (r) => r.length === 2 && r.every((k) => k.n === 2));
+
+console.log('\nUndo in Applicants (12 Dec)');
+{
+  const [{ id: undoCall }] = await as(VENUE, () => q(`insert into availabilities (venue_id, date, doors_time, pay_type, desired_artist_count) values ($1, current_date + 80, '20:00', 'other', 2) returning id`, [venueId]));
+  const [{ id: bApp }] = await as(B, () => q(`select apply_to_call($1) as id`, [undoCall]));
+  const notices = (kind) => [`select id from notifications where application_id = $1 and kind = $2`, [bApp, kind]];
+  await as(VENUE, () => q(`select shortlist_application($1)`, [bApp]));
+  await expectRows('shortlisting tells B', B, ...notices('shortlisted'), (r) => r.length === 1);
+  await expectError('an act cannot undo a shortlist', B, `select undo_shortlist($1)`, [bApp], 'not_your_call');
+  await expectError('another venue cannot either', VENUE2, `select undo_shortlist($1)`, [bApp], 'not_your_call');
+  await expectRows('the venue undoes the shortlist → pending', VENUE, `select undo_shortlist($1)`, [bApp], () => true);
+  await expectRows('…and B no longer has the unread notice', B, ...notices('shortlisted'), (r) => r.length === 0);
+  await expectRows('…and is still pending', B, `select status from applications where id = $1`, [bApp], (r) => r[0].status === 'pending');
+  await expectError('undoing a shortlist that is not one is refused', VENUE, `select undo_shortlist($1)`, [bApp], 'cannot_undo');
+
+  await as(VENUE, () => q(`select shortlist_application($1)`, [bApp]));
+  await q(`update notifications set read_at = now() where application_id = $1`, [bApp]);
+  await expectRows('the venue offers B the slot (Confirm)', VENUE, `select confirm_application($1) as s`, [bApp], (r) => r[0].s === 'retained');
+  await expectError('a shortlist with an offer cannot be undone as a shortlist', VENUE, `select undo_shortlist($1)`, [bApp], 'cannot_undo');
+  await expectError('an act cannot withdraw the venue\'s offer', B, `select withdraw_offer($1)`, [bApp], 'not_your_call');
+  await expectRows('the venue takes its offer back', VENUE, `select withdraw_offer($1)`, [bApp], () => true);
+  await expectRows('…B is shortlisted, nobody confirmed', VENUE, `select status, venue_confirmed, artist_confirmed from applications where id = $1`, [bApp], (r) => r[0].status === 'retained' && !r[0].venue_confirmed && !r[0].artist_confirmed);
+  await expectRows('…a read notice stays', B, ...notices('shortlisted'), (r) => r.length === 1);
+
+  await expectRows('Not selected on a shortlisted act', VENUE, `select decline_application($1)`, [bApp], () => true);
+  await expectRows('…tells B', B, ...notices('not_selected'), (r) => r.length === 1);
+  await expectRows('Undo puts B back on the shortlist', VENUE, `select undo_decline($1, true)`, [bApp], () => true);
+  await expectRows('…shortlisted, without a second "shortlisted" notice', B, `select (select status from applications where id = $1) as status, (select count(*)::int from notifications where application_id = $1 and kind = 'shortlisted') as n`, [bApp], (r) => r[0].status === 'retained' && r[0].n === 1);
+  await expectRows('…and the "not selected" notice is taken back', B, ...notices('not_selected'), (r) => r.length === 0);
+
+  await as(B, () => q(`select confirm_application($1)`, [bApp]));
+  await expectError('once the act said yes, the venue cannot undo the shortlist', VENUE, `select undo_shortlist($1)`, [bApp], 'cannot_undo');
+  await as(VENUE, () => q(`select confirm_application($1)`, [bApp]));
+  await expectError('…nor take back an offer once the act is on the bill', VENUE, `select withdraw_offer($1)`, [bApp], 'cannot_undo');
+  await expectError('visitors cannot call the Undo functions', 'anon', `select undo_shortlist($1)`, [bApp], 'permission denied');
+  await expectError('nobody calls take_back_notice directly', VENUE, `select take_back_notice($1, 'shortlisted')`, [bApp], 'permission denied');
+}
+
+console.log('\nConcert times and order (15 Dec)');
+{
+  await expectRows('the venue shares the running order', VENUE, `select share_running_order($1) as at`, [call], (r) => !!r[0].at);
+  await expectRows('…and the act on the bill sees it was shared', A, `select running_order_shared_at from bookings where availability_id = $1`, [call], (r) => !!r[0]?.running_order_shared_at);
+  await expectError('an act cannot share it', A, `select share_running_order($1)`, [call], 'not_your_call');
+  await expectError('another venue cannot either', VENUE2, `select share_running_order($1)`, [call], 'not_your_call');
+  await expectError('visitors cannot call it', 'anon', `select share_running_order($1)`, [call], 'permission denied');
+  await expectRows('the venue gives an act its own set length', VENUE, `update booking_artists ba set set_length_minutes = 60 from bookings b where b.id = ba.booking_id and b.availability_id = $1 returning ba.id`, [call], (r) => r.length >= 1);
+  await expectRows('…an act cannot change it', A, `update booking_artists ba set set_length_minutes = 90 from bookings b where b.id = ba.booking_id and b.availability_id = $1 returning ba.id`, [call], (r) => r.length === 0);
+  await expectRows('a Call says headliner and openers', VENUE, `update availabilities set set_format = 'roles', headliner_set_length_minutes = 60 where id = $1 returning set_format`, [call], (r) => r[0].set_format === 'roles');
+  await expectRows('visitors may read the format', VENUE, `select has_column_privilege('anon', 'availabilities', 'set_format', 'select') and has_column_privilege('anon', 'availabilities', 'headliner_set_length_minutes', 'select') as ok`, [], (r) => r[0].ok === true);
+  await expectRows('the venue keeps its usual times', VENUE, `update venue_profiles set usual_times = '{"doors":"20:00","setLength":"40"}' where user_id = $1 returning id`, [VENUE], (r) => r.length === 1);
+  await expectRows('…and reads them back', VENUE, `select my_usual_times() as t`, [], (r) => r[0].t?.doors === '20:00');
+  await expectError('nobody else reads them from the table', A, `select usual_times from venue_profiles`, [], 'permission denied');
+  await expectRows('…and my_usual_times() gives an act none', A, `select my_usual_times() as t`, [], (r) => r[0].t === null);
+
+  // Posters (15 Dec 2026): acts add them by default; the venue's two switches.
+  await expectError('an act not on the bill cannot add the poster', D, ...put('posters', `${call}/by-d.jpg`), 'row-level security');
+  await expectRows('A, on the bill, uploads a poster while there is none', A, ...put('posters', `${call}/by-a.jpg`), (r) => r.length === 1);
+  await expectError('…an act not on the bill cannot record it', D, `select add_call_poster($1, $2)`, [call, `${call}/by-a.jpg`], 'not_on_the_bill');
+  await expectError('…A cannot record a file that is not there', A, `select add_call_poster($1, $2)`, [call, `${call}/nothing.jpg`], 'bad_poster');
+  await expectError('…nor one in another Date\'s folder', A, `select add_call_poster($1, $2)`, [call, `${call3}/poster.jpg`], 'bad_poster');
+  await expectRows('A records it on the Date', A, `select add_call_poster($1, $2)`, [call, `${call}/by-a.jpg`], () => true);
+  await expectRows('…the venue sees it, and who added it', VENUE, `select poster_path, poster_added_by from availabilities where id = $1`, [call], (r) => r[0].poster_path === `${call}/by-a.jpg` && r[0].poster_added_by === art[A]);
+  await expectRows('another act on the bill replaces a poster an act added', B, ...put('posters', `${call}/by-b.jpg`), (r) => r.length === 1);
+  await expectRows('…and records it', B, `select add_call_poster($1, $2)`, [call, `${call}/by-b.jpg`], () => true);
+  await expectRows('…an act not on the bill cannot delete it', D, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/by-b.jpg`], (r) => r.length === 0);
+  await expectRows('…nor any other poster file of the Date', A, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/by-a.jpg`], (r) => r.length === 0);
+  await expectRows('the venue posts its own poster', VENUE, `update availabilities set poster_path = $2, poster_added_by = null where id = $1 returning id`, [call, `${call}/by-b.jpg`], (r) => r.length === 1);
+  await expectError('…an act cannot upload over the venue\'s poster', A, ...put('posters', `${call}/over.jpg`), 'row-level security');
+  await expectError('…nor record one over it', A, `select add_call_poster($1, $2)`, [call, `${call}/by-a.jpg`], 'venue_poster');
+  await expectRows('the venue turns on one poster per act', VENUE, `update availabilities set poster_per_act = true where id = $1 returning id`, [call], (r) => r.length === 1);
+  await expectRows('…the venue gives A its own poster', VENUE, `update booking_artists ba set poster_path = $2 from bookings b where b.id = ba.booking_id and b.availability_id = $1 and ba.artist_id = $3 returning ba.id`, [call, `${call}/a-own.jpg`, art[A]], (r) => r.length === 1);
+  await expectRows('…A cannot write the column itself', A, `update booking_artists ba set poster_path = null from bookings b where b.id = ba.booking_id and b.availability_id = $1 returning ba.id`, [call], (r) => r.length === 0);
+  await expectRows('…A uploads its own, replacing the venue\'s', A, ...put('posters', `${call}/a-mine.jpg`), (r) => r.length === 1);
+  await expectRows('…and records it', A, `select add_call_poster($1, $2)`, [call, `${call}/a-mine.jpg`], () => true);
+  await expectRows('…only A\'s own poster changed', VENUE, `select ba.artist_id, ba.poster_path from booking_artists ba join bookings b on b.id = ba.booking_id where b.availability_id = $1`, [call], (r) => r.find((x) => x.artist_id === art[A])?.poster_path === `${call}/a-mine.jpg` && r.filter((x) => x.poster_path === `${call}/a-mine.jpg`).length === 1);
+  await expectRows('…the night\'s poster is untouched', VENUE, `select poster_path from availabilities where id = $1`, [call], (r) => r[0].poster_path === `${call}/by-b.jpg`);
+  await expectRows('the venue turns on « only the venue adds posters »', VENUE, `update availabilities set posters_venue_only = true where id = $1 returning id`, [call], (r) => r.length === 1);
+  await expectError('…an act can no longer upload', A, ...put('posters', `${call}/again.jpg`), 'row-level security');
+  await expectError('…nor record one', A, `select add_call_poster($1, $2)`, [call, `${call}/a-mine.jpg`], 'venue_only');
+  await expectRows('…another venue cannot turn it off', VENUE2, `update availabilities set posters_venue_only = false where id = $1 returning id`, [call], (r) => r.length === 0);
+  await expectRows('…an act cannot turn it off', A, `update availabilities set posters_venue_only = false where id = $1 returning id`, [call], (r) => r.length === 0);
+  await expectRows('back to the defaults', VENUE, `update availabilities set posters_venue_only = false, poster_per_act = false where id = $1 returning id`, [call], (r) => r.length === 1);
+  // Removing a poster (15 Dec 2026): whoever may add it may remove it, without replacing it.
+  await expectError('an act cannot upload while the venue\'s poster is there', A, ...put('posters', `${call}/oops.jpg`), 'row-level security');
+  await expectRows('the venue removes its own poster', VENUE, `update availabilities set poster_path = null where id = $1 returning id`, [call], (r) => r.length === 1);
+  await expectRows('…A uploads one by mistake', A, ...put('posters', `${call}/oops.jpg`), (r) => r.length === 1);
+  await expectRows('…and records it', A, `select add_call_poster($1, $2)`, [call, `${call}/oops.jpg`], () => true);
+  await expectRows('an act not on the bill cannot delete it', D, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/oops.jpg`], (r) => r.length === 0);
+  await expectError('…nor clear it', D, `select remove_call_poster($1)`, [call], 'not_on_the_bill');
+  await expectRows('B, on the bill, deletes the file', B, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/oops.jpg`], (r) => r.length === 1);
+  await expectRows('…and clears it from the Date', B, `select remove_call_poster($1)`, [call], () => true);
+  await expectRows('…the Date has no poster', VENUE, `select poster_path, poster_added_by from availabilities where id = $1`, [call], (r) => r[0].poster_path === null && r[0].poster_added_by === null);
+  await expectError('…nothing left to clear', A, `select remove_call_poster($1)`, [call], 'no_poster');
+  await expectRows('the venue posts a poster', VENUE, `update availabilities set poster_path = $2 where id = $1 returning id`, [call, `${call}/by-b.jpg`], (r) => r.length === 1);
+  await expectRows('…an act cannot delete the venue\'s file', A, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/by-b.jpg`], (r) => r.length === 0);
+  await expectError('…nor clear it', A, `select remove_call_poster($1)`, [call], 'venue_poster');
+  await expectRows('one poster per act again', VENUE, `update availabilities set poster_per_act = true where id = $1 returning id`, [call], (r) => r.length === 1);
+  await expectRows('…B cannot delete A\'s own poster', B, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/a-mine.jpg`], (r) => r.length === 0);
+  await expectRows('…A deletes its own', A, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/a-mine.jpg`], (r) => r.length === 1);
+  await expectRows('…and clears it', A, `select remove_call_poster($1)`, [call], () => true);
+  await expectRows('…A has no poster, the night\'s is untouched', VENUE, `select (select ba.poster_path from booking_artists ba join bookings b on b.id = ba.booking_id where b.availability_id = $1 and ba.artist_id = $2) as mine, (select poster_path from availabilities where id = $1) as night`, [call, art[A]], (r) => r[0].mine === null && r[0].night === `${call}/by-b.jpg`);
+  await expectRows('…with « only the venue », an act cannot delete', VENUE, `update availabilities set posters_venue_only = true, poster_per_act = false where id = $1 returning id`, [call], (r) => r.length === 1);
+  await expectError('…nor clear', A, `select remove_call_poster($1)`, [call], 'venue_only');
+  await expectRows('back to the defaults', VENUE, `update availabilities set posters_venue_only = false, poster_per_act = false where id = $1 returning id`, [call], (r) => r.length === 1);
+}
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 process.exit(failures.length ? 1 : 0);

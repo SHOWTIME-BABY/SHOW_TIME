@@ -1,5 +1,6 @@
 "use server";
 
+import { usualTimes } from "./usual-times";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { PastGig } from "@/components/artist-app/types";
 import { myPastGig, pastGig } from "./artist-data";
@@ -57,6 +58,8 @@ export type VenueProfileFields = {
   capacity: string;
   loadInNotes: string;
   links: { platform: string; url: string }[];
+  /** The venue's usual times (decision 15 Dec 2026); unchanged when left out. */
+  usualTimes?: unknown;
 };
 
 /** The venue's own fields (everything but photos, equipment and contacts). */
@@ -77,6 +80,10 @@ export async function saveVenueProfile(answers: VenueProfileFields) {
     load_in_notes: orNull(text(answers.loadInNotes, 300)),
     social_links: cleanLinks(answers.links),
   };
+  if (answers.usualTimes !== undefined) {
+    const usual = usualTimes(answers.usualTimes);
+    fields.usual_times = Object.values(usual).some(Boolean) ? usual : null;
+  }
   if (!fields.name) return; // The editor shows "Enter your venue's name"; keep what's saved.
 
   // A picked address brings its town; a newly typed one is looked up; an unchanged one keeps its own.

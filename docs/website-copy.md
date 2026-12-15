@@ -224,7 +224,7 @@ Order: hero (the same animated hero as Home and Venues, also on phones; the phot
 | `showcase.photoAlt` | A bass player seen from behind, facing the crowd in red light | Un·e bassiste vu·e de dos, face au public dans une lumière rouge |
 | `showcase.slips.0.venue` | La Boîte Bleue · 11e | La Boîte Bleue · 11e |
 | `showcase.slips.0.date` | Sat 12 Sept · doors 20:30 | sam. 12 sept. · ouverture 20h30 |
-| `showcase.slips.0.title` | Garage night | Concert garage |
+| `showcase.slips.0.title` | Garage concert | Concert garage |
 | `showcase.slips.0.genres` | Garage, Punk | Garage, punk |
 | `showcase.slips.0.pay` | Door split 70/30 | Billetterie 70/30 |
 | `showcase.slips.0.count` | looking for 2 artists | 2 groupes recherchés |

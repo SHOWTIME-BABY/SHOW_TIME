@@ -9,7 +9,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 
 type CancelCallDialogProps = {
   copy: VenueCalendarCopy["cancelDialog"];
-  /** The night, as the venue knows it: "Indie night · Tue 15 Dec". */
+  /** The night, as the venue knows it: "Indie concert · Tue 15 Dec". */
   name: string;
   /** Acts whose application is still live (pending, shortlisted, confirmed): they're told. */
   applicants: number;

@@ -2,7 +2,7 @@ import type { Locale } from "@/i18n/config";
 import type { VenueGigData } from "@/components/venue-gig/gig-overview";
 import type { VenueThread } from "@/components/venue-gig/gig-messages";
 
-// Indie night, Tue 15 Sept, as the venue's Overview shows it (Wonder: Venue Desktop Gig Page): two
+// Indie concert, Tue 15 Sept, as the venue's Overview shows it (Wonder: Venue Desktop Gig Page): two
 // acts confirmed, one open slot. With `droppedOut`, The Low End has just dropped out (Wonder: Venue
 // Drop Out Notice). Made-up names (docs/context.md, 26 Nov).
 export function sampleVenueGig(lang: Locale, base: string, droppedOut = false): VenueGigData {
@@ -12,7 +12,7 @@ export function sampleVenueGig(lang: Locale, base: string, droppedOut = false): 
     { id: "low-end", name: "The Low End", meta: fr ? "Rock indé · groupe complet, 4 personnes" : "Indie rock · Full band, 4 people", photoSrc: "/photos/bass-in-the-haze.jpg", soundcheck: "18:00", messageHref: `${base}/messages`, kit: { photos: ["/photos/bass-in-the-haze.jpg"], links: [], videos: [] } },
   ];
   return {
-    title: fr ? "Soirée indé" : "Indie night",
+    title: fr ? "Concert indé" : "Indie concert",
     daysUntil: 24,
     slots: [
       { start: "20:30", end: "21:15" },
@@ -23,6 +23,7 @@ export function sampleVenueGig(lang: Locale, base: string, droppedOut = false): 
     shortlisted: 1,
     pending: 4,
     schedule: { loadIn: "17:30", soundchecks: "18:00", doors: "20:00", firstSet: "20:30", curfew: "00:30" },
+    setLengthMinutes: 45,
     riders: { in: 1, total: 2 },
     actsSee: {
       address: "Port de la Gare, 75013 Paris",
@@ -49,7 +50,7 @@ export function sampleVenueGig(lang: Locale, base: string, droppedOut = false): 
 }
 
 
-// Indie night's conversations (Wonder: Venue Desktop Gig Messages).
+// Indie concert's conversations (Wonder: Venue Desktop Gig Messages).
 export function sampleVenueThreads(lang: Locale, base: string): VenueThread[] {
   const fr = lang === "fr";
   return [
@@ -115,14 +116,14 @@ export function sampleVenueThreads(lang: Locale, base: string): VenueThread[] {
 }
 
 /** Every Call's conversations, for the venue's Messages section (review 29 Nov 2026: one list,
- *  newest first, the night's name on each row). Indie night's, plus one from Garage night. */
+ *  newest first, the night's name on each row). Indie concert's, plus one from Garage concert. */
 export function sampleVenueInbox(lang: Locale, base: string): VenueThread[] {
   const fr = lang === "fr";
-  const indie = fr ? "Soirée indé" : "Indie night";
+  const indie = fr ? "Concert indé" : "Indie concert";
   const [velours, kiko, ...rest] = sampleVenueThreads(lang, base).map((th) => ({ ...th, call: indie }));
   const saltFlats: VenueThread = {
     id: "salt-flats",
-    call: fr ? "Soirée garage" : "Garage night",
+    call: fr ? "Concert garage" : "Garage concert",
     act: { name: "Salt Flats", meta: fr ? "Garage · 2 personnes" : "Garage · 2 people" },
     status: "pending",
     strip: fr ? "Candidature envoyée · Pas encore présélectionné" : "Applied · Not shortlisted yet",

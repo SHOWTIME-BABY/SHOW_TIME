@@ -31,7 +31,7 @@ export function sampleVenueCalls(lang: Locale, base: string): VenueCall[] {
     {
       id: "garage-12",
       date: "2026-09-12",
-      title: fr ? "Soirée garage" : "Garage night",
+      title: fr ? "Concert garage" : "Garage concert",
       doors: "20:30",
       loadIn: "18:30",
       status: "open",
@@ -46,7 +46,7 @@ export function sampleVenueCalls(lang: Locale, base: string): VenueCall[] {
     {
       id: "indie-15",
       date: "2026-09-15",
-      title: fr ? "Soirée indé" : "Indie night",
+      title: fr ? "Concert indé" : "Indie concert",
       doors: "20:00",
       loadIn: "18:00",
       status: "partially_filled",

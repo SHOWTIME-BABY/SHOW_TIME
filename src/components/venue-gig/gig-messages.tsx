@@ -21,7 +21,7 @@ export type VenueThreadMessage = { from: "venue" | "artist"; text: string; time:
 
 export type VenueThread = {
   id: string;
-  /** The night's name, in the Messages section that lists every Call ("Indie night"). */
+  /** The night's name, in the Messages section that lists every Call ("Indie concert"). */
   call?: string;
   act: { name: string; meta: string; photoSrc?: string };
   status: ApplicationStatus;
@@ -64,7 +64,7 @@ type GigMessagesProps = {
 };
 
 export type VenueGroupChat = {
-  /** "Indie night · Tue 15 Sept". */
+  /** "Indie concert · Tue 15 Sept". */
   title: string;
   /** The acts on the bill (the venue is the viewer). */
   acts: GroupChatPerson[];

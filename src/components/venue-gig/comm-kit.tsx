@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckIcon, DownloadIcon, ExternalLinkIcon, MailQuestionIcon, PlayIcon } from "lucide-react";
+import { CheckIcon, DownloadIcon, ExternalLinkIcon, MailQuestionIcon, PlayIcon, SendIcon } from "lucide-react";
 import type { VenueGigCopy } from "@/i18n/app/venue-gig";
 import { Button } from "@/components/ui/button";
 import { videoProviders, videoThumbnail, type VideoLink } from "@/lib/video";
@@ -34,6 +34,8 @@ type CommKitProps = {
   onDownload?: () => void;
   /** Sends `message` in the act's thread, asking them to add what's missing to their profile. */
   onRequest?: (message: string) => void;
+  /** Review round 2026-12-15-1: a send icon on « Demander à … » instead of the envelope with a question mark. */
+  sendIcon?: boolean;
 };
 
 // One confirmed act's comm kit, opened from its row in the running order (review 2026-12-02-1,
@@ -41,7 +43,7 @@ type CommKitProps = {
 // after confirming to collect all this (venue interviews, docs/research/insights.md §5); the
 // profile already holds it. When something is missing, the venue asks the act in one tap: a
 // message in their thread, never a form.
-export function CommKit({ id, name, kit, copy: t, list, onDownload, onRequest }: CommKitProps) {
+export function CommKit({ id, name, kit, copy: t, list, onDownload, onRequest, sendIcon = false }: CommKitProps) {
   const missing = missingFromKit(kit);
   const [requested, setRequested] = useState(!!kit.requestedOn);
   const missingLabels = missing.map((item) => t.items[item]);
@@ -109,7 +111,7 @@ export function CommKit({ id, name, kit, copy: t, list, onDownload, onRequest }:
                 onRequest?.(fill(t.requestMessage, { items: list(missingLabels) }));
               }}
             >
-              <MailQuestionIcon aria-hidden />
+              {sendIcon ? <SendIcon aria-hidden /> : <MailQuestionIcon aria-hidden />}
               {fill(t.request, { name })}
             </Button>
           )}

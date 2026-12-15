@@ -38,6 +38,8 @@ type VenueCallRow = {
   load_in_time: string | null;
   doors_time: string;
   set_length_minutes: number | null;
+  set_format: "roles" | "coplateau" | null;
+  headliner_set_length_minutes: number | null;
   status: AvailabilityStatus;
   pay_type: PayType;
   pay_amount: number | null;
@@ -54,7 +56,7 @@ type VenueCallRow = {
 };
 
 const VENUE_CALL_COLUMNS =
-  "id, date, title, load_in_time, doors_time, set_length_minutes, status, pay_type, pay_amount, door_split_artist_percent, pay_timing, perks, night_contact_id, desired_artist_count, min_audience, description, applications_close_at, availability_genres(genre_tags(slug, label_en, label_fr)), applications(status, venue_confirmed, artist_profiles!applications_artist_id_fkey(name))";
+  "id, date, title, load_in_time, doors_time, set_length_minutes, set_format, headliner_set_length_minutes, status, pay_type, pay_amount, door_split_artist_percent, pay_timing, perks, night_contact_id, desired_artist_count, min_audience, description, applications_close_at, availability_genres(genre_tags(slug, label_en, label_fr)), applications(status, venue_confirmed, artist_profiles!applications_artist_id_fkey(name))";
 
 /** "Fixed rate €100", "Door split 70/30", "Unpaid". */
 function payText(row: Pick<VenueCallRow, "pay_type" | "pay_amount" | "door_split_artist_percent">, lang: Locale) {
@@ -70,7 +72,7 @@ export async function readVenueCalls(
   supabase: SupabaseClient,
   venueId: string,
   lang: Locale,
-  hrefs: { review: string; edit: (id: string) => string; lineup: string; share: (id: string) => string },
+  hrefs: { review: (id: string) => string; edit: (id: string) => string; lineup: (id: string) => string; share: (id: string) => string },
 ): Promise<VenueCall[]> {
   const { data, error } = await supabase.from("availabilities").select(VENUE_CALL_COLUMNS).eq("venue_id", venueId).order("date");
   if (error) console.error("[calls] read the venue's Calls:", error.message);
@@ -92,7 +94,7 @@ export async function readVenueCalls(
       // Opening an application isn't tracked yet: every undecided one is "pending".
       newApplications: 0,
       pending: c.applications.filter((a) => a.status === "pending").length,
-      hrefs: { review: hrefs.review, edit: hrefs.edit(c.id), lineup: hrefs.lineup, share: hrefs.share(c.id) },
+      hrefs: { review: hrefs.review(c.id), edit: hrefs.edit(c.id), lineup: hrefs.lineup(c.id), share: hrefs.share(c.id) },
     };
   });
 }
@@ -112,6 +114,8 @@ export async function readCallForEdit(supabase: SupabaseClient, venueId: string,
       loadIn: hhmm(c.load_in_time) ?? "",
       doors: hhmm(c.doors_time)!,
       setLength: c.set_length_minutes ? String(c.set_length_minutes) : "",
+      setFormat: c.set_format ?? undefined,
+      headlinerLength: c.headliner_set_length_minutes ? String(c.headliner_set_length_minutes) : undefined,
       closesOn: closeDay(c.applications_close_at),
       acts: c.desired_artist_count,
       genres: c.availability_genres.flatMap((g) => (g.genre_tags ? [g.genre_tags.slug] : [])),
@@ -144,6 +148,8 @@ type OpenCallRow = {
   load_in_time: string | null;
   doors_time: string;
   set_length_minutes: number | null;
+  set_format: "roles" | "coplateau" | null;
+  headliner_set_length_minutes: number | null;
   status: AvailabilityStatus;
   desired_artist_count: number;
   min_audience: AudienceMinimum | null;
@@ -162,7 +168,7 @@ type OpenCallRow = {
 };
 
 const OPEN_CALL_COLUMNS =
-  "id, date, title, load_in_time, doors_time, set_length_minutes, status, desired_artist_count, min_audience, description, applications_close_at, availability_genres(genre_tags(slug, label_en, label_fr)), venue_profiles(id, name, city, address, lat, lng, capacity, photos)";
+  "id, date, title, load_in_time, doors_time, set_length_minutes, set_format, headliner_set_length_minutes, status, desired_artist_count, min_audience, description, applications_close_at, availability_genres(genre_tags(slug, label_en, label_fr)), venue_profiles(id, name, city, address, lat, lng, capacity, photos)";
 // Logged in only: the pay (2 Dec 2026), the lineup so far, and the act's own application (the
 // access rules return only its own).
 const SIGNED_IN_COLUMNS = ", pay_type, pay_amount, door_split_artist_percent, pay_timing, perks, bookings(booking_artists(artist_profiles(name)))";
@@ -188,6 +194,7 @@ function toArtistCall(supabase: SupabaseClient, c: OpenCallRow, viewer: Viewer):
     doors: hhmm(c.doors_time)!,
     loadIn: hhmm(c.load_in_time),
     setLengthMinutes: c.set_length_minutes ?? undefined,
+    sets: c.desired_artist_count > 1 && c.set_format === "coplateau" ? { format: "coplateau" } : c.desired_artist_count > 1 && c.set_format === "roles" && c.set_length_minutes && c.headliner_set_length_minutes ? { format: "roles", opener: c.set_length_minutes, headliner: c.headliner_set_length_minutes } : undefined,
     title: c.title ?? undefined,
     genres: genresOf(c.availability_genres, viewer.lang),
     // Visitors get no pay columns; the screens show "Sign up to see the pay" instead (signUpHref).
@@ -236,6 +243,14 @@ export async function readOpenCalls(supabase: SupabaseClient, viewer: Viewer, to
   ]);
   if (error) console.error("[calls] read open Calls:", error.message);
   return ((data ?? []) as unknown as OpenCallRow[]).map((c) => toArtistCall(supabase, c, { ...viewer, followed }));
+}
+
+/** Several Calls by id, any status the reader may see (the act's applications, cancelled ones included). */
+export async function readCallsByIds(supabase: SupabaseClient, ids: string[], viewer: Viewer): Promise<Map<string, ArtistCall>> {
+  if (!ids.length) return new Map();
+  const [{ data, error }, followed] = await Promise.all([supabase.from("availabilities").select(columns(viewer)).in("id", ids), followedVenues(supabase, viewer.artist)]);
+  if (error) console.error("[calls] read Calls:", error.message);
+  return new Map(((data ?? []) as unknown as OpenCallRow[]).map((c) => [c.id, toArtistCall(supabase, c, { ...viewer, followed })]));
 }
 
 /** One Call for its page, with the venue's gear and load-in note. Null when the reader may not see it. */

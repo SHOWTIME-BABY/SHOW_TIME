@@ -77,7 +77,7 @@ const copy = {
         closing_soon: { label: "Bientôt fermé", title: "Les candidatures ferment demain", action: "Candidater" },
         proposal: { label: "Proposition", title: "{venue} vous propose le {date}", action: "Voir la proposition" },
         not_selected: { label: "Non retenu", title: "{venue} a choisi d’autres groupes", action: "Dates similaires" },
-        cancelled: { label: "Annulé", title: "{venue} a annulé la soirée", action: "Dates similaires" },
+        cancelled: { label: "Annulé", title: "{venue} a annulé le concert", action: "Dates similaires" },
         group_message: { label: "Discussion de groupe", title: "Nouveaux messages dans la discussion de groupe", action: "Ouvrir la discussion" },
       },
       recommendedBy: "Recommandé par {name}",

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, screen, within } from "storybook/test";
+import { expect, fn, screen, waitFor, within } from "storybook/test";
 import { applicantsCopy } from "@/i18n/app/applicants";
 import { sampleApplications, sampleCall } from "@/app/dev/fixtures/applicants";
 import { ReviewApplicants } from "./review-applicants";
@@ -75,7 +75,31 @@ export const ConfirmFromShortlist: Story = {
     await expect(canvas.getByRole("heading", { name: "Night Tram" })).toBeVisible();
     await userEvent.keyboard("c");
     await userEvent.click(await screen.findByRole("button", { name: "Confirm Night Tram" }));
-    await expect(args.onDecision).toHaveBeenCalledWith("confirm", expect.objectContaining({ id: "night-tram", status: "accepted" }));
     await expect(canvas.getByText("2 of 3 acts confirmed")).toBeVisible();
+    // Night Tram had already said yes, so this puts them on the bill: it's held a few seconds with
+    // Undo before it's sent, so they're never told by mistake (decision 14 Dec 2026).
+    await expect(args.onDecision).not.toHaveBeenCalled();
+    await expect(canvas.getByRole("button", { name: "Undo" })).toBeVisible();
+    // Closing the tab now would lose it, so the browser asks first.
+    const leaving = () => {
+      const event = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    await expect(leaving()).toBe(true);
+    await waitFor(() => expect(args.onDecision).toHaveBeenCalledWith("confirm", expect.objectContaining({ id: "night-tram", status: "accepted" })), { timeout: 7000 });
+    await expect(leaving()).toBe(false);
+  },
+};
+
+// Undo during the hold: nothing was sent, so nothing needs taking back.
+export const ConfirmThenUndo: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("tab", { name: /Shortlisted/ }));
+    await userEvent.keyboard("c");
+    await userEvent.click(await screen.findByRole("button", { name: "Confirm Night Tram" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
+    await expect(canvas.getByRole("heading", { name: "Night Tram" })).toBeVisible();
+    await expect(args.onDecision).not.toHaveBeenCalled();
   },
 };

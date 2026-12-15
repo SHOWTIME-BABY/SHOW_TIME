@@ -10,6 +10,8 @@ import type { AudienceMinimum, AudienceSize } from "@/i18n/app/audience";
 export type Tag = { slug: string; label: string };
 
 export type ArtistCall = {
+  /** With several acts, how they share the evening (decision 15 Dec 2026), when the venue said. */
+  sets?: { format: "roles"; opener: number; headliner: number } | { format: "coplateau" };
   id: string;
   /** Availability.date, "YYYY-MM-DD". */
   date: string;
@@ -152,7 +154,7 @@ export type ArtistGroupChat = {
   applicationId: string;
   /** The night, "YYYY-MM-DD". */
   date: string;
-  /** groupChatName(): "Sun 13 Dec · Garage night". */
+  /** groupChatName(): "Sun 13 Dec · Garage concert". */
   title: string;
   /** Everyone but the act: the venue first, then the other acts on the bill. */
   people: GroupChatPerson[];
@@ -165,10 +167,18 @@ export type ArtistGroupChat = {
 };
 
 export type ArtistGig = {
+  /** false until the venue shares the running order (decision 15 Dec 2026): the bill shows without order or times. */
+  orderShared?: boolean;
   /** The night's group chat, once the venue opened it: the last message, already formatted. */
   groupChat?: { preview: string; time: string; unread?: boolean };
   /** availabilities.poster_path, as a signed URL: the same poster for everyone on the bill. */
   poster?: { src: string; name: string };
+  /** The venue makes one poster per act: this one is the act's own, and only the venue adds it. */
+  posterPerAct?: boolean;
+  /** Only the venue adds posters (its switch): the act can't add or replace one. */
+  postersVenueOnly?: boolean;
+  /** The night's poster is the venue's own: acts can't replace it. */
+  posterFromVenue?: boolean;
   /** The act's Application. */
   application: ArtistApplication;
   /** This act's BookingArtist: set_time, soundcheck_time, set_order (null until the venue sets them). */

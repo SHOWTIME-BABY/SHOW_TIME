@@ -48,6 +48,8 @@ type VenueCalendarProps = {
   initialDate?: string;
   /** Cancels a Call (List → More → Cancel this night, through CancelCallDialog); resolves false when it couldn't. Omitted: the item does nothing. */
   onCancel?: (call: VenueCall) => Promise<boolean>;
+  /** The day's title and « Voir le concert » open its Overview (review round 2026-12-15-1, decided). Off only to show the round's "before". */
+  openNight?: boolean;
 };
 
 type View = "month" | "list";
@@ -63,7 +65,7 @@ const isComplete = (call: VenueCall) => call.status === "filled" || confirmedCou
 // switch. Three counters say what needs the venue, the month shows the Calls with the selected
 // day's Call beside it, and the List view splits Upcoming / Past / Cancelled. Cancelled Calls only
 // appear in the List (decision 18 Nov 2026).
-export function VenueCalendar({ copy, lang, calls, today, hrefs, onCancel, initialDate }: VenueCalendarProps) {
+export function VenueCalendar({ copy, lang, calls, today, hrefs, onCancel, initialDate, openNight = true }: VenueCalendarProps) {
   const t = copy;
   const dateLocale = lang === "fr" ? fr : enGB;
   const [view, setView] = useState<View>("month");
@@ -126,7 +128,7 @@ export function VenueCalendar({ copy, lang, calls, today, hrefs, onCancel, initi
             onSelect={setSelected}
           />
           <div className="flex flex-col gap-md">
-            <DayPanel copy={t} lang={lang} date={selected} today={today} call={live.find((c) => c.date === selected)} hrefs={hrefs} />
+            <DayPanel copy={t} lang={lang} date={selected} today={today} call={live.find((c) => c.date === selected)} hrefs={hrefs} openNight={openNight} />
             <NextGig copy={t} lang={lang} calls={upcoming} today={today} hrefs={hrefs} />
           </div>
         </div>
@@ -183,7 +185,7 @@ function Stat({ icon: Icon, value, label, detail, action }: { icon: LucideIcon; 
   );
 }
 
-function DayPanel({ copy: t, lang, date, today, call, hrefs }: { copy: VenueCalendarCopy; lang: Locale; date: string; today: string; call?: VenueCall; hrefs: VenueCalendarProps["hrefs"] }) {
+function DayPanel({ copy: t, lang, date, today, call, hrefs, openNight = false }: { copy: VenueCalendarCopy; lang: Locale; date: string; today: string; call?: VenueCall; hrefs: VenueCalendarProps["hrefs"]; openNight?: boolean }) {
   const dateLocale = lang === "fr" ? fr : enGB;
   const longDay = format(parseISO(date), "EEEE d MMMM", { locale: dateLocale });
   if (!call) {
@@ -211,7 +213,13 @@ function DayPanel({ copy: t, lang, date, today, call, hrefs }: { copy: VenueCale
       <div className="flex items-start justify-between gap-sm">
         <div className="flex flex-col gap-0.5">
           <h2 id={`day-${call.id}`} className="text-title-md font-title">
-            {call.title}
+            {openNight ? (
+              <Link href={call.hrefs.lineup} className="hover:underline">
+                {call.title}
+              </Link>
+            ) : (
+              call.title
+            )}
           </h2>
           <p className="text-label text-muted-foreground first-letter:uppercase">
             {[longDay, call.loadIn ? fill(t.day.loadIn, { time: call.loadIn }) : null].filter(Boolean).join(" · ")}
@@ -272,6 +280,15 @@ function DayPanel({ copy: t, lang, date, today, call, hrefs }: { copy: VenueCale
         </Link>
       ) : !isComplete(call) && call.date >= today ? (
         <p className="text-label text-muted-foreground">{t.day.noApplications}</p>
+      ) : null}
+
+      {openNight ? (
+        <Button asChild variant="secondary">
+          <Link href={call.hrefs.lineup}>
+            {t.day.openNight}
+            <ChevronRightIcon aria-hidden />
+          </Link>
+        </Button>
       ) : null}
     </section>
   );

@@ -8,6 +8,7 @@ import { appHrefs, signedIn, venueShellHrefs } from "../../session";
 import { editorValues, readContacts, readEquipment, readVenue, venueLine, venuePhotoUrl } from "../../venue-data";
 import { ArtistProfilePage } from "./artist-profile-page";
 import { VenueProfileLive } from "./venue-profile-live";
+import { usualTimes } from "../../usual-times";
 
 // The signed-in person's profile editor, on real data in the TEST project: a venue's or an act's,
 // by their role. Not signed in, or no profile yet: the sign-up, which picks up where they left off.
@@ -49,7 +50,8 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
         lang={lang}
         groups={equipment.groups}
         models={equipment.models}
-        profile={editorValues(supabase, venue, equipment, contacts)}
+        // The usual times are private to the venue: read through my_usual_times() (decision 15 Dec 2026).
+        profile={{ ...editorValues(supabase, venue, equipment, contacts), usualTimes: usualTimes((await supabase.rpc("my_usual_times")).data) }}
         publicHref={hrefs.venue(venue.id)}
       />
     </VenueAppShell>

@@ -42,7 +42,11 @@ type CallPageProps = {
   /** "YYYY-MM-DD" from the server. */
   today: string;
   /** The act's application to this Call, if any. */
-  application?: { status: ApplicationStatus; appliedOn: string };
+  application?: { status: ApplicationStatus; appliedOn: string; venueConfirmed?: boolean; artistConfirmed?: boolean };
+  /** Where the act confirms its side (Applications, with the confirm dialog open). Shown once the venue offered the slot. */
+  confirmHref?: string;
+  /** Review round 2026-12-15-2, proposal 8: how the acts share the evening, when the venue said. */
+  sets?: { format: "roles"; opener: number; headliner: number } | { format: "coplateau" };
   backHref: string;
   onApply?: (application: NewApplication) => void;
   onWithdraw?: () => void;
@@ -55,15 +59,22 @@ type CallPageProps = {
   signUpHref?: string;
   /** Applying isn't open yet (the Call is on real data before applications are): Apply is disabled and this says why. */
   applyNote?: string;
+  /** Applying or withdrawing didn't go through (the night closed, a lost connection): said above the bar. */
+  error?: string;
 };
 
 // A Call as the artist sees it (Wonder: Artist Call Page; benchmark: Handshake's "at a glance").
 // Facts first (set, load-in, capacity, and how many of the act's backline needs the venue has),
 // then who's already on the bill, what the venue is looking for, pay, the venue and its gear.
 // The apply bar stays at the bottom; once applied, it shows the application's status instead.
-export function CallPage({ copy, lang, call, artist, today, backHref, onApply, onWithdraw, onFollow, venueHref, equipment, signUpHref, applyNote, ...props }: CallPageProps) {
+export function CallPage({ copy, lang, call, artist, today, backHref, onApply, onWithdraw, onFollow, venueHref, equipment, signUpHref, applyNote, error, confirmHref, sets: setsProp, ...props }: CallPageProps) {
+  const sets = setsProp ?? call.sets;
   const t = copy.call;
   const [application, setApplication] = useState(props.application);
+  // Shortlisted and the venue offered the slot: the act's move, said on the bar with Confirm (Mía,
+  // 15 Dec 2026: "Shortlisted" alone hid that the venue was waiting on the act).
+  const offered = application?.status === "retained" && !!application.venueConfirmed && !application.artistConfirmed;
+  const youConfirmed = application?.status === "retained" && !!application.artistConfirmed && !application.venueConfirmed;
   const [following, setFollowing] = useState(call.venue.followed);
   const [applying, setApplying] = useState(false);
 
@@ -120,10 +131,15 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
 
         <section className="flex flex-col gap-md rounded-card bg-card p-inset-md">
           <dl className="grid grid-cols-3 gap-sm">
-            <Fact label={t.set} value={call.setLengthMinutes ? fill(t.minutes, { n: call.setLengthMinutes }) : "–"} />
+            <Fact label={t.set} value={sets?.format === "roles" ? fill(t.setRange, { opener: sets.opener, headliner: sets.headliner }) : call.setLengthMinutes ? fill(t.minutes, { n: call.setLengthMinutes }) : "–"} />
             <Fact label={t.loadIn} value={call.loadIn ?? "–"} />
             <Fact label={t.capacity} value={call.venue.capacity ? String(call.venue.capacity) : "–"} />
           </dl>
+          {sets ? (
+            <p className="text-label text-muted-foreground">
+              {sets.format === "roles" ? fill(t.setsRoles, { opener: sets.opener, headliner: sets.headliner }) : fill(t.setsCoplateau, { n: call.setLengthMinutes ?? 45 })}
+            </p>
+          ) : null}
           {signUpHref ? null : <p className="flex items-center gap-sm border-t pt-md text-body">
             {needs.length === 0 ? (
               <span className="text-muted-foreground">{t.backlineNone}</span>
@@ -285,14 +301,25 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-10 border-t bg-background">
+        {error ? (
+          <p role="alert" className="mx-auto max-w-3xl px-inset-md pt-sm text-caption text-error md:px-inset-lg">
+            {error}
+          </p>
+        ) : null}
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-md px-inset-md pt-md pb-[max(var(--spacing-md),env(safe-area-inset-bottom))] md:px-inset-lg">
           {application && application.status !== "withdrawn" ? (
             <>
               <div className="flex flex-col gap-1">
                 <StatusBadge group="application" status={application.status} lang={lang} />
-                <span className="text-caption text-muted-foreground">{fill(t.applied, { date: shortDate(application.appliedOn, lang) })}</span>
+                <span className="text-caption text-muted-foreground">
+                  {offered ? fill(t.offered, { venue: call.venue.name }) : youConfirmed ? fill(t.youConfirmed, { venue: call.venue.name }) : fill(t.applied, { date: shortDate(application.appliedOn, lang) })}
+                </span>
               </div>
-              {application.status === "pending" || application.status === "retained" ? (
+              {offered && confirmHref ? (
+                <Button asChild size="lg">
+                  <Link href={confirmHref}>{t.confirmSide}</Link>
+                </Button>
+              ) : application.status === "pending" || application.status === "retained" ? (
                 <Button
                   variant="ghost"
                   onClick={() => {

@@ -12,7 +12,7 @@ const meta = {
     application: {
       venueName: "La Dame de Canton",
       coverSrc: "/photos/bass-in-the-haze.jpg",
-      when: "Tue 15 Sept · 20:00 · Indie night",
+      when: "Tue 15 Sept · 20:00 · Indie concert",
       status: "pending",
       note: "Applied Fri 11 Sept · applications close Mon 14 Sept",
     },

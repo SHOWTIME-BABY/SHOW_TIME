@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { addMinutes, differenceInCalendarDays, format, parseISO } from "date-fns";
 import { enGB, fr } from "date-fns/locale";
-import { ArrowLeftIcon, CalendarPlusIcon, CheckIcon, MapPinIcon, MessageCircleIcon, PhoneIcon, SearchIcon, ShareIcon, UsersIcon } from "lucide-react";
+import { ArrowLeftIcon, CalendarPlusIcon, CheckIcon, ImageIcon, MapPinIcon, MessageCircleIcon, PhoneIcon, SearchIcon, ShareIcon, UploadIcon, UsersIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { ArtistAppCopy } from "@/i18n/app/artist-app";
 import { plural } from "@/i18n/app/venue-app";
@@ -42,6 +42,23 @@ type GigPageProps = {
   onRecommend?: (artistId: string) => void;
   /** Every act on Showtime the act can recommend (a server search later). */
   acts: { id: string; name: string; meta: string }[];
+  /** Round 2026-12-15-2: the venue hasn't shared the running order yet. The bill lists the acts by
+   *  name, with no positions or set times, and « Votre set » says the order is to come. */
+  orderHidden?: boolean;
+  /** Round 2026-12-15-2, proposal 7: stage order with roles, or billing order (headliner on top, as on a poster). */
+  lineupOrder?: "stage" | "billing" | false;
+  /** With no poster yet, the « Affiche » section is a dashed area where the act adds it for everyone
+   *  (Mía, 15 Dec 2026: "upload", the default). "waiting": waiting for the venue. false: hidden (the look before). */
+  posterEmpty?: "waiting" | "upload" | false;
+  /** The act added the poster (with posterEmpty "upload", or posterReplace). */
+  onPosterUpload?: (file: File) => void;
+  /** The act may replace the poster that's there: its own with one poster per act, or the night's
+   *  when another act added it (never the venue's). Mía, 15 Dec 2026. */
+  posterReplace?: boolean;
+  /** Remove the poster without replacing it (with posterReplace, or one the act just added). */
+  onPosterRemove?: () => void;
+  /** One poster per act: the poster is the act's own (the wording changes). */
+  posterOwn?: boolean;
 };
 
 const locales = { en: enGB, fr };
@@ -52,7 +69,22 @@ const locales = { en: enGB, fr };
 // open slots you can recommend an act for; what's on stage and what to bring. "Can't play
 // anymore?" opens the drop-out sheet (Wonder: Artist Drop Out Sheet, decision 23 Nov 2026).
 // A cancelled night stays readable with a banner saying what happened.
-export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, onRecommend, acts }: GigPageProps) {
+export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, onRecommend, acts, orderHidden: hiddenProp, lineupOrder = "billing", posterEmpty = "upload", onPosterUpload, posterReplace = false, posterOwn = false, onPosterRemove }: GigPageProps) {
+  const [added, setAdded] = useState<{ name: string; src: string }>();
+  const [posterError, setPosterError] = useState<string>();
+  const [over, setOver] = useState(false);
+  // What the act just added (or replaced) wins over what the page loaded with.
+  const [removed, setRemoved] = useState(false);
+  const poster = removed ? undefined : (added ?? gig.poster);
+  function addPoster(file: File | undefined) {
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type) || file.size > 10 * 1024 * 1024) return setPosterError(copy.gig.posterBadType);
+    setPosterError(undefined);
+    setRemoved(false);
+    setAdded({ name: file.name, src: URL.createObjectURL(file) });
+    onPosterUpload?.(file);
+  }
+  const orderHidden = hiddenProp ?? gig.orderShared === false;
   const t = copy.gig;
   const call = gig.application.call;
   const venue = call.venue.name;
@@ -66,7 +98,14 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
   const played = days < 0;
   const upcoming = !played && !cancelled && !dropped;
 
-  const bill = gig.bill.filter((act) => !(dropped && act.you)).sort((a, b) => (a.setOrder ?? 99) - (b.setOrder ?? 99));
+  const bill = gig.bill
+    .filter((act) => !(dropped && act.you))
+    .sort(orderHidden ? (a, b) => a.name.localeCompare(b.name) : lineupOrder === "billing" ? (a, b) => (b.setOrder ?? 0) - (a.setOrder ?? 0) : (a, b) => (a.setOrder ?? 99) - (b.setOrder ?? 99));
+  const full = call.desiredArtistCount <= bill.length && bill.length > 1;
+  const lastOnStage = Math.max(...bill.map((a) => a.setOrder ?? 0));
+  // Roles are named only in the stage-order look; in poster order the times say who headlines and
+  // nobody is labelled an opener (Mía, round 2026-12-15-2).
+  const roleOf = (act: (typeof bill)[number]) => (lineupOrder !== "stage" || !full || orderHidden ? null : act.setOrder === lastOnStage ? t.headliner : act.setOrder === 1 ? t.opener : null);
   const openSlots = Math.max(0, call.desiredArtistCount - bill.length);
   const others = bill.filter((act) => !act.you).map((act) => act.name);
 
@@ -153,7 +192,12 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
             <div className="flex items-start justify-between gap-md p-inset-md">
               <div className="flex flex-col gap-1">
                 <span className="text-caption text-muted-foreground uppercase">{t.yourSet}</span>
-                {gig.setTime ? (
+                {orderHidden ? (
+                  <>
+                    <span className="text-title-sm font-title">{t.orderPending}</span>
+                    <span className="text-caption text-muted-foreground">{fill(t.orderPendingHint, { venue })}</span>
+                  </>
+                ) : gig.setTime ? (
                   <>
                     <span className="text-title-md font-title whitespace-nowrap tabular-nums md:text-title-lg">
                       {gig.setTime}
@@ -181,7 +225,7 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
           <dl className="grid grid-cols-3 gap-sm p-inset-md">
             {[
               [t.loadIn, call.loadIn],
-              [t.soundcheck, dropped ? undefined : gig.soundcheck],
+              [t.soundcheck, dropped || orderHidden ? undefined : gig.soundcheck],
               [t.doors, call.doors],
             ].map(([label, value]) => (
               <div key={label} className="flex flex-col-reverse gap-1">
@@ -235,12 +279,12 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
         {/* Running order: the whole bill (one shared Booking), open slots as dashed rows. */}
         <section className="flex flex-col gap-sm">
           <SectionHeading trailing={<span className="text-label text-muted-foreground">{fill(t.confirmedCount, { n: bill.length, total: bill.length + openSlots })}</span>}>
-            {t.runningOrder}
+            {orderHidden || lineupOrder === "billing" ? t.lineupTitle : t.runningOrder}
           </SectionHeading>
-          <ListCard as="ol" aria-label={t.runningOrder}>
+          <ListCard as={orderHidden ? "ul" : "ol"} aria-label={orderHidden || lineupOrder === "billing" ? t.lineupTitle : t.runningOrder}>
             {bill.map((act, i) => (
-              <ListCardItem key={act.name} current={act.you}>
-                <span className={cn("w-4 text-label tabular-nums", act.you ? "text-primary" : "text-muted-foreground")}>{i + 1}</span>
+              <ListCardItem key={act.name} current={act.you} className={cn(lineupOrder && roleOf(act) === t.headliner && "bg-primary/5")}>
+                {orderHidden || lineupOrder === "billing" ? null : <span className={cn("w-4 text-label tabular-nums", act.you ? "text-primary" : "text-muted-foreground")}>{i + 1}</span>}
                 <Avatar kind="act" name={act.name} src={act.photoSrc} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-body">
@@ -248,8 +292,10 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
                     {act.you ? <span className="text-muted-foreground"> · {t.you}</span> : null}
                   </span>
                   <span className="truncate text-caption text-muted-foreground">{act.meta}</span>
+                  {roleOf(act) ? <span className="text-caption font-title text-primary">{roleOf(act)}</span> : null}
                 </span>
-                {act.setTime ? <span className={cn("text-label tabular-nums", act.you ? "font-title" : "text-muted-foreground")}>{act.setTime}</span> : null}
+                {act.setTime && !orderHidden && lineupOrder === "billing" ? <span className={cn("text-label tabular-nums", act.you ? "font-title" : "text-muted-foreground")}>{fill(t.onAt, { time: act.setTime })}</span> : null}
+                {act.setTime && !orderHidden && lineupOrder !== "billing" ? <span className={cn("text-label tabular-nums", act.you ? "font-title" : "text-muted-foreground")}>{act.setTime}</span> : null}
               </ListCardItem>
             ))}
             {Array.from({ length: openSlots }, (_, i) => (
@@ -279,25 +325,92 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
           ) : null}
         </section>
 
-        {gig.poster && !dropped ? (
+        {!poster && posterEmpty && !dropped ? (
+          <section aria-labelledby="gig-poster" className="flex flex-col gap-sm">
+            <SectionHeading id="gig-poster">{t.poster}</SectionHeading>
+            {posterEmpty === "upload" ? (
+              <label
+                data-over={over}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setOver(true);
+                }}
+                onDragLeave={() => setOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setOver(false);
+                  addPoster(e.dataTransfer.files?.[0]);
+                }}
+                className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-card border border-dashed px-md py-lg text-center transition hover:bg-overlay-hover has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 data-[over=true]:border-primary data-[over=true]:bg-primary/5"
+              >
+                <UploadIcon aria-hidden className="mb-1 size-5 text-muted-foreground" />
+                <span className="text-label font-title text-primary">{posterOwn ? t.posterUploadOwn : t.posterUpload}</span>
+                <span className="max-w-sm text-caption text-muted-foreground">{fill(posterOwn ? t.posterUploadOwnHint : t.posterUploadHint, { venue: call.venue.name })}</span>
+                <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => addPoster(e.target.files?.[0])} />
+              </label>
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-1 rounded-card border border-dashed px-md py-lg text-center">
+                <ImageIcon aria-hidden className="mb-1 size-5 text-muted-foreground" />
+                <p className="max-w-sm text-label text-muted-foreground">{fill(t.posterNone, { venue: call.venue.name })}</p>
+              </div>
+            )}
+            {posterError ? (
+              <p role="alert" className="text-caption text-destructive">
+                {posterError}
+              </p>
+            ) : null}
+          </section>
+        ) : null}
+
+        {poster && !dropped ? (
           <section aria-labelledby="gig-poster" className="flex flex-col gap-sm">
             <SectionHeading id="gig-poster">{t.poster}</SectionHeading>
             <div className="flex items-center gap-md rounded-card bg-card p-inset-md">
-              {/\.pdf$/i.test(gig.poster.name) ? (
+              {/\.pdf$/i.test(poster.name) ? (
                 <span aria-hidden className="flex h-28 w-20 shrink-0 items-center justify-center rounded-sm bg-secondary text-caption font-title text-muted-foreground">PDF</span>
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={gig.poster.src} alt="" className="h-28 w-20 shrink-0 rounded-sm object-cover" />
+                <img src={poster.src} alt="" className="h-28 w-20 shrink-0 rounded-sm object-cover" />
               )}
               <div className="flex flex-col gap-sm">
-                <p className="text-label text-muted-foreground">{t.posterIntro}</p>
-                <Button asChild variant="outline" size="sm" className="w-fit">
-                  <a href={gig.poster.src} download={gig.poster.name}>
-                    {t.downloadPoster}
-                  </a>
-                </Button>
+                {added ? <p className="text-caption font-title text-primary">{t.posterYours}</p> : null}
+                {t.posterIntro ? <p className="text-label text-muted-foreground">{posterOwn ? t.posterOwnIntro : t.posterIntro}</p> : null}
+                <div className="flex flex-wrap gap-xs">
+                  <Button asChild variant="outline" size="sm" className="w-fit">
+                    <a href={poster.src} download={poster.name}>
+                      {t.downloadPoster}
+                    </a>
+                  </Button>
+                  {(posterReplace || added) && onPosterUpload ? (
+                    <Button asChild variant="ghost" size="sm" className="w-fit has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50">
+                      <label>
+                        {t.posterReplace}
+                        <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => addPoster(e.target.files?.[0])} />
+                      </label>
+                    </Button>
+                  ) : null}
+                  {(posterReplace || added) && onPosterRemove ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="w-fit"
+                      onClick={() => {
+                        setRemoved(true);
+                        setAdded(undefined);
+                        onPosterRemove();
+                      }}
+                    >
+                      {t.posterRemove}
+                    </Button>
+                  ) : null}
+                </div>
               </div>
             </div>
+            {posterError ? (
+              <p role="alert" className="text-caption text-destructive">
+                {posterError}
+              </p>
+            ) : null}
           </section>
         ) : null}
 
@@ -402,13 +515,16 @@ type DropOutSheetProps = {
 };
 
 // Dropping out (Wonder: Artist Drop Out Sheet). Says what happens before asking anything; a
-// reason and a message are required (drop_out_of_gig); "Keep my spot" is the main button.
+// reason and a message are required (drop_out_of_gig); "Keep my spot" is the main button. The
+// drop-out button is never greyed: pressing it early says what's missing (Mía, 15 Dec 2026: a
+// greyed button with no reason given read as broken).
 function DropOutSheet({ open, onOpenChange, copy, lang, gig, others, messageHref, onConfirm }: DropOutSheetProps) {
   const t = copy.gig.dropOut;
   const call = gig.application.call;
   const venue = call.venue.name;
   const [reason, setReason] = useState("");
   const [message, setMessage] = useState("");
+  const [tried, setTried] = useState(false);
   const date = format(parseISO(call.date), "EEE d MMM", { locale: locales[lang] });
   const ready = reason && message.trim();
   const reasons = Object.entries(t.reasons).map(([value, label]) => ({ value, label }));
@@ -417,7 +533,7 @@ function DropOutSheet({ open, onOpenChange, copy, lang, gig, others, messageHref
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="max-h-[92dvh] gap-lg overflow-y-auto rounded-t-card p-inset-lg md:inset-x-auto md:left-1/2 md:w-full md:max-w-xl md:-translate-x-1/2">
+      <SheetContent side="bottom" className="max-h-[92dvh] gap-lg overflow-y-auto rounded-t-card p-inset-lg md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:max-h-[88dvh] md:w-full md:max-w-xl md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-card md:border">
         <div className="flex flex-col gap-1">
           <SheetTitle className="text-title-lg font-title">{fill(t.title, { title: subtitle(call) })}</SheetTitle>
           <SheetDescription className="text-label text-muted-foreground">{fill(gig.setTime ? t.line : t.lineNoSet, { venue, date, time: gig.setTime ?? "" })}</SheetDescription>
@@ -435,14 +551,24 @@ function DropOutSheet({ open, onOpenChange, copy, lang, gig, others, messageHref
         <div className="flex flex-col gap-sm">
           <h3 id="drop-out-why" className="text-label font-title">{fill(t.why, { venue })}</h3>
           <ChoiceChips type="single" aria-labelledby="drop-out-why" options={reasons} value={reason} onValueChange={setReason} />
-          <CountedTextarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={1000} placeholder={t.placeholder} aria-label={t.message} aria-describedby="drop-out-only" />
+          {tried && !reason ? (
+            <p role="alert" className="text-caption text-error">
+              {t.needReason}
+            </p>
+          ) : null}
+          <CountedTextarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={1000} placeholder={t.placeholder} aria-label={t.message} aria-describedby="drop-out-only" aria-invalid={tried && !message.trim() ? true : undefined} />
+          {tried && !message.trim() ? (
+            <p role="alert" className="text-caption text-error">
+              {fill(t.needMessage, { venue })}
+            </p>
+          ) : null}
           <p id="drop-out-only" className="text-caption text-muted-foreground">
             {fill(t.onlyVenue, { venue })}
           </p>
         </div>
 
         <div className="flex flex-col gap-sm">
-          <Button variant="secondary" size="lg" disabled={!ready} onClick={() => ready && onConfirm(reason as DropOutReason, message.trim())}>
+          <Button variant="secondary" size="lg" onClick={() => (ready ? onConfirm(reason as DropOutReason, message.trim()) : setTried(true))}>
             {t.confirm}
           </Button>
           <Button size="lg" onClick={() => onOpenChange(false)}>

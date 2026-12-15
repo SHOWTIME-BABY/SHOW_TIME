@@ -8,7 +8,7 @@ import { sampleApplications } from "./artist-calls";
 
 // Group chats per night (decision 29 Nov 2026). Made-up names except La Dame de Canton (partner).
 
-/** Indie night at La Dame de Canton, as the venue sees it. Not started: "Start a group chat". */
+/** Indie concert at La Dame de Canton, as the venue sees it. Not started: "Start a group chat". */
 export function sampleVenueGroupChat(lang: Locale, started = true): VenueGroupChat {
   const fr = lang === "fr";
   const marees = { name: "Les Marées", kind: "act" as const, photoSrc: "/photos/at-the-mic.jpg" };
@@ -24,7 +24,7 @@ export function sampleVenueGroupChat(lang: Locale, started = true): VenueGroupCh
     : [];
   return {
     // Les Marées play last on the venue's running order: the headliner, named first without a title.
-    title: groupChatName(fr ? "mar. 15 sept." : "Tue 15 Sept", { title: fr ? "Soirée indé" : "Indie night", actsHeadlinerFirst: ["Les Marées", "The Low End"] }),
+    title: groupChatName(fr ? "mar. 15 sept." : "Tue 15 Sept", { title: fr ? "Concert indé" : "Indie concert", actsHeadlinerFirst: ["Les Marées", "The Low End"] }),
     acts: [marees, lowEnd],
     items,
     time: started ? "09:13" : undefined,
@@ -32,7 +32,7 @@ export function sampleVenueGroupChat(lang: Locale, started = true): VenueGroupCh
   };
 }
 
-/** The Low End's group chats: Garage night, opened by the venue, with Velours and Night Tram. */
+/** The Low End's group chats: Garage concert, opened by the venue, with Velours and Night Tram. */
 export function sampleArtistGroupChats(lang: Locale, today: string): ArtistGroupChat[] {
   const fr = lang === "fr";
   const app = sampleApplications(lang, today).find((a) => a.id === "a-boule")!;
@@ -44,7 +44,7 @@ export function sampleArtistGroupChats(lang: Locale, today: string): ArtistGroup
       id: "group-a-boule",
       applicationId: app.id,
       date: app.call.date,
-      title: groupChatName(shortDate(app.call.date, lang), { title: fr ? "Soirée garage" : "Garage night", actsHeadlinerFirst: ["Night Tram", "The Low End", "Velours"] }),
+      title: groupChatName(shortDate(app.call.date, lang), { title: fr ? "Concert garage" : "Garage concert", actsHeadlinerFirst: ["Night Tram", "The Low End", "Velours"] }),
       people: [venue, velours, tram],
       lastAt: `${today}T16:40:00`,
       unread: true,

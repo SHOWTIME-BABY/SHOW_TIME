@@ -40,7 +40,9 @@ type ApplySheetProps = {
 
 const NOTE_MAX = 500;
 
-// Applying to a Call (Wonder: Artist Apply Sheet; benchmark: Upwork). A sheet, not a page: who's
+// Applying to a Call (Wonder: Artist Apply Sheet; benchmark: Upwork). On a phone it rises from the
+// bottom; from md up it sits centred, so it never touches the bottom edge (Mía, 15 Dec 2026: a
+// sheet resting on the edge looked stuck when the page behind wouldn't scroll). A sheet, not a page: who's
 // coming (the band, solo, or part of the band with a count per instrument), an optional message,
 // the equipment the venue doesn't list, and what the venue will see. No uploads: the profile
 // does the work.
@@ -97,7 +99,7 @@ export function ApplySheet({ open, onOpenChange, copy: t, lang, availabilityId, 
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="max-h-[92dvh] gap-0 overflow-y-auto rounded-t-card md:inset-x-auto md:left-1/2 md:w-full md:max-w-xl md:-translate-x-1/2">
+      <SheetContent side="bottom" className="max-h-[92dvh] gap-0 overflow-y-auto rounded-t-card md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:max-h-[88dvh] md:w-full md:max-w-xl md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-card md:border">
         <span aria-hidden className="mx-auto mt-2 h-1 w-10 rounded-full bg-secondary md:hidden" />
         <div className="flex flex-col gap-lg p-inset-md md:p-inset-lg">
           <div className="flex flex-col gap-1 pr-10">
