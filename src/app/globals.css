@@ -111,6 +111,8 @@ body {
     animation: intro-in 900ms ease both;
   }
   .lights-front { z-index: 3; }
+  /* After the arrival the beams are simply there: no page-load fade (intro-end.ts). */
+  html.intro-done .lights-back { animation: none; }
   .lights-swing {
     position: absolute;
     inset: 0;
@@ -170,14 +172,14 @@ body {
   .hero.lights-follow::after { opacity: 1; }
 
   /* ----- Arrival: html.intro-pending is set before paint by hero.tsx -----
-     0–1.275s lines of light trace the lights, then everything below runs 1.275s
-     later (--intro-shift): 0–0.425s cans off, pointing down · 0.425–1.36s they tilt in · 1.36s on,
-     2.465s off, 3.145s on again · calc(var(--intro-shift) + 3.3065s), on that last flicker, the same light
-     floods the hero pink (0.2975s). */
+     0–0.83s lines of light trace the lights and cross-fade into the cans (0.64–1.19s), then everything below runs
+     0.83s later (--intro-shift): 0–0.425s cans off, pointing down · 0.425–1.36s they tilt in · 1.36s on,
+     2.465s off, 3.145s on again · calc(var(--intro-shift) + 3.3065s), on that last flicker, the pink
+     cuts in (review round 2026-12-15-5: a cut on the beat, lines 0.85s). */
   /* The page's own background turns ink too, so no pink shows around the
      stage when a window is resized, zoomed or scaled. */
   html.intro-pending {
-    --intro-shift: 1.275s;
+    --intro-shift: 0.829s;
     overflow: hidden;
     background: var(--st-color-brand-ink);
   }
@@ -191,7 +193,7 @@ body {
        the name and lights but over the rest of the page. */
     z-index: -1;
     background: var(--st-color-brand-ink);
-    animation: intro-out 298ms ease-out calc(var(--intro-shift) + 3.3065s) forwards;
+    animation: intro-out 1ms step-end calc(var(--intro-shift) + 3.3065s) forwards;
   }
   html.intro-pending .intro-skip {
     display: block;
@@ -203,27 +205,28 @@ body {
     font-size: 15px;
     font-weight: 600;
     color: var(--st-color-brand-paper);
-    animation: intro-skip-ink 298ms ease-out calc(var(--intro-shift) + 3.3065s) forwards;
+    animation: intro-skip-ink 1ms step-end calc(var(--intro-shift) + 3.3065s) forwards;
   }
   .intro-skip:hover { text-decoration: underline; text-underline-offset: 4px; }
   html.intro-pending .hero-name {
     opacity: 0;
-    animation: intro-in 298ms ease-out calc(var(--intro-shift) + 3.3065s) forwards;
+    animation: intro-in 1ms step-end calc(var(--intro-shift) + 3.3065s) forwards;
   }
   html.intro-pending .hero-name-stage {
     animation:
       intro-lights 2.21s linear calc(var(--intro-shift) + 1.36s) both,
-      intro-out 298ms ease-out calc(var(--intro-shift) + 3.3065s) forwards;
+      intro-out 1ms step-end calc(var(--intro-shift) + 3.3065s) forwards;
   }
-  html.intro-pending .lights-front { animation: intro-in 340ms ease-out var(--intro-shift) both; }
-  /* On the dark stage the beams sit behind the name, plain; they hand over to
-     the soft-light beams as the pink comes up. */
+  /* The lines of light become the cans: a slow, even crossfade that starts while the lines still
+     glow and ends just before the cans turn (review round 2026-12-15-6, option B). */
+  html.intro-pending .lights-front { animation: intro-in 558ms cubic-bezier(0.45, 0, 0.55, 1) 0.636s both; }
+  /* On the dark stage the beams sit behind the name, plain; they stay on
+     through the cut and turn into the soft-light beams when the arrival ends
+     (intro-end.ts, the same frame), so they never drop out. */
   html.intro-pending .lights-back {
     z-index: 0;
     mix-blend-mode: normal;
-    animation:
-      intro-in 340ms ease-out var(--intro-shift) both,
-      intro-out 298ms ease-out calc(var(--intro-shift) + 3.3065s) forwards;
+    animation: intro-in 340ms ease-out var(--intro-shift) both;
   }
   html.intro-pending .lights-swing-l { animation: intro-tilt 0.935s cubic-bezier(0.65, 0, 0.25, 1.12) calc(var(--intro-shift) + 0.425s) both; }
   html.intro-pending .lights-swing-r { animation: intro-tilt 0.935s cubic-bezier(0.65, 0, 0.25, 1.12) calc(var(--intro-shift) + 0.425s) both; }
@@ -232,10 +235,10 @@ body {
     z-index: 4;
     --trace-w: 2.5;
     --head-w: 4.5;
-    animation: intro-trace-out 510ms ease-out 1.1475s both;
+    animation: intro-trace-out 332ms ease-out 0.746s both;
   }
   html.intro-pending .intro-trace .intro-trail,
-  html.intro-pending .intro-trace .intro-head { animation-delay: 0.1275s; animation-duration: 1.105s; }
+  html.intro-pending .intro-trace .intro-head { animation-delay: 0.083s; animation-duration: 0.718s; }
   html.intro-pending .lights-lens,
   html.intro-pending .lights-beam { animation: intro-lights 2.21s linear calc(var(--intro-shift) + 1.36s) both; }
 }
@@ -260,6 +263,7 @@ body {
      once the page is pink they're barely there. */
   .mlights-back { z-index: 0; mix-blend-mode: screen; opacity: 0.32; animation: mlights-faint 900ms ease both; }
   .mlights-back .mlights-swing { opacity: 0.75; } /* as on desktop */
+  html.intro-done .mlights-back { animation: none; }
   .mlights-front { z-index: 3; }
   .hero-name { position: relative; z-index: 1; }
   /* Like desktop: the name stays ink, and fades to pink where the beams
@@ -283,10 +287,10 @@ body {
   .mlights-fill { position: absolute; inset: 0; width: 100%; height: 100%; }
 
   /* ----- Arrival: html.intro-pending-m is set before paint by hero.tsx -----
-     0–0.935s lines of light trace the lights, then everything below runs 0.935s
-     later (--intro-shift): 0–0.2125s cans off, pointing down · 0.2125–0.8075s they tilt in · 0.8075s on,
-     flicker off at 1.445s, on again 1.7425s · calc(var(--intro-shift) + 1.9125s) the pink floods in (0.255s). */
-  html.intro-pending-m { --intro-shift: 0.935s; overflow: hidden; background: var(--st-color-brand-ink); }
+     0–0.61s lines of light trace the lights and cross-fade into the cans (0.44–0.76s), then everything below runs
+     0.61s later (--intro-shift): 0–0.2125s cans off, pointing down · 0.2125–0.8075s they tilt in · 0.8075s on,
+     flicker off at 1.445s, on again 1.7425s · calc(var(--intro-shift) + 1.9125s) the pink cuts in. */
+  html.intro-pending-m { --intro-shift: 0.608s; overflow: hidden; background: var(--st-color-brand-ink); }
   html.intro-pending-m body { background: var(--st-color-brand-ink); }
   html.intro-pending-m .hero-name-wrap { z-index: 61; }
   html.intro-pending-m .mintro-backdrop {
@@ -295,7 +299,7 @@ body {
     inset: 0;
     z-index: -1;
     background: var(--st-color-brand-ink);
-    animation: intro-out 255ms ease-out calc(var(--intro-shift) + 1.9125s) forwards;
+    animation: intro-out 1ms step-end calc(var(--intro-shift) + 1.9125s) forwards;
   }
   html.intro-pending-m .mintro-skip {
     display: block;
@@ -307,9 +311,9 @@ body {
     font-size: 15px;
     font-weight: 600;
     color: var(--st-color-brand-paper);
-    animation: intro-skip-ink 255ms ease-out calc(var(--intro-shift) + 1.9125s) forwards;
+    animation: intro-skip-ink 1ms step-end calc(var(--intro-shift) + 1.9125s) forwards;
   }
-  html.intro-pending-m .hero-name { opacity: 0; animation: intro-in 255ms ease-out calc(var(--intro-shift) + 1.9125s) forwards; }
+  html.intro-pending-m .hero-name { opacity: 0; animation: intro-in 1ms step-end calc(var(--intro-shift) + 1.9125s) forwards; }
   html.intro-pending-m .mlights-stage-name {
     display: block;
     position: absolute;
@@ -320,7 +324,7 @@ body {
     pointer-events: none;
     animation:
       mintro-lights 1.105s linear calc(var(--intro-shift) + 0.8075s) both,
-      intro-out 255ms ease-out calc(var(--intro-shift) + 1.9125s) forwards;
+      intro-out 1ms step-end calc(var(--intro-shift) + 1.9125s) forwards;
   }
   /* On the dark stage the light falls on the name: pink where the beams
      cross, ink towards the edges (desktop's stage name, stacked). */
@@ -331,12 +335,13 @@ body {
     -webkit-background-clip: text;
     background-clip: text;
   }
-  html.intro-pending-m .mlights-front { animation: intro-in 255ms ease-out var(--intro-shift) both; }
+  /* As desktop: the lines become the cans, ending just before they turn. */
+  html.intro-pending-m .mlights-front { animation: intro-in 320ms cubic-bezier(0.45, 0, 0.55, 1) 0.44s both; }
+  /* Stays on through the cut, then settles to the faint beams (as desktop). */
   html.intro-pending-m .mlights-back {
     mix-blend-mode: normal;
-    animation:
-      intro-in 255ms ease-out var(--intro-shift) both,
-      intro-out 255ms ease-out calc(var(--intro-shift) + 1.9125s) forwards;
+    opacity: 1;
+    animation: intro-in 255ms ease-out var(--intro-shift) both;
   }
   html.intro-pending-m .mlights-swing-l { animation: intro-tilt 0.595s cubic-bezier(0.65, 0, 0.25, 1.12) calc(var(--intro-shift) + 0.2125s) both; }
   html.intro-pending-m .mlights-swing-r { animation: intro-tilt 0.595s cubic-bezier(0.65, 0, 0.25, 1.12) calc(var(--intro-shift) + 0.2125s) both; }
@@ -345,10 +350,10 @@ body {
     z-index: 4;
     --trace-w: 1.6;
     --head-w: 3;
-    animation: intro-trace-out 425ms ease-out 0.85s both;
+    animation: intro-trace-out 255ms ease-out 0.5525s both;
   }
   html.intro-pending-m .intro-trace-m .intro-trail,
-  html.intro-pending-m .intro-trace-m .intro-head { animation-delay: 0.085s; animation-duration: 0.85s; }
+  html.intro-pending-m .intro-trace-m .intro-head { animation-delay: 0.055s; animation-duration: 0.5525s; }
   html.intro-pending-m .mlights-lens,
   html.intro-pending-m .mlights-beam { animation: mintro-lights 1.105s linear calc(var(--intro-shift) + 0.8075s) both; }
 }
