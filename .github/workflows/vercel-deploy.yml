@@ -59,9 +59,15 @@ jobs:
       - name: Build
         run: vercel build $PROD_FLAG --token="$VERCEL_TOKEN"
 
+      # --archive=tgz uploads the build as one file: the Hobby plan allows 5,000 uploaded files a
+      # day, and file-by-file deploys of every branch used that up on 15 Dec 2026.
+      # The URL is saved in a variable first so a failed deploy fails the step (inside `echo "$(…)"`
+      # the error was swallowed and the run still showed green).
       - name: Deploy
         id: deploy
-        run: echo "url=$(vercel deploy --prebuilt $PROD_FLAG --token="$VERCEL_TOKEN")" >> "$GITHUB_OUTPUT"
+        run: |
+          url=$(vercel deploy --prebuilt --archive=tgz $PROD_FLAG --token="$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Summary
         run: echo "Deployed **${{ github.ref_name }}** ($TARGET) to ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
