@@ -36,6 +36,8 @@ export type VenueGigData = {
   schedule: { loadIn?: string; soundchecks?: string; doors: string; firstSet?: string; curfew?: string };
   /** Each set's length, chosen when the Call was posted; changed from Edit the Call. */
   setLengthMinutes?: number;
+  /** The headliner's set when it differs (round 2026-12-15-2, proposal 8). */
+  headlinerLengthMinutes?: number;
   /** Acts recommended for the open slot by acts on the bill, not reviewed yet (Recommendation, pending_review). */
   recommendations?: { id: string; name: string; meta: string; photoSrc?: string; by: string }[];
   riders: { in: number; total: number };
@@ -96,6 +98,8 @@ type GigOverviewProps = {
     rememberTimes?: boolean;
     /** Round 2026-12-15-2, proposal 7: the list in stage order with roles and the headliner stressed, or in billing order (headliner on top). */
     lineupOrder?: "stage" | "billing";
+    /** Round 2026-12-15-2: a length per act in the times window; the headliner's from headlinerLengthMinutes. */
+    perActLength?: boolean;
   };
   /** Offers the open slot to a recommended act (approve_recommendation), or dismisses it. */
   onRecommendation?: (id: string, approve: boolean) => void;
@@ -375,7 +379,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
           <p aria-live="polite" className="sr-only">
             {announcement}
           </p>
-          {onSetTimes && settingTimes ? <SetTimesDialog copy={t} acts={acts} slots={gig.slots} onOpenChange={setSettingTimes} onSave={onSetTimes} setLength={timesLook ? gig.setLengthMinutes : undefined} editHref={gig.hrefs.edit} suggest={proposed.suggestTimes} doors={gig.schedule.doors} onRemember={proposed.rememberTimes ? (onRememberTimes ?? (() => {})) : undefined} /> : null}
+          {onSetTimes && settingTimes ? <SetTimesDialog copy={t} acts={acts} slots={gig.slots} onOpenChange={setSettingTimes} onSave={onSetTimes} setLength={timesLook ? gig.setLengthMinutes : undefined} editHref={gig.hrefs.edit} suggest={proposed.suggestTimes} doors={gig.schedule.doors} headlinerLength={proposed.perActLength ? (openSlots.length === 0 && acts.length > 1 ? (gig.headlinerLengthMinutes ?? gig.setLengthMinutes) : gig.setLengthMinutes) : undefined} onRemember={proposed.rememberTimes ? (onRememberTimes ?? (() => {})) : undefined} /> : null}
         </section>
 
         <section aria-labelledby="gig-schedule" className="flex flex-col gap-md">
@@ -671,6 +675,7 @@ function SetTimesDialog({
   suggest,
   doors,
   onRemember,
+  headlinerLength,
 }: {
   copy: VenueGigCopy;
   acts: GigAct[];
@@ -685,10 +690,23 @@ function SetTimesDialog({
   doors?: string;
   /** Shown: a box to keep these times as the venue's usual ones, called after a save when ticked. */
   onRemember?: () => void;
+  /** Given: each act has its own length field, the last act (headliner) starting from this one. */
+  headlinerLength?: number;
 }) {
+  const perAct = headlinerLength !== undefined;
+  const [lengths, setLengths] = useState(() => acts.map((_, i) => String(perAct && i === acts.length - 1 ? headlinerLength : (setLength ?? ""))));
   const [remember, setRemember] = useState(true);
   const empty = !slots.some((s) => s.start) && !acts.some((a) => a.soundcheck);
-  const suggestion = doors && setLength ? suggestTimes(acts.length, doors, setLength) : null;
+  // Once times are suggested, a changed length moves the acts after it (the soundchecks stay).
+  function changeLength(index: number, value: string) {
+    const next = lengths.map((v, j) => (j === index ? value : v));
+    setLengths(next);
+    if (suggested && doors && setLength) {
+      const flowed = suggestTimes(acts.length, doors, setLength, next.map((v) => Number(v) || setLength)).sets;
+      setTimes((all) => all.map((row, i) => (i > index ? { ...row, setTime: flowed[i] } : row)));
+    }
+  }
+  const suggestion = doors && setLength ? suggestTimes(acts.length, doors, setLength, perAct ? lengths.map((v) => Number(v) || setLength) : undefined) : null;
   const [times, setTimes] = useState(() =>
     acts.map((act, i) =>
       suggest === "prefill" && empty && suggestion
@@ -742,7 +760,7 @@ function SetTimesDialog({
         {suggested && doors && setLength ? (
           <p className="flex gap-sm rounded-sm bg-primary/10 p-3 text-label">
             <SparklesIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
-            {fill(t.times.suggested, { doors, n: setLength, gap: CHANGEOVER })}
+            {perAct && headlinerLength && headlinerLength !== setLength ? fill(t.times.suggestedRoles, { doors, n: setLength, headliner: headlinerLength, gap: CHANGEOVER }) : fill(t.times.suggested, { doors, n: setLength, gap: CHANGEOVER })}
           </p>
         ) : null}
         <ol className="flex flex-col gap-md">
@@ -753,10 +771,15 @@ function SetTimesDialog({
                 <Avatar kind="act" size="xs" name={act.name} src={act.photoSrc} />
                 <span className="truncate">{act.name}</span>
               </span>
-              <div className="grid grid-cols-2 gap-sm">
+              <div className={cn("grid gap-sm", perAct ? "grid-cols-3" : "grid-cols-2")}>
                 <Field label={fill(t.times.set, { n: i + 1 })} htmlFor={`set-${act.id}`}>
                   <Input id={`set-${act.id}`} type="time" className="px-3" value={times[i].setTime} onChange={(e) => change(i, "setTime", e.target.value)} />
                 </Field>
+                {perAct ? (
+                  <Field label={t.times.length} htmlFor={`length-${act.id}`}>
+                    <Input id={`length-${act.id}`} inputMode="numeric" maxLength={3} className="px-3" value={lengths[i]} onChange={(e) => changeLength(i, e.target.value.replace(/\D/g, ""))} />
+                  </Field>
+                ) : null}
                 <Field label={t.times.soundcheck} htmlFor={`soundcheck-${act.id}`}>
                   <Input id={`soundcheck-${act.id}`} type="time" className="px-3" value={times[i].soundcheck} onChange={(e) => change(i, "soundcheck", e.target.value)} />
                 </Field>
@@ -814,13 +837,15 @@ const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.
 const toTime = (minutes: number) => `${String(Math.floor(((minutes % 1440) + 1440) % 1440 / 60)).padStart(2, "0")}:${String((((minutes % 60) + 60) % 60)).padStart(2, "0")}`;
 
 /** Usual timings (round 2026-12-15-2): first set 30 min after doors, a 15-minute changeover, and
- *  soundchecks in reverse order (headliner first, 30 min each, 20 from four acts) ending 15 min before doors. */
-export function suggestTimes(count: number, doors: string, setLength: number) {
+ *  soundchecks in reverse order (headliner first, 30 min each, 20 from four acts) ending 15 min before doors.
+ *  A longer headliner set (proposal 8) only moves the end of the evening, as the headliner plays last. */
+export function suggestTimes(count: number, doors: string, setLength: number, lengths?: number[]) {
   const open = toMinutes(doors);
   const check = count >= 4 ? 20 : 30;
   const firstCheck = open - 15 - count * check;
   return {
-    sets: Array.from({ length: count }, (_, i) => toTime(open + 30 + i * (setLength + CHANGEOVER))),
+    // Each set starts after the ones before it and a changeover; with no lengths given, all are setLength.
+    sets: Array.from({ length: count }, (_, i) => toTime(open + 30 + Array.from({ length: i }, (_, j) => (lengths?.[j] ?? setLength) + CHANGEOVER).reduce((a, b) => a + b, 0))),
     soundchecks: Array.from({ length: count }, (_, i) => toTime(firstCheck + (count - 1 - i) * check)),
   };
 }

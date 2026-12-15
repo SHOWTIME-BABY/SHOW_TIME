@@ -53,7 +53,7 @@ export type VenueProfileValues = {
   usualTimes?: UsualTimes;
 };
 
-export type UsualTimes = { loadIn: string; doors: string; setLength: string; changeover: string; soundcheck: string; curfew: string };
+export type UsualTimes = { loadIn: string; doors: string; setLength: string; headliner?: string; changeover: string; soundcheck: string; curfew: string };
 
 type Section = "basics" | "photos" | "equipment" | "place" | "night" | "links";
 const sections: Section[] = ["basics", "photos", "equipment", "place", "night", "links"];
@@ -419,6 +419,7 @@ function NightEditor({ copy: t, loadInNotes, contacts, usualTimes, onChange }: {
                 ["doors", n.usualDoors, "time"],
                 ["curfew", n.usualCurfew, "time"],
                 ["setLength", n.usualSetLength, "minutes"],
+                ["headliner", n.usualHeadliner, "minutes"],
                 ["changeover", n.usualChangeover, "minutes"],
                 ["soundcheck", n.usualSoundcheck, "minutes"],
               ] as const
@@ -430,7 +431,7 @@ function NightEditor({ copy: t, loadInNotes, contacts, usualTimes, onChange }: {
                   inputMode={kind === "time" ? undefined : "numeric"}
                   maxLength={kind === "time" ? undefined : 3}
                   className="px-3"
-                  value={usualTimes[key]}
+                  value={usualTimes[key] ?? ""}
                   onChange={(e) => onChange({ usualTimes: { ...usualTimes, [key]: kind === "time" ? e.target.value : e.target.value.replace(/\D/g, "") } })}
                   aria-describedby={fieldIds(`usual-${key}`).message}
                 />

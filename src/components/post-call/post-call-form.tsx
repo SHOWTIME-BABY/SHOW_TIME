@@ -103,6 +103,10 @@ type PostCallFormProps = {
    *  the −/+ alone at the far right was easy to miss). The others stay for that round's record: the
    *  old −/+ stepper, a highlighted row with the count line (Luma), two cards "One act / Several". */
   actsPicker?: "stepper" | "chips" | "row" | "cards";
+  /** Review round 2026-12-15-2, proposal 8: with several acts, how they share the evening.
+   *  "lengths": an openers' and a headliner's set length. "format": first choose headliner and
+   *  openers or co-plateau. Not saved yet: needs a column on Availability once decided. */
+  setsFormat?: "lengths" | "format";
   /** While the Calls are being saved: the button waits. */
   saving?: boolean;
   /** Why saving failed ("You already have a Call on…"), shown under the button. */
@@ -145,9 +149,13 @@ export function PostCallForm(props: PostCallFormProps) {
   const [loadIn, setLoadIn] = useState(initial?.loadIn ?? "18:00");
   const [doors, setDoors] = useState(initial?.doors ?? "20:00");
   const [setLength, setSetLength] = useState(initial?.setLength ?? "45");
+  const [headlinerLength, setHeadlinerLength] = useState("60");
+  const [format, setFormat] = useState<"roles" | "coplateau">("roles");
   const [chosenDeadline, setDeadline] = useState<Deadline>(initial ? (initial.closesOn ? "date" : "none") : "twoWeeks");
   const [deadlineDate, setDeadlineDate] = useState(initial?.closesOn ?? "");
   const [acts, setActs] = useState(initial?.acts ?? 1);
+  // Proposal 8: with several acts, the set field may be the openers' one.
+  const withRoles = !!props.setsFormat && acts > 1 && (props.setsFormat === "lengths" || format === "roles");
   const [genres, setGenres] = useState<string[]>(initial?.genres ?? []);
   const [minAudience, setMinAudience] = useState<AudienceMinimum | "">(initial?.minAudience ?? "");
   const a = audienceCopy(lang);
@@ -408,7 +416,7 @@ export function PostCallForm(props: PostCallFormProps) {
                       onChange={(event) => setDoors(event.target.value)}
                     />
                   </Field>
-                  <Field label={t.setLength} htmlFor="call-set">
+                  <Field label={t.setLength} htmlFor="call-set" className={withRoles ? "invisible" : undefined}>
                     <div className="relative">
                       <Input
                         id="call-set"
@@ -461,6 +469,34 @@ export function PostCallForm(props: PostCallFormProps) {
               min={Math.max(1, props.minActs ?? 0)}
               looking={looking}
             />
+            {props.setsFormat && acts > 1 ? (
+              <div className="flex flex-col gap-sm">
+                {props.setsFormat === "format" ? (
+                  <Field label={t.sets.format} group hint={format === "coplateau" ? t.sets.coplateauHint : undefined}>
+                    <ChoiceChips
+                      type="single"
+                      aria-label={t.sets.format}
+                      value={format}
+                      onValueChange={(value) => value && setFormat(value as "roles" | "coplateau")}
+                      options={[
+                        { value: "roles", label: t.sets.roles },
+                        { value: "coplateau", label: t.sets.coplateau },
+                      ]}
+                    />
+                  </Field>
+                ) : null}
+                {withRoles ? (
+                  <div className="grid max-w-md grid-cols-2 gap-sm">
+                    <Field label={t.sets.opener} htmlFor="call-set-opener" hint={t.sets.rolesHint}>
+                      <Input id="call-set-opener" inputMode="numeric" value={setLength} onChange={(event) => setSetLength(event.target.value.replace(/\D/g, "").slice(0, 3))} />
+                    </Field>
+                    <Field label={t.sets.headliner} htmlFor="call-set-headliner">
+                      <Input id="call-set-headliner" inputMode="numeric" value={headlinerLength} onChange={(event) => setHeadlinerLength(event.target.value.replace(/\D/g, "").slice(0, 3))} />
+                    </Field>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
             <Field label={t.lookingFor} htmlFor="call-genres" hint={t.anyGenre}>
               <GenreSelect
                 inputId="call-genres"
