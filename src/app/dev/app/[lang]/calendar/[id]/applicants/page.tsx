@@ -35,7 +35,7 @@ export default async function ApplicantsPage({ params }: { params: Promise<{ lan
         now={new Date().toISOString()}
         callId={id}
         // Messages aren't on real data yet: the tab and "Message" open the sample screen.
-        hrefs={{ overview: hrefs.callOverview(id), messages: `/dev/call/${lang}/messages`, edit: hrefs.editCall(id) }}
+        hrefs={{ overview: hrefs.callOverview(id), communication: hrefs.communication(id), messages: `/dev/call/${lang}/messages`, edit: hrefs.editCall(id) }}
       />
     </CallShell>
   );

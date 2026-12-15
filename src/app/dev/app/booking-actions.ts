@@ -228,6 +228,16 @@ export async function setTimes(callId: string, times: { id: string; setTime: str
   return { ok: true };
 }
 
+/** The venue offers the slot to a recommended act (it starts shortlisted, the venue's side
+ *  confirmed) or ignores the recommendation. `id` is "rec:<recommendation id>". */
+export async function reviewRecommendation(id: string, offer: boolean): Promise<BookingResult> {
+  const recId = String(id).replace(/^rec:/, "");
+  if (!UUID.test(recId)) return { ok: false, error: "failed" };
+  const { supabase } = await client();
+  const { error } = await supabase.rpc("review_recommendation", { p_recommendation: recId, p_approve: offer === true });
+  return error ? refused("review the recommendation", error) : { ok: true };
+}
+
 /** An act on the bill adds the concert's poster while there is none (decision 15 Dec 2026). The
  *  file is already in posters/<Call id>/; add_call_poster() checks it and records it on the Date. */
 export async function addCallPoster(callId: string, path: string): Promise<BookingResult> {
@@ -272,6 +282,29 @@ export async function keepUsualTimes(callId: string): Promise<BookingResult> {
   const { data, error } = await supabase.from("venue_profiles").update({ usual_times: usual }).eq("user_id", user.id).select("id");
   if (error) return refused("keep the usual times", error);
   return data?.length ? { ok: true } : { ok: false, error: "failed" };
+}
+
+/** One poster per act, or one for the night (the venue's switch on « Communication », 15 Dec 2026). */
+export async function setPosterPerAct(callId: string, on: boolean): Promise<BookingResult> {
+  if (!UUID.test(String(callId))) return { ok: false, error: "failed" };
+  const { supabase } = await client();
+  const { data, error } = await supabase.from("availabilities").update({ poster_per_act: on === true }).eq("id", callId).select("id");
+  if (error) return refused("switch the posters", error);
+  return data?.length ? { ok: true } : { ok: false, error: "failed" };
+}
+
+/** The poster the venue just uploaded for one act on the bill (its booking_artists row). */
+export async function setActPoster(callId: string, lineupId: string, path: string): Promise<BookingResult> {
+  const file = text(path, 300);
+  if (!UUID.test(String(callId)) || !UUID.test(String(lineupId)) || !file.startsWith(`${callId}/`) || !/^[0-9a-f-]{36}\/[A-Za-z0-9._-]+$/.test(file) || file.includes("..")) return { ok: false, error: "failed" };
+  const { supabase } = await client();
+  const { data: old } = await supabase.from("booking_artists").select("poster_path").eq("id", lineupId).maybeSingle();
+  const { data, error } = await supabase.from("booking_artists").update({ poster_path: file }).eq("id", lineupId).select("id");
+  if (error) return refused("save the act's poster", error);
+  if (!data?.length) return { ok: false, error: "failed" };
+  const previous = (old as { poster_path: string | null } | null)?.poster_path;
+  if (previous && previous !== file) await supabase.storage.from("posters").remove([previous]);
+  return { ok: true };
 }
 
 /** The poster the venue just uploaded (posters/<Call id>/…) becomes the night's poster. */

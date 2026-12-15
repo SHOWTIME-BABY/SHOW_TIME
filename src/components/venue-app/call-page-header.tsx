@@ -13,7 +13,7 @@ type CallPageHeaderProps = {
   /** "Tue 15 September · Doors 20:00 · Rock, Indie · Fixed rate €100", already formatted. */
   subtitle: string;
   current: CallTab;
-  /** communication: review round 2026-12-15-3, option B (its own tab); left out, no such tab. */
+  /** communication: its own tab (round 2026-12-15-3, decided 15 Dec 2026); left out, no such tab. */
   tabs: Record<Exclude<CallTab, "communication">, { href: string; count?: number }> & { communication?: { href: string; count?: number } };
   copy: { label: string; overview: string; applicants: string; messages: string; communication?: string; newCount: string };
   /** On the right: the lineup bars and Edit Call (Applicants), Preview as an act and Edit Call (Overview).

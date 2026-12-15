@@ -29,7 +29,7 @@ const fr = venueGigCopy("fr");
 
 type Proposed = React.ComponentProps<typeof GigOverview>["proposed"];
 // Later decisions (round 2026-12-15-2) are off here, so the frames show what this round showed.
-const before: Proposed = { suggestTimes: false, order: false, lineupOrder: false, perActLength: false, rememberTimes: false };
+const before: Proposed = { suggestTimes: false, order: false, lineupOrder: false, perActLength: false, rememberTimes: false, communication: false };
 
 // No set or soundcheck time decided yet: the state Mía saw.
 function noTimes() {

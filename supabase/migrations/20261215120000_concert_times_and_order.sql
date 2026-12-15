@@ -126,7 +126,7 @@ begin
     raise exception 'bad_poster';
   end if;
   update public.availabilities set poster_path = p_path, poster_added_by = me
-  where id = p_availability and poster_path is null;
+  where id = p_availability and poster_path is null and not poster_per_act;
   if not found then
     raise exception 'poster_exists';
   end if;
@@ -135,3 +135,33 @@ $$;
 
 revoke execute on function public.add_call_poster(uuid, text) from public, anon;
 grant execute on function public.add_call_poster(uuid, text) to authenticated;
+
+-- 5. One poster per act ------------------------------------------------------------------------
+-- Mía, 15 Dec 2026 (round 2026-12-15-3): some venues make a poster for each act, for each act's own
+-- social media, often on co-plateaus where the acts don't know each other. The venue (only) turns
+-- it on for a Date; each act on the bill then gets its own poster, under posters/<Call id>/ like
+-- the shared one, so the acts on the bill can read them. Acts don't add posters in this mode.
+
+alter table public.availabilities
+  add column poster_per_act boolean not null default false;
+
+comment on column public.availabilities.poster_per_act is
+  'The venue makes one poster per act (booking_artists.poster_path) instead of one for the night.';
+
+alter table public.booking_artists
+  add column poster_path text check (char_length(poster_path) <= 300);
+
+comment on column public.booking_artists.poster_path is
+  'With availabilities.poster_per_act: this act''s own poster, in posters/<availability id>/.';
+
+-- The venue writes it (its update policy on booking_artists); the column grant opens it.
+grant update (poster_path) on public.booking_artists to authenticated;
+
+-- An act adds the night's poster only when the Date has one poster for everyone.
+create or replace function public.can_add_poster(p_folder text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.availabilities a
+    where a.id::text = p_folder and a.poster_path is null and not a.poster_per_act and public.is_on_booking(a.id)
+  )
+$$;

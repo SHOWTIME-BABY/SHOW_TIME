@@ -637,6 +637,12 @@ console.log('\nConcert times and order (15 Dec)');
   await expectError('…nor record one', A, `select add_call_poster($1, $2)`, [call, `${call}/by-a.jpg`], 'poster_exists');
   await expectRows('…nor delete the poster', A, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/by-a.jpg`], (r) => r.length === 0);
   await expectRows('the venue can still replace it', VENUE, `update availabilities set poster_path = null, poster_added_by = null where id = $1 returning id`, [call], (r) => r.length === 1);
+  await expectRows('the venue turns on one poster per act', VENUE, `update availabilities set poster_per_act = true where id = $1 returning id`, [call], (r) => r.length === 1);
+  await expectError('…an act on the bill can no longer add the night\'s poster', A, ...put('posters', `${call}/per-act.jpg`), 'row-level security');
+  await expectRows('…the venue gives A its own poster', VENUE, `update booking_artists ba set poster_path = $2 from bookings b where b.id = ba.booking_id and b.availability_id = $1 and ba.artist_id = $3 returning ba.id`, [call, `${call}/a-own.jpg`, art[A]], (r) => r.length === 1);
+  await expectRows('…A cannot change it', A, `update booking_artists ba set poster_path = null from bookings b where b.id = ba.booking_id and b.availability_id = $1 returning ba.id`, [call], (r) => r.length === 0);
+  await expectRows('…A sees which poster is its own', A, `select ba.poster_path from booking_artists ba join bookings b on b.id = ba.booking_id where b.availability_id = $1 and ba.artist_id = $2`, [call, art[A]], (r) => r[0]?.poster_path === `${call}/a-own.jpg`);
+  await expectRows('…another venue cannot turn it off', VENUE2, `update availabilities set poster_per_act = false where id = $1 returning id`, [call], (r) => r.length === 0);
 }
 
 console.log(`\n${passed} passed, ${failures.length} failed`);

@@ -173,6 +173,8 @@ export type ArtistGig = {
   groupChat?: { preview: string; time: string; unread?: boolean };
   /** availabilities.poster_path, as a signed URL: the same poster for everyone on the bill. */
   poster?: { src: string; name: string };
+  /** The venue makes one poster per act: this one is the act's own, and only the venue adds it. */
+  posterPerAct?: boolean;
   /** The act's Application. */
   application: ArtistApplication;
   /** This act's BookingArtist: set_time, soundcheck_time, set_order (null until the venue sets them). */

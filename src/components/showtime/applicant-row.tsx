@@ -1,4 +1,4 @@
-import { SparklesIcon } from "lucide-react";
+import { ThumbsUpIcon } from "lucide-react";
 import { Avatar } from "@/components/showtime/avatar";
 import { cn } from "@/lib/utils";
 
@@ -54,7 +54,7 @@ export function ApplicantRow({ applicant, selected, unseenLabel, onSelect, class
         <span className="truncate text-caption text-muted-foreground">{applicant.meta}</span>
         {applicant.recommendedBy ? (
           <span className="flex items-start gap-1 text-caption font-title text-primary">
-            <SparklesIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
+            <ThumbsUpIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
             {applicant.recommendedBy}
           </span>
         ) : null}

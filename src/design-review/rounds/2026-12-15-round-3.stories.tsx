@@ -24,7 +24,7 @@ const gig = sampleVenueGig("fr", "#");
 const now = new Date("2026-09-01T12:00:00Z");
 
 function Overview({ communication }: { communication?: "section" | "tab" }) {
-  return <GigOverview copy={fr} lang="fr" gig={gig} onReorder={fn()} onSetTimes={async () => true} onPosterChange={fn()} onRequestKit={fn()} onDownloadKit={fn()} proposed={{ communication }} />;
+  return <GigOverview copy={fr} lang="fr" gig={gig} onReorder={fn()} onSetTimes={async () => true} onPosterChange={fn()} onRequestKit={fn()} onDownloadKit={fn()} proposed={{ communication: communication ?? false }} />;
 }
 
 function CommunicationTab() {

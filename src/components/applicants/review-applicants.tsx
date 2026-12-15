@@ -33,16 +33,16 @@ type ReviewApplicantsProps = {
   applications: ReviewApplication[];
   /** ISO "now", from the server, so "2 h" reads the same on both sides. */
   now: string;
-  hrefs: { overview: string; messages: string; edit: string };
+  hrefs: { overview: string; messages: string; edit: string; /** The « Communication » tab, when the Call has one. */ communication?: string };
   /** Unread messages on this Call, for the Messages tab. */
   unreadMessages?: number;
   /** Called after each decision, with the application's new state (saving comes with sign-in). */
   onDecision?: (decision: Decision, application: ReviewApplication) => void;
   /** Called when the venue raises the acts wanted to confirm one more act than planned. */
   onRaiseActs?: (desiredArtistCount: number) => void;
-  /** Review round 2026-12-15-3: recommended acts (not applied) pinned at the top of « En attente »,
-   *  or in their own first stage. Off: shown like any application (the look before). */
-  recommendations?: "pinned" | "stage";
+  /** Recommended acts (not applied) pinned at the top of « En attente » (round 2026-12-15-3, decided:
+   *  "pinned", the default), or in their own first stage. false: shown like any application. */
+  recommendations?: "pinned" | "stage" | false;
   /** Offers the slot to a recommended act (true) or dismisses the recommendation. */
   onRecommendation?: (application: ReviewApplication, offer: boolean) => void;
 };
@@ -58,7 +58,7 @@ const stages: ReviewStatus[] = ["pending", "retained", "accepted", "declined"];
 /** How long a confirm that puts an act on the bill waits before it's sent (Undo works meanwhile). */
 export const CONFIRM_HOLD_MS = 5000;
 
-export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, onDecision, onRaiseActs, recommendations, onRecommendation, ...props }: ReviewApplicantsProps) {
+export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, onDecision, onRaiseActs, recommendations = "pinned", onRecommendation, ...props }: ReviewApplicantsProps) {
   const [desired, setDesired] = useState(props.call.desiredArtistCount);
   const call: ReviewCall = { ...props.call, desiredArtistCount: desired };
   const [confirming, setConfirming] = useState(false);
@@ -191,7 +191,8 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
   );
 
   // Shortcuts (Wellfound): J / K move, S shortlist, C confirm, X not selected. Never while typing.
-  const actions = current ? available(current) : [];
+  // A recommended act hasn't applied: only « Proposer la place » or « Ignorer », no shortcuts.
+  const actions = current && !(current.recommendationOnly && recommendations) ? available(current) : [];
   const keyRef = useRef<(event: KeyboardEvent) => void>(() => {});
   const onKey = (event: KeyboardEvent) => {
     const target = event.target as HTMLElement | null;
@@ -230,7 +231,7 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
         subtitle={call.subtitle}
         current="applicants"
         copy={t.tabs}
-        tabs={{ overview: { href: hrefs.overview }, applicants: { href: "#", count: unseen }, messages: { href: hrefs.messages, count: unreadMessages } }}
+        tabs={{ overview: { href: hrefs.overview }, ...(hrefs.communication ? { communication: { href: hrefs.communication } } : {}), applicants: { href: "#", count: unseen }, messages: { href: hrefs.messages, count: unreadMessages } }}
         actions={
           <>
             <LineupSlots

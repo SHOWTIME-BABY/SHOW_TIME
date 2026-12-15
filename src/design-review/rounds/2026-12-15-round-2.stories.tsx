@@ -34,7 +34,7 @@ import { ReviewRound, type Proposal } from "../review-round";
 type Proposed = React.ComponentProps<typeof GigOverview>["proposed"];
 // Round 2's decisions became the Aperçu's defaults; every frame here starts from the look before,
 // so each one still shows only what its proposal changes.
-const before: Proposed = { suggestTimes: false, order: false, lineupOrder: false, perActLength: false, rememberTimes: false };
+const before: Proposed = { suggestTimes: false, order: false, lineupOrder: false, perActLength: false, rememberTimes: false, communication: false };
 
 const base = sampleVenueGig("fr", "#");
 const noTimes: VenueGigData = {

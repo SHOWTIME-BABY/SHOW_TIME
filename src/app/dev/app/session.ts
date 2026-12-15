@@ -35,6 +35,7 @@ export const appHrefs = (lang: Locale) => ({
   /** A Call's page for its venue: Overview (the night) and Applicants. */
   callOverview: (id: string) => `/dev/app/${lang}/calendar/${id}`,
   applicants: (id: string) => `/dev/app/${lang}/calendar/${id}/applicants`,
+  communication: (id: string) => `/dev/app/${lang}/calendar/${id}/communication`,
   /** The act's applications, and one confirmed gig (by application id). */
   applications: `/dev/app/${lang}/applications`,
   gig: (applicationId: string) => `/dev/app/${lang}/gigs/${applicationId}`,
