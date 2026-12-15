@@ -434,9 +434,15 @@ export function ProofFilm({ copy }: { copy: ProofCopy }) {
   const section = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
   const [p, setP] = useState(0);
+  // Firefox moves less per wheel step than Chrome, so the same film took more scrolling there
+  // (Mía, 16 Dec): a shorter run gives it about the same feel.
+  const [short, setShort] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia(WIDE);
-    const sync = () => setOn(mq.matches);
+    const sync = () => {
+      setOn(mq.matches);
+      setShort(/firefox/i.test(navigator.userAgent));
+    };
     sync();
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
@@ -457,7 +463,7 @@ export function ProofFilm({ copy }: { copy: ProofCopy }) {
     };
   }, [on]);
   return (
-    <div ref={section} className="proof-film relative h-[1000vh]">
+    <div ref={section} className="proof-film relative" style={{ height: short ? "700vh" : "1000vh" }}>
       <div className="sr-only">
         <h2>{copy.heading}</h2>
         <p>{copy.paragraph}</p>
