@@ -18,7 +18,16 @@ export const H = 540;
 // `bleed`: how far past the drawing the paper may print (for a scene shown with room around it)
 export function PaperFilter({ id, color, scale, height = H, bleed = 0 }: { id: string; color: string; scale: number; height?: number; bleed?: number }) {
   return (
-    <filter id={id} filterUnits="userSpaceOnUse" x={-60 - bleed} y={-60 - bleed} width={W + 120 + 2 * bleed} height={height + 300 + 2 * bleed} colorInterpolationFilters="sRGB">
+    // With `bleed`, the paper follows each piece instead of the drawing's frame, so it prints past
+    // the frame's edges as far as the piece goes. Safari draws nothing at all for a filter whose
+    // area on screen is too large, so a frame-wide area grown by the bleed left the film blank there.
+    <filter
+      id={id}
+      colorInterpolationFilters="sRGB"
+      {...(bleed
+        ? { filterUnits: "objectBoundingBox", x: "-25%", y: "-25%", width: "150%", height: "150%" }
+        : { filterUnits: "userSpaceOnUse", x: -60, y: -60, width: W + 120, height: height + 300 })}
+    >
       {/* a slightly torn edge */}
       {/* short, shallow waves (Mía, round 10: the long deep waves read as wobbly, not as paper) */}
       <feTurbulence type="fractalNoise" baseFrequency={0.16} numOctaves={2} seed={4} result="tear" />
