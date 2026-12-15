@@ -1,17 +1,27 @@
 import type { Locale } from "@/i18n/config";
 import { Spotlight, type SpotlightKind } from "./spotlight";
+import { ProofFilm } from "./proof-film";
 
 type Step = { title: string; text: string; caption: string; piece: SpotlightKind };
 export type ProofCopy = { heading: string; paragraph: string; lang: Locale; steps: Step[] };
 
 // "From a free Thursday to showtime": the steps of a booking, each proved by
 // the pieces of the app that do it. Text and figure swap sides from one step to the next.
-export function ProofSteps({ copy }: { copy: ProofCopy }) {
+// With `film` (home page), wide screens with motion on get the steps as one film instead
+// (proof-film.tsx; globals.css swaps .proof-tiles for .proof-film).
+export function ProofSteps({ copy, film = false }: { copy: ProofCopy; film?: boolean }) {
   return (
-    <section aria-labelledby="proof-heading" className="bg-brand-paper px-4 py-20 md:px-6 md:py-[160px]">
-      <div data-reveal className="mx-auto flex max-w-[1392px] flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <h2 id="proof-heading" className="text-[36px] leading-[0.95] font-bold tracking-[-0.03em] text-balance md:max-w-[680px] md:text-[60px]">{copy.heading}</h2>
-        <p className="text-[18px] leading-[1.5] md:w-[520px] md:text-[20px]">{copy.paragraph}</p>
+    <section aria-labelledby="proof-heading" className={film ? "proof-has-film relative" : "relative"}>
+      {film && <ProofFilm copy={copy} />}
+      <div className="proof-tiles relative bg-brand-paper px-4 pb-20 md:px-6 md:pb-[160px]">
+      {/* The spotlight (globals.css .proof-intro): the section comes up dark, then a pink circle
+          opens behind the heading, pinned in the middle, holds, and fills the screen.
+          Without scroll animations it is a plain heading on pink. */}
+      <div className="proof-intro -mx-4 px-4 pt-20 md:-mx-6 md:px-6 md:pt-[160px]">
+        <div className="proof-intro-inner mx-auto flex max-w-[880px] flex-col items-center gap-6 text-center">
+          <h2 id="proof-heading" className="text-[36px] leading-[0.95] font-bold tracking-[-0.03em] text-balance md:text-[60px]">{copy.heading}</h2>
+          <p className="max-w-[560px] text-[18px] leading-[1.5] text-balance md:text-[20px]">{copy.paragraph}</p>
+        </div>
       </div>
 
       <ol className="mx-auto mt-16 flex max-w-[1392px] flex-col gap-24 md:mt-[120px] md:gap-[160px]">
@@ -34,6 +44,7 @@ export function ProofSteps({ copy }: { copy: ProofCopy }) {
           );
         })}
       </ol>
+      </div>
     </section>
   );
 }

@@ -1,0 +1,123 @@
+"use client";
+
+import { useEffect, useId, useRef } from "react";
+
+// "Too many stages are dark": the stage, drawn, dark, that lights up as you scroll to it
+// (review round 2026-12-15-7, 1.B). The beams, cans and yokes are the splash artwork
+// (public/brand/splash/, one 1200 × 1226 frame); the gear and the front row are drawn here
+// and go through a print-grain filter, so they read as two-tone print like the lamps.
+//
+// Motion (globals.css .stage-scene): tied to scrolling, so it follows your thumb and can't
+// get in the way. The light comes on with the intro's stutter, then the front row steps in.
+// Without scroll-driven animations (or with reduced motion) the stage is simply lit.
+//
+// Sketch-level drawing for now: Mía to judge it on the page before the artwork is redrawn.
+
+const W = 1200;
+const H = 1226;
+const VIEW = "0 0 1200 1226"; // the whole splash frame, so the cans show
+const splash = (name: string) => `/brand/splash/${name}.png`;
+
+// Gear on the stage floor (y 1080).
+function Gear() {
+  return (
+    <>
+      <rect x={196} y={828} width={208} height={252} rx={10} />
+      <path d="M262,828 L262,806 L338,806 L338,828" />
+      <circle cx={300} cy={918} r={50} />
+      <circle cx={300} cy={1024} r={42} />
+      <circle cx={232} cy={852} r={6} />
+      <circle cx={256} cy={852} r={6} />
+      <path d="M404,1060 C470,1075 520,1090 560,1078" fill="none" />
+      <path d="M600,1040 L600,770 M600,1040 L556,1080 M600,1040 L644,1080 M600,1040 L600,1080" fill="none" />
+      <rect x={590} y={716} width={20} height={58} rx={10} transform="rotate(-18 600 745)" />
+      <circle cx={860} cy={990} r={88} />
+      <circle cx={860} cy={990} r={30} />
+      <ellipse cx={740} cy={936} rx={54} ry={16} />
+      <path d="M740,952 L740,1080 M712,1080 L768,1080" fill="none" />
+      <ellipse cx={872} cy={880} rx={46} ry={14} />
+      <path d="M990,1080 L990,812 M930,822 L1050,800" fill="none" />
+      <path d="M106,1080 L1100,1080" fill="none" />
+    </>
+  );
+}
+
+function standing(x: number, y: number, s: number) {
+  return {
+    d: `M${x - 44 * s},${y} L${x - 44 * s},${y - 30 * s} Q${x - 44 * s},${y - 64 * s} ${x - 16 * s},${y - 68 * s} L${x + 16 * s},${y - 68 * s} Q${x + 44 * s},${y - 64 * s} ${x + 44 * s},${y - 30 * s} L${x + 44 * s},${y} Z`,
+    head: { cx: x, cy: y - 98 * s, r: 26 * s },
+  };
+}
+
+function FrontRow() {
+  return (
+    <>
+      {[180, 300, 430, 560, 690, 820, 950, 1070].map((x, i) => {
+        const m = standing(x, 1226 + (i % 2) * 14, 1.15 + (i % 3) * 0.06);
+        return (
+          <g key={x}>
+            <path d={m.d} />
+            <circle {...m.head} />
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+export function StageScene({ label }: { label: string }) {
+  const ref = useRef<SVGSVGElement>(null);
+  const noise = useRef<SVGFETurbulenceElement>(null);
+  const fid = `stage-grain-${useId().replace(/:/g, "")}`;
+
+  // Keep the grain about 2 px on screen whatever size the stage is drawn at.
+  useEffect(() => {
+    const svg = ref.current;
+    if (!svg) return;
+    const fit = () => noise.current?.setAttribute("baseFrequency", String(0.42 / Math.max(0.2, Math.min(svg.clientWidth / 1200, svg.clientHeight / 1226))));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(svg);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <svg ref={ref} viewBox={VIEW} preserveAspectRatio="xMidYMid meet" className="stage-scene absolute inset-0 h-full w-full bg-brand-ink" role="img" aria-label={label}>
+      <defs>
+        <filter id={fid} filterUnits="userSpaceOnUse" x={0} y={0} width={1200} height={1226} colorInterpolationFilters="sRGB">
+          <feTurbulence ref={noise} type="fractalNoise" baseFrequency={0.6} numOctaves={2} seed={11} result="noise" />
+          <feComposite in="SourceAlpha" in2="noise" operator="arithmetic" k1={0} k2={1} k3={1} k4={-0.72} result="mix" />
+          <feComponentTransfer in="mix" result="dots">
+            <feFuncA type="discrete" tableValues="0 1" />
+          </feComponentTransfer>
+          <feFlood floodColor="#e682b8" />
+          <feComposite in2="dots" operator="in" />
+        </filter>
+      </defs>
+      <image className="stage-light" href={splash("stage")} width={W} height={H} />
+      {/* The gear: ink bodies that cut the light; pink outlines, faint in the dark, full once lit. */}
+      <g fill="#2b2929">
+        <Gear />
+      </g>
+      <g className="stage-dim" filter={`url(#${fid})`} fill="none" stroke="#fff" strokeOpacity={0.42} strokeWidth={9} strokeLinejoin="round" strokeLinecap="round">
+        <Gear />
+      </g>
+      <g className="stage-light" filter={`url(#${fid})`} fill="none" stroke="#fff" strokeWidth={9} strokeLinejoin="round" strokeLinecap="round">
+        <Gear />
+      </g>
+      {/* The front row: there all along, shown by the light, then stepping in. */}
+      <g className="stage-crowd">
+        {/* full pink cut-outs, like the crowd at showtime in the steps (Mía, 15 Dec) */}
+        <g filter={`url(#${fid})`} fill="#fff">
+          <FrontRow />
+        </g>
+      </g>
+      <image href={splash("yoke-left")} width={W} height={H} />
+      <image href={splash("yoke-right")} width={W} height={H} />
+      <image href={splash("can-left-off")} width={W} height={H} />
+      <image href={splash("can-right-off")} width={W} height={H} />
+      <image className="stage-light" href={splash("can-left-on")} width={W} height={H} />
+      <image className="stage-light" href={splash("can-right-on")} width={W} height={H} />
+    </svg>
+  );
+}

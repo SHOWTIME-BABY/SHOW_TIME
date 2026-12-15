@@ -1,11 +1,12 @@
-import Image from "next/image";
+import { StageScene } from "./stage-scene";
 
 type Side = { title: string; text: string };
 export type DarkStageCopy = { heading: string; lead: string; play: Side; book: Side; photoAlt: string };
 
 // "Too many stages are dark": the problem, from both sides, on the ink ground
-// the lamp section then lights up. The haze photo fills the right half.
-export function DarkStage({ copy, photo }: { copy: DarkStageCopy; photo: string }) {
+// the lamp section then lights up. The right half is the stage, drawn, which lights up
+// as you scroll to it (stage-scene.tsx; it replaced the haze photo, round 2026-12-15-7).
+export function DarkStage({ copy }: { copy: DarkStageCopy }) {
   return (
     <section aria-labelledby="dark-heading" className="on-ink bg-brand-ink text-brand-paper">
       <div className="mx-auto grid max-w-[1440px] lg:grid-cols-2">
@@ -23,11 +24,8 @@ export function DarkStage({ copy, photo }: { copy: DarkStageCopy; photo: string 
             ))}
           </div>
         </div>
-        <div className="relative isolate min-h-[420px] overflow-hidden bg-brand-paper md:min-h-[560px] lg:min-h-full">
-          {/* Duotone like the logo's print: grey photo multiplied on pink, then
-              its shadows lifted to ink, so it reads as pink light on ink. */}
-          <Image src={photo} alt={copy.photoAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="drift object-cover contrast-[1.15] grayscale mix-blend-multiply" />
-          <div aria-hidden className="absolute inset-0 bg-brand-ink mix-blend-lighten" />
+        <div className="relative isolate min-h-[420px] overflow-clip bg-brand-ink md:min-h-[560px] lg:min-h-full">
+          <StageScene label={copy.photoAlt} />
         </div>
       </div>
     </section>

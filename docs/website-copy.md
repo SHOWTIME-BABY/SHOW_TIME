@@ -43,7 +43,7 @@ Order (decided 26 Nov 2026, `docs/landing-challenge.md`): hero, the dark stage, 
 | `dark.home.play.text` | You write to twelve venues. Two read it. None answer. Nobody told you the bar down the road wanted a band on Thursdays. | Vous écrivez à douze lieux. Deux lisent. Aucun ne répond. Personne ne vous a dit que le bar d’à côté cherchait un groupe pour le jeudi. |
 | `dark.home.book.title` | If you book | Si vous programmez |
 | `dark.home.book.text` | Five inboxes, DMs, people walking in mid-service. You book whoever got through, not whoever fit the night. | Cinq boîtes mail, des DM, des groupes qui passent en plein service. Vous programmez celles et ceux qui ont réussi à passer, pas forcément les bons pour la soirée. |
-| `dark.home.photoAlt` | A bassist on stage, seen from behind, facing a crowd in the haze | Un bassiste sur scène, de dos, face à un public dans la fumée |
+| `dark.home.photoAlt` | A small stage with an amp, a mic and a drum kit, lit by two stage lights, the front row below | Une petite scène avec un ampli, un micro et une batterie, éclairée par deux projecteurs, le premier rang devant |
 
 ### Two lights (the form)
 
@@ -76,6 +76,10 @@ Order (decided 26 Nov 2026, `docs/landing-challenge.md`): hero, the dark stage, 
 | `form.errorServer` | Something went wrong on our side. Try again in a minute. | Un souci de notre côté. Merci de réessayer dans une minute. |
 | `form.emailPlaceholderTu` | your@email.com | ton@email.com |
 | `form.privacyLinkTu` | How we use your email | Ce qu’on fait de ton e-mail |
+| `form.playAgain` | Play it again | Rejouer |
+| `form.playHint` | Press to play it again, hold to keep the sound going. | Appuyez pour rejouer, maintenez pour faire durer le son. |
+| `form.playHintTu` | Press to play it again, hold to keep the sound going. | Appuie pour rejouer, garde appuyé pour faire durer le son. |
+| `form.fallen` | Easy, it’s only the waitlist. | Doucement, ce n’est que la liste d’attente. |
 | `form.optionalIntro` | Optional, so we know who you are and where: | Facultatif, pour savoir qui vous êtes et où : |
 | `form.optionalIntroTu` | Optional, so we know who you are and where you play: | Facultatif, pour savoir qui tu es et où tu joues : |
 | `form.actLabel` | You play | Tu joues |
@@ -107,7 +111,9 @@ Order (decided 26 Nov 2026, `docs/landing-challenge.md`): hero, the dark stage, 
 
 ### From a free Thursday to showtime
 
-Proof figures (decided 26 Nov 2026, review round 4): each step shows one or two pieces of the app, rendered live from the app's components over a grey concert photo, not a whole screenshot (`src/components/site/spotlight.tsx`; which piece per step in `proof-screens.ts`). The text inside the pieces is sample app content in `spotlight-words.ts`, not in this doc or the sheet: artist-side pieces say *tu*, venue-side *vous*. Real venue names only for partners (Le Truskel, La Dame de Canton).
+Proof figures (decided 26 Nov 2026, review round 4): each step shows one or two pieces of the app, rendered live from the app's components under a cut-paper scene of that step (since 15 Dec 2026, review round 9; the scenes' few drawn words are in `src/components/site/cutout/step-scenes.tsx`), not a whole screenshot (`src/components/site/spotlight.tsx`; which piece per step in `proof-screens.ts`). The text inside the pieces is sample app content in `spotlight-words.ts`, not in this doc or the sheet: artist-side pieces say *tu*, venue-side *vous*. Real venue names only for partners (Le Truskel, La Dame de Canton).
+
+On the home page, from 1024 px wide with motion on, the steps play as one full-screen film instead (since 16 Dec 2026, review round 11, `src/components/site/proof-film.tsx`): same heading, paragraph, titles and texts, no captions; each step's line above the title reads « heading · 2/4 ».
 
 | Key | English | Français |
 | --- | --- | --- |
@@ -307,7 +313,7 @@ Order: hero, five inboxes, the app screens, the form, your booker still chooses,
 | `dark.venues.play.text` | Emails, DMs, people walking in mid-service. You book whoever got through, not whoever fit the night. | Des mails, des DM, des groupes qui passent en plein service. Vous programmez celles et ceux qui ont réussi à passer, pas forcément les bons pour la soirée. |
 | `dark.venues.book.title` | Running the night | Faire tourner la soirée |
 | `dark.venues.book.text` | Who arrives when, who brings the bass amp, who’s on first. It all lives in a group chat and in your head. | Qui arrive à quelle heure, qui apporte l’ampli basse, qui joue en premier. Tout vit dans un groupe WhatsApp et dans votre tête. |
-| `dark.venues.photoAlt` | A bassist on stage, seen from behind, facing a crowd in the haze | Un bassiste sur scène, de dos, face à un public dans la fumée |
+| `dark.venues.photoAlt` | A small stage with an amp, a mic and a drum kit, lit by two stage lights, the front row below | Une petite scène avec un ampli, un micro et une batterie, éclairée par deux projecteurs, le premier rang devant |
 
 ### One place for the whole night
 
