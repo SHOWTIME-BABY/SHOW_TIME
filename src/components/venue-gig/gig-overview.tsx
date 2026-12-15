@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowDownIcon, ArrowUpIcon, Building2Icon, ClockIcon, GripVerticalIcon, ImageIcon, MoreHorizontalIcon, CheckIcon, ChevronRightIcon, EuroIcon, MapPinIcon, MegaphoneIcon, MessageCircleIcon, PhoneIcon, SpeakerIcon, UserPlusIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, Building2Icon, CircleAlertIcon, ClockIcon, DownloadIcon, EyeOffIcon, GripVerticalIcon, ImageIcon, MoreHorizontalIcon, CheckIcon, ChevronRightIcon, EuroIcon, MapPinIcon, MegaphoneIcon, MessageCircleIcon, PhoneIcon, SendIcon, SparklesIcon, SpeakerIcon, UploadIcon, UserPlusIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { VenueGigCopy } from "@/i18n/app/venue-gig";
 import { CommKit, missingFromKit, type ActKit } from "./comm-kit";
@@ -33,6 +33,10 @@ export type VenueGigData = {
   shortlisted: number;
   pending: number;
   schedule: { loadIn?: string; soundchecks?: string; doors: string; firstSet?: string; curfew?: string };
+  /** Each set's length, chosen when the Call was posted; changed from Edit the Call. */
+  setLengthMinutes?: number;
+  /** Acts recommended for the open slot by acts on the bill, not reviewed yet (Recommendation, pending_review). */
+  recommendations?: { id: string; name: string; meta: string; photoSrc?: string; by: string }[];
   riders: { in: number; total: number };
   /** The poster for the night, shared with the acts on the bill (review 28 Nov 2026). */
   poster?: { name: string; src?: string };
@@ -69,6 +73,27 @@ type GigOverviewProps = {
   onRequestKit?: (actId: string, message: string) => void;
   /** Saves each act's set and soundcheck time ("" = not decided); false keeps the dialog open with an error. */
   onSetTimes?: (times: { id: string; setTime: string; soundcheck: string }[]) => Promise<boolean>;
+  /** Review round 2026-12-15-1 (Mía's test, 15 Dec 2026), each proposal on its own so a round can
+   *  show it before and after. times (decided, on unless false): « Ajouter les horaires » while
+   *  none are set, and the set length in the dialog. poster and kit: still being decided (round
+   *  2026-12-15-2). */
+  proposed?: {
+    times?: boolean;
+    poster?: boolean;
+    kit?: boolean;
+    /** Round 2026-12-15-2. Suggested times: a button in the times window, or the window opens filled in. */
+    suggestTimes?: "button" | "prefill";
+    /** Round 2026-12-15-2. The acts see the order once the venue shares it, or once it saves the times. */
+    order?: "share" | "withTimes";
+    /** Round 2026-12-15-2. The poster's empty state: a dashed zone under its checklist row, or its own card. */
+    posterZone?: "row" | "card";
+    /** Round 2026-12-15-2. The kits: a status badge plus « Voir le kit » on each act, or their own checklist card. */
+    kitLayout?: "badge" | "checklist";
+    /** Round 2026-12-15-2. Recommended acts in the open slot, to offer the slot or dismiss. */
+    recommendations?: boolean;
+  };
+  /** Offers the open slot to a recommended act (approve_recommendation), or dismisses it. */
+  onRecommendation?: (id: string, approve: boolean) => void;
 };
 
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
@@ -78,7 +103,7 @@ const fill = (text: string, values: Record<string, string | number>) => text.rep
 // order moves with arrow buttons rather than drag and drop, so it works with a keyboard and a screen
 // reader; each slot keeps its time. "What the acts see" is their Gig page in one card. When an act
 // drops out, the notice comes first, with the quickest way to fill the slot.
-export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, onGoWithFewer, onReorder, onPosterChange, onDownloadKit, onRequestKit, onSetTimes }: GigOverviewProps) {
+export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, onGoWithFewer, onReorder, onPosterChange, onDownloadKit, onRequestKit, onSetTimes, onRecommendation, proposed = {} }: GigOverviewProps) {
   const [acts, setActs] = useState(gig.acts);
   const [openKit, setOpenKit] = useState<string | null>(null);
   const listFormat = new Intl.ListFormat(lang, { type: "conjunction" });
@@ -93,6 +118,19 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
   const openSlots = gig.slots.slice(acts.length);
   const timesSet = acts.length > 0 && gig.slots.every((s) => s.start);
   const soundchecksSet = acts.length > 0 && acts.every((a) => a.soundcheck);
+  const noTimesYet = !gig.slots.some((s) => s.start) && !acts.some((a) => a.soundcheck);
+  const timesLook = proposed.times !== false;
+  const [orderShared, setOrderShared] = useState(false);
+  const [recommendations, setRecommendations] = useState(gig.recommendations ?? []);
+  const kitsIn = acts.filter((a) => a.kit && !missingFromKit(a.kit).length).length;
+
+  function pickPoster(file: File | undefined) {
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type) || file.size > 10 * 1024 * 1024) return setPosterError(t.checklist.posterBadType);
+    setPosterError(undefined);
+    setPoster({ name: file.name, src: URL.createObjectURL(file) });
+    onPosterChange?.(file);
+  }
 
   function move(from: number, to: number) {
     if (from === to) return;
@@ -109,7 +147,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
     { label: t.checklist.soundchecks, done: soundchecksSet },
     { label: t.checklist.fillSlot, done: openSlots.length === 0, aside: openSlots.length ? fill(t.checklist.left, { n: openSlots.length }) : undefined, warn: true, href: gig.hrefs.applicants },
     { label: t.checklist.riders, done: gig.riders.in >= gig.riders.total, aside: fill(t.checklist.ridersCount, gig.riders) },
-    { label: t.checklist.poster, done: !!poster, aside: t.checklist.optional, poster: true },
+    { label: t.checklist.poster, done: !!poster, aside: proposed.poster || proposed.posterZone ? undefined : t.checklist.optional, poster: true },
   ];
 
   return (
@@ -121,18 +159,32 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
           <div className="flex flex-wrap items-end justify-between gap-md">
             <div className="flex flex-col gap-1">
               <SectionHeading id="gig-lineup">{t.lineup.title}</SectionHeading>
-              <p className="text-label text-muted-foreground">{t.lineup.hint}</p>
+              <p className="text-label text-muted-foreground">{proposed.order ? t.lineup.hintDrag : t.lineup.hint}</p>
             </div>
             <div className="flex flex-wrap items-center gap-md">
               <LineupSlots total={total} confirmed={acts.length} shortlisted={gig.shortlisted} label={fill(t.lineup.count, { confirmed: acts.length, total })} />
               {onSetTimes && acts.length ? (
-                <Button variant="outline" size="sm" onClick={() => setSettingTimes(true)}>
+                <Button variant={timesLook && noTimesYet ? "default" : "outline"} size="sm" onClick={() => setSettingTimes(true)}>
                   <ClockIcon aria-hidden />
-                  {t.times.open}
+                  {timesLook && noTimesYet ? t.times.add : t.times.open}
                 </Button>
               ) : null}
             </div>
           </div>
+          {proposed.order && acts.length ? (
+            <div className="flex flex-wrap items-center justify-between gap-sm rounded-card bg-secondary px-3 py-2.5">
+              <p className="flex items-center gap-sm text-label">
+                {orderShared ? <CheckIcon aria-hidden className="size-4 shrink-0 text-success" /> : <EyeOffIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
+                {orderShared ? t.lineup.shared : proposed.order === "share" ? t.lineup.notShared : t.lineup.sharesWithTimes}
+              </p>
+              {proposed.order === "share" && !orderShared ? (
+                <Button size="sm" onClick={() => setOrderShared(true)}>
+                  <SendIcon aria-hidden />
+                  {t.lineup.share}
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
           <ol aria-labelledby="gig-lineup" className="flex flex-col gap-sm">
             {acts.map((act, i) => (
               <li
@@ -170,6 +222,10 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-body font-title">{act.name}</span>
                   <span className="truncate text-caption text-muted-foreground max-md:hidden">{act.meta}</span>
+                  {proposed.kit && act.kit ? <KitStatus copy={t.kit} kit={act.kit} list={(items) => listFormat.format(items)} /> : null}
+                  {proposed.order && acts.length > 1 && (i === 0 || i === acts.length - 1) && openSlots.length === 0 ? (
+                    <span className="text-caption font-title text-primary">{i === 0 ? t.lineup.opener : t.lineup.headliner}</span>
+                  ) : null}
                   {/* Phones (Wonder: Venue Mobile Gig Page): the set and soundcheck under the name. */}
                   <span className="truncate text-caption text-muted-foreground tabular-nums md:hidden">
                     {[slotText(gig.slots[i]), act.soundcheck ? fill(t.lineup.soundcheck, { time: act.soundcheck }).toLowerCase() : null].filter(Boolean).join(" · ")}
@@ -182,19 +238,25 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                 <Badge variant="secondary" className="text-status-application-accepted max-lg:hidden">
                   {t.lineup.confirmed}
                 </Badge>
-                {act.kit ? (
+                {act.kit && proposed.kitLayout === "badge" ? (
+                  <span className={cn("flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-caption font-title max-sm:hidden", missingFromKit(act.kit).length ? "bg-warning/16 text-warning" : "bg-success/16 text-success")}>
+                    {missingFromKit(act.kit).length ? <CircleAlertIcon aria-hidden className="size-3.5" /> : <CheckIcon aria-hidden className="size-3.5" />}
+                    {t.kit.open} · {missingFromKit(act.kit).length ? fill(t.kit.badgeMissing, { n: missingFromKit(act.kit).length }) : t.kit.badgeComplete}
+                  </span>
+                ) : null}
+                {act.kit && proposed.kitLayout !== "checklist" ? (
                   <Button
                     variant={openKit === act.id ? "secondary" : "outline"}
                     size="sm"
                     className="relative shrink-0"
                     aria-expanded={openKit === act.id}
                     aria-controls={`kit-${act.id}`}
-                    aria-label={fill(t.kit.label, { name: act.name })}
+                    aria-label={proposed.kitLayout === "badge" ? `${t.kit.view} · ${act.name}` : fill(t.kit.label, { name: act.name })}
                     onClick={() => setOpenKit(openKit === act.id ? null : act.id)}
                   >
                     <MegaphoneIcon aria-hidden />
-                    <span className="max-sm:hidden">{t.kit.open}</span>
-                    {missingFromKit(act.kit).length ? <span aria-hidden className="absolute -top-1 -right-1 size-2.5 rounded-full bg-warning" /> : null}
+                    <span className="max-sm:hidden">{proposed.kitLayout === "badge" ? t.kit.view : t.kit.open}</span>
+                    {!proposed.kit && !proposed.kitLayout && missingFromKit(act.kit).length ? <span aria-hidden className="absolute -top-1 -right-1 size-2.5 rounded-full bg-warning" /> : null}
                   </Button>
                 ) : null}
                 <Button asChild variant="outline" size="icon" className="shrink-0">
@@ -231,6 +293,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                     list={(items) => listFormat.format(items)}
                     onDownload={() => onDownloadKit?.(act.id)}
                     onRequest={(message) => onRequestKit?.(act.id, message)}
+                    sendIcon={proposed.kit}
                   />
                 ) : null}
               </li>
@@ -254,18 +317,52 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                   </span>
                   <span className={cn("text-label font-title tabular-nums max-md:hidden", !slot.start && "text-muted-foreground")}>{slotText(slot)}</span>
                   {i === 0 ? (
-                    <Button asChild size="sm">
+                    <Button asChild size={proposed.recommendations && recommendations.length ? "sm" : "sm"} variant={proposed.recommendations && recommendations.length ? "outline" : "default"}>
                       <Link href={gig.hrefs.applicants}>{t.lineup.review}</Link>
                     </Button>
                   ) : null}
                 </li>
               );
             })}
+            {proposed.recommendations && openSlots.length
+              ? recommendations.map((r) => (
+                  <li key={r.id} className="flex flex-wrap items-center gap-sm rounded-card border border-primary/40 bg-primary/5 p-3">
+                    <span className="w-5 shrink-0 max-md:hidden" />
+                    <SparklesIcon aria-hidden className="size-4 shrink-0 text-primary" />
+                    <Avatar kind="act" name={r.name} src={r.photoSrc} />
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate text-body font-title">{r.name}</span>
+                      <span className="truncate text-caption text-muted-foreground">
+                        {fill(t.lineup.recommendedBy, { by: r.by })} · {r.meta}
+                      </span>
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setRecommendations((all) => all.filter((x) => x.id !== r.id));
+                        onRecommendation?.(r.id, false);
+                      }}
+                    >
+                      {t.lineup.dismiss}
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setRecommendations((all) => all.filter((x) => x.id !== r.id));
+                        onRecommendation?.(r.id, true);
+                      }}
+                    >
+                      {t.lineup.offer}
+                    </Button>
+                  </li>
+                ))
+              : null}
           </ol>
           <p aria-live="polite" className="sr-only">
             {announcement}
           </p>
-          {onSetTimes && settingTimes ? <SetTimesDialog copy={t} acts={acts} slots={gig.slots} onOpenChange={setSettingTimes} onSave={onSetTimes} /> : null}
+          {onSetTimes && settingTimes ? <SetTimesDialog copy={t} acts={acts} slots={gig.slots} onOpenChange={setSettingTimes} onSave={onSetTimes} setLength={timesLook ? gig.setLengthMinutes : undefined} editHref={gig.hrefs.edit} suggest={proposed.suggestTimes} doors={gig.schedule.doors} /> : null}
         </section>
 
         <section aria-labelledby="gig-schedule" className="flex flex-col gap-md">
@@ -317,6 +414,59 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                   {item.href && !item.done ? <ChevronRightIcon aria-hidden className="size-4 text-muted-foreground" /> : null}
                 </>
               );
+              if ("poster" in item && proposed.posterZone) {
+                // Round 2: the empty state is a dashed drop zone (PhotoGrid's Add tile), under the row or in its own card.
+                return (
+                  <li key={item.label} className="flex flex-col">
+                    <div className="flex items-center gap-sm px-inset-md py-3">
+                      <span aria-hidden className={cn("flex size-5 shrink-0 items-center justify-center rounded-full", poster ? "bg-primary text-primary-foreground" : "border border-muted-foreground")}>
+                        {poster ? <CheckIcon className="size-3" /> : null}
+                      </span>
+                      <span className="flex-1 text-label">{item.label}</span>
+                      {proposed.posterZone === "card" && !poster ? <span className="text-caption text-muted-foreground">{t.checklist.optional}</span> : null}
+                    </div>
+                    {proposed.posterZone === "row" ? (
+                      <div className="px-inset-md pb-3">
+                        <PosterZone copy={t} poster={poster} onPick={pickPoster} />
+                      </div>
+                    ) : null}
+                    {posterError ? (
+                      <p role="alert" className="px-inset-md pb-3 text-caption text-error">
+                        {posterError}
+                      </p>
+                    ) : null}
+                  </li>
+                );
+              }
+              if ("poster" in item && proposed.poster) {
+                // Proposed: the row says what it is, the button is what you click (Add, then Replace).
+                return (
+                  <li key={item.label} className="flex flex-col">
+                    <div className="flex items-center gap-sm px-inset-md py-3">
+                      <span aria-hidden className={cn("flex size-5 shrink-0 items-center justify-center rounded-full", poster ? "bg-primary text-primary-foreground" : "border border-muted-foreground")}>
+                        {poster ? <CheckIcon className="size-3" /> : null}
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-label">{item.label}</span>
+                        {poster ? <span className="truncate text-caption text-muted-foreground">{poster.name}</span> : null}
+                      </span>
+                      <Button asChild variant="outline" size="sm" className="shrink-0 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50">
+                        <label>
+                          <UploadIcon aria-hidden />
+                          {poster ? t.checklist.posterReplace : t.checklist.posterAdd}
+                          <span className="sr-only">: {item.label}</span>
+                          <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => pickPoster(e.target.files?.[0])} />
+                        </label>
+                      </Button>
+                    </div>
+                    {posterError ? (
+                      <p role="alert" className="px-inset-md pb-3 text-caption text-error">
+                        {posterError}
+                      </p>
+                    ) : null}
+                  </li>
+                );
+              }
               if ("poster" in item) {
                 // A file picker: the same poster goes to every act on the bill.
                 return (
@@ -329,14 +479,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                         type="file"
                         accept="image/jpeg,image/png,image/webp,application/pdf"
                         className="sr-only"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (!file) return;
-                          if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type) || file.size > 10 * 1024 * 1024) return setPosterError(t.checklist.posterBadType);
-                          setPosterError(undefined);
-                          setPoster({ name: file.name, src: URL.createObjectURL(file) });
-                          onPosterChange?.(file);
-                        }}
+                        onChange={(e) => pickPoster(e.target.files?.[0])}
                       />
                     </label>
                     {posterError ? (
@@ -361,6 +504,59 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
             })}
           </ul>
         </section>
+
+        {proposed.kitLayout === "checklist" && acts.some((a) => a.kit) ? (
+          <section aria-labelledby="gig-kits" className="flex flex-col rounded-card border bg-card">
+            <div className="flex items-baseline justify-between gap-sm border-b p-inset-md">
+              <h2 id="gig-kits" className="text-title-sm font-title">
+                {t.checklist.kits}
+              </h2>
+              <span className="text-caption text-muted-foreground">{fill(t.checklist.kitsCount, { in: kitsIn, total: acts.filter((a) => a.kit).length })}</span>
+            </div>
+            <ul className="flex flex-col divide-y">
+              {acts
+                .filter((a) => a.kit)
+                .map((act) => {
+                  const missing = missingFromKit(act.kit!);
+                  return (
+                    <li key={act.id} className="flex items-center gap-sm px-inset-md py-3">
+                      <span aria-hidden className={cn("flex size-5 shrink-0 items-center justify-center rounded-full", missing.length ? "bg-warning/16 text-warning" : "bg-success/16 text-success")}>
+                        {missing.length ? <CircleAlertIcon className="size-3.5" /> : <CheckIcon className="size-3.5" />}
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate text-label font-title">{act.name}</span>
+                        <span className={cn("truncate text-caption", missing.length ? "text-warning" : "text-muted-foreground")}>
+                          {missing.length ? fill(t.kit.statusMissing, { items: listFormat.format(missing.map((m) => t.kit.items[m])) }) : t.kit.statusComplete}
+                        </span>
+                      </span>
+                      {missing.length ? (
+                        <Button variant="outline" size="sm" className="shrink-0" onClick={() => onRequestKit?.(act.id, fill(t.kit.requestMessage, { items: listFormat.format(missing.map((m) => t.kit.items[m])) }))}>
+                          <SendIcon aria-hidden />
+                          {t.checklist.kitAsk}
+                          <span className="sr-only"> {act.name}</span>
+                        </Button>
+                      ) : (
+                        <Button variant="outline" size="sm" className="shrink-0" onClick={() => onDownloadKit?.(act.id)}>
+                          <DownloadIcon aria-hidden />
+                          {t.checklist.kitDownload}
+                          <span className="sr-only"> {act.name}</span>
+                        </Button>
+                      )}
+                    </li>
+                  );
+                })}
+            </ul>
+          </section>
+        ) : null}
+
+        {proposed.posterZone === "card" ? (
+          <section aria-labelledby="gig-poster" className="flex flex-col gap-sm rounded-card border bg-card p-inset-md">
+            <h2 id="gig-poster" className="text-title-sm font-title">
+              {t.checklist.poster}
+            </h2>
+            <PosterZone copy={t} poster={poster} onPick={pickPoster} />
+          </section>
+        ) : null}
 
         <section aria-labelledby="gig-acts-see" className="flex flex-col gap-sm rounded-card border bg-card p-inset-md">
           <div className="flex items-center justify-between">
@@ -457,14 +653,33 @@ function SetTimesDialog({
   slots,
   onOpenChange,
   onSave,
+  setLength,
+  editHref,
+  suggest,
+  doors,
 }: {
   copy: VenueGigCopy;
   acts: GigAct[];
   slots: GigSlot[];
   onOpenChange: (open: boolean) => void;
   onSave: (times: { id: string; setTime: string; soundcheck: string }[]) => Promise<boolean>;
+  /** Minutes per set, said under the intro with a link to change it (Edit the Call). */
+  setLength?: number;
+  editHref?: string;
+  /** Round 2026-12-15-2: suggested times from doors, set length and a 15-minute changeover. */
+  suggest?: "button" | "prefill";
+  doors?: string;
 }) {
-  const [times, setTimes] = useState(() => acts.map((act, i) => ({ id: act.id, setTime: slots[i]?.start ?? "", soundcheck: act.soundcheck ?? "" })));
+  const empty = !slots.some((s) => s.start) && !acts.some((a) => a.soundcheck);
+  const suggestion = doors && setLength ? suggestTimes(acts.length, doors, setLength) : null;
+  const [times, setTimes] = useState(() =>
+    acts.map((act, i) =>
+      suggest === "prefill" && empty && suggestion
+        ? { id: act.id, setTime: suggestion.sets[i], soundcheck: suggestion.soundchecks[i] }
+        : { id: act.id, setTime: slots[i]?.start ?? "", soundcheck: act.soundcheck ?? "" },
+    ),
+  );
+  const [suggested, setSuggested] = useState(suggest === "prefill" && empty && !!suggestion);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   const change = (i: number, key: "setTime" | "soundcheck", value: string) => setTimes((all) => all.map((row, j) => (j === i ? { ...row, [key]: value } : row)));
@@ -483,6 +698,35 @@ function SetTimesDialog({
       <DialogContent className="flex max-h-[90dvh] flex-col gap-md overflow-y-auto sm:max-w-lg">
         <DialogTitle>{t.times.title}</DialogTitle>
         <DialogDescription>{t.times.intro}</DialogDescription>
+        {setLength ? (
+          <p className="flex flex-wrap items-center gap-x-sm text-label">
+            <span>{fill(t.times.setLength, { n: setLength })}</span>
+            {editHref ? (
+              <Link href={editHref} className="font-title text-primary hover:underline">
+                {t.times.setLengthEdit}
+              </Link>
+            ) : null}
+          </p>
+        ) : null}
+        {suggest === "button" && suggestion && !suggested ? (
+          <Button
+            variant="outline"
+            className="w-fit"
+            onClick={() => {
+              setTimes((all) => all.map((row, i) => ({ ...row, setTime: suggestion.sets[i], soundcheck: suggestion.soundchecks[i] })));
+              setSuggested(true);
+            }}
+          >
+            <SparklesIcon aria-hidden />
+            {t.times.suggest}
+          </Button>
+        ) : null}
+        {suggested && doors && setLength ? (
+          <p className="flex gap-sm rounded-sm bg-primary/10 p-3 text-label">
+            <SparklesIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
+            {fill(t.times.suggested, { doors, n: setLength, gap: CHANGEOVER })}
+          </p>
+        ) : null}
         <ol className="flex flex-col gap-md">
           {acts.map((act, i) => (
             <li key={act.id} className="flex flex-col gap-sm rounded-card border p-3">
@@ -517,5 +761,80 @@ function SetTimesDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// The kit's state under the act's name (review round 2026-12-15-1): complete, or what's missing.
+function KitStatus({ copy: t, kit, list }: { copy: VenueGigCopy["kit"]; kit: ActKit; list: (items: string[]) => string }) {
+  const missing = missingFromKit(kit);
+  return missing.length ? (
+    <span className="flex items-center gap-1 text-caption text-warning">
+      <CircleAlertIcon aria-hidden className="size-3.5 shrink-0" />
+      <span className="truncate">{fill(t.statusMissing, { items: list(missing.map((m) => t.items[m])) })}</span>
+    </span>
+  ) : (
+    <span className="flex items-center gap-1 text-caption text-muted-foreground">
+      <CheckIcon aria-hidden className="size-3.5 shrink-0 text-success" />
+      {t.statusComplete}
+    </span>
+  );
+}
+
+const CHANGEOVER = 15;
+const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+const toTime = (minutes: number) => `${String(Math.floor(((minutes % 1440) + 1440) % 1440 / 60)).padStart(2, "0")}:${String((((minutes % 60) + 60) % 60)).padStart(2, "0")}`;
+
+/** Usual timings (round 2026-12-15-2): first set 30 min after doors, a 15-minute changeover, and
+ *  soundchecks in reverse order (headliner first, 30 min each, 20 from four acts) ending 15 min before doors. */
+export function suggestTimes(count: number, doors: string, setLength: number) {
+  const open = toMinutes(doors);
+  const check = count >= 4 ? 20 : 30;
+  const firstCheck = open - 15 - count * check;
+  return {
+    sets: Array.from({ length: count }, (_, i) => toTime(open + 30 + i * (setLength + CHANGEOVER))),
+    soundchecks: Array.from({ length: count }, (_, i) => toTime(firstCheck + (count - 1 - i) * check)),
+  };
+}
+
+// The poster's empty state (round 2026-12-15-2; benchmark: Airtasker's upload area, PhotoGrid's Add
+// tile): a dashed zone to click or drop on; once there, the file with Replace.
+function PosterZone({ copy: t, poster, onPick }: { copy: VenueGigCopy; poster?: { name: string; src?: string }; onPick: (file: File | undefined) => void }) {
+  const [over, setOver] = useState(false);
+  if (poster)
+    return (
+      <div className="flex items-center gap-sm">
+        {poster.src && !poster.name.endsWith(".pdf") ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={poster.src} alt="" className="h-16 w-12 shrink-0 rounded-sm object-cover" />
+        ) : null}
+        <span className="min-w-0 flex-1 truncate text-label">{poster.name}</span>
+        <Button asChild variant="outline" size="sm" className="shrink-0 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50">
+          <label>
+            {t.checklist.posterReplace}
+            <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => onPick(e.target.files?.[0])} />
+          </label>
+        </Button>
+      </div>
+    );
+  return (
+    <label
+      data-over={over}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        onPick(e.dataTransfer.files?.[0]);
+      }}
+      className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-card border border-dashed px-md py-lg text-center transition hover:bg-overlay-hover has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 data-[over=true]:border-primary data-[over=true]:bg-primary/5"
+    >
+      <UploadIcon aria-hidden className="mb-1 size-5 text-muted-foreground" />
+      <span className="text-label font-title text-primary">{t.checklist.posterEmpty}</span>
+      <span className="text-caption text-muted-foreground">{t.checklist.posterHint}</span>
+      <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => onPick(e.target.files?.[0])} />
+    </label>
   );
 }

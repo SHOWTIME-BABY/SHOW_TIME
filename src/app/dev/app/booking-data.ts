@@ -344,6 +344,7 @@ export async function readVenueGig(
     title: call.title,
     daysUntil: Math.max(0, differenceInCalendarDays(parseISO(row.date), parseISO(today))),
     slots,
+    setLengthMinutes: row.set_length_minutes ?? undefined,
     acts,
     shortlisted: shortlisted.length,
     pending,

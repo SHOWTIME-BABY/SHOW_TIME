@@ -23,6 +23,7 @@ export function sampleVenueGig(lang: Locale, base: string, droppedOut = false): 
     shortlisted: 1,
     pending: 4,
     schedule: { loadIn: "17:30", soundchecks: "18:00", doors: "20:00", firstSet: "20:30", curfew: "00:30" },
+    setLengthMinutes: 45,
     riders: { in: 1, total: 2 },
     actsSee: {
       address: "Port de la Gare, 75013 Paris",

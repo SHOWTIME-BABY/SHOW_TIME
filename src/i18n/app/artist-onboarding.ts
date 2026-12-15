@@ -134,7 +134,7 @@ const copy = {
   },
   fr: {
     signUp: {
-      title: "Trouvez des soirées où jouer, ou remplissez vos dates libres.",
+      title: "Trouvez des concerts où jouer, ou remplissez vos dates libres.",
       intro: "Déjà sur la liste d’attente ? Utilisez le même e-mail, on reprendra ce que vous nous avez dit.",
       google: "Continuer avec Google",
       or: "ou avec votre e-mail",
@@ -151,8 +151,8 @@ const copy = {
       eyebrow: "Bienvenue",
       title: "Vous êtes artiste ou salle ?",
       fromWaitlist: "Vous avez dit « {role} » sur la liste d’attente, on l’a choisi pour vous.",
-      artist: { title: "Je joue", description: "Artiste, groupe ou solo. Trouvez des soirées, candidatez avec votre musique, jouez." },
-      venue: { title: "Je programme", description: "Salle ou bar. Publiez les soirées à remplir et choisissez vos groupes." },
+      artist: { title: "Je joue", description: "Artiste, groupe ou solo. Trouvez des concerts, candidatez avec votre musique, jouez." },
+      venue: { title: "Je programme", description: "Salle ou bar. Publiez vos Dates et choisissez vos groupes." },
       waitlistRole: { artist: "artiste", venue: "salle" },
       once: "Ce choix est définitif. Vous jouez et programmez ? Utilisez un deuxième e-mail pour l’autre côté.",
       continue: { artist: "Continuer en tant qu’artiste", venue: "Continuer en tant que salle" },

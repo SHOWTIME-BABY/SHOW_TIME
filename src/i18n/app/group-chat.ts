@@ -26,7 +26,7 @@ const copy = {
     members: { one: "Vous et 1 groupe", other: "Vous et {n} groupes" },
     start: "Lancer une discussion de groupe",
     startLine: { one: "Écrivez une fois au groupe confirmé", other: "Écrivez une fois aux {n} groupes confirmés" },
-    intro: "Un message pour tous les groupes de la soirée : l’arrivée, l’affiche, qui apporte le matériel partagé. Vos conversations individuelles restent privées.",
+    intro: "Un message pour tous les groupes du concert : l’arrivée, l’affiche, qui apporte le matériel partagé. Vos conversations individuelles restent privées.",
     introNoActs: "Dès qu’un groupe est confirmé, vous pourrez écrire ici à toute la programmation.",
     placeholder: "Écrire à tout le monde…",
     firstPlaceholder: "Écrire le premier message à tout le monde…",
@@ -35,7 +35,7 @@ const copy = {
     youLine: "Vous : {text}",
     joined: "{name} a rejoint la programmation",
     left: "{name} ne fait plus partie de la programmation",
-    cancelled: "Cette soirée a été annulée. La discussion est en lecture seule.",
+    cancelled: "Ce concert a été annulé. La discussion est en lecture seule.",
     unread: "non lu",
   },
 };

@@ -48,7 +48,7 @@ export default {
 
   aiHints: {
     priority: "low",
-    keywords: ["cancel call", "cancel night", "annuler la soirée", "cancel date"],
+    keywords: ["cancel call", "cancel night", "annuler la date", "cancel date"],
     selectionCriteria: {
       "A venue cancels one Call": "CancelCallDialog.",
       "Deleting the whole account": "DeleteAccountDialog, which lists every night it cancels.",
