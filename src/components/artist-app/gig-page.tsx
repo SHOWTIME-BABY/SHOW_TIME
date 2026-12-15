@@ -290,7 +290,7 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
                 <img src={gig.poster.src} alt="" className="h-28 w-20 shrink-0 rounded-sm object-cover" />
               )}
               <div className="flex flex-col gap-sm">
-                <p className="text-label text-muted-foreground">{t.posterIntro}</p>
+                {t.posterIntro ? <p className="text-label text-muted-foreground">{t.posterIntro}</p> : null}
                 <Button asChild variant="outline" size="sm" className="w-fit">
                   <a href={gig.poster.src} download={gig.poster.name}>
                     {t.downloadPoster}

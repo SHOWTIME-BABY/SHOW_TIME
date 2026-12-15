@@ -51,6 +51,7 @@ const copy = {
       empty: "Nothing on {date}.",
       emptyPast: "Nothing happened on {date}.",
       postOnDay: "Post a Call on this day",
+      openNight: "Open the night",
     },
     nextGig: {
       label: "Your next gig is in {days}",
@@ -136,6 +137,7 @@ const copy = {
       empty: "Rien le {date}.",
       emptyPast: "Rien ne s’est passé le {date}.",
       postOnDay: "Publier une date ce jour-là",
+      openNight: "Voir la soirée",
     },
     nextGig: {
       label: "Votre prochain concert est dans {days}",

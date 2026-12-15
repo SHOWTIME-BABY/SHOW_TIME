@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowDownIcon, ArrowUpIcon, Building2Icon, ClockIcon, GripVerticalIcon, ImageIcon, MoreHorizontalIcon, CheckIcon, ChevronRightIcon, EuroIcon, MapPinIcon, MegaphoneIcon, MessageCircleIcon, PhoneIcon, SpeakerIcon, UserPlusIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, Building2Icon, CircleAlertIcon, ClockIcon, GripVerticalIcon, ImageIcon, MoreHorizontalIcon, CheckIcon, ChevronRightIcon, EuroIcon, MapPinIcon, MegaphoneIcon, MessageCircleIcon, PhoneIcon, SpeakerIcon, UploadIcon, UserPlusIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { VenueGigCopy } from "@/i18n/app/venue-gig";
 import { CommKit, missingFromKit, type ActKit } from "./comm-kit";
@@ -33,6 +33,8 @@ export type VenueGigData = {
   shortlisted: number;
   pending: number;
   schedule: { loadIn?: string; soundchecks?: string; doors: string; firstSet?: string; curfew?: string };
+  /** Each set's length, chosen when the Call was posted; changed from Edit the Call. */
+  setLengthMinutes?: number;
   riders: { in: number; total: number };
   /** The poster for the night, shared with the acts on the bill (review 28 Nov 2026). */
   poster?: { name: string; src?: string };
@@ -69,6 +71,11 @@ type GigOverviewProps = {
   onRequestKit?: (actId: string, message: string) => void;
   /** Saves each act's set and soundcheck time ("" = not decided); false keeps the dialog open with an error. */
   onSetTimes?: (times: { id: string; setTime: string; soundcheck: string }[]) => Promise<boolean>;
+  /** Review round 2026-12-15-1 (Mía's test, 15 Dec 2026): each proposal on its own, so the round
+   *  can show it before and after. times: « Ajouter les horaires » while none are set, and the set
+   *  length in the dialog. poster: an Add / Replace button instead of a to-do row. kit: the kit's
+   *  state written under the act instead of an orange dot, and a send icon to ask for what's missing. */
+  proposed?: { times?: boolean; poster?: boolean; kit?: boolean };
 };
 
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
@@ -78,7 +85,7 @@ const fill = (text: string, values: Record<string, string | number>) => text.rep
 // order moves with arrow buttons rather than drag and drop, so it works with a keyboard and a screen
 // reader; each slot keeps its time. "What the acts see" is their Gig page in one card. When an act
 // drops out, the notice comes first, with the quickest way to fill the slot.
-export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, onGoWithFewer, onReorder, onPosterChange, onDownloadKit, onRequestKit, onSetTimes }: GigOverviewProps) {
+export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, onGoWithFewer, onReorder, onPosterChange, onDownloadKit, onRequestKit, onSetTimes, proposed = {} }: GigOverviewProps) {
   const [acts, setActs] = useState(gig.acts);
   const [openKit, setOpenKit] = useState<string | null>(null);
   const listFormat = new Intl.ListFormat(lang, { type: "conjunction" });
@@ -93,6 +100,15 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
   const openSlots = gig.slots.slice(acts.length);
   const timesSet = acts.length > 0 && gig.slots.every((s) => s.start);
   const soundchecksSet = acts.length > 0 && acts.every((a) => a.soundcheck);
+  const noTimesYet = !gig.slots.some((s) => s.start) && !acts.some((a) => a.soundcheck);
+
+  function pickPoster(file: File | undefined) {
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type) || file.size > 10 * 1024 * 1024) return setPosterError(t.checklist.posterBadType);
+    setPosterError(undefined);
+    setPoster({ name: file.name, src: URL.createObjectURL(file) });
+    onPosterChange?.(file);
+  }
 
   function move(from: number, to: number) {
     if (from === to) return;
@@ -109,7 +125,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
     { label: t.checklist.soundchecks, done: soundchecksSet },
     { label: t.checklist.fillSlot, done: openSlots.length === 0, aside: openSlots.length ? fill(t.checklist.left, { n: openSlots.length }) : undefined, warn: true, href: gig.hrefs.applicants },
     { label: t.checklist.riders, done: gig.riders.in >= gig.riders.total, aside: fill(t.checklist.ridersCount, gig.riders) },
-    { label: t.checklist.poster, done: !!poster, aside: t.checklist.optional, poster: true },
+    { label: t.checklist.poster, done: !!poster, aside: proposed.poster ? undefined : t.checklist.optional, poster: true },
   ];
 
   return (
@@ -126,9 +142,9 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
             <div className="flex flex-wrap items-center gap-md">
               <LineupSlots total={total} confirmed={acts.length} shortlisted={gig.shortlisted} label={fill(t.lineup.count, { confirmed: acts.length, total })} />
               {onSetTimes && acts.length ? (
-                <Button variant="outline" size="sm" onClick={() => setSettingTimes(true)}>
+                <Button variant={proposed.times && noTimesYet ? "default" : "outline"} size="sm" onClick={() => setSettingTimes(true)}>
                   <ClockIcon aria-hidden />
-                  {t.times.open}
+                  {proposed.times && noTimesYet ? t.times.add : t.times.open}
                 </Button>
               ) : null}
             </div>
@@ -170,6 +186,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-body font-title">{act.name}</span>
                   <span className="truncate text-caption text-muted-foreground max-md:hidden">{act.meta}</span>
+                  {proposed.kit && act.kit ? <KitStatus copy={t.kit} kit={act.kit} list={(items) => listFormat.format(items)} /> : null}
                   {/* Phones (Wonder: Venue Mobile Gig Page): the set and soundcheck under the name. */}
                   <span className="truncate text-caption text-muted-foreground tabular-nums md:hidden">
                     {[slotText(gig.slots[i]), act.soundcheck ? fill(t.lineup.soundcheck, { time: act.soundcheck }).toLowerCase() : null].filter(Boolean).join(" · ")}
@@ -194,7 +211,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                   >
                     <MegaphoneIcon aria-hidden />
                     <span className="max-sm:hidden">{t.kit.open}</span>
-                    {missingFromKit(act.kit).length ? <span aria-hidden className="absolute -top-1 -right-1 size-2.5 rounded-full bg-warning" /> : null}
+                    {!proposed.kit && missingFromKit(act.kit).length ? <span aria-hidden className="absolute -top-1 -right-1 size-2.5 rounded-full bg-warning" /> : null}
                   </Button>
                 ) : null}
                 <Button asChild variant="outline" size="icon" className="shrink-0">
@@ -231,6 +248,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                     list={(items) => listFormat.format(items)}
                     onDownload={() => onDownloadKit?.(act.id)}
                     onRequest={(message) => onRequestKit?.(act.id, message)}
+                    sendIcon={proposed.kit}
                   />
                 ) : null}
               </li>
@@ -265,7 +283,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
           <p aria-live="polite" className="sr-only">
             {announcement}
           </p>
-          {onSetTimes && settingTimes ? <SetTimesDialog copy={t} acts={acts} slots={gig.slots} onOpenChange={setSettingTimes} onSave={onSetTimes} /> : null}
+          {onSetTimes && settingTimes ? <SetTimesDialog copy={t} acts={acts} slots={gig.slots} onOpenChange={setSettingTimes} onSave={onSetTimes} setLength={proposed.times ? gig.setLengthMinutes : undefined} editHref={gig.hrefs.edit} /> : null}
         </section>
 
         <section aria-labelledby="gig-schedule" className="flex flex-col gap-md">
@@ -317,6 +335,35 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                   {item.href && !item.done ? <ChevronRightIcon aria-hidden className="size-4 text-muted-foreground" /> : null}
                 </>
               );
+              if ("poster" in item && proposed.poster) {
+                // Proposed: the row says what it is, the button is what you click (Add, then Replace).
+                return (
+                  <li key={item.label} className="flex flex-col">
+                    <div className="flex items-center gap-sm px-inset-md py-3">
+                      <span aria-hidden className={cn("flex size-5 shrink-0 items-center justify-center rounded-full", poster ? "bg-primary text-primary-foreground" : "border border-muted-foreground")}>
+                        {poster ? <CheckIcon className="size-3" /> : null}
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-label">{item.label}</span>
+                        {poster ? <span className="truncate text-caption text-muted-foreground">{poster.name}</span> : null}
+                      </span>
+                      <Button asChild variant="outline" size="sm" className="shrink-0 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50">
+                        <label>
+                          <UploadIcon aria-hidden />
+                          {poster ? t.checklist.posterReplace : t.checklist.posterAdd}
+                          <span className="sr-only">: {item.label}</span>
+                          <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => pickPoster(e.target.files?.[0])} />
+                        </label>
+                      </Button>
+                    </div>
+                    {posterError ? (
+                      <p role="alert" className="px-inset-md pb-3 text-caption text-error">
+                        {posterError}
+                      </p>
+                    ) : null}
+                  </li>
+                );
+              }
               if ("poster" in item) {
                 // A file picker: the same poster goes to every act on the bill.
                 return (
@@ -329,14 +376,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                         type="file"
                         accept="image/jpeg,image/png,image/webp,application/pdf"
                         className="sr-only"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (!file) return;
-                          if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type) || file.size > 10 * 1024 * 1024) return setPosterError(t.checklist.posterBadType);
-                          setPosterError(undefined);
-                          setPoster({ name: file.name, src: URL.createObjectURL(file) });
-                          onPosterChange?.(file);
-                        }}
+                        onChange={(e) => pickPoster(e.target.files?.[0])}
                       />
                     </label>
                     {posterError ? (
@@ -457,12 +497,17 @@ function SetTimesDialog({
   slots,
   onOpenChange,
   onSave,
+  setLength,
+  editHref,
 }: {
   copy: VenueGigCopy;
   acts: GigAct[];
   slots: GigSlot[];
   onOpenChange: (open: boolean) => void;
   onSave: (times: { id: string; setTime: string; soundcheck: string }[]) => Promise<boolean>;
+  /** Minutes per set, said under the intro with a link to change it (Edit the Call). */
+  setLength?: number;
+  editHref?: string;
 }) {
   const [times, setTimes] = useState(() => acts.map((act, i) => ({ id: act.id, setTime: slots[i]?.start ?? "", soundcheck: act.soundcheck ?? "" })));
   const [saving, setSaving] = useState(false);
@@ -483,6 +528,16 @@ function SetTimesDialog({
       <DialogContent className="flex max-h-[90dvh] flex-col gap-md overflow-y-auto sm:max-w-lg">
         <DialogTitle>{t.times.title}</DialogTitle>
         <DialogDescription>{t.times.intro}</DialogDescription>
+        {setLength ? (
+          <p className="flex flex-wrap items-center gap-x-sm text-label">
+            <span>{fill(t.times.setLength, { n: setLength })}</span>
+            {editHref ? (
+              <Link href={editHref} className="font-title text-primary hover:underline">
+                {t.times.setLengthEdit}
+              </Link>
+            ) : null}
+          </p>
+        ) : null}
         <ol className="flex flex-col gap-md">
           {acts.map((act, i) => (
             <li key={act.id} className="flex flex-col gap-sm rounded-card border p-3">
@@ -517,5 +572,21 @@ function SetTimesDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// The kit's state under the act's name (review round 2026-12-15-1): complete, or what's missing.
+function KitStatus({ copy: t, kit, list }: { copy: VenueGigCopy["kit"]; kit: ActKit; list: (items: string[]) => string }) {
+  const missing = missingFromKit(kit);
+  return missing.length ? (
+    <span className="flex items-center gap-1 text-caption text-warning">
+      <CircleAlertIcon aria-hidden className="size-3.5 shrink-0" />
+      <span className="truncate">{fill(t.statusMissing, { items: list(missing.map((m) => t.items[m])) })}</span>
+    </span>
+  ) : (
+    <span className="flex items-center gap-1 text-caption text-muted-foreground">
+      <CheckIcon aria-hidden className="size-3.5 shrink-0 text-success" />
+      {t.statusComplete}
+    </span>
   );
 }
