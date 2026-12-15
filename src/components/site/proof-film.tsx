@@ -306,7 +306,7 @@ function score(id: string, lang: Locale): Piece[] {
     },
     {
       color: "pink",
-      keys: [{ t: 14.59, a: 0 }, { t: 14.6, a: 1 }, { t: 14.6, y: 260 }, { t: 15.1, y: 0 }], // hidden until it comes in: on a tall window it would show waiting below
+      keys: [{ t: 13.89, a: 0 }, { t: 13.9, a: 1 }, { t: 13.9, y: 260 }, { t: 14.4, y: 0 }], // early, as the stage lifts (Mía); hidden until then, or a tall window shows it waiting below
       draw: () => (
         <g>
           {[70, 170, 270, 370, 470, 570, 670, 770, 870].map((x, i) => (
@@ -318,7 +318,7 @@ function score(id: string, lang: Locale): Piece[] {
         </g>
       ),
     },
-    { color: "pink", crisp: true, keys: [{ t: 14.9, a: 0 }, { t: 15.2, a: 1 }], draw: () => label(40, 80, "21:00", 64) },
+    { color: "pink", crisp: true, keys: [{ t: 14.4, a: 0 }, { t: 14.7, a: 1 }], draw: () => label(40, 80, "21:00", 64) },
   ];
 }
 
