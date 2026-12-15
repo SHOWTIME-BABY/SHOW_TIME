@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowDownIcon, ArrowUpIcon, Building2Icon, CircleAlertIcon, ClockIcon, DownloadIcon, EyeOffIcon, GripVerticalIcon, ImageIcon, MoreHorizontalIcon, CheckIcon, ChevronRightIcon, EuroIcon, MapPinIcon, MegaphoneIcon, MessageCircleIcon, PhoneIcon, SendIcon, SparklesIcon, SpeakerIcon, UploadIcon, UserPlusIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
@@ -106,6 +106,9 @@ type GigOverviewProps = {
     lineupOrder?: "stage" | "billing" | false;
     /** Round 2026-12-15-2, proposal 8 (decided, the default): a length per act in the times window. */
     perActLength?: boolean;
+    /** Round 2026-12-15-3: the poster and press kits move to « Communication », a card on this page
+     *  ("section") or its own tab ("tab", rendered with CommunicationPanel). */
+    communication?: "section" | "tab";
   };
   /** Offers the open slot to a recommended act (approve_recommendation), or dismisses it. */
   onRecommendation?: (id: string, approve: boolean) => void;
@@ -175,7 +178,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
     { label: t.checklist.soundchecks, done: soundchecksSet },
     { label: t.checklist.fillSlot, done: openSlots.length === 0, aside: openSlots.length ? fill(t.checklist.left, { n: openSlots.length }) : undefined, warn: true, href: gig.hrefs.applicants },
     { label: t.checklist.riders, done: gig.riders.in >= gig.riders.total, aside: fill(t.checklist.ridersCount, gig.riders) },
-    { label: t.checklist.poster, done: !!poster, aside: proposed.poster || proposed.posterZone ? undefined : t.checklist.optional, poster: true },
+    ...(proposed.communication ? [] : [{ label: t.checklist.poster, done: !!poster, aside: proposed.poster || proposed.posterZone ? undefined : t.checklist.optional, poster: true }]),
   ];
 
   return (
@@ -277,7 +280,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                     {t.kit.open} · {missingFromKit(act.kit).length ? fill(t.kit.badgeMissing, { n: missingFromKit(act.kit).length }) : t.kit.badgeComplete}
                   </span>
                 ) : null}
-                {act.kit && proposed.kitLayout !== "checklist" ? (
+                {act.kit && proposed.kitLayout !== "checklist" && !proposed.communication ? (
                   <Button
                     variant={openKit === act.id ? "secondary" : "outline"}
                     size="sm"
@@ -424,6 +427,9 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
       </div>
 
       <div className="flex flex-col gap-md">
+        {proposed.communication === "section" ? (
+          <CommunicationPanel copy={t} lang={lang} acts={acts} poster={gig.poster} onPosterChange={onPosterChange} onRequestKit={onRequestKit} onDownloadKit={onDownloadKit} />
+        ) : null}
         <section aria-labelledby="gig-checklist" className="flex flex-col rounded-card border bg-card">
           <div className="flex flex-col gap-0.5 border-b p-inset-md">
             <h2 id="gig-checklist" className="text-title-sm font-title">
@@ -907,5 +913,87 @@ function PosterZone({ copy: t, poster, onPick }: { copy: VenueGigCopy; poster?: 
       <span className="text-caption text-muted-foreground">{t.checklist.posterHint}</span>
       <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => onPick(e.target.files?.[0])} />
     </label>
+  );
+}
+
+/** « Communication » (review round 2026-12-15-3): what announcing the concert needs, the poster and
+ *  each act's press kit, apart from the night's to-dos, as it's needed weeks earlier. Each row says
+ *  what's there or missing, with its one action. */
+export function CommunicationPanel({ copy: t, lang = "en", acts, poster: initialPoster, onPosterChange, onRequestKit, onDownloadKit }: { copy: VenueGigCopy; lang?: Locale; acts: GigAct[]; poster?: { name: string; src?: string }; onPosterChange?: (file: File) => void; onRequestKit?: (actId: string, message: string) => void; onDownloadKit?: (actId: string) => void }) {
+  const [poster, setPoster] = useState(initialPoster);
+  const [error, setError] = useState<string>();
+  const input = useRef<HTMLInputElement>(null);
+  const listFormat = new Intl.ListFormat(lang, { type: "conjunction" });
+  const withKit = acts.filter((a) => a.kit);
+  function pick(file: File | undefined) {
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type) || file.size > 10 * 1024 * 1024) return setError(t.checklist.posterBadType);
+    setError(undefined);
+    setPoster({ name: file.name, src: URL.createObjectURL(file) });
+    onPosterChange?.(file);
+  }
+  const status = (ok: boolean) => (
+    <span aria-hidden className={cn("flex size-5 shrink-0 items-center justify-center rounded-full", ok ? "bg-success/16 text-success" : "bg-muted text-muted-foreground")}>
+      {ok ? <CheckIcon className="size-3.5" /> : <CircleAlertIcon className="size-3.5" />}
+    </span>
+  );
+  return (
+    <section aria-labelledby="gig-communication" className="flex flex-col rounded-card border bg-card">
+      <div className="flex flex-col gap-0.5 border-b p-inset-md">
+        <h2 id="gig-communication" className="text-title-sm font-title">
+          {t.communication.title}
+        </h2>
+        <p className="text-caption text-muted-foreground">{t.communication.intro}</p>
+      </div>
+      <div className="flex items-center gap-sm border-b px-inset-md py-3">
+        {status(!!poster)}
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-label font-title">{t.checklist.poster}</span>
+          <span className="truncate text-caption text-muted-foreground">{poster ? fill(t.checklist.posterAdded, { name: poster.name }) : t.checklist.posterHint}</span>
+          {error ? (
+            <span role="alert" className="text-caption text-destructive">
+              {error}
+            </span>
+          ) : null}
+        </span>
+        <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => pick(e.target.files?.[0])} />
+        <Button variant={poster ? "outline" : "default"} size="sm" className="shrink-0" onClick={() => input.current?.click()}>
+          {poster ? t.checklist.posterReplace : t.checklist.posterEmpty}
+        </Button>
+      </div>
+      {withKit.length ? (
+        <>
+          <p className="px-inset-md pt-3 pb-1 text-caption font-title text-muted-foreground">{t.communication.kits}</p>
+          <ul className="flex flex-col divide-y">
+            {withKit.map((act) => {
+              const missing = missingFromKit(act.kit!);
+              const items = listFormat.format(missing.map((m) => t.kit.items[m]));
+              return (
+                <li key={act.id} className="flex items-center gap-sm px-inset-md py-3">
+                  {status(!missing.length)}
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-label font-title">{act.name}</span>
+                    <span className="truncate text-caption text-muted-foreground">{missing.length ? fill(t.kit.statusMissing, { items }) : t.kit.statusComplete}</span>
+                  </span>
+                  {missing.length ? (
+                    <Button variant="outline" size="sm" className="shrink-0" onClick={() => onRequestKit?.(act.id, fill(t.kit.requestMessage, { items }))}>
+                      <SendIcon aria-hidden />
+                      {t.checklist.kitAsk}
+                      <span className="sr-only"> {act.name}</span>
+                    </Button>
+                  ) : (
+                    <Button variant="outline" size="sm" className="shrink-0" onClick={() => onDownloadKit?.(act.id)}>
+                      <DownloadIcon aria-hidden />
+                      {t.checklist.kitDownload}
+                      <span className="sr-only"> {act.name}</span>
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      ) : null}
+    </section>
   );
 }

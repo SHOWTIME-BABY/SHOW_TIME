@@ -82,6 +82,11 @@ const copy = {
       firstSet: "First set",
       curfew: "Curfew",
     },
+    communication: {
+      title: "Communication",
+      intro: "To announce the concert: the poster and each act's press kit. Best gathered as soon as the lineup is set, weeks before the night.",
+      kits: "Press kits",
+    },
     checklist: {
       title: "Before the night",
       intro: { one: "Gig tomorrow · acts need these a week before", other: "Gig in {n} days · acts need these a week before" },
@@ -225,6 +230,11 @@ const copy = {
       doors: "Ouverture",
       firstSet: "Premier set",
       curfew: "Fin",
+    },
+    communication: {
+      title: "Communication",
+      intro: "Pour annoncer le concert : l’affiche et le kit presse de chaque groupe. À réunir dès que la programmation est complète, des semaines avant.",
+      kits: "Kits presse",
     },
     checklist: {
       title: "Avant le concert",

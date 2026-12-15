@@ -4,7 +4,7 @@ import type { Locale } from "@/i18n/config";
 import { StatusBadge, type AvailabilityStatus } from "@/components/showtime/status-badge";
 import { cn } from "@/lib/utils";
 
-export type CallTab = "overview" | "applicants" | "messages";
+export type CallTab = "overview" | "applicants" | "messages" | "communication";
 
 type CallPageHeaderProps = {
   lang: Locale;
@@ -13,8 +13,9 @@ type CallPageHeaderProps = {
   /** "Tue 15 September · Doors 20:00 · Rock, Indie · Fixed rate €100", already formatted. */
   subtitle: string;
   current: CallTab;
-  tabs: Record<CallTab, { href: string; count?: number }>;
-  copy: { label: string; overview: string; applicants: string; messages: string; newCount: string };
+  /** communication: review round 2026-12-15-3, option B (its own tab); left out, no such tab. */
+  tabs: Record<Exclude<CallTab, "communication">, { href: string; count?: number }> & { communication?: { href: string; count?: number } };
+  copy: { label: string; overview: string; applicants: string; messages: string; communication?: string; newCount: string };
   /** On the right: the lineup bars and Edit Call (Applicants), Preview as an act and Edit Call (Overview).
    *  Hidden on phones, where the page repeats them at its end (Wonder: Venue Mobile Gig Page). */
   actions?: React.ReactNode;
@@ -46,11 +47,14 @@ export function CallPageHeader({ lang, title, status, subtitle, current, tabs, c
       </header>
 
       <nav aria-label={t.label} className="flex items-end gap-lg border-b px-inset-md md:px-inset-lg">
-        {(["overview", "applicants", "messages"] as const).map((key) => (
-          <PageTab key={key} href={tabs[key].href} current={key === current} count={tabs[key].count} countLabel={t.newCount}>
-            {t[key]}
-          </PageTab>
-        ))}
+        {(["overview", "communication", "applicants", "messages"] as const).map((key) => {
+          const tab = tabs[key];
+          return tab ? (
+            <PageTab key={key} href={tab.href} current={key === current} count={tab.count} countLabel={t.newCount}>
+              {t[key]}
+            </PageTab>
+          ) : null;
+        })}
       </nav>
     </>
   );
