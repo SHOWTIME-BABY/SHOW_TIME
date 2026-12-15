@@ -141,8 +141,12 @@ const proposals: Proposal[] = [
     stacked: true,
     options: [
       { label: "Now: an empty window", content: <Frame id="suggest-now" label="Times window" /> },
-      { label: "A: « Proposer des horaires » button", highlight: true, content: <Frame id="suggest-button" label="Times window, after the click" /> },
-      { label: "B: opens filled in", content: <Frame id="suggest-prefill" label="Times window" /> },
+      {
+        label: "A: « Proposer des horaires » button",
+        highlight: true,
+        content: pair({ id: "suggest-button", label: "Times window: empty, with the button" }, { id: "suggest-button-clicked", label: "After pressing it" }),
+      },
+      { label: "B: opens filled in", content: pair({ id: "suggest-prefill", label: "Times window: already filled in" }, { id: "suggest-now", label: "(for comparison: today's empty window)" }) },
     ],
   },
   {
@@ -288,6 +292,14 @@ const openTimes: Story["play"] = async ({ canvas }) => {
 };
 export const SuggestNow: Story = { render: () => <Overview gig={noTimes} />, play: openTimes };
 export const SuggestButton: Story = {
+  render: () => <Overview gig={noTimes} proposed={{ suggestTimes: "button" }} />,
+  play: async (context) => {
+    await openTimes(context);
+    await expect(screen.getByRole("button", { name: "Proposer des horaires" })).toBeInTheDocument();
+    await expect(screen.getByLabelText("Passage 1")).toHaveValue("");
+  },
+};
+export const SuggestButtonClicked: Story = {
   render: () => <Overview gig={noTimes} proposed={{ suggestTimes: "button" }} />,
   play: async (context) => {
     await openTimes(context);
