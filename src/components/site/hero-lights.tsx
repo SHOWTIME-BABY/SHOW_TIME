@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
+import { endIntro } from "./intro-end";
 import { IntroTrace } from "./intro-trace";
 import { beamHalves, downTilt } from "./light-beams";
 
@@ -13,7 +14,7 @@ import { beamHalves, downTilt } from "./light-beams";
 //   2. they tilt in and light up; the beams meet under the name and its
 //      middle glows pink
 //   3. the lights flicker off, 4. then on again
-//   5. the pink hero takes over; the cans stay, adding light to the name.
+//   5. on the last flicker the pink hero cuts in; the cans stay, adding light to the name.
 // Timing lives in globals.css (html.intro-pending …). Whether it plays is
 // decided before paint by the inline script in hero.tsx.
 //
@@ -25,7 +26,7 @@ import { beamHalves, downTilt } from "./light-beams";
 
 export const INTRO_SEEN_KEY = "st-intro-seen";
 
-type Side = {
+export type Side = {
   yoke: Box;
   can: Box;
   beam: Box;
@@ -36,7 +37,7 @@ type Side = {
 };
 type Box = [x: number, y: number, w: number, h: number];
 
-const LEFT: Side = {
+export const LEFT: Side = {
   yoke: [182, 0, 42, 108],
   can: [132.5, 27, 145, 144],
   beam: [205.2, 100.4, 556.5, 564],
@@ -45,7 +46,7 @@ const LEFT: Side = {
   litDeg: -9.93,
   aimDeg: 44.63,
 };
-const RIGHT: Side = {
+export const RIGHT: Side = {
   yoke: [1084, 7.7, 41, 108],
   can: [1030.5, 34.7, 142, 144],
   beam: [568.2, 100.9, 566.5, 493.5],
@@ -55,7 +56,7 @@ const RIGHT: Side = {
   aimDeg: 130.77,
 };
 const FRAME_W = 1392;
-const NAME_TOP = 249.11;
+export const NAME_TOP = 249.11;
 const DROP = 60; // how much closer to the name the cans may hang on short windows
 
 const u = (n: number) => `calc(var(--u) * ${n})`;
@@ -164,27 +165,13 @@ export function HeroLights({ name, nameClassName, skipLabel }: { name: string; n
       return () => stopMouse();
     }
 
-    // Arrival: remember it, end it on time, or on Skip / Escape.
+    // Arrival: remember it; it ends on the pink cut, or early on Skip, a scroll, a click or any key (intro-end.ts).
     try {
       sessionStorage.setItem(INTRO_SEEN_KEY, "1");
     } catch {}
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      root.classList.remove("intro-pending");
-      followMouse();
-    };
-    const timer = window.setTimeout(finish, 5015);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") finish();
-    };
-    window.addEventListener("keydown", onKey);
-    document.addEventListener("intro-skip", finish);
+    const stopIntro = endIntro(root, "intro-pending", header.querySelector(".intro-backdrop"), 4350, followMouse);
     return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("keydown", onKey);
-      document.removeEventListener("intro-skip", finish);
+      stopIntro();
       stopMouse();
     };
   }, []);

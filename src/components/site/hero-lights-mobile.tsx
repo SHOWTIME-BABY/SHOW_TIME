@@ -2,6 +2,7 @@
 
 import { useEffect, type CSSProperties } from "react";
 import { INTRO_SEEN_KEY } from "./hero-lights";
+import { endIntro } from "./intro-end";
 import { IntroTrace } from "./intro-trace";
 import { beamHalves, downTilt } from "./light-beams";
 
@@ -10,7 +11,7 @@ import { beamHalves, downTilt } from "./light-beams";
 //
 // Arrival (once per visit, never with reduced motion), shorter than desktop:
 // lines of light trace the lights, then the cans appear, off, pointing down · they tilt in · they light up with a stutter ·
-// on the last flicker the pink floods in (about 2.6s in all). Timing lives in
+// on the last flicker the pink cuts in (about 2.5s in all; a scroll, tap or key ends it sooner, intro-end.ts). Timing lives in
 // globals.css (html.intro-pending-m …); hero.tsx decides before paint.
 //
 // Geometry: a 358-wide frame (a 390 screen minus the gutters), scaled with
@@ -52,18 +53,7 @@ export function HeroLightsMobile({ stageName, skipLabel }: { stageName: React.Re
     try {
       sessionStorage.setItem(INTRO_SEEN_KEY, "1");
     } catch {}
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      root.classList.remove("intro-pending-m");
-    };
-    const timer = window.setTimeout(finish, 3230);
-    document.addEventListener("intro-skip", finish);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener("intro-skip", finish);
-    };
+    return endIntro(root, "intro-pending-m", document.querySelector(".mintro-backdrop"), 2700);
   }, []);
 
   const swing = (side: Side, key: "l" | "r", part: "beam" | "can") => {
