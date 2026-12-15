@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { HandshakeIcon, MessageSquareQuoteIcon, ThumbsUpIcon, UsersIcon, type LucideIcon } from "lucide-react";
+import { HandshakeIcon, MessageSquareQuoteIcon, SendIcon, ThumbsUpIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { expect, fn } from "storybook/test";
 import { applicantsCopy } from "@/i18n/app/applicants";
 import { sampleApplications, sampleCall } from "@/app/dev/fixtures/applicants";
@@ -51,7 +51,7 @@ const proposals: Proposal[] = [
     problem:
       "Round 3 put the thumbs-up in place of the sparkle, which read as « AI ». A thumbs-up can also read as « liked » or « approved by Showtime », when it's another band on the bill vouching for this one.",
     proposal:
-      "An icon that says « one band passing on another »: A a handshake (an introduction between two parties), B a speech quote (word of mouth), C two people (a band vouching for a band), or D no icon, the coloured « Recommandé par Les Marées » line alone.",
+      "An icon that says « one band passing on another »: A a handshake (an introduction between two parties), B a speech quote (word of mouth), C two people (a band vouching for a band), E a paper plane (passed on, sent your way), or D no icon, the coloured « Recommandé par Les Marées » line alone.",
     refs: [
       "Mía, round 2026-12-15-3, note 2: the AI icon is irrelevant here",
       "Benchmark venues.md §4, Wellfound / Homerun: « Recommended by » as a label in the same list",
@@ -62,6 +62,7 @@ const proposals: Proposal[] = [
       { label: "A: handshake", highlight: true, content: <Rows icon={HandshakeIcon} /> },
       { label: "B: speech quote (word of mouth)", content: <Rows icon={MessageSquareQuoteIcon} /> },
       { label: "C: two people", content: <Rows icon={UsersIcon} /> },
+      { label: "E: paper plane (passed on, sent your way)", content: <Rows icon={SendIcon} /> },
       { label: "D: no icon, the line alone", content: <Rows icon={null} /> },
     ],
   },
