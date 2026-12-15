@@ -43,5 +43,5 @@ export const Failed: Story = {
 };
 
 export const French: Story = {
-  args: { copy: venueCalendarCopy("fr").cancelDialog, name: "Soirée indé · mar. 15 déc.", trigger: <Button variant="ghost">Annuler cette soirée</Button> },
+  args: { copy: venueCalendarCopy("fr").cancelDialog, name: "Soirée indé · mar. 15 déc.", trigger: <Button variant="ghost">Annuler cette Date</Button> },
 };

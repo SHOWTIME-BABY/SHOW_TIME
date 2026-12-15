@@ -12,6 +12,10 @@ import { VenueCalendar } from "@/components/venue-calendar/venue-calendar";
 import { GigPage } from "@/components/artist-app/gig-page";
 import { ReviewRound, type Proposal } from "../review-round";
 
+// Decided 15 Dec 2026: 1 and 2 proposed, with changes (« concert », not « soirée »; suggested
+// times and the order kept from the acts until the venue shares it went to round 2); 3 and 4 went
+// to round 2026-12-15-2. The "Now" screens pass the switches off.
+//
 // Round 1 (15 Dec 2026): Mía's feedback from testing a night end to end as Le Petit Néon. Every
 // screen is the real component in French with sample data; only the part a proposal is about changes.
 //
@@ -164,7 +168,7 @@ export const CalendarNow: Story = { render: () => <Calendar openNight={false} />
 export const CalendarProposed: Story = {
   render: () => <Calendar openNight />,
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: /Voir la soirée/ })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: /Voir le concert/ })).toBeVisible();
   },
 };
 
@@ -173,14 +177,14 @@ const openTimes: Story["play"] = async ({ canvas }) => {
   await userEvent.click(canvas.getByRole("button", { name: /les horaires/ }));
   await waitFor(() => expect(screen.getByRole("dialog")).toBeInTheDocument());
 };
-export const TimesNow: Story = { render: () => <Overview empty /> };
+export const TimesNow: Story = { render: () => <Overview empty proposed={{ times: false }} /> };
 export const TimesProposed: Story = {
   render: () => <Overview empty proposed={{ times: true }} />,
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "Ajouter les horaires" })).toBeVisible();
   },
 };
-export const TimesDialogNow: Story = { render: () => <Overview />, play: openTimes };
+export const TimesDialogNow: Story = { render: () => <Overview proposed={{ times: false }} />, play: openTimes };
 export const TimesDialogProposed: Story = {
   render: () => <Overview proposed={{ times: true }} />,
   play: async (context) => {
@@ -192,7 +196,7 @@ export const TimesDialogProposed: Story = {
 
 // 3. The poster.
 const toChecklist: Story["play"] = async ({ canvas }) => {
-  (await canvas.findByRole("heading", { name: "Avant la soirée" })).scrollIntoView({ block: "start" });
+  (await canvas.findByRole("heading", { name: "Avant le concert" })).scrollIntoView({ block: "start" });
 };
 export const PosterNow: Story = { render: () => <Overview />, play: toChecklist };
 export const PosterProposed: Story = {

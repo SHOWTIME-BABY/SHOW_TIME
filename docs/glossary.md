@@ -7,7 +7,7 @@ One name per thing. Code, tokens, component names and agent metadata use the **c
 | `Availability` / `availability` | A date a venue posts, looking for one or more acts | Call | Date | gig, slot, event |
 | slot (concept, not an entity) | One of the `desired_artist_count` places on a Call's lineup. Open slots = desired − confirmed | spot | place | — |
 | `Application` / `application` | An artist's request to play one Call | Application | Candidature | candidature (in English text) |
-| `Booking` / `booking` | The confirmed show for one Call, holding the whole lineup | Gig | Concert | event, show |
+| `Booking` / `booking` | The confirmed show for one Call, holding the whole lineup | Gig | Concert | event, show; *soirée* in French app text (Mía, 15 Dec 2026: say *concert*; before it's booked, *la Date*). « Toute la soirée » for the evening's length is fine. The website keeps its marketing wording |
 | `BookingArtist` | One confirmed artist on a Booking | — (shown as the lineup) | — | — |
 | `VenueProfile` / `venue` | A venue's public profile | Venue | Salle | lieu (in French app text; decided 7 Dec 2026) |
 | `ArtistProfile` / `artist` | An artist's or band's public profile | Artist | Artiste | band (an artist can be solo) |

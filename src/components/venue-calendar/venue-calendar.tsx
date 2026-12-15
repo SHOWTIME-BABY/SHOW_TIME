@@ -48,7 +48,7 @@ type VenueCalendarProps = {
   initialDate?: string;
   /** Cancels a Call (List → More → Cancel this night, through CancelCallDialog); resolves false when it couldn't. Omitted: the item does nothing. */
   onCancel?: (call: VenueCall) => Promise<boolean>;
-  /** Review round 2026-12-15-1, proposal "open the night": the day's title and a « Voir la soirée » button open its Overview. */
+  /** The day's title and « Voir le concert » open its Overview (review round 2026-12-15-1, decided). Off only to show the round's "before". */
   openNight?: boolean;
 };
 
@@ -65,7 +65,7 @@ const isComplete = (call: VenueCall) => call.status === "filled" || confirmedCou
 // switch. Three counters say what needs the venue, the month shows the Calls with the selected
 // day's Call beside it, and the List view splits Upcoming / Past / Cancelled. Cancelled Calls only
 // appear in the List (decision 18 Nov 2026).
-export function VenueCalendar({ copy, lang, calls, today, hrefs, onCancel, initialDate, openNight = false }: VenueCalendarProps) {
+export function VenueCalendar({ copy, lang, calls, today, hrefs, onCancel, initialDate, openNight = true }: VenueCalendarProps) {
   const t = copy;
   const dateLocale = lang === "fr" ? fr : enGB;
   const [view, setView] = useState<View>("month");
