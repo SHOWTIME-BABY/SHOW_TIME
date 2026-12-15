@@ -1,4 +1,4 @@
-import { ThumbsUpIcon, type LucideIcon } from "lucide-react";
+import { SendIcon, type LucideIcon } from "lucide-react";
 import { Avatar } from "@/components/showtime/avatar";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +21,8 @@ type ApplicantRowProps = {
   /** Screen-reader word for the unseen dot: "new". */
   unseenLabel: string;
   onSelect: () => void;
-  /** The icon before « Recommandé par … » (thumbs-up; round 2026-12-15-4 proposes others). null: none. */
+  /** The icon before « Recommandé par … »: a paper plane, passed on by a band on the bill (round
+   *  2026-12-15-4, decided). null: none. */
   recommendedIcon?: LucideIcon | null;
   className?: string;
 };
@@ -29,7 +30,7 @@ type ApplicantRowProps = {
 // One applicant in a Call's list (Wonder: Applicant Row): photo, name with a dot while unseen,
 // genre and size, "recommended by" when another act on the bill suggested them, and when they
 // applied. Pressing it shows their application beside the list.
-export function ApplicantRow({ applicant, selected, unseenLabel, onSelect, recommendedIcon: Icon = ThumbsUpIcon, className }: ApplicantRowProps) {
+export function ApplicantRow({ applicant, selected, unseenLabel, onSelect, recommendedIcon: Icon = SendIcon, className }: ApplicantRowProps) {
   return (
     <button
       type="button"
