@@ -610,5 +610,22 @@ console.log('\nUndo in Applicants (12 Dec)');
   await expectError('nobody calls take_back_notice directly', VENUE, `select take_back_notice($1, 'shortlisted')`, [bApp], 'permission denied');
 }
 
+console.log('\nConcert times and order (15 Dec)');
+{
+  await expectRows('the venue shares the running order', VENUE, `select share_running_order($1) as at`, [call], (r) => !!r[0].at);
+  await expectRows('…and the act on the bill sees it was shared', A, `select running_order_shared_at from bookings where availability_id = $1`, [call], (r) => !!r[0]?.running_order_shared_at);
+  await expectError('an act cannot share it', A, `select share_running_order($1)`, [call], 'not_your_call');
+  await expectError('another venue cannot either', VENUE2, `select share_running_order($1)`, [call], 'not_your_call');
+  await expectError('visitors cannot call it', 'anon', `select share_running_order($1)`, [call], 'permission denied');
+  await expectRows('the venue gives an act its own set length', VENUE, `update booking_artists ba set set_length_minutes = 60 from bookings b where b.id = ba.booking_id and b.availability_id = $1 returning ba.id`, [call], (r) => r.length >= 1);
+  await expectRows('…an act cannot change it', A, `update booking_artists ba set set_length_minutes = 90 from bookings b where b.id = ba.booking_id and b.availability_id = $1 returning ba.id`, [call], (r) => r.length === 0);
+  await expectRows('a Call says headliner and openers', VENUE, `update availabilities set set_format = 'roles', headliner_set_length_minutes = 60 where id = $1 returning set_format`, [call], (r) => r[0].set_format === 'roles');
+  await expectRows('visitors may read the format', VENUE, `select has_column_privilege('anon', 'availabilities', 'set_format', 'select') and has_column_privilege('anon', 'availabilities', 'headliner_set_length_minutes', 'select') as ok`, [], (r) => r[0].ok === true);
+  await expectRows('the venue keeps its usual times', VENUE, `update venue_profiles set usual_times = '{"doors":"20:00","setLength":"40"}' where user_id = $1 returning id`, [VENUE], (r) => r.length === 1);
+  await expectRows('…and reads them back', VENUE, `select my_usual_times() as t`, [], (r) => r[0].t?.doors === '20:00');
+  await expectError('nobody else reads them from the table', A, `select usual_times from venue_profiles`, [], 'permission denied');
+  await expectRows('…and my_usual_times() gives an act none', A, `select my_usual_times() as t`, [], (r) => r[0].t === null);
+}
+
 console.log(`\n${passed} passed, ${failures.length} failed`);
 process.exit(failures.length ? 1 : 0);

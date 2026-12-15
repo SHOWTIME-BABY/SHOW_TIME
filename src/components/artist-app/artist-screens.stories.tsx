@@ -346,7 +346,7 @@ export const GigDropOut: Story = {
     await userEvent.click(canvas.getByRole("button", { name: /Can't play anymore/ }));
     const sheet = await screen.findByRole("dialog");
     await waitFor(() => expect(sheet).toBeVisible());
-    await expect(sheet).toHaveTextContent("Velours and Night Tram see the slot as open again");
+    await expect(sheet).toHaveTextContent("Night Tram and Velours see the slot as open again");
     const drop = within(sheet).getByRole("button", { name: "Drop out of this gig" });
     await userEvent.click(drop);
     await expect(within(sheet).getByText("Pick a reason.")).toBeVisible();
@@ -355,7 +355,7 @@ export const GigDropOut: Story = {
     await userEvent.type(within(sheet).getByRole("textbox", { name: "Your message" }), "Our drummer broke his wrist.");
     await userEvent.click(drop);
     await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("You dropped out of this gig"));
-    await expect(canvas.getByRole("list", { name: "Running order" }).textContent).not.toContain("The Low End");
+    await expect(canvas.getByRole("list", { name: "Lineup" }).textContent).not.toContain("The Low End");
   },
 };
 

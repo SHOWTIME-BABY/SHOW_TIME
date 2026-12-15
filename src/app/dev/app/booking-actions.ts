@@ -209,20 +209,59 @@ export async function setRunningOrder(callId: string, order: string[]): Promise<
 }
 
 /** Set and soundcheck times for each act on the bill ("" clears one). */
-export async function setTimes(callId: string, times: { id: string; setTime: string; soundcheck: string }[]): Promise<BookingResult> {
+export async function setTimes(callId: string, times: { id: string; setTime: string; soundcheck: string; setLength?: number }[]): Promise<BookingResult> {
   if (!UUID.test(String(callId)) || !Array.isArray(times) || times.length > 20) return { ok: false, error: "failed" };
   const clean = (t: unknown) => (typeof t === "string" && TIME.test(t) ? t : t === "" ? null : undefined);
-  const rows = times.map((t) => ({ id: String(t?.id), set_time: clean(t?.setTime), soundcheck_time: clean(t?.soundcheck) }));
-  if (rows.some((r) => !UUID.test(r.id) || r.set_time === undefined || r.soundcheck_time === undefined)) return { ok: false, error: "failed" };
+  // An act's own set length (decision 15 Dec 2026): 5–600 minutes, or none.
+  const length = (n: unknown) => (n === undefined || n === null ? null : Number.isInteger(n) && (n as number) >= 5 && (n as number) <= 600 ? (n as number) : undefined);
+  const rows = times.map((t) => ({ id: String(t?.id), set_time: clean(t?.setTime), soundcheck_time: clean(t?.soundcheck), set_length_minutes: length(t?.setLength), withLength: t?.setLength !== undefined }));
+  if (rows.some((r) => !UUID.test(r.id) || r.set_time === undefined || r.soundcheck_time === undefined || r.set_length_minutes === undefined)) return { ok: false, error: "failed" };
   const { supabase } = await client();
   const { data: booking } = await supabase.from("bookings").select("id").eq("availability_id", callId).maybeSingle();
   if (!booking) return { ok: false, error: "failed" };
   for (const r of rows) {
-    const { data, error } = await supabase.from("booking_artists").update({ set_time: r.set_time, soundcheck_time: r.soundcheck_time }).eq("id", r.id).eq("booking_id", booking.id).select("id");
+    const change = { set_time: r.set_time, soundcheck_time: r.soundcheck_time, ...(r.withLength ? { set_length_minutes: r.set_length_minutes } : {}) };
+    const { data, error } = await supabase.from("booking_artists").update(change).eq("id", r.id).eq("booking_id", booking.id).select("id");
     if (error) return refused("set the times", error);
     if (!data?.length) return { ok: false, error: "failed" };
   }
   return { ok: true };
+}
+
+/** Shares the running order with the acts on the bill (decision 15 Dec 2026). */
+export async function shareRunningOrder(callId: string): Promise<BookingResult> {
+  if (!UUID.test(String(callId))) return { ok: false, error: "failed" };
+  const { supabase } = await client();
+  const { error } = await supabase.rpc("share_running_order", { p_availability: callId });
+  return error ? refused("share the running order", error) : { ok: true };
+}
+
+/** Keeps a concert's times as the venue's usual ones (decision 15 Dec 2026), from the times window. */
+export async function keepUsualTimes(callId: string): Promise<BookingResult> {
+  if (!UUID.test(String(callId))) return { ok: false, error: "failed" };
+  const { supabase, user } = await client();
+  const { data: call } = await supabase.from("availabilities").select("load_in_time, doors_time, end_time, set_length_minutes, headliner_set_length_minutes, bookings(booking_artists(set_time, soundcheck_time, set_order))").eq("id", callId).maybeSingle();
+  if (!call) return { ok: false, error: "failed" };
+  const c = call as unknown as { load_in_time: string | null; doors_time: string | null; end_time: string | null; set_length_minutes: number | null; headliner_set_length_minutes: number | null; bookings: { booking_artists: { set_time: string | null; soundcheck_time: string | null; set_order: number | null }[] } | null };
+  const hm = (t: string | null) => (t ? t.slice(0, 5) : "");
+  const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const lineup = (c.bookings?.booking_artists ?? []).filter((l) => l.set_time).sort((a, b) => (a.set_order ?? 99) - (b.set_order ?? 99));
+  // Time between acts and soundcheck length, read off this concert where it says enough.
+  const gap = lineup.length > 1 && c.set_length_minutes ? minutes(hm(lineup[1].set_time)) - minutes(hm(lineup[0].set_time)) - c.set_length_minutes : null;
+  const checks = lineup.map((l) => l.soundcheck_time).filter(Boolean).map((t) => minutes(hm(t))).sort((a, b) => a - b);
+  const check = checks.length > 1 ? checks[1] - checks[0] : null;
+  const usual = {
+    loadIn: hm(c.load_in_time),
+    doors: hm(c.doors_time),
+    curfew: hm(c.end_time),
+    setLength: c.set_length_minutes ? String(c.set_length_minutes) : "",
+    headliner: c.headliner_set_length_minutes ? String(c.headliner_set_length_minutes) : "",
+    changeover: gap && gap > 0 && gap < 120 ? String(gap) : "",
+    soundcheck: check && check > 0 && check < 120 ? String(check) : "",
+  };
+  const { data, error } = await supabase.from("venue_profiles").update({ usual_times: usual }).eq("user_id", user.id).select("id");
+  if (error) return refused("keep the usual times", error);
+  return data?.length ? { ok: true } : { ok: false, error: "failed" };
 }
 
 /** The poster the venue just uploaded (posters/<Call id>/…) becomes the night's poster. */

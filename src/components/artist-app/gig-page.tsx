@@ -46,7 +46,7 @@ type GigPageProps = {
    *  name, with no positions or set times, and « Votre set » says the order is to come. */
   orderHidden?: boolean;
   /** Round 2026-12-15-2, proposal 7: stage order with roles, or billing order (headliner on top, as on a poster). */
-  lineupOrder?: "stage" | "billing";
+  lineupOrder?: "stage" | "billing" | false;
 };
 
 const locales = { en: enGB, fr };
@@ -57,7 +57,8 @@ const locales = { en: enGB, fr };
 // open slots you can recommend an act for; what's on stage and what to bring. "Can't play
 // anymore?" opens the drop-out sheet (Wonder: Artist Drop Out Sheet, decision 23 Nov 2026).
 // A cancelled night stays readable with a banner saying what happened.
-export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, onRecommend, acts, orderHidden = false, lineupOrder }: GigPageProps) {
+export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, onRecommend, acts, orderHidden: hiddenProp, lineupOrder = "billing" }: GigPageProps) {
+  const orderHidden = hiddenProp ?? gig.orderShared === false;
   const t = copy.gig;
   const call = gig.application.call;
   const venue = call.venue.name;
@@ -76,7 +77,9 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
     .sort(orderHidden ? (a, b) => a.name.localeCompare(b.name) : lineupOrder === "billing" ? (a, b) => (b.setOrder ?? 0) - (a.setOrder ?? 0) : (a, b) => (a.setOrder ?? 99) - (b.setOrder ?? 99));
   const full = call.desiredArtistCount <= bill.length && bill.length > 1;
   const lastOnStage = Math.max(...bill.map((a) => a.setOrder ?? 0));
-  const roleOf = (act: (typeof bill)[number]) => (!lineupOrder || !full || orderHidden ? null : act.setOrder === lastOnStage ? t.headliner : act.setOrder === 1 ? t.opener : null);
+  // Roles are named only in the stage-order look; in poster order the times say who headlines and
+  // nobody is labelled an opener (Mía, round 2026-12-15-2).
+  const roleOf = (act: (typeof bill)[number]) => (lineupOrder !== "stage" || !full || orderHidden ? null : act.setOrder === lastOnStage ? t.headliner : act.setOrder === 1 ? t.opener : null);
   const openSlots = Math.max(0, call.desiredArtistCount - bill.length);
   const others = bill.filter((act) => !act.you).map((act) => act.name);
 

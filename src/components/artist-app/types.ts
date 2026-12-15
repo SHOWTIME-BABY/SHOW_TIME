@@ -10,6 +10,8 @@ import type { AudienceMinimum, AudienceSize } from "@/i18n/app/audience";
 export type Tag = { slug: string; label: string };
 
 export type ArtistCall = {
+  /** With several acts, how they share the evening (decision 15 Dec 2026), when the venue said. */
+  sets?: { format: "roles"; opener: number; headliner: number } | { format: "coplateau" };
   id: string;
   /** Availability.date, "YYYY-MM-DD". */
   date: string;
@@ -165,6 +167,8 @@ export type ArtistGroupChat = {
 };
 
 export type ArtistGig = {
+  /** false until the venue shares the running order (decision 15 Dec 2026): the bill shows without order or times. */
+  orderShared?: boolean;
   /** The night's group chat, once the venue opened it: the last message, already formatted. */
   groupChat?: { preview: string; time: string; unread?: boolean };
   /** availabilities.poster_path, as a signed URL: the same poster for everyone on the bill. */

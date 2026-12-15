@@ -39,6 +39,8 @@ type CallRow = {
   doors_time: string;
   end_time: string | null;
   set_length_minutes: number | null;
+  headliner_set_length_minutes: number | null;
+  set_format: "roles" | "coplateau" | null;
   status: AvailabilityStatus;
   pay_type: "fixed_rate" | "door_split" | "other";
   pay_amount: number | null;
@@ -52,7 +54,7 @@ type CallRow = {
 };
 
 const CALL_COLUMNS =
-  "id, venue_id, date, title, load_in_time, doors_time, end_time, set_length_minutes, status, pay_type, pay_amount, door_split_artist_percent, pay_timing, desired_artist_count, min_audience, poster_path, night_contact_id, availability_genres(genre_tags(slug, label_en, label_fr))";
+  "id, venue_id, date, title, load_in_time, doors_time, end_time, set_length_minutes, headliner_set_length_minutes, set_format, status, pay_type, pay_amount, door_split_artist_percent, pay_timing, desired_artist_count, min_audience, poster_path, night_contact_id, availability_genres(genre_tags(slug, label_en, label_fr))";
 
 export type VenueCallHeader = {
   id: string;
@@ -248,13 +250,16 @@ export async function readApplicants(supabase: SupabaseClient, callId: string, l
 /** "21:30" + 45 min → "22:15". */
 const plus = (date: string, time: string, minutes: number | null) => (minutes ? format(addMinutes(parseISO(`${date}T${time}`), minutes), "HH:mm") : "");
 
-type LineupRow = { id: string; artist_id: string; application_id: string; set_time: string | null; soundcheck_time: string | null; set_order: number | null };
+type LineupRow = { id: string; artist_id: string; application_id: string; set_time: string | null; soundcheck_time: string | null; set_order: number | null; set_length_minutes: number | null };
 
-async function readLineup(supabase: SupabaseClient, callId: string): Promise<LineupRow[]> {
-  const { data, error } = await supabase.from("bookings").select("booking_artists(id, artist_id, application_id, set_time, soundcheck_time, set_order)").eq("availability_id", callId).maybeSingle();
+/** The bill in running order, and when the venue shared that order with the acts (null: not yet). */
+async function readLineup(supabase: SupabaseClient, callId: string): Promise<LineupRow[] & { sharedAt?: string | null }> {
+  const { data, error } = await supabase.from("bookings").select("running_order_shared_at, booking_artists(id, artist_id, application_id, set_time, soundcheck_time, set_order, set_length_minutes)").eq("availability_id", callId).maybeSingle();
   if (error) console.error("[booking] read the lineup:", error.message);
-  const rows = ((data as { booking_artists: LineupRow[] } | null)?.booking_artists ?? []).slice();
-  return rows.sort((a, b) => (a.set_order ?? 99) - (b.set_order ?? 99));
+  const booking = data as { running_order_shared_at: string | null; booking_artists: LineupRow[] } | null;
+  const rows: LineupRow[] & { sharedAt?: string | null } = (booking?.booking_artists ?? []).slice().sort((a, b) => (a.set_order ?? 99) - (b.set_order ?? 99));
+  rows.sharedAt = booking?.running_order_shared_at ?? null;
+  return rows;
 }
 
 /** A signed link to the night's poster (an hour), for the venue and the acts on the bill. */
@@ -296,6 +301,7 @@ export async function readVenueGig(
         meta: [genre ? label(lang)(genre) : null, app ? plural(t.lineup.people, people(comingLineup(app, artist ?? null))) : null].filter(Boolean).join(" · "),
         photoSrc: view?.photos[0],
         soundcheck: hhmm(l.soundcheck_time),
+        setLength: l.set_length_minutes ?? undefined,
         messageHref: message(l.application_id),
         kit: view ? { bio: view.bio, photos: view.photos, links: view.socialLinks, videos: view.videos } : undefined,
       };
@@ -303,9 +309,12 @@ export async function readVenueGig(
   );
 
   // Each slot keeps its time: acts' set times in running order, then the open slots (no time yet).
+  // An act's own length, else the headliner's for the last act of a full bill with roles, else the Call's.
+  const full = acts.length > 1 && acts.length >= row.desired_artist_count;
+  const lengthOf = (i: number) => lineup[i]?.set_length_minutes ?? (row.set_format === "roles" && full && i === acts.length - 1 ? row.headliner_set_length_minutes : null) ?? row.set_length_minutes;
   const slots = Array.from({ length: Math.max(row.desired_artist_count, acts.length) }, (_, i) => {
     const start = hhmm(lineup[i]?.set_time) ?? "";
-    return { start, end: start ? plus(row.date, start, row.set_length_minutes) : "" };
+    return { start, end: start ? plus(row.date, start, lengthOf(i)) : "" };
   });
   const setTimes = lineup.flatMap((l) => (l.set_time ? [l.set_time] : [])).sort();
   const soundchecks = lineup.flatMap((l) => (l.soundcheck_time ? [l.soundcheck_time] : [])).sort();
@@ -345,6 +354,9 @@ export async function readVenueGig(
     daysUntil: Math.max(0, differenceInCalendarDays(parseISO(row.date), parseISO(today))),
     slots,
     setLengthMinutes: row.set_length_minutes ?? undefined,
+    headlinerLengthMinutes: row.set_format === "roles" ? (row.headliner_set_length_minutes ?? undefined) : undefined,
+    orderSharedAt: lineup.sharedAt ?? undefined,
+    usualTimesKept: !!(await supabase.rpc("my_usual_times")).data,
     acts,
     shortlisted: shortlisted.length,
     pending,
@@ -421,6 +433,7 @@ export async function readArtistGig(supabase: SupabaseClient, artist: ArtistRow,
   ]);
   if (!call) return null;
   const { poster_path, night_contact_id } = (extra.data ?? {}) as { poster_path: string | null; night_contact_id: string | null };
+  const shared = !!lineup.sharedAt;
   const [contact, bill] = await Promise.all([
     night_contact_id ? supabase.from("venue_contacts").select("name, role, phone").eq("id", night_contact_id).maybeSingle() : Promise.resolve({ data: null }),
     Promise.all(
@@ -432,8 +445,9 @@ export async function readArtistGig(supabase: SupabaseClient, artist: ArtistRow,
           name: other?.name ?? "",
           photoSrc: photo ?? undefined,
           meta: genre ? label(lang)(genre) : "",
-          setOrder: l.set_order ?? undefined,
-          setTime: hhmm(l.set_time),
+          // Until the venue shares the running order, the act's page gets neither order nor times.
+          setOrder: shared ? (l.set_order ?? undefined) : undefined,
+          setTime: shared ? hhmm(l.set_time) : undefined,
           you: l.artist_id === artist.id,
         };
       }),
@@ -454,9 +468,10 @@ export async function readArtistGig(supabase: SupabaseClient, artist: ArtistRow,
       people: people(comingLineup(app, artist)),
       call,
     },
-    setTime: hhmm(mine?.set_time),
-    soundcheck: hhmm(mine?.soundcheck_time),
-    setOrder: mine?.set_order ?? undefined,
+    setTime: shared ? hhmm(mine?.set_time) : undefined,
+    soundcheck: shared ? hhmm(mine?.soundcheck_time) : undefined,
+    setOrder: shared ? (mine?.set_order ?? undefined) : undefined,
+    orderShared: shared,
     bill,
     poster: poster?.src ? { name: poster.name, src: poster.src } : undefined,
     nightContact: contactRow ? { name: contactRow.name, role: contactRow.role ?? undefined, phone: contactRow.phone ?? undefined } : undefined,

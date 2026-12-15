@@ -28,6 +28,8 @@ import { ReviewRound, type Proposal } from "../review-round";
 const fr = venueGigCopy("fr");
 
 type Proposed = React.ComponentProps<typeof GigOverview>["proposed"];
+// Later decisions (round 2026-12-15-2) are off here, so the frames show what this round showed.
+const before: Proposed = { suggestTimes: false, order: false, lineupOrder: false, perActLength: false, rememberTimes: false };
 
 // No set or soundcheck time decided yet: the state Mía saw.
 function noTimes() {
@@ -36,7 +38,7 @@ function noTimes() {
 }
 
 function Overview({ proposed, copy = fr, empty = false }: { proposed?: Proposed; copy?: VenueGigCopy; empty?: boolean }) {
-  return <GigOverview copy={copy} lang="fr" gig={empty ? noTimes() : sampleVenueGig("fr", "#")} onReorder={fn()} onSetTimes={async () => true} onPosterChange={fn()} onRequestKit={fn()} proposed={proposed} />;
+  return <GigOverview copy={copy} lang="fr" gig={empty ? noTimes() : sampleVenueGig("fr", "#")} onReorder={fn()} onSetTimes={async () => true} onPosterChange={fn()} onRequestKit={fn()} proposed={{ ...before, ...proposed }} />;
 }
 
 // Kit names for proposal 4, as copy: the button, its label, and the state line.

@@ -19,7 +19,7 @@ import { LineupSlots } from "@/components/showtime/lineup-slots";
 import { SectionHeading } from "@/components/showtime/section-heading";
 import { cn } from "@/lib/utils";
 
-export type GigAct = { id: string; name: string; meta: string; photoSrc?: string; soundcheck?: string; messageHref: string; kit?: ActKit };
+export type GigAct = { id: string; name: string; meta: string; photoSrc?: string; soundcheck?: string; messageHref: string; kit?: ActKit; /** This act's own set length, when the venue gave it one. */ setLength?: number };
 /** A slot's set, "21:30" – "22:15"; both "" until the venue sets the time (end "" without a set length). */
 export type GigSlot = { start: string; end: string };
 
@@ -36,6 +36,10 @@ export type VenueGigData = {
   schedule: { loadIn?: string; soundchecks?: string; doors: string; firstSet?: string; curfew?: string };
   /** Each set's length, chosen when the Call was posted; changed from Edit the Call. */
   setLengthMinutes?: number;
+  /** When the venue shared the running order with the acts (decision 15 Dec 2026); unset: not yet. */
+  orderSharedAt?: string;
+  /** The venue already keeps usual times, so the times window doesn't offer to keep them again. */
+  usualTimesKept?: boolean;
   /** The headliner's set when it differs (round 2026-12-15-2, proposal 8). */
   headlinerLengthMinutes?: number;
   /** Acts recommended for the open slot by acts on the bill, not reviewed yet (Recommendation, pending_review). */
@@ -75,7 +79,9 @@ type GigOverviewProps = {
   /** Sends `message` in the act's thread, asking for what's missing from its kit. */
   onRequestKit?: (actId: string, message: string) => void;
   /** Saves each act's set and soundcheck time ("" = not decided); false keeps the dialog open with an error. */
-  onSetTimes?: (times: { id: string; setTime: string; soundcheck: string }[]) => Promise<boolean>;
+  onSetTimes?: (times: { id: string; setTime: string; soundcheck: string; setLength?: number }[]) => Promise<boolean>;
+  /** Shares the running order with the acts; resolves false when it failed. */
+  onShareOrder?: () => Promise<boolean>;
   /** Review round 2026-12-15-1 (Mía's test, 15 Dec 2026), each proposal on its own so a round can
    *  show it before and after. times (decided, on unless false): « Ajouter les horaires » while
    *  none are set, and the set length in the dialog. poster and kit: still being decided (round
@@ -84,10 +90,10 @@ type GigOverviewProps = {
     times?: boolean;
     poster?: boolean;
     kit?: boolean;
-    /** Round 2026-12-15-2. Suggested times: a button in the times window, or the window opens filled in. */
-    suggestTimes?: "button" | "prefill";
-    /** Round 2026-12-15-2. The acts see the order once the venue shares it, or once it saves the times. */
-    order?: "share" | "withTimes";
+    /** Round 2026-12-15-2 (decided: "button", the default). false: the look before, for the round's record. */
+    suggestTimes?: "button" | "prefill" | false;
+    /** Round 2026-12-15-2 (decided: "share", the default). The acts see the order once the venue shares it. */
+    order?: "share" | "withTimes" | false;
     /** Round 2026-12-15-2. The poster's empty state: a dashed zone under its checklist row, or its own card. */
     posterZone?: "row" | "card";
     /** Round 2026-12-15-2. The kits: a status badge plus « Voir le kit » on each act, or their own checklist card. */
@@ -96,9 +102,9 @@ type GigOverviewProps = {
     recommendations?: boolean;
     /** Round 2026-12-15-2, proposal 6: the times window offers to keep these times as the venue's usual ones. */
     rememberTimes?: boolean;
-    /** Round 2026-12-15-2, proposal 7: the list in stage order with roles and the headliner stressed, or in billing order (headliner on top). */
-    lineupOrder?: "stage" | "billing";
-    /** Round 2026-12-15-2: a length per act in the times window; the headliner's from headlinerLengthMinutes. */
+    /** Round 2026-12-15-2, proposal 7 (decided: "stage", the default): roles named, the headliner stressed. */
+    lineupOrder?: "stage" | "billing" | false;
+    /** Round 2026-12-15-2, proposal 8 (decided, the default): a length per act in the times window. */
     perActLength?: boolean;
   };
   /** Offers the open slot to a recommended act (approve_recommendation), or dismisses it. */
@@ -114,7 +120,10 @@ const fill = (text: string, values: Record<string, string | number>) => text.rep
 // order moves with arrow buttons rather than drag and drop, so it works with a keyboard and a screen
 // reader; each slot keeps its time. "What the acts see" is their Gig page in one card. When an act
 // drops out, the notice comes first, with the quickest way to fill the slot.
-export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, onGoWithFewer, onReorder, onPosterChange, onDownloadKit, onRequestKit, onSetTimes, onRecommendation, onRememberTimes, proposed = {} }: GigOverviewProps) {
+export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, onGoWithFewer, onReorder, onPosterChange, onDownloadKit, onRequestKit, onSetTimes, onRecommendation, onRememberTimes, onShareOrder, proposed: given = {} }: GigOverviewProps) {
+  // Round 2026-12-15-2's decisions are the defaults; a round story passes false to show the look before.
+  // The times window offers to keep the times as usual ones until the venue keeps some.
+  const proposed = { suggestTimes: "button" as const, order: "share" as const, lineupOrder: "stage" as const, perActLength: true, rememberTimes: !gig.usualTimesKept, ...given };
   const [acts, setActs] = useState(gig.acts);
   const [openKit, setOpenKit] = useState<string | null>(null);
   const listFormat = new Intl.ListFormat(lang, { type: "conjunction" });
@@ -131,7 +140,15 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
   const soundchecksSet = acts.length > 0 && acts.every((a) => a.soundcheck);
   const noTimesYet = !gig.slots.some((s) => s.start) && !acts.some((a) => a.soundcheck);
   const timesLook = proposed.times !== false;
-  const [orderShared, setOrderShared] = useState(false);
+  const [orderShared, setOrderShared] = useState(!!gig.orderSharedAt);
+  const [sharing, setSharing] = useState(false);
+  async function shareOrder() {
+    if (!onShareOrder) return setOrderShared(true);
+    setSharing(true);
+    const ok = await onShareOrder().catch(() => false);
+    setSharing(false);
+    if (ok) setOrderShared(true);
+  }
   const [recommendations, setRecommendations] = useState(gig.recommendations ?? []);
   const kitsIn = acts.filter((a) => a.kit && !missingFromKit(a.kit).length).length;
 
@@ -189,7 +206,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
                 {orderShared ? t.lineup.shared : proposed.order === "share" ? t.lineup.notShared : t.lineup.sharesWithTimes}
               </p>
               {proposed.order === "share" && !orderShared ? (
-                <Button size="sm" onClick={() => setOrderShared(true)}>
+                <Button size="sm" onClick={shareOrder} disabled={sharing}>
                   <SendIcon aria-hidden />
                   {t.lineup.share}
                 </Button>
@@ -379,7 +396,7 @@ export function GigOverview({ copy: t, lang = "en", gig, onConfirmSuggestion, on
           <p aria-live="polite" className="sr-only">
             {announcement}
           </p>
-          {onSetTimes && settingTimes ? <SetTimesDialog copy={t} acts={acts} slots={gig.slots} onOpenChange={setSettingTimes} onSave={onSetTimes} setLength={timesLook ? gig.setLengthMinutes : undefined} editHref={gig.hrefs.edit} suggest={proposed.suggestTimes} doors={gig.schedule.doors} headlinerLength={proposed.perActLength ? (openSlots.length === 0 && acts.length > 1 ? (gig.headlinerLengthMinutes ?? gig.setLengthMinutes) : gig.setLengthMinutes) : undefined} onRemember={proposed.rememberTimes ? (onRememberTimes ?? (() => {})) : undefined} /> : null}
+          {onSetTimes && settingTimes ? <SetTimesDialog copy={t} acts={acts} slots={gig.slots} onOpenChange={setSettingTimes} onSave={onSetTimes} setLength={timesLook ? gig.setLengthMinutes : undefined} editHref={gig.hrefs.edit} suggest={proposed.suggestTimes || undefined} doors={gig.schedule.doors} headlinerLength={proposed.perActLength ? (openSlots.length === 0 && acts.length > 1 ? (gig.headlinerLengthMinutes ?? gig.setLengthMinutes) : gig.setLengthMinutes) : undefined} onRemember={proposed.rememberTimes ? (onRememberTimes ?? (() => {})) : undefined} /> : null}
         </section>
 
         <section aria-labelledby="gig-schedule" className="flex flex-col gap-md">
@@ -694,7 +711,7 @@ function SetTimesDialog({
   headlinerLength?: number;
 }) {
   const perAct = headlinerLength !== undefined;
-  const [lengths, setLengths] = useState(() => acts.map((_, i) => String(perAct && i === acts.length - 1 ? headlinerLength : (setLength ?? ""))));
+  const [lengths, setLengths] = useState(() => acts.map((act, i) => String(act.setLength ?? (perAct && i === acts.length - 1 ? headlinerLength : (setLength ?? "")))));
   const [remember, setRemember] = useState(true);
   const empty = !slots.some((s) => s.start) && !acts.some((a) => a.soundcheck);
   // Once times are suggested, a changed length moves the acts after it (the soundchecks stay).
@@ -722,7 +739,7 @@ function SetTimesDialog({
   async function save() {
     setSaving(true);
     setFailed(false);
-    const ok = await onSave(times).catch(() => false);
+    const ok = await onSave(perAct ? times.map((row, i) => ({ ...row, setLength: Number(lengths[i]) || undefined })) : times).catch(() => false);
     setSaving(false);
     if (ok && onRemember && remember) onRemember();
     if (ok) onOpenChange(false);

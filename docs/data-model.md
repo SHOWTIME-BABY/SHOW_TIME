@@ -19,6 +19,7 @@ Rough entity sketch to align on before building. Field lists are starting points
 - equipment: [equipment_tag] — see `EquipmentTag`'s seed list below for the full taxonomy
 - capacity_range (optional): `under_50` | `50_to_100` | `100_to_200` | `200_to_500` | `over_500`, ordered smallest first. What onboarding asks (one tap, chips) and what artists filter on; shown as "jauge 100 à 200" (decided 3 Dec 2026, design review rounds 4 and 5)
 - capacity (optional): the exact number, for a venue that wants to give it later from its profile
+- usual_times (jsonb, 15 Dec 2026): the venue's usual arrival, doors and end times, openers' and headliner's set lengths, time between acts and soundcheck per act. Offered for keeping the first time it saves a concert's times, editable in its profile (« Le soir du concert »). Private to the venue: not a readable column, read through `my_usual_times()`
 - load_in_notes (≤300): how acts get in ("side door, rue Lacuée"), shown on the Gig page under the address. Not a readable column (12 Dec 2026): only the venue and acts confirmed on one of its Calls get it, through `venue_load_in_notes(venue id)`
 
 ### GearModel (Showtime's own gear list)
@@ -65,6 +66,7 @@ One row per gig the act played before Showtime (`past_gigs`). Venues trust acts 
 ### Availability (the venue's calendar post)
 - id, venue_id (fk)
 - title: short name for the night (e.g. "Indie night"), shown on the venue's Calendar, List and Applicants screens and on the artist's Call card. Optional: when empty, screens fall back to the genres wanted ("Rock, Indie")
+- set_format (`roles` | `coplateau`, null with one act) and headliner_set_length_minutes (15 Dec 2026): with several acts, a headliner and openers (`set_length_minutes` is then the openers' set, the headliner's is its own) or a co-plateau (one length for all, order decided later). Shown to artists on the Date
 - date, load_in_time, doors_time, set_length_minutes — how venues actually plan a night (when the bands arrive, when the public comes in, how long each act plays). Replaces start_time / end_time. `doors_time` is the time shown on cards and calendar chips
 - end_time (nullable): curfew, when it matters
 - genre(s) wanted: [genre_tag]
@@ -99,12 +101,14 @@ One row per gig the act played before Showtime (`past_gigs`). Venues trust acts 
 
 ### Booking (the confirmed gig — shared across everyone playing it)
 - id, availability_id (fk), created_at
+- running_order_shared_at (15 Dec 2026): when the venue shared the running order (`share_running_order()`). Until then the acts' Gig page lists the bill alphabetically without order or times, so an act shortlisted first doesn't read itself as the headliner. Hidden by the app, not the access rules: the acts on the bill can read the rows, which hold nothing private, only not final yet
 - Created once the *first* Application against an Availability reaches `accepted` (both sides confirmed). A Call for "2 opening acts" produces **one** Booking, not one per artist — see rationale below.
 - **Placeholder slots**: the gig page derives open slots as `Availability.desired_artist_count − count(BookingArtist rows)` — no extra field needed. A Booking with 1 of 3 confirmed shows 2 placeholder cards until more Applications reach `accepted`.
 
 ### BookingArtist (one row per confirmed artist on that Booking — the lineup)
 - id, booking_id (fk), artist_id (fk), application_id (fk — the Application this came from)
 - set_time, soundcheck_time, set_order
+- set_length_minutes (15 Dec 2026): this act's own set when it differs; null = the Call's (the headliner's for the last act of a full bill with `roles`). Set by the venue in the times window
 - Every artist on a Booking can see every other `BookingArtist` row on it — that's the "who else is on this bill" view.
 - The performing configuration shown (full band vs. individual) reads from `Application.performing_as` / `Application.lineup` via `application_id` — not `ArtistProfile.lineup` — so "who else is on this bill" reflects who's actually playing that gig, not each artist's general profile.
 

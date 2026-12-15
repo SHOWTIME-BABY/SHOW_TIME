@@ -67,7 +67,8 @@ type CallPageProps = {
 // Facts first (set, load-in, capacity, and how many of the act's backline needs the venue has),
 // then who's already on the bill, what the venue is looking for, pay, the venue and its gear.
 // The apply bar stays at the bottom; once applied, it shows the application's status instead.
-export function CallPage({ copy, lang, call, artist, today, backHref, onApply, onWithdraw, onFollow, venueHref, equipment, signUpHref, applyNote, error, confirmHref, sets, ...props }: CallPageProps) {
+export function CallPage({ copy, lang, call, artist, today, backHref, onApply, onWithdraw, onFollow, venueHref, equipment, signUpHref, applyNote, error, confirmHref, sets: setsProp, ...props }: CallPageProps) {
+  const sets = setsProp ?? call.sets;
   const t = copy.call;
   const [application, setApplication] = useState(props.application);
   // Shortlisted and the venue offered the slot: the act's move, said on the bar with Confirm (Mía,

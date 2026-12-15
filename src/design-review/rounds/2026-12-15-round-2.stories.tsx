@@ -32,6 +32,9 @@ import { ReviewRound, type Proposal } from "../review-round";
 // - artists.md §6, Spotify lineup: dashed rows for open slots, where recommending happens.
 
 type Proposed = React.ComponentProps<typeof GigOverview>["proposed"];
+// Round 2's decisions became the Aperçu's defaults; every frame here starts from the look before,
+// so each one still shows only what its proposal changes.
+const before: Proposed = { suggestTimes: false, order: false, lineupOrder: false, perActLength: false, rememberTimes: false };
 
 const base = sampleVenueGig("fr", "#");
 const noTimes: VenueGigData = {
@@ -74,7 +77,7 @@ function Overview({ gig = base, proposed }: { gig?: VenueGigData; proposed?: Pro
       onRequestKit={fn()}
       onDownloadKit={fn()}
       onRecommendation={fn()}
-      proposed={proposed}
+      proposed={{ ...before, ...proposed }}
     />
   );
 }
@@ -83,7 +86,7 @@ const gigFr = sampleGig("fr", "2026-09-12", "a-boule")!;
 // The same concert with its bill full (three acts wanted), for proposal 7's roles.
 const gigFull = { ...gigFr, application: { ...gigFr.application, call: { ...gigFr.application.call, desiredArtistCount: 3 } } };
 function ActGig({ hidden, order, isFull = false }: { hidden: boolean; order?: "stage" | "billing"; isFull?: boolean }) {
-  return <GigPage copy={artistAppCopy("fr")} lang="fr" gig={isFull ? gigFull : gigFr} backline={sampleArtist("fr").backline} today="2026-09-12" hrefs={{ back: "#", message: "#" }} acts={[]} orderHidden={hidden} lineupOrder={order} />;
+  return <GigPage copy={artistAppCopy("fr")} lang="fr" gig={isFull ? gigFull : gigFr} backline={sampleArtist("fr").backline} today="2026-09-12" hrefs={{ back: "#", message: "#" }} acts={[]} orderHidden={hidden} lineupOrder={order ?? false} />;
 }
 const toBill: Story["play"] = async ({ canvas }) => {
   (await canvas.findByRole("heading", { name: /^(Ordre de passage|Programmation)$/ })).scrollIntoView({ block: "center" });
@@ -122,7 +125,7 @@ function PostCall({ setsFormat }: { setsFormat?: "lengths" | "format" }) {
       closeHref="#"
       contacts={[]}
       onPublish={fn()}
-      setsFormat={setsFormat}
+      setsFormat={setsFormat ?? false}
     />
   );
 }

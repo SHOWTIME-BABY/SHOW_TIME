@@ -93,7 +93,7 @@ type VenueProfileEditorProps = {
   /** The venue page artists see, when it exists: "See it as an artist" then links to it too. */
   publicHref?: string;
   initialSection?: Section;
-  /** Review round 2026-12-15-2, proposal 6: « Vos horaires habituels » in « Le soir du concert ». */
+  /** « Vos horaires habituels » in « Le soir du concert » (decided 15 Dec 2026; false: the look before). */
   showUsualTimes?: boolean;
 };
 
@@ -106,7 +106,7 @@ const PHONE = /^\+?[\d\s.()-]{6,}$/;
 // each ticked when complete, a completeness card that says what to add next, and "See it as an
 // artist". Fields reuse the onboarding pieces; "On the night" holds the load-in note and the
 // contacts a Call can attach (decision 25 Nov 2026).
-export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, demand, onChange, saveState, saveMode = "section", saveCopy: ownSaveCopy, onSave, publicHref, initialSection = "basics", showUsualTimes = false, ...props }: VenueProfileEditorProps) {
+export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, demand, onChange, saveState, saveMode = "section", saveCopy: ownSaveCopy, onSave, publicHref, initialSection = "basics", showUsualTimes = true, ...props }: VenueProfileEditorProps) {
   const manual = saveMode !== "auto";
   const saveCopy = ownSaveCopy ?? t.save;
   const save = useSectionSave<VenueProfileValues, Section>({ initial: props.profile, fields: sectionFields, onSave, guardLeaving: manual });
