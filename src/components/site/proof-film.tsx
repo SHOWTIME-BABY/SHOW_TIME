@@ -194,7 +194,10 @@ function score(id: string, lang: Locale): Piece[] {
     // 1. the poster and its words, the table, the glass and its bubbles, pushed out by the bubble
     more(bigger(plain(s1[0])), out([{ t: 3.6, x: -720, y: -560, r: -28 }]), [300, 240]),
     { ...more(bigger(plain(s1[1])), out([{ t: 3.6, x: -720, y: -560, r: -28 }]), [300, 240]), crisp: true },
-    more(bigger(plain(s1[2])), out([{ t: 3.6, x: -300, y: 460, r: -34 }])),
+    // the table: plain while it is far bigger than the screen (no paper: Safari would drop a
+    // filter that large and leave the opening dark), in paper once it has nearly landed
+    { ...more(bigger(plain(s1[2])), [{ t: 0.85, a: 1 }, { t: 0.86, a: 0 }]), crisp: true },
+    more(bigger(plain(s1[2])), [{ t: 0.85, a: 0 }, { t: 0.86, a: 1 }, ...out([{ t: 3.6, x: -300, y: 460, r: -34 }])]),
     more(plain(s1[3]), out([{ t: 3.6, x: 420, y: -40, r: 40 }]), [712, 365]),
     // the soda's bubbles, as on the page, except bubble 2 once it carries on as the light
     more(
