@@ -340,6 +340,34 @@ export const Gig: Story = {
   },
 };
 
+// No poster yet, in French: the dashed area where any act on the bill adds it.
+export const GigNoPosterFrench: Story = {
+  render: () => (
+    <ArtistAppShell copy={artistAppCopy("fr").shell} active="applications" actName={artist.actName} hrefs={hrefs} hideTabsOnPhone>
+      <GigPage copy={artistAppCopy("fr")} lang="fr" gig={{ ...sampleGig("fr", today, "a-boule")!, poster: undefined }} backline={artist.backline} today={today} hrefs={gigHrefs} acts={sampleActs("fr")} />
+    </ArtistAppShell>
+  ),
+  play: async ({ canvas }) => {
+    canvas.getByRole("heading", { name: "Affiche" }).scrollIntoView({ block: "center" });
+  },
+};
+
+// No poster yet: any act on the bill adds it for everyone (Mía, 15 Dec 2026).
+export const GigAddPoster: Story = {
+  render: () => (
+    <ArtistAppShell copy={copy.shell} active="applications" actName={artist.actName} hrefs={hrefs} hideTabsOnPhone>
+      <GigPage copy={copy} lang="en" gig={{ ...gigBoule, poster: undefined }} backline={artist.backline} today={today} hrefs={gigHrefs} acts={sampleActs("en")} onPosterUpload={fn()} />
+    </ArtistAppShell>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByLabelText(/Made the poster\? Add it/) as HTMLInputElement;
+    input.scrollIntoView({ block: "center" });
+    await userEvent.upload(input, new File(["x"], "our-poster.png", { type: "image/png" }));
+    await expect(canvas.getByText("Added by you")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Download the poster" })).toHaveAttribute("download", "our-poster.png");
+  },
+};
+
 export const GigDropOut: Story = {
   render: Gig.render,
   play: async ({ canvas, userEvent }) => {

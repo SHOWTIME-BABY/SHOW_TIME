@@ -228,6 +228,16 @@ export async function setTimes(callId: string, times: { id: string; setTime: str
   return { ok: true };
 }
 
+/** An act on the bill adds the concert's poster while there is none (decision 15 Dec 2026). The
+ *  file is already in posters/<Call id>/; add_call_poster() checks it and records it on the Date. */
+export async function addCallPoster(callId: string, path: string): Promise<BookingResult> {
+  const file = text(path, 300);
+  if (!UUID.test(String(callId)) || !/^[0-9a-f-]{36}\/[A-Za-z0-9._-]+$/.test(file) || !file.startsWith(`${callId}/`) || file.includes("..")) return { ok: false, error: "failed" };
+  const { supabase } = await client();
+  const { error } = await supabase.rpc("add_call_poster", { p_availability: callId, p_path: file });
+  return error ? refused("add the poster", error) : { ok: true };
+}
+
 /** Shares the running order with the acts on the bill (decision 15 Dec 2026). */
 export async function shareRunningOrder(callId: string): Promise<BookingResult> {
   if (!UUID.test(String(callId))) return { ok: false, error: "failed" };

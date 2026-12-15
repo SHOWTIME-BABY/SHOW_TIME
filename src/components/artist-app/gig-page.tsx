@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { addMinutes, differenceInCalendarDays, format, parseISO } from "date-fns";
 import { enGB, fr } from "date-fns/locale";
-import { ArrowLeftIcon, CalendarPlusIcon, CheckIcon, MapPinIcon, MessageCircleIcon, PhoneIcon, SearchIcon, ShareIcon, UsersIcon } from "lucide-react";
+import { ArrowLeftIcon, CalendarPlusIcon, CheckIcon, ImageIcon, MapPinIcon, MessageCircleIcon, PhoneIcon, SearchIcon, ShareIcon, UploadIcon, UsersIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { ArtistAppCopy } from "@/i18n/app/artist-app";
 import { plural } from "@/i18n/app/venue-app";
@@ -47,6 +47,11 @@ type GigPageProps = {
   orderHidden?: boolean;
   /** Round 2026-12-15-2, proposal 7: stage order with roles, or billing order (headliner on top, as on a poster). */
   lineupOrder?: "stage" | "billing" | false;
+  /** With no poster yet, the « Affiche » section is a dashed area where the act adds it for everyone
+   *  (Mía, 15 Dec 2026: "upload", the default). "waiting": waiting for the venue. false: hidden (the look before). */
+  posterEmpty?: "waiting" | "upload" | false;
+  /** The act added the poster (with posterEmpty "upload"). */
+  onPosterUpload?: (file: File) => void;
 };
 
 const locales = { en: enGB, fr };
@@ -57,7 +62,18 @@ const locales = { en: enGB, fr };
 // open slots you can recommend an act for; what's on stage and what to bring. "Can't play
 // anymore?" opens the drop-out sheet (Wonder: Artist Drop Out Sheet, decision 23 Nov 2026).
 // A cancelled night stays readable with a banner saying what happened.
-export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, onRecommend, acts, orderHidden: hiddenProp, lineupOrder = "billing" }: GigPageProps) {
+export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, onRecommend, acts, orderHidden: hiddenProp, lineupOrder = "billing", posterEmpty = "upload", onPosterUpload }: GigPageProps) {
+  const [added, setAdded] = useState<{ name: string; src: string }>();
+  const [posterError, setPosterError] = useState<string>();
+  const [over, setOver] = useState(false);
+  const poster = gig.poster ?? added;
+  function addPoster(file: File | undefined) {
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type) || file.size > 10 * 1024 * 1024) return setPosterError(copy.gig.posterBadType);
+    setPosterError(undefined);
+    setAdded({ name: file.name, src: URL.createObjectURL(file) });
+    onPosterUpload?.(file);
+  }
   const orderHidden = hiddenProp ?? gig.orderShared === false;
   const t = copy.gig;
   const call = gig.application.call;
@@ -299,20 +315,58 @@ export function GigPage({ copy, lang, gig, backline, today, hrefs, onDropOut, on
           ) : null}
         </section>
 
-        {gig.poster && !dropped ? (
+        {!gig.poster && !added && posterEmpty && !dropped ? (
+          <section aria-labelledby="gig-poster" className="flex flex-col gap-sm">
+            <SectionHeading id="gig-poster">{t.poster}</SectionHeading>
+            {posterEmpty === "upload" ? (
+              <label
+                data-over={over}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setOver(true);
+                }}
+                onDragLeave={() => setOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setOver(false);
+                  addPoster(e.dataTransfer.files?.[0]);
+                }}
+                className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-card border border-dashed px-md py-lg text-center transition hover:bg-overlay-hover has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 data-[over=true]:border-primary data-[over=true]:bg-primary/5"
+              >
+                <UploadIcon aria-hidden className="mb-1 size-5 text-muted-foreground" />
+                <span className="text-label font-title text-primary">{t.posterUpload}</span>
+                <span className="max-w-sm text-caption text-muted-foreground">{fill(t.posterUploadHint, { venue: call.venue.name })}</span>
+                <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => addPoster(e.target.files?.[0])} />
+              </label>
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-1 rounded-card border border-dashed px-md py-lg text-center">
+                <ImageIcon aria-hidden className="mb-1 size-5 text-muted-foreground" />
+                <p className="max-w-sm text-label text-muted-foreground">{fill(t.posterNone, { venue: call.venue.name })}</p>
+              </div>
+            )}
+            {posterError ? (
+              <p role="alert" className="text-caption text-destructive">
+                {posterError}
+              </p>
+            ) : null}
+          </section>
+        ) : null}
+
+        {poster && !dropped ? (
           <section aria-labelledby="gig-poster" className="flex flex-col gap-sm">
             <SectionHeading id="gig-poster">{t.poster}</SectionHeading>
             <div className="flex items-center gap-md rounded-card bg-card p-inset-md">
-              {/\.pdf$/i.test(gig.poster.name) ? (
+              {/\.pdf$/i.test(poster.name) ? (
                 <span aria-hidden className="flex h-28 w-20 shrink-0 items-center justify-center rounded-sm bg-secondary text-caption font-title text-muted-foreground">PDF</span>
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={gig.poster.src} alt="" className="h-28 w-20 shrink-0 rounded-sm object-cover" />
+                <img src={poster.src} alt="" className="h-28 w-20 shrink-0 rounded-sm object-cover" />
               )}
               <div className="flex flex-col gap-sm">
+                {added && !gig.poster ? <p className="text-caption font-title text-primary">{t.posterYours}</p> : null}
                 {t.posterIntro ? <p className="text-label text-muted-foreground">{t.posterIntro}</p> : null}
                 <Button asChild variant="outline" size="sm" className="w-fit">
-                  <a href={gig.poster.src} download={gig.poster.name}>
+                  <a href={poster.src} download={poster.name}>
                     {t.downloadPoster}
                   </a>
                 </Button>

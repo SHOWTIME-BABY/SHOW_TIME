@@ -81,3 +81,57 @@ $$;
 
 revoke execute on function public.my_usual_times() from public, anon;
 grant execute on function public.my_usual_times() to authenticated;
+
+-- 4. Acts add the poster -----------------------------------------------------------------------
+-- Mía, 15 Dec 2026: an act on the bill may add the concert's poster for everyone (bands often make
+-- it). Only while the Date has none: an act can't replace or remove it, the venue still can. The
+-- file goes to posters/<Call id>/ like the venue's, then add_call_poster() records it on the Date
+-- with who added it.
+
+alter table public.availabilities
+  add column poster_added_by uuid references public.artist_profiles (id) on delete set null;
+
+comment on column public.availabilities.poster_added_by is
+  'The act on the bill who added the poster; null when the venue did.';
+
+create function public.can_add_poster(p_folder text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.availabilities a
+    where a.id::text = p_folder and a.poster_path is null and public.is_on_booking(a.id)
+  )
+$$;
+
+revoke execute on function public.can_add_poster(text) from public, anon;
+grant execute on function public.can_add_poster(text) to authenticated;
+
+create policy "an act on the bill adds the missing poster" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'posters' and public.can_add_poster(public.storage_owner_folder(name)));
+
+create function public.add_call_poster(p_availability uuid, p_path text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid;
+begin
+  select ap.id into me from public.artist_profiles ap
+  join public.booking_artists ba on ba.artist_id = ap.id
+  join public.bookings b on b.id = ba.booking_id
+  where ap.user_id = auth.uid() and b.availability_id = p_availability;
+  if me is null then
+    raise exception 'not_on_the_bill';
+  end if;
+  if p_path is null or p_path !~ ('^' || p_availability::text || '/[A-Za-z0-9._-]+$') or p_path like '%..%'
+     or not exists (select 1 from storage.objects o where o.bucket_id = 'posters' and o.name = p_path) then
+    raise exception 'bad_poster';
+  end if;
+  update public.availabilities set poster_path = p_path, poster_added_by = me
+  where id = p_availability and poster_path is null;
+  if not found then
+    raise exception 'poster_exists';
+  end if;
+end;
+$$;
+
+revoke execute on function public.add_call_poster(uuid, text) from public, anon;
+grant execute on function public.add_call_poster(uuid, text) to authenticated;

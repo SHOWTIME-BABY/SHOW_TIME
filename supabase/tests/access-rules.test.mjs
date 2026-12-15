@@ -625,6 +625,18 @@ console.log('\nConcert times and order (15 Dec)');
   await expectRows('…and reads them back', VENUE, `select my_usual_times() as t`, [], (r) => r[0].t?.doors === '20:00');
   await expectError('nobody else reads them from the table', A, `select usual_times from venue_profiles`, [], 'permission denied');
   await expectRows('…and my_usual_times() gives an act none', A, `select my_usual_times() as t`, [], (r) => r[0].t === null);
+
+  await expectError('an act not on the bill cannot add the poster', D, ...put('posters', `${call}/by-d.jpg`), 'row-level security');
+  await expectRows('A, on the bill, uploads a poster while there is none', A, ...put('posters', `${call}/by-a.jpg`), (r) => r.length === 1);
+  await expectError('…an act not on the bill cannot record it', D, `select add_call_poster($1, $2)`, [call, `${call}/by-a.jpg`], 'not_on_the_bill');
+  await expectError('…A cannot record a file that is not there', A, `select add_call_poster($1, $2)`, [call, `${call}/nothing.jpg`], 'bad_poster');
+  await expectError('…nor one in another Date\'s folder', A, `select add_call_poster($1, $2)`, [call, `${call3}/poster.jpg`], 'bad_poster');
+  await expectRows('A records it on the Date', A, `select add_call_poster($1, $2)`, [call, `${call}/by-a.jpg`], () => true);
+  await expectRows('…the venue sees it, and who added it', VENUE, `select poster_path, poster_added_by from availabilities where id = $1`, [call], (r) => r[0].poster_path === `${call}/by-a.jpg` && r[0].poster_added_by === art[A]);
+  await expectError('once there is a poster, an act cannot upload another', A, ...put('posters', `${call}/second.jpg`), 'row-level security');
+  await expectError('…nor record one', A, `select add_call_poster($1, $2)`, [call, `${call}/by-a.jpg`], 'poster_exists');
+  await expectRows('…nor delete the poster', A, `delete from storage.objects where bucket_id = 'posters' and name = $1 returning name`, [`${call}/by-a.jpg`], (r) => r.length === 0);
+  await expectRows('the venue can still replace it', VENUE, `update availabilities set poster_path = null, poster_added_by = null where id = $1 returning id`, [call], (r) => r.length === 1);
 }
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
