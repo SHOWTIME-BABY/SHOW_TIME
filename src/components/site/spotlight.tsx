@@ -13,27 +13,18 @@ import { StatusBadge } from "@/components/showtime/status-badge";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
+import { StepScene, type SceneStep } from "./cutout/step-scenes";
 import { spotlightWords } from "./spotlight-words";
 
 // The proof figures on the landing pages (review 2026-11-26 round 4, accepted): instead of a
 // whole app screen shrunk into a frame, each step lifts out the one or two pieces of interface
-// that prove it, at the size they have in the app, over a grey concert photo. They are the
+// that prove it, at the size they have in the app, under a cut-paper scene of that step
+// (round 2026-12-15-9; before that, over a grey concert photo). They are the
 // app's own components rendered live, so they stay sharp and readable on a phone. The tile is
 // inert: a picture of the app, not a working copy, so nothing in it takes focus or clicks; the
 // figure's caption says what it shows.
 
 export type SpotlightKind = "post" | "stage" | "applicants" | "gig" | "feed" | "call" | "set";
-
-// Behind each piece: photos by safeandsound from Mía's concerts (credited in the footer).
-const photoFor: Record<SpotlightKind, string> = {
-  post: "/photos/guitar-close.jpg",
-  stage: "/photos/pedalboard-setlist.jpg",
-  applicants: "/photos/keys-in-red.jpg",
-  gig: "/photos/drums-backlit.jpg",
-  feed: "/photos/red-guitar-purple.jpg",
-  call: "/photos/guitar-and-pedals.jpg",
-  set: "/photos/pedals-before-the-set.jpg",
-};
 
 const lift = "shadow-[0_24px_64px_-12px_rgba(0,0,0,0.7)]";
 const overline = "text-caption tracking-wide text-muted-foreground uppercase";
@@ -121,8 +112,8 @@ function Gig({ lang }: { lang: Locale }) {
   return (
     <>
       <div className={cn("flex flex-col gap-2", lift)}>
-        <span className={overline}>{w.heading}</span>
-        <ListCard as="ol" className="border">
+        {/* no visible "Running order" label (Mía: hard to read, not needed); kept for screen readers */}
+        <ListCard as="ol" className="border" aria-label={w.heading}>
           {w.rows.map(([name, meta, time], i) => (
             <ListCardItem key={name} current={i === 1}>
               <span className="w-4 text-caption text-muted-foreground">{i + 1}</span>
@@ -244,14 +235,27 @@ function Set({ lang }: { lang: Locale }) {
 
 const bodies: Record<SpotlightKind, (props: { lang: Locale }) => React.ReactNode> = { post: Post, stage: Stage, applicants: Applicants, gig: Gig, feed: Feed, call: Call, set: Set };
 
+// Above the pieces: the cut-paper scene of that step of the night (review 2026-12-15 round 9),
+// in place of the grey concert photo. Artist-side pieces reuse the same scenes: finding a
+// night is the posted night, the call is the stage, the set is showtime.
+const sceneFor: Record<SpotlightKind, SceneStep> = { post: 1, feed: 1, stage: 2, call: 2, applicants: 3, gig: 4, set: 4 };
+
+// The pieces alone, without their tile (for the pinned version in review round 2026-12-15-10).
+export function SpotlightPieces({ kind, lang }: { kind: SpotlightKind; lang: Locale }) {
+  const Body = bodies[kind];
+  return (
+    <div inert className="dark flex flex-col text-foreground select-none">
+      <Body lang={lang} />
+    </div>
+  );
+}
+
 export function Spotlight({ kind, lang }: { kind: SpotlightKind; lang: Locale }) {
   const Body = bodies[kind];
   return (
     <div inert className="dark @container relative overflow-hidden rounded-[16px] bg-brand-ink text-foreground select-none @lg:rounded-[20px]">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={photoFor[kind]} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover grayscale" />
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-brand-ink/30 via-brand-ink/55 to-brand-ink/80" />
-      <div className="relative mx-auto flex max-w-[420px] flex-col px-3 pt-6 pb-8 @lg:px-10 @lg:py-12">
+      <StepScene step={sceneFor[kind]} lang={lang} />
+      <div className="relative mx-auto -mt-6 flex max-w-[420px] flex-col px-3 pb-8 @lg:-mt-10 @lg:px-10 @lg:pb-12">
         <Body lang={lang} />
       </div>
     </div>

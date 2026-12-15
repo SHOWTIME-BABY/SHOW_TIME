@@ -71,6 +71,89 @@ body {
   }
 }
 
+/* The dark stage lights up as you scroll to it (stage-scene.tsx, round 2026-12-15-7, 1.B):
+   the lamps come on with the intro's stutter, then the front row steps in. Tied to the
+   scroll. Without scroll-driven animations, or with reduced motion, it's simply lit. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .stage-scene { view-timeline: --stage block; }
+    .stage-scene .stage-light {
+      animation: stage-on linear both;
+      animation-timeline: --stage;
+      animation-range: entry 40% cover 45%;
+    }
+    .stage-scene .stage-crowd {
+      animation: stage-crowd linear both;
+      animation-timeline: --stage;
+      animation-range: cover 35% cover 62%;
+    }
+
+    /* The spotlight into "From a free Thursday to showtime" (review round 2026-12-15-7, 3.B):
+       the section comes up dark, its heading pinned in the middle of the screen; once the
+       form has scrolled away a pink disc opens behind the heading, rising with it, holds,
+       then covers the whole screen and the section turns pink. The disc lives inside the
+       section, so it moves with the page and leaves no seam at the section's edge. */
+    .proof-intro {
+      /* the circle grows past the screen's sides: clip it there, or the page scrolls sideways */
+      overflow-x: clip;
+      view-timeline: --proof block;
+      height: 170svh;
+      padding-top: 0;
+      /* overlaps the waitlist by 2px: their shared edge can fall between two pixels, and the
+         pink page behind would show through as a hairline */
+      box-shadow: 0 -2px 0 var(--st-color-brand-ink);
+      animation: proof-intro linear both;
+      animation-timeline: --proof;
+      animation-range: entry 0% contain 100%;
+    }
+    .proof-intro-inner { position: sticky; top: 0; height: 100svh; justify-content: center; isolation: isolate; }
+    .proof-intro-inner::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: -1;
+      width: calc(var(--spot) * 2);
+      height: calc(var(--spot) * 2);
+      translate: -50% -50%;
+      border-radius: 50%;
+      background: var(--st-color-brand-paper);
+      pointer-events: none;
+      animation: proof-spot linear both;
+      animation-timeline: --proof;
+      animation-range: entry 0% contain 100%;
+    }
+  }
+}
+@property --spot {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@keyframes stage-on {
+  0%, 15% { opacity: 0; }
+  24% { opacity: 0.8; }
+  31% { opacity: 0; }
+  46% { opacity: 1; }
+  53% { opacity: 0.3; }
+  63%, 100% { opacity: 1; }
+}
+@keyframes stage-crowd { from { transform: translateY(70px); } to { transform: none; } }
+/* the intro runs 170svh: 0–59% its top rises from the bottom of the screen to the top */
+@keyframes proof-intro {
+  0%, 99.9% { background-color: var(--st-color-brand-ink); }
+  100% { background-color: var(--st-color-brand-paper); }
+}
+@keyframes proof-spot {
+  /* closed while the form scrolls away; opens once the section's top passes a third of the screen */
+  0%, 38% { --spot: 0px; visibility: visible; }
+  /* no hold: it keeps growing, slower around the heading, then fast to the edges (Mía: it felt stuck) */
+  62% { --spot: 26vmax; }
+  68% { --spot: 32vmax; }
+  99.5% { --spot: 120vmax; visibility: visible; }
+  100% { --spot: 120vmax; visibility: hidden; }
+}
+
 /* The crowd photo drifts slowly. */
 .drift {
   animation: drift 24s ease-in-out infinite alternate;
@@ -453,4 +536,12 @@ body {
 .dark ::selection {
   background: var(--primary);
   color: var(--primary-foreground);
+}
+
+/* "From a free Thursday to showtime" on the home page: the film from 1024 px with motion on,
+   the step tiles otherwise (proof-film.tsx). */
+.proof-film { display: none; }
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .proof-has-film .proof-film { display: block; }
+  .proof-has-film .proof-tiles { display: none; }
 }

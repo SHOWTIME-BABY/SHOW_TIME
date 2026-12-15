@@ -18,7 +18,7 @@ export type Proposal = {
   problem: string;
   /** What the agent proposes, and why. */
   proposal: string;
-  /** Two panels: the current or earlier look, and the proposal. */
+  /** Two panels: the current or earlier look, and the proposal. Leave `before` out to show the proposal alone, full width. */
   before?: React.ReactNode;
   after?: React.ReactNode;
   /** Panel labels; default "Before" / "Proposed". Use "Option A" / "Option B" for a choice. */
@@ -173,8 +173,9 @@ export function ReviewRound({ id, title, date, intro, proposals }: ReviewRoundPr
                 ))}
               </div>
             ) : (
-              <div className="grid gap-md md:grid-cols-2">
-                <Panel label={proposal.beforeLabel ?? "Before"}>{proposal.before}</Panel>
+              // No "before": the proposal alone, full width (for wide pieces, like a pinned scroll scene).
+              <div className={proposal.before === undefined ? "grid gap-md" : "grid gap-md md:grid-cols-2"}>
+                {proposal.before !== undefined && <Panel label={proposal.beforeLabel ?? "Before"}>{proposal.before}</Panel>}
                 <Panel label={proposal.afterLabel ?? "Proposed"} highlight>
                   {proposal.after}
                 </Panel>

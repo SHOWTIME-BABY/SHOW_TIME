@@ -10,7 +10,6 @@ import { Promises } from "@/components/site/promises";
 import { Questions } from "@/components/site/questions";
 import { Closing } from "@/components/site/closing";
 import { Footer } from "@/components/site/footer";
-import { photos } from "@/components/site/photos";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dict = await getDictionary();
@@ -32,7 +31,7 @@ export default async function VenuesPage() {
   return (
     <main>
       <Hero dict={dict} lang={lang} page="venues" sentence={v.sentence} cta={v.cta} city={v.city} />
-      <DarkStage copy={dict.dark.venues} photo={photos.crowd} />
+      <DarkStage copy={dict.dark.venues} />
       <ProofSteps copy={proofFor("venues", dict, lang)} />
       <LampSection dict={dict} lang={lang} defaultRole="venue" paragraph={v.lampParagraph} privacyHref={href("privacy", lang)} />
       <Promises copy={{ ...dict.promises.venues, ...dict.founder }} />

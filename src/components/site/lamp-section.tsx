@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { joinWaitlist, type WaitlistState } from "@/app/actions/waitlist";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { WaitlistAmp, type AmpHandle } from "./cutout/waitlist-amp";
 
 type Role = "artist" | "venue";
 
@@ -75,8 +75,64 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
   const l = dict.lamp;
   const done = state.status === "success" || state.status === "already";
 
+  // The amp under the lamps answers the form (review round 2026-12-15-9): it plays on a signup,
+  // false-starts on an empty or wrong email, and "Play it again" plays it on demand (hold to
+  // keep it going; held 1.5 s, the form shakes loose and falls).
+  const amp = useRef<AmpHandle>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const section = useRef<HTMLElement>(null);
+  const holding = useRef<{ beat: number; drop: number; shakes: Animation[] } | null>(null);
+  const [fallen, setFallen] = useState(false);
+  useEffect(() => {
+    if (done) amp.current?.play();
+    if (state.status === "error-email") amp.current?.stall();
+  }, [done, state]);
+  const dropForm = () => {
+    const box = section.current?.getBoundingClientRect();
+    if (!form.current || !box || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const parts = [...form.current.querySelectorAll<HTMLElement>("[data-fall]")];
+    parts.forEach((el, i) => {
+      const r = el.getBoundingClientRect();
+      const fall = Math.max(0, box.bottom - 24 - r.bottom - i * 6);
+      const tilt = (i % 2 ? 1 : -1) * (3 + (i % 3) * 2);
+      el.animate(
+        [{ transform: "none" }, { transform: `translateY(${fall}px) rotate(${tilt}deg)` }],
+        { duration: 520 + Math.sqrt(fall) * 14, delay: i * 90, easing: "cubic-bezier(0.55, 0, 1, 0.45)", fill: "forwards" },
+      );
+    });
+    setFallen(true);
+  };
+  const press = () => {
+    amp.current?.play();
+    if (holding.current) return;
+    // while held, the fields rattle harder and harder until they shake loose
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const parts = fallen || still || !form.current ? [] : [...form.current.querySelectorAll<HTMLElement>("[data-fall]")];
+    const shakes = parts.map((el, i) =>
+      el.animate(
+        Array.from({ length: 31 }, (_, k) => {
+          const a = (k / 30) ** 2 * 4;
+          return { transform: k === 30 ? "none" : `translate(${(((k + i) % 2) * 2 - 1) * a}px, ${((k % 3) - 1) * a * 0.5}px)` };
+        }),
+        { duration: 1500 },
+      ),
+    );
+    holding.current = {
+      beat: window.setInterval(() => amp.current?.play(), 460),
+      drop: window.setTimeout(() => !fallen && dropForm(), 1500),
+      shakes,
+    };
+  };
+  const release = () => {
+    if (!holding.current) return;
+    window.clearInterval(holding.current.beat);
+    window.clearTimeout(holding.current.drop);
+    holding.current.shakes.forEach((a) => a.cancel());
+    holding.current = null;
+  };
+
   return (
-    <section id="waitlist" aria-labelledby="waitlist-heading" className="on-ink scroll-mt-4 bg-brand-ink px-4 py-20 text-brand-paper md:px-6 md:py-[120px]">
+    <section ref={section} id="waitlist" aria-labelledby="waitlist-heading" className="on-ink scroll-mt-4 bg-brand-ink px-4 py-20 text-brand-paper md:px-6 md:py-[120px]">
       <div className="mx-auto grid max-w-[1392px] gap-12 md:grid-cols-2 md:items-center md:gap-10">
         <div data-reveal className="flex w-full max-w-[520px] flex-col gap-8 md:order-2 md:justify-self-center">
           <h2 id="waitlist-heading" className="flex flex-col text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[64px]">
@@ -91,13 +147,15 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
           </h2>
           <p className="max-w-[46ch] text-[18px] leading-[1.5] md:text-[20px]">{paragraph}</p>
 
-          {done ? (
+          {done && (
             <p role="status" className="max-w-[560px] bg-brand-paper p-5 text-[18px] leading-[1.45] font-semibold text-brand-ink">
               {state.status === "already" ? f.already : f.success}
             </p>
-          ) : (
-            <form action={action} className="flex w-full max-w-[560px] flex-col gap-3" noValidate={false}>
-              <fieldset className="flex flex-col gap-2">
+          )}
+          {
+            <form ref={form} action={action} onInvalidCapture={() => amp.current?.stall()} className="flex w-full max-w-[560px] flex-col gap-3" noValidate={false}>
+              <fieldset disabled={done} className="contents">
+              <fieldset data-fall className="flex flex-col gap-2">
                 <legend className="sr-only">{f.sideLabel}</legend>
                 <div className="flex bg-[color-mix(in_srgb,var(--st-color-brand-paper)_14%,var(--st-color-brand-ink))] p-1">
                   {(["artist", "venue"] as const).map((value) => (
@@ -119,7 +177,7 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
                 </div>
               </fieldset>
 
-              <label className="flex flex-col gap-1">
+              <label data-fall className="flex flex-col gap-1">
                 <span className="sr-only">{f.emailLabel}</span>
                 <input
                   type="email"
@@ -133,9 +191,9 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
                 />
               </label>
               {/* Optional details: who signs up and where, so later launches can reach them. */}
-              <p className="mt-1 text-[15px]">{familiar && role === "artist" ? f.optionalIntroTu : f.optionalIntro}</p>
+              <p data-fall className="mt-1 text-[15px]">{familiar && role === "artist" ? f.optionalIntroTu : f.optionalIntro}</p>
               {role === "artist" ? (
-                <fieldset className="flex flex-col gap-2">
+                <fieldset data-fall className="flex flex-col gap-2">
                   <legend className="sr-only">{f.actLabel}</legend>
                   <div className="flex gap-2">
                     {(["band", "solo"] as const).map((value) => (
@@ -151,11 +209,11 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
                 </fieldset>
               ) : (
                 <>
-                  <label className="flex flex-col gap-1">
+                  <label data-fall className="flex flex-col gap-1">
                     <span className="sr-only">{f.venueNameLabel}</span>
                     <input type="text" name="detail" maxLength={120} placeholder={f.venueNameLabel} className={FIELD} />
                   </label>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div data-fall className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <label className="flex flex-col gap-1">
                       <span className="sr-only">{f.venueRoleLabel}</span>
                       <div className="relative">
@@ -184,7 +242,7 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
                   </div>
                 </>
               )}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px]">
+              <div data-fall className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px]">
                 <label className="flex flex-col gap-1">
                   <span className="sr-only">{role === "venue" ? f.cityLabelVenue : familiar ? f.cityLabelTu : f.cityLabel}</span>
                   <input
@@ -220,7 +278,26 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
               <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
               <input type="hidden" name="lang" value={lang} />
               <input ref={sourceInput} type="hidden" name="source" defaultValue="" />
+              </fieldset>
 
+              {done ? (
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onPointerDown={press}
+                    onPointerUp={release}
+                    onPointerLeave={release}
+                    onPointerCancel={release}
+                    onKeyDown={(e) => (e.key === " " || e.key === "Enter") && !e.repeat && (e.preventDefault(), press())}
+                    onKeyUp={release}
+                    onContextMenu={(e) => e.preventDefault()}
+                    className="flex h-14 touch-none items-center justify-center gap-2 bg-brand-paper-soft text-[18px] font-bold text-brand-ink transition-transform duration-150 select-none hover:-translate-y-0.5 active:translate-y-0"
+                  >
+                    {f.playAgain}
+                  </button>
+                  <p aria-live="polite" className="text-[15px]">{fallen ? f.fallen : familiar ? f.playHintTu : f.playHint}</p>
+                </div>
+              ) : (
               <button
                 type="submit"
                 disabled={pending}
@@ -229,6 +306,7 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
                 {pending ? f.submitting : role === "venue" ? f.submitVenue : f.submit}
                 <span aria-hidden>→</span>
               </button>
+              )}
 
               {state.status === "error-email" || state.status === "error-server" ? (
                 <p role="alert" className="bg-brand-paper px-4 py-3 text-[16px] font-semibold text-brand-ink">
@@ -236,37 +314,21 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
                 </p>
               ) : null}
 
-              <p id="waitlist-note" className="text-[16px] leading-[1.5]">
+              <p data-fall id="waitlist-note" className="text-[16px] leading-[1.5]">
                 {familiar ? f.noteShort : f.note}{" "}
                 <a href={privacyHref} className="underline underline-offset-4">{familiar ? f.privacyLinkTu : f.privacyLink}</a>
               </p>
             </form>
-          )}
+          }
         </div>
 
-        {/* The lamps support the form on desktop; on phones they only pushed it down (26 Nov 2026). */}
-        <div data-reveal className="mx-auto hidden w-full max-w-[440px] flex-col md:order-1 md:flex md:justify-self-center">
-          <div className="flex justify-between">
-            <LampTag side="left" lit={role === "venue"} title={l.venueTitle} sub={l.venueSub} />
-            <LampTag side="right" lit={role === "artist"} title={l.artistTitle} sub={l.artistSub} />
-          </div>
-          <div className="relative mt-6 aspect-[881/900] w-full md:mt-8">
-            <Image src="/brand/spotlights.png" alt={l.printAlt} fill sizes="440px" className="object-contain" />
-          </div>
+        {/* The amp stands beside the form on desktop (Mía, 15 Dec: no lamps, just a big amp).
+            On phones it stays hidden: anything here only pushed the form down (26 Nov 2026). */}
+        <div className="relative mx-auto hidden aspect-[5/6] w-full max-w-[460px] md:order-1 md:block md:justify-self-center">
+          <WaitlistAmp ref={amp} />
         </div>
       </div>
     </section>
-  );
-}
-
-function LampTag({ side, lit, title, sub }: { side: "left" | "right"; lit: boolean; title: string; sub: string }) {
-  return (
-    <div
-      className={`flex flex-col gap-1 transition-opacity duration-300 ${side === "left" ? "items-start" : "items-end"} ${lit ? "opacity-100" : "opacity-50"}`}
-    >
-      <span className="text-[22px] leading-none font-bold md:text-[28px]">{title}</span>
-      <span className="text-[14px] md:text-[16px]">{sub}</span>
-    </div>
   );
 }
 

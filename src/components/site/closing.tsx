@@ -1,4 +1,7 @@
-// "Question at both edges": two giant lines with the choice held between them.
+import { ClosingScene } from "./cutout/closing-scene";
+
+// "Question at both edges": two giant lines with the choice held between them, and under the
+// choice, a cut-paper room filling up for the night.
 export function Closing({ one, two, primary, secondary, or, note }: {
   one: string;
   two: string;
@@ -23,6 +26,8 @@ export function Closing({ one, two, primary, secondary, or, note }: {
         </div>
         <p className="text-center text-[16px] text-brand-paper-soft">{note}</p>
       </div>
+      {/* The room fills, between the buttons and the last line (review round 2026-12-15-9). */}
+      <ClosingScene />
       <span aria-hidden className="text-center text-[18vw] leading-[0.85] font-bold tracking-[-0.045em] md:text-[clamp(110px,11vw,168px)]">{two}</span>
     </section>
   );
