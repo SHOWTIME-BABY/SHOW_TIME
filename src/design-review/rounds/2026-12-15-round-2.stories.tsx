@@ -226,7 +226,7 @@ const proposals: Proposal[] = [
     ],
     stacked: true,
     options: [
-      { label: "Round 1: « Ajouter » button on the row", content: <Frame id="poster-r1" label="Avant le concert" /> },
+      { label: "Round 1: « Ajouter » button on the row", content: <Frame id="poster-r-1" label="Avant le concert" /> },
       { label: "A: dashed zone under the row", highlight: true, content: <Frame id="poster-row" label="Avant le concert" /> },
       { label: "B: its own card", content: <Frame id="poster-card" label="Side column" /> },
     ],
