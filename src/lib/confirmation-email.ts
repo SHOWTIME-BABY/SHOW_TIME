@@ -9,6 +9,12 @@ export async function sendConfirmationEmail({ to, dict, confirmUrl, unsubscribeU
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.warn("[waitlist] RESEND_API_KEY missing: confirmation email not sent");
+    // locally there is no key: count it as sent, so the signup and its screen can be tried
+    // (the link to confirm is in this log); on the live site a missing key stays an error
+    if (process.env.NODE_ENV === "development") {
+      console.warn(`[waitlist] confirm link: ${confirmUrl}`);
+      return true;
+    }
     return false;
   }
   const resend = new Resend(apiKey);
