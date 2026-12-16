@@ -255,7 +255,7 @@ export function Spotlight({ kind, lang }: { kind: SpotlightKind; lang: Locale })
   const Body = bodies[kind];
   return (
     <div inert className="dark @container relative overflow-hidden rounded-[16px] bg-brand-ink text-foreground select-none @lg:rounded-[20px]">
-      {sceneFor[kind] === 3 ? <FilmExtract lang={lang} /> : <StepScene step={sceneFor[kind]} lang={lang} />}
+      {sceneFor[kind] === 3 ? <FilmExtract lang={lang} part="booker" /> : sceneFor[kind] === 4 ? <FilmExtract lang={lang} part="showtime" /> : <StepScene step={sceneFor[kind]} lang={lang} />}
       <div className="relative mx-auto -mt-6 flex max-w-[420px] flex-col px-3 pb-8 @lg:-mt-10 @lg:px-10 @lg:pb-12">
         <Body lang={lang} />
       </div>

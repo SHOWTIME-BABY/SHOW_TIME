@@ -3,7 +3,7 @@
 import { useMemo, useRef } from "react";
 import type { Locale } from "@/i18n/config";
 import { INK, Stage, W, label, useSceneClock, type Piece } from "./engine";
-import { StageGear } from "./instruments";
+import { SolidStageGear } from "./instruments";
 import { Flat, TriangleArm, drummer, heldArchtop, heldJaguar, player } from "./people";
 import { FILM_ROW, crowdShape, phoneScreen } from "./crowd";
 
@@ -83,7 +83,7 @@ export const scenes = (w: SceneWords): Piece[][] => [
   [
     { color: "ink", at: [600, 270], keys: [{ t: 0, s: 0 }, { t: 0.5, s: 1 }], draw: () => <circle cx={600} cy={270} r={250} /> },
     // the gear in its detailed print with the teal plate (review round 2026-12-16-12, "complex")
-    { color: "pink", crisp: true, keys: [{ t: 0.55, a: 0 }, { t: 1.0, a: 1 }], draw: () => <g transform="translate(318 -140) scale(0.5)"><StageGear /></g> },
+    { color: "pink", crisp: true, keys: [{ t: 0.55, a: 0 }, { t: 1.0, a: 1 }], draw: () => <g transform="translate(318 -140) scale(0.5)"><SolidStageGear id="tile-gear-solid" /></g> },
     { color: "ink", keys: [{ t: 0.95, a: 0 }, { t: 1.2, a: 1 }], draw: () => label(30, 80, w.amp, 30) },
     { color: "ink", keys: [{ t: 1.3, a: 0 }, { t: 1.55, a: 1 }], draw: () => label(30, 124, w.mics, 30) },
     { color: "ink", keys: [{ t: 1.95, a: 0 }, { t: 2.2, a: 1 }], draw: () => label(30, 168, w.kit, 30) },

@@ -306,3 +306,32 @@ export function StageGear() {
     </>
   );
 }
+
+// The stage's gear over a light, drawn small (the long film, the phone tiles): dark against the
+// light, as everyone is (review round 2026-12-16-12), the teal plate off register behind it,
+// and its holes (the amp's speakers, the kick's port) in pink. The full print turned to outlines
+// on a pink light at that size (Mía, 16 Dec).
+export function SolidStageGear({ id }: { id: string }) {
+  const solid = (fid: string, color: string) => (
+    <filter id={fid} filterUnits="userSpaceOnUse" x={0} y={600} width={1200} height={600} colorInterpolationFilters="sRGB">
+      <feComponentTransfer in="SourceAlpha" result="solid"><feFuncA type="discrete" tableValues="0 1 1 1 1 1 1 1 1 1" /></feComponentTransfer>
+      <feFlood floodColor={color} />
+      <feComposite in2="solid" operator="in" />
+    </filter>
+  );
+  return (
+    <>
+      <defs>
+        {solid(`${id}-ink`, INK)}
+        {solid(`${id}-teal`, TEAL_PLATE.color)}
+      </defs>
+      <g filter={`url(#${id}-teal)`} transform="translate(10 8)"><StageGear /></g>
+      <g filter={`url(#${id}-ink)`}><StageGear /></g>
+      <g fill={PINK}>
+        <circle cx={230} cy={922} r={36} />
+        <circle cx={230} cy={1003} r={32} />
+        <circle cx={854} cy={999} r={14} />
+      </g>
+    </>
+  );
+}
