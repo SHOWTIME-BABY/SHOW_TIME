@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "rea
 import type { Locale } from "@/i18n/config";
 import { INK, Stage, cut, label, other, sample, useSceneClock, type Key, type Piece } from "./cutout/engine";
 import { FILM_ROW, crowdShape, phoneScreen } from "./cutout/crowd";
-import { StageGear } from "./cutout/instruments";
+import { SolidStageGear } from "./cutout/instruments";
 import { Flat, TriangleArm, drummer, heldArchtop, heldJaguar, player } from "./cutout/people";
 import { scenes, sceneWords } from "./cutout/step-scenes";
 import { SpotlightPieces } from "./spotlight";
@@ -270,7 +270,7 @@ function score(id: string, lang: Locale): Piece[] {
       crisp: true,
       keys: [{ t: S2 + 0.5, a: 0 }, { t: S2 + 0.9, a: 1 }, { t: 7.69, a: 1 }, { t: 7.7, a: 0 }],
       draw: (time) => {
-        const gear = <g transform="translate(322 -130) scale(0.5)"><StageGear /></g>;
+        const gear = <g transform="translate(322 -130) scale(0.5)"><SolidStageGear id={`${id}-solid`} /></g>;
         return time < 6.8 ? gear : inLight(`${id}-gear`, time, gear);
       },
     },
@@ -368,16 +368,20 @@ export function Scene({ g, lang, className = fill, bleed = 0 }: { g: number; lan
   return <Stage className={className} label="" decorative bg={INK} time={g} pieces={pieces} bleed={bleed} />;
 }
 
-// A stretch of the film, played once when it comes into view: the phone's "The booker chooses"
-// tile shows the same moment as the film on wide screens (Mía, 16 Dec): the three artists in
-// the centre, the light drops on her, the others walk off, the bars slam in over her band.
-const EXTRACT = [9.8, 12.95];
-export function FilmExtract({ lang }: { lang: Locale }) {
+// Stretches of the film, played once each when they come into view: the phone's tiles show the
+// same moments as the film on wide screens (Mía, 16 Dec). "The booker chooses": the three artists
+// in the centre, the light drops on her, the others walk off, the bars slam in over her band.
+// "It's showtime": the bars close into one block, it comes down into the stage and lifts them,
+// the crowd, the mic, 21:00. A little slower than real time, so they read on a small screen.
+const EXTRACTS = { booker: [9.8, 12.85], showtime: [12.8, 15.4] } as const;
+const EXTRACT_SPEED = 0.8;
+export function FilmExtract({ lang, part }: { lang: Locale; part: keyof typeof EXTRACTS }) {
+  const [from, to] = EXTRACTS[part];
   const box = useRef<HTMLDivElement>(null);
-  const { time } = useSceneClock(EXTRACT[1] - EXTRACT[0], box, 0.1);
+  const { time } = useSceneClock((to - from) / EXTRACT_SPEED, box, 0.1);
   return (
     <div ref={box} className="relative aspect-[16/9]">
-      <Scene g={EXTRACT[0] + time} lang={lang} />
+      <Scene g={from + time * EXTRACT_SPEED} lang={lang} />
     </div>
   );
 }

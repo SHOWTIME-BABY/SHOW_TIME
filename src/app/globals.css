@@ -73,6 +73,9 @@ body {
 
 /* without the scroll animation the stage is simply lit: no pink audience under the dark one */
 .stage-scene .stage-dark { opacity: 0; }
+/* each layer its own picture, faded and moved by the compositor */
+.stage-scene svg { will-change: opacity; }
+.stage-scene > div { will-change: transform; }
 
 /* The dark stage lights up as you scroll to it (stage-scene.tsx, round 2026-12-15-7, 1.B):
    the lamps come on with the intro's stutter, then the front row steps in. Tied to the

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { INK } from "./cutout/engine";
 import { StageGear } from "./cutout/instruments";
 import { Crowd, STAGE_CROWD, STAGE_ROWS } from "./cutout/crowd";
@@ -72,65 +72,82 @@ export function FrontRow() {
   );
 }
 
+// One layer of the stage: its own svg over the others, so the light-up only fades and moves
+// whole layers (the browser does that without redrawing the grain: smooth on phones).
+function Layer({ className = "", fid, freq, children }: { className?: string; fid?: string; freq: number; children: ReactNode }) {
+  return (
+    <svg viewBox={VIEW} preserveAspectRatio="xMidYMid meet" className={`absolute inset-0 h-full w-full ${className}`} aria-hidden>
+      {fid && (
+        <defs>
+          <filter id={fid} filterUnits="userSpaceOnUse" x={0} y={0} width={1200} height={1226} colorInterpolationFilters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency={freq} numOctaves={2} seed={11} result="noise" />
+            <feComposite in="SourceAlpha" in2="noise" operator="arithmetic" k1={0} k2={1} k3={1} k4={-0.72} result="mix" />
+            <feComponentTransfer in="mix" result="dots">
+              <feFuncA type="discrete" tableValues="0 1" />
+            </feComponentTransfer>
+            <feFlood floodColor="#e682b8" />
+            <feComposite in2="dots" operator="in" />
+          </filter>
+        </defs>
+      )}
+      {children}
+    </svg>
+  );
+}
+
 export function StageScene({ label }: { label: string }) {
-  const ref = useRef<SVGSVGElement>(null);
-  const noise = useRef<SVGFETurbulenceElement>(null);
-  const fid = `stage-grain-${useId().replace(/:/g, "")}`;
+  const ref = useRef<HTMLDivElement>(null);
+  const id = `stage-grain-${useId().replace(/:/g, "")}`;
+  const [freq, setFreq] = useState(0.6);
 
   // Keep the grain about 2 px on screen whatever size the stage is drawn at.
   useEffect(() => {
-    const svg = ref.current;
-    if (!svg) return;
-    const fit = () => noise.current?.setAttribute("baseFrequency", String(0.42 / Math.max(0.2, Math.min(svg.clientWidth / 1200, svg.clientHeight / 1226))));
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => setFreq(0.42 / Math.max(0.2, Math.min(el.clientWidth / 1200, el.clientHeight / 1226)));
     fit();
     const ro = new ResizeObserver(fit);
-    ro.observe(svg);
+    ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
   return (
-    <svg ref={ref} viewBox={VIEW} preserveAspectRatio="xMidYMid meet" className="stage-scene absolute inset-0 h-full w-full bg-brand-ink" role="img" aria-label={label}>
-      <defs>
-        <filter id={fid} filterUnits="userSpaceOnUse" x={0} y={0} width={1200} height={1226} colorInterpolationFilters="sRGB">
-          <feTurbulence ref={noise} type="fractalNoise" baseFrequency={0.6} numOctaves={2} seed={11} result="noise" />
-          <feComposite in="SourceAlpha" in2="noise" operator="arithmetic" k1={0} k2={1} k3={1} k4={-0.72} result="mix" />
-          <feComponentTransfer in="mix" result="dots">
-            <feFuncA type="discrete" tableValues="0 1" />
-          </feComponentTransfer>
-          <feFlood floodColor="#e682b8" />
-          <feComposite in2="dots" operator="in" />
-        </filter>
-      </defs>
-      <image className="stage-light" href={splash("stage")} width={W} height={H} />
-      {/* The stage's floor and its front lip (review round 2026-12-16-10), lit with the beams. */}
-      <g className="stage-light">
-        <g filter={`url(#${fid})`} fill="#fff">
+    <div ref={ref} className="stage-scene absolute inset-0 bg-brand-ink" role="img" aria-label={label}>
+      {/* the beams and the stage's floor, lit (review round 2026-12-16-10) */}
+      <Layer className="stage-light" fid={`${id}-a`} freq={freq}>
+        <image href={splash("stage")} width={W} height={H} />
+        <g filter={`url(#${id}-a)`} fill="#fff">
           <path d="M190,1012 L1010,1012 L1092,1080 L108,1080 Z" opacity={0.92} />
           <rect x={108} y={1086} width={984} height={64} opacity={0.62} />
         </g>
         <path d="M190,1012 L1010,1012" stroke={INK} strokeWidth={4} opacity={0.7} />
-      </g>
-      <rect x={104} y={1079} width={992} height={8} fill={INK} />
-      {/* The gear: the detailed print with its teal plate; faint in the dark, full once lit. */}
-      <g className="stage-gear">
+      </Layer>
+      {/* the stage's front lip and the gear: the detailed print with its teal plate; faint in the
+          dark, full once lit */}
+      <Layer className="stage-gear" freq={freq}>
+        <rect x={104} y={1079} width={992} height={8} fill={INK} />
         <StageGear />
-      </g>
+      </Layer>
       {/* The audience (round 2026-12-16-12): pink in the dark, then in ink against the light with
           a rim along their tops once it comes on; they step in as you scroll. */}
-      <g className="stage-crowd">
-        <g className="stage-dark">
-          <Crowd lit={false} people={STAGE_CROWD} rows={STAGE_ROWS} fid={fid} />
-        </g>
-        <g className="stage-light">
-          <Crowd lit people={STAGE_CROWD} fid={fid} />
-        </g>
-      </g>
-      <image href={splash("yoke-left")} width={W} height={H} />
-      <image href={splash("yoke-right")} width={W} height={H} />
-      <image href={splash("can-left-off")} width={W} height={H} />
-      <image href={splash("can-right-off")} width={W} height={H} />
-      <image className="stage-light" href={splash("can-left-on")} width={W} height={H} />
-      <image className="stage-light" href={splash("can-right-on")} width={W} height={H} />
-    </svg>
+      <div className="stage-crowd absolute inset-0">
+        <Layer className="stage-dark" fid={`${id}-b`} freq={freq}>
+          <Crowd lit={false} people={STAGE_CROWD} rows={STAGE_ROWS} fid={`${id}-b`} />
+        </Layer>
+        <Layer className="stage-light" fid={`${id}-c`} freq={freq}>
+          <Crowd lit people={STAGE_CROWD} fid={`${id}-c`} />
+        </Layer>
+      </div>
+      <Layer freq={freq}>
+        <image href={splash("yoke-left")} width={W} height={H} />
+        <image href={splash("yoke-right")} width={W} height={H} />
+        <image href={splash("can-left-off")} width={W} height={H} />
+        <image href={splash("can-right-off")} width={W} height={H} />
+      </Layer>
+      <Layer className="stage-light" freq={freq}>
+        <image href={splash("can-left-on")} width={W} height={H} />
+        <image href={splash("can-right-on")} width={W} height={H} />
+      </Layer>
+    </div>
   );
 }
