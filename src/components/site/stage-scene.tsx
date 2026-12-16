@@ -1,25 +1,26 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { StageGear } from "./cutout/instruments";
 
 // "Too many stages are dark": the stage, drawn, dark, that lights up as you scroll to it
 // (review round 2026-12-15-7, 1.B). The beams, cans and yokes are the splash artwork
 // (public/brand/splash/, one 1200 × 1226 frame); the gear and the front row are drawn here
-// and go through a print-grain filter, so they read as two-tone print like the lamps.
+// and go through a print-grain filter, so they read as two-tone print like the lamps. The gear
+// is the detailed set (cutout/instruments.tsx, review rounds 2026-12-16-1 to 7): faint in the
+// dark, full once lit.
 //
 // Motion (globals.css .stage-scene): tied to scrolling, so it follows your thumb and can't
 // get in the way. The light comes on with the intro's stutter, then the front row steps in.
 // Without scroll-driven animations (or with reduced motion) the stage is simply lit.
-//
-// Sketch-level drawing for now: Mía to judge it on the page before the artwork is redrawn.
 
 const W = 1200;
 const H = 1226;
 const VIEW = "0 0 1200 1226"; // the whole splash frame, so the cans show
 const splash = (name: string) => `/brand/splash/${name}.png`;
 
-// Gear on the stage floor (y 1080).
-function Gear() {
+// Today's simpler gear, kept for the review rounds that compare against it (y 1080 is the floor).
+export function Gear() {
   return (
     <>
       <rect x={196} y={828} width={208} height={252} rx={10} />
@@ -53,7 +54,7 @@ function standing(x: number, y: number, s: number) {
   };
 }
 
-function FrontRow() {
+export function FrontRow() {
   return (
     <>
       {[180, 300, 430, 560, 690, 820, 950, 1070].map((x, i) => {
@@ -99,15 +100,9 @@ export function StageScene({ label }: { label: string }) {
         </filter>
       </defs>
       <image className="stage-light" href={splash("stage")} width={W} height={H} />
-      {/* The gear: ink bodies that cut the light; pink outlines, faint in the dark, full once lit. */}
-      <g fill="#2b2929">
-        <Gear />
-      </g>
-      <g className="stage-dim" filter={`url(#${fid})`} fill="none" stroke="#fff" strokeOpacity={0.42} strokeWidth={9} strokeLinejoin="round" strokeLinecap="round">
-        <Gear />
-      </g>
-      <g className="stage-light" filter={`url(#${fid})`} fill="none" stroke="#fff" strokeWidth={9} strokeLinejoin="round" strokeLinecap="round">
-        <Gear />
+      {/* The gear: ink bodies that cut the light, printed pink; faint in the dark, full once lit. */}
+      <g className="stage-gear">
+        <StageGear />
       </g>
       {/* The front row: there all along, shown by the light, then stepping in. */}
       <g className="stage-crowd">

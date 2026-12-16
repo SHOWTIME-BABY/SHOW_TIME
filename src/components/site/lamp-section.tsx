@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { joinWaitlist, type WaitlistState } from "@/app/actions/waitlist";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -54,6 +54,136 @@ type Props = {
 
 // The page's one live thing: picking a side lights that lamp (the other dims)
 // and decides which list the email joins.
+const BREAK_MS = 1500; // held this long, the form gives (Mía, 16 Dec: 1.5 s)
+
+// a little pseudo-random, the same each time
+function seeded(start: number) {
+  let seed = start;
+  return () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+}
+
+// A layer over the section for the pieces, above everything in it.
+function debrisLayer(section: HTMLElement) {
+  const layer = document.createElement("div");
+  layer.setAttribute("aria-hidden", "true");
+  layer.dataset.debris = "";
+  layer.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:20";
+  section.appendChild(layer);
+  return layer;
+}
+
+// One piece of a field: a copy of it, cut to a polygon (points in px from its top left).
+function piece(layer: HTMLElement, el: HTMLElement, box: DOMRect, r: DOMRect, poly: [number, number][]) {
+  const copy = el.cloneNode(true) as HTMLElement;
+  copy.removeAttribute("id");
+  copy.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
+  copy.style.cssText = `position:absolute;margin:0;left:${r.left - box.left}px;top:${r.top - box.top}px;width:${r.width}px;height:${r.height}px;clip-path:polygon(${poly.map(([x, y]) => `${x}px ${y}px`).join(",")});will-change:transform`;
+  layer.appendChild(copy);
+  return copy;
+}
+
+// points round a field's edge, in order, starting at a corner
+function rim(w: number, h: number, n: number, rnd: () => number): [number, number][] {
+  const per = 2 * (w + h);
+  const at = (d: number): [number, number] => (d < w ? [d, 0] : d < w + h ? [w, d - w] : d < 2 * w + h ? [w - (d - w - h), h] : [0, h - (d - 2 * w - h)]);
+  const out: [number, number][] = [];
+  for (let k = 0; k < n; k++) out.push(at(((k + 0.2 + rnd() * 0.6) / n) * per));
+  // the corners belong to the pieces next to them
+  for (const c of [0, w, w + h, 2 * w + h]) out.push(at(c));
+  return out.sort((a, b) => {
+    const t = (p: [number, number]) => (p[1] === 0 ? p[0] : p[0] === w ? w + p[1] : p[1] === h ? w + h + (w - p[0]) : 2 * w + h + (h - p[1]));
+    return t(a) - t(b);
+  });
+}
+
+// Crystal under too strong a frequency: the vibration climbs (while held), then at once a web of
+// cracks flashes across each field and it explodes, the amp's sound blowing the shards off to
+// the right of the screen.
+function shatter(section: HTMLElement, parts: HTMLElement[]) {
+  const box = section.getBoundingClientRect();
+  const layer = debrisLayer(section);
+  const rnd = seeded(7);
+  const CRACK = 70; // ms for the cracks to run across: they flash as it bursts
+  // where the sound comes from: the amp, on the left (on phones it's hidden: a point off the
+  // left of the form, so the pieces still blow the same way)
+  const amp = section.querySelector("[data-amp]")?.getBoundingClientRect();
+  const src: [number, number] = amp && amp.width > 0 ? [amp.left + amp.width / 2, amp.top + amp.height * 0.55] : [box.left - 200, box.top + box.height / 2];
+  // the wave crosses the section at this speed (px per ms): the nearest pieces go first
+  const WAVE = 2.2;
+  parts.forEach((el, i) => {
+    const r = el.getBoundingClientRect();
+    const w = r.width, h = r.height;
+    const c: [number, number] = [w * (0.3 + rnd() * 0.4), h * (0.3 + rnd() * 0.4)];
+    const edge = rim(w, h, 9, rnd);
+    // a second ring between the centre and the edge: inner shards small, outer ones bigger
+    const mid = edge.map(([x, y]): [number, number] => [c[0] + (x - c[0]) * (0.38 + rnd() * 0.2), c[1] + (y - c[1]) * (0.38 + rnd() * 0.2)]);
+    // the cracks: from the centre out along each line, drawn fast
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", String(w));
+    svg.setAttribute("height", String(h));
+    svg.style.cssText = `position:absolute;left:${r.left - box.left}px;top:${r.top - box.top}px;overflow:visible`;
+    edge.forEach((e, k) => {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      line.setAttribute("d", `M${c[0]},${c[1]} L${mid[k][0]},${mid[k][1]} L${e[0]},${e[1]}`);
+      line.setAttribute("fill", "none");
+      line.setAttribute("stroke", "#fbeaf2");
+      line.setAttribute("stroke-width", "1.4");
+      line.setAttribute("pathLength", "1");
+      line.style.strokeDasharray = "1";
+      svg.appendChild(line);
+      line.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: CRACK, easing: "cubic-bezier(0.2, 0.8, 0.3, 1)", fill: "forwards" });
+    });
+    // the ring between the inner and outer shards
+    const ring = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    ring.setAttribute("d", `M${mid.map((m) => m.join(",")).join(" L")} Z`);
+    ring.setAttribute("fill", "none");
+    ring.setAttribute("stroke", "#fbeaf2");
+    ring.setAttribute("stroke-width", "1");
+    svg.appendChild(ring);
+    ring.animate([{ opacity: 0 }, { opacity: 0 }, { opacity: 1 }], { duration: CRACK, fill: "forwards" });
+    const shards: { el: HTMLElement; at: [number, number]; inner: boolean }[] = [];
+    edge.forEach((e, k) => {
+      const e2 = edge[(k + 1) % edge.length], m = mid[k], m2 = mid[(k + 1) % mid.length];
+      shards.push({ el: piece(layer, el, box, r, [c, m, m2]), at: [(c[0] + m[0] + m2[0]) / 3, (c[1] + m[1] + m2[1]) / 3], inner: true });
+      shards.push({ el: piece(layer, el, box, r, [m, e, e2, m2]), at: [(m[0] + e[0] + e2[0] + m2[0]) / 4, (m[1] + e[1] + e2[1] + m2[1]) / 4], inner: false });
+    });
+    layer.appendChild(svg);
+    el.style.visibility = "hidden";
+    shards.forEach(({ el: shard, at, inner }) => {
+      // blown away from the amp (Mía, 16 Dec): mostly to the right, a little spread from the
+      // crack's centre, off the edge of the screen; the section clips them as they go
+      const x = r.left + at[0], y = r.top + at[1];
+      const sx = x - src[0], sy = y - src[1], sl = Math.hypot(sx, sy) || 1;
+      const ox = at[0] - c[0], oy = at[1] - c[1], ol = Math.hypot(ox, oy) || 1;
+      const ux = (sx / sl) * 0.85 + (ox / ol) * 0.15, uy = (oy / ol) * 0.2;
+      const out = box.right - x + 200 + rnd() * 400; // far enough to leave the screen
+      const k = out / Math.max(0.35, ux);
+      // up and away, as if flying off (Mía, 16 Dec: not just falling off the right)
+      const bx = ux * k, by = uy * k * 0.3 - k * (0.35 + rnd() * 0.3);
+      const spin = (rnd() - 0.5) * (inner ? 540 : 260);
+      const fall = 0; // no gravity: the sound carries them up and off
+      const wait = Math.max(0, (x - src[0]) / WAVE - 120);
+      // it breaks and goes at once (Mía, 16 Dec): an explosive first jump to the right, then
+      // the sound keeps pushing it until it leaves the screen
+      // each splinter spins round its own middle: round the field's, big spins swung some back
+      // onto the screen, where they stopped (Mía, 16 Dec)
+      shard.style.transformOrigin = `${at[0]}px ${at[1]}px`;
+      shard.animate(
+        [
+          { transform: "none", filter: "brightness(1.35)", opacity: 1, easing: "cubic-bezier(0.1, 0.8, 0.3, 1)" },
+          { transform: `translate(${bx * 0.3}px, ${by * 0.3}px) rotate(${spin * 0.3}deg)`, filter: "brightness(1)", opacity: 1, offset: 0.22, easing: "cubic-bezier(0.35, 0.3, 0.75, 0.9)" },
+          { opacity: 1, offset: 0.9 },
+          { transform: `translate(${bx}px, ${by + fall}px) rotate(${spin}deg)`, opacity: 0 },
+        ],
+        { duration: 900 + (inner ? 0 : 150) + rnd() * 250, delay: wait * 0.1 + i * 15, fill: "forwards" },
+      );
+    });
+    svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: CRACK, fill: "forwards" });
+  });
+  window.setTimeout(() => layer.remove(), 2400);
+}
+
+
 export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, familiar, heading }: Props) {
   const [role, setRole] = useState<Role>(defaultRole);
   // Band or solo: nothing picked until the artist chooses.
@@ -73,11 +203,18 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
     x === "XX" ? 1 : y === "XX" ? -1 : f.countries[x].localeCompare(f.countries[y], lang),
   );
   const l = dict.lamp;
-  const done = state.status === "success" || state.status === "already";
+  // `?demo` on the local site: the form as after a signup, to try "Play it again" without
+  // signing up each time (review rounds). Never on the live site.
+  const demo = useSyncExternalStore(
+    () => () => {},
+    () => process.env.NODE_ENV === "development" && new URLSearchParams(window.location.search).has("demo"),
+    () => false,
+  );
+  const done = state.status === "success" || state.status === "already" || demo;
 
   // The amp under the lamps answers the form (review round 2026-12-15-9): it plays on a signup,
   // false-starts on an empty or wrong email, and "Play it again" plays it on demand (hold to
-  // keep it going; held 1.25 s, the form shakes loose and falls).
+  // keep it going; held 1.5 s, the form shatters).
   const amp = useRef<AmpHandle>(null);
   const form = useRef<HTMLFormElement>(null);
   const section = useRef<HTMLElement>(null);
@@ -87,52 +224,49 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
     // the amp plays on the click itself (onSubmit below), not once the server answers (Mía, 16 Dec)
     if (state.status === "error-email") amp.current?.stall();
   }, [done, state]);
+  // Held 1.5 s, the form gives: it bursts like crystal and the sound from the amp blows the
+  // pieces off to the right (review round 2026-12-16-8, A; falling took it off the screen).
   const dropForm = () => {
-    const box = section.current?.getBoundingClientRect();
-    if (!form.current || !box || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!form.current || !section.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const parts = [...form.current.querySelectorAll<HTMLElement>("[data-fall]")];
-    parts.forEach((el, i) => {
-      const r = el.getBoundingClientRect();
-      const fall = Math.max(0, box.bottom - 24 - r.bottom - i * 6);
-      const tilt = (i % 2 ? 1 : -1) * (3 + (i % 3) * 2);
-      el.animate(
-        [{ transform: "none" }, { transform: `translateY(${fall}px) rotate(${tilt}deg)` }],
-        { duration: 520 + Math.sqrt(fall) * 14, delay: i * 90, easing: "cubic-bezier(0.55, 0, 1, 0.45)", fill: "forwards" },
-      );
-    });
+    shatter(section.current, parts);
     setFallen(true);
   };
   const press = () => {
-    amp.current?.play();
+    amp.current?.pulse();
     if (holding.current) return;
-    // while held, the fields rattle harder and harder until they shake loose
+    // while held, the fields resonate, faster and harder, until they give (Mía, 16 Dec: like
+    // crystal under too strong a frequency): a vibration whose pitch and size both climb
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const parts = fallen || still || !form.current ? [] : [...form.current.querySelectorAll<HTMLElement>("[data-fall]")];
     const shakes = parts.map((el, i) =>
       el.animate(
-        Array.from({ length: 31 }, (_, k) => {
-          const a = (k / 30) ** 2 * 4;
-          return { transform: k === 30 ? "none" : `translate(${(((k + i) % 2) * 2 - 1) * a}px, ${((k % 3) - 1) * a * 0.5}px)` };
+        Array.from({ length: 81 }, (_, k) => {
+          const a = (k / 80) ** 2.2 * 3.5;
+          return { transform: k === 80 ? "none" : `translate(${(((k + i) % 2) * 2 - 1) * a}px, ${((k % 3) - 1) * a * 0.4}px)` };
         }),
-        { duration: 1250 },
+        { duration: BREAK_MS, easing: "linear" },
       ),
     );
-    holding.current = {
-      beat: window.setInterval(() => {
-        amp.current?.play();
+    // the discs come faster and faster, each gap shorter than the last (Mía, 16 Dec: the
+    // frequency rises exponentially while held, the frequency that breaks the form)
+    const next = (gap: number) => {
+      if (!holding.current) return;
+      holding.current.beat = window.setTimeout(() => {
+        amp.current?.pulse();
         if (holding.current) holding.current.beats += 1;
-      }, 460),
-      drop: window.setTimeout(() => !fallen && dropForm(), 1250),
-      shakes,
-      beats: 0,
+        next(Math.max(70, gap * 0.72));
+      }, gap);
     };
+    holding.current = { beat: 0, drop: window.setTimeout(() => !fallen && dropForm(), BREAK_MS), shakes, beats: 0 };
+    next(360);
   };
   const release = () => {
     if (!holding.current) return;
-    window.clearInterval(holding.current.beat);
+    window.clearTimeout(holding.current.beat);
     window.clearTimeout(holding.current.drop);
     holding.current.shakes.forEach((a) => a.cancel());
-    // held past one beat: letting go stops the music; a plain click plays its whole burst
+    // held past one beat: letting go stops the music; a plain click plays its one shape out
     if (holding.current.beats > 0) amp.current?.stop();
     holding.current = null;
   };
@@ -154,7 +288,7 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
           <p className="max-w-[46ch] text-[18px] leading-[1.5] md:text-[20px]">{paragraph}</p>
 
           {
-            <form ref={form} action={action} onSubmit={() => amp.current?.play()} onInvalidCapture={() => amp.current?.stall()} className="flex w-full max-w-[560px] flex-col gap-3" noValidate={false}>
+            <form ref={form} action={action} onSubmit={() => amp.current?.pulse()} onInvalidCapture={() => amp.current?.stall()} className="flex w-full max-w-[560px] flex-col gap-3" noValidate={false}>
               <fieldset disabled={done} className="contents">
               <fieldset data-fall className="flex flex-col gap-2">
                 <legend className="sr-only">{f.sideLabel}</legend>
@@ -282,7 +416,7 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
               </fieldset>
 
               {done ? (
-                <div className="flex flex-col gap-2">
+                <div className="relative z-10 flex flex-col gap-2">
                   <button
                     type="button"
                     onPointerDown={press}
@@ -313,7 +447,7 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
               {/* the confirmation comes below the button too: above it, it pushed the button down
                   under the visitor's finger (Mía, 16 Dec) */}
               {done && (
-                <p role="status" className="bg-brand-paper p-5 text-[18px] leading-[1.45] font-semibold text-brand-ink">
+                <p role="status" className="relative z-10 bg-brand-paper p-5 text-[18px] leading-[1.45] font-semibold text-brand-ink">
                   {state.status === "already" ? f.already : f.success}
                 </p>
               )}
@@ -333,9 +467,12 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
         </div>
 
         {/* The amp stands beside the form on desktop (Mía, 15 Dec: no lamps, just a big amp).
-            On phones it stays hidden: anything here only pushed the form down (26 Nov 2026). */}
-        <div className="relative mx-auto hidden aspect-[5/6] w-full max-w-[460px] md:order-1 md:block md:justify-self-center">
-          <WaitlistAmp ref={amp} />
+            On phones it stays hidden: anything here only pushed the form down (26 Nov 2026).
+            Pinned from the top where centring put it: centred, it slid down as "Saving…" and the
+            confirmation made the form taller (Mía, 16 Dec). */}
+        <div data-amp className="relative mx-auto hidden aspect-[5/6] w-full max-w-[460px] md:order-1 md:mt-20 md:block md:self-start md:justify-self-center">
+          {/* the sound printed in the stage's grain (review round 2026-12-16-2, 5: keep round 1) */}
+          <WaitlistAmp ref={amp} grain />
         </div>
       </div>
     </section>

@@ -82,6 +82,12 @@ body {
       animation-timeline: --stage;
       animation-range: entry 40% cover 45%;
     }
+    /* the gear is there all along, faint, and comes up with the lights' stutter */
+    .stage-scene .stage-gear {
+      animation: stage-gear linear both;
+      animation-timeline: --stage;
+      animation-range: entry 40% cover 45%;
+    }
     .stage-scene .stage-crowd {
       animation: stage-crowd linear both;
       animation-timeline: --stage;
@@ -136,6 +142,14 @@ body {
   31% { opacity: 0; }
   46% { opacity: 1; }
   53% { opacity: 0.3; }
+  63%, 100% { opacity: 1; }
+}
+@keyframes stage-gear {
+  0%, 15% { opacity: 0.42; }
+  24% { opacity: 0.85; }
+  31% { opacity: 0.42; }
+  46% { opacity: 1; }
+  53% { opacity: 0.55; }
   63%, 100% { opacity: 1; }
 }
 @keyframes stage-crowd { from { transform: translateY(70px); } to { transform: none; } }
