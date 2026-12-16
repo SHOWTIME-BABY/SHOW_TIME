@@ -403,15 +403,46 @@ export function FilmFrame({ copy, g }: { copy: ProofCopy; g: number }) {
   );
 }
 
-// The opening, as the tiles' intro: on ink, a pink circle grows and reveals the heading; once the
-// screen is all pink the words go, and the film starts (its first frame is all pink too).
-export const INTRO = 0.1; // the share of the scroll the intro takes
-function Intro({ copy, p }: { copy: ProofCopy; p: number }) {
-  const r = ease(p, 0, 0.7) * 80; // vmax: covers the screen near the end of its growth
-  const out = 1 - clamp01((p - 0.72) / 0.22);
+// The opening (Mía's storyboard, 16 Dec): a little light, always centred, comes in from the
+// bottom of the window as the waitlist form starts to leave, and shoots up much faster than the
+// page scrolls; once the screen holds, it drops back to the middle with a small bounce and grows
+// into the pink circle that reveals the heading; once the screen is all pink the words go, and the
+// film starts (its first frame is all pink too). It fills the dark wait before the circle.
+export const INTRO = 0.12; // the share of the scroll the intro takes
+const BALL = 9; // px, the light's radius
+const SHOOT_FROM = 0.5; // how far the section has come up when the light appears
+const SHOOT_TOP = 14; // % of the window: how high it shoots
+// `enter`: 0 when the section's top reaches the bottom of the window, 1 when it reaches the top
+function Intro({ copy, p, enter }: { copy: ProofCopy; p: number; enter: number }) {
+  let y: number; // % of the frame's height
+  if (enter < 1) {
+    // in the window: from below its bottom edge to TOP, while the page moves half a window;
+    // the frame itself still sits (1 - enter) of a window lower
+    const e = clamp01((enter - SHOOT_FROM) / (1 - SHOOT_FROM));
+    const inWindow = mix(104, SHOOT_TOP, 1 - (1 - e) ** 2.2);
+    y = inWindow - (1 - enter) * 100;
+  } else {
+    const f = clamp01(p / 0.26); // the drop
+    const fall = Math.min(1, (f / 0.72) ** 2); // gravity
+    const bounce = f > 0.72 ? Math.sin(((f - 0.72) / 0.28) * Math.PI) * 0.08 : 0;
+    y = mix(SHOOT_TOP, 50, fall) - bounce * 28;
+  }
+  const x = 50;
+  const r = ease(p, 0.26, 0.82) * 80; // vmax: covers the screen near the end of its growth
+  const out = 1 - clamp01((p - 0.8) / 0.17);
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: INK }}>
-      <div className="absolute top-1/2 left-1/2 rounded-full bg-brand-paper" style={{ width: `${r * 2}vmax`, height: `${r * 2}vmax`, translate: "-50% -50%" }} />
+      <div
+        className="absolute rounded-full bg-brand-paper"
+        style={{
+          left: `${x}%`,
+          top: `${y}%`,
+          width: `max(${BALL * 2}px, ${r * 2}vmax)`,
+          height: `max(${BALL * 2}px, ${r * 2}vmax)`,
+          translate: "-50% -50%",
+          visibility: enter > SHOOT_FROM ? "visible" : "hidden",
+        }}
+      />
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-8 text-center text-brand-ink" style={{ opacity: out }}>
         <p className="max-w-[880px] text-[60px] leading-[0.95] font-bold tracking-[-0.03em] text-balance">{copy.heading}</p>
         <p className="max-w-[560px] text-[20px] leading-[1.5] text-balance">{copy.paragraph}</p>
@@ -420,9 +451,10 @@ function Intro({ copy, p }: { copy: ProofCopy; p: number }) {
   );
 }
 
-// Scroll progress (0 → 1) → the intro, then the film.
-export function Film({ copy, p }: { copy: ProofCopy; p: number }) {
-  if (p < INTRO) return <Intro copy={copy} p={p / INTRO} />;
+// Scroll progress (0 → 1) → the intro, then the film. `enter` is how far the section has come up
+// the window before it holds the screen.
+export function Film({ copy, p, enter = 1 }: { copy: ProofCopy; p: number; enter?: number }) {
+  if (p < INTRO) return <Intro copy={copy} p={p / INTRO} enter={enter} />;
   return <FilmFrame copy={copy} g={clockAt((p - INTRO) / (1 - INTRO))} />;
 }
 
@@ -434,6 +466,7 @@ export function ProofFilm({ copy }: { copy: ProofCopy }) {
   const section = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
   const [p, setP] = useState(0);
+  const [enter, setEnter] = useState(0);
   // Firefox and Safari move less per wheel step than Chrome, so the same film took more
   // scrolling there (Mía, 16 Dec): a shorter run gives them about the same feel.
   const [short, setShort] = useState(false);
@@ -454,6 +487,7 @@ export function ProofFilm({ copy }: { copy: ProofCopy }) {
     const read = () => {
       const r = el.getBoundingClientRect();
       setP(clamp01(-r.top / Math.max(1, r.height - window.innerHeight)));
+      setEnter(clamp01(1 - r.top / window.innerHeight));
     };
     read();
     window.addEventListener("scroll", read, { passive: true });
@@ -475,7 +509,7 @@ export function ProofFilm({ copy }: { copy: ProofCopy }) {
         </ol>
       </div>
       <div className="sticky top-0 h-[100svh]" aria-hidden>
-        {on && <Film copy={copy} p={p} />}
+        {on && <Film copy={copy} p={p} enter={enter} />}
       </div>
     </div>
   );
