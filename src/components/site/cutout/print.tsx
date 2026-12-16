@@ -38,11 +38,13 @@ export function Print({
 }) {
   const id = useId().replace(/:/g, "");
   const ref = useRef<SVGSVGElement>(null);
+  // how big it's drawn on screen, so the grain stays the same size however small it is (drawn
+  // small in the phone tiles, a floor of 0.2 made the grain coarse enough to hole the pink)
   const [scale, setScale] = useState(1);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setScale(Math.max(0.2, el.getBoundingClientRect().width / w)));
+    const ro = new ResizeObserver(() => setScale(Math.max(0.04, el.getBoundingClientRect().width / w)));
     ro.observe(el);
     return () => ro.disconnect();
   }, [w]);

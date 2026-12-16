@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "rea
 import type { Locale } from "@/i18n/config";
 import { INK, Stage, cut, label, other, sample, useSceneClock, type Key, type Piece } from "./cutout/engine";
 import { FILM_ROW, crowdShape, phoneScreen } from "./cutout/crowd";
-import { SolidStageGear } from "./cutout/instruments";
+import { StageGear } from "./cutout/instruments";
 import { Flat, TriangleArm, drummer, heldArchtop, heldJaguar, player } from "./cutout/people";
 import { scenes, sceneWords } from "./cutout/step-scenes";
 import { SpotlightPieces } from "./spotlight";
@@ -270,7 +270,7 @@ function score(id: string, lang: Locale): Piece[] {
       crisp: true,
       keys: [{ t: S2 + 0.5, a: 0 }, { t: S2 + 0.9, a: 1 }, { t: 7.69, a: 1 }, { t: 7.7, a: 0 }],
       draw: (time) => {
-        const gear = <g transform="translate(322 -130) scale(0.5)"><SolidStageGear id={`${id}-solid`} /></g>;
+        const gear = <g transform="translate(322 -130) scale(0.5)"><StageGear /></g>;
         return time < 6.8 ? gear : inLight(`${id}-gear`, time, gear);
       },
     },
