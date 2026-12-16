@@ -97,7 +97,7 @@ body {
       /* the circle grows past the screen's sides: clip it there, or the page scrolls sideways */
       overflow-x: clip;
       view-timeline: --proof block;
-      height: 170svh;
+      height: 150svh;
       padding-top: 0;
       /* overlaps the waitlist by 2px: their shared edge can fall between two pixels, and the
          pink page behind would show through as a hairline */
@@ -150,8 +150,10 @@ body {
   /* no hold: it keeps growing, slower around the heading, then fast to the edges (Mía: it felt stuck) */
   62% { --spot: 26vmax; }
   68% { --spot: 32vmax; }
-  99.5% { --spot: 120vmax; visibility: visible; }
-  100% { --spot: 120vmax; visibility: hidden; }
+  /* just covers the corners as the steps come in: it used to cover them well before the end and
+     sit there all pink while you scrolled (Mía, 16 Dec: it felt stuck on phones) */
+  99.5% { --spot: 64vmax; visibility: visible; }
+  100% { --spot: 64vmax; visibility: hidden; }
 }
 
 /* The crowd photo drifts slowly. */
