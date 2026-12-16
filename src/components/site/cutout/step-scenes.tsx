@@ -3,7 +3,9 @@
 import { useMemo, useRef } from "react";
 import type { Locale } from "@/i18n/config";
 import { INK, Stage, W, label, useSceneClock, type Piece } from "./engine";
-import { Person, TriangleHeld, drummer, player } from "./figures";
+import { StageGear } from "./instruments";
+import { Flat, TriangleArm, drummer, heldArchtop, heldJaguar, player } from "./people";
+import { FILM_ROW, crowdShape, phoneScreen } from "./crowd";
 
 // "From a free Thursday to showtime", told as stage life (review rounds 2026-12-15-8 and -9):
 // one short cut-paper scene per step, above the app pieces that prove it. They read as one
@@ -80,44 +82,22 @@ export const scenes = (w: SceneWords): Piece[][] => [
   //    the mic; the kick drum, then the rest of the kit. An artist with a gig bag walks up to look.
   [
     { color: "ink", at: [600, 270], keys: [{ t: 0, s: 0 }, { t: 0.5, s: 1 }], draw: () => <circle cx={600} cy={270} r={250} /> },
-    { color: "pink", keys: [{ t: 0.55, a: 0 }, { t: 0.8, a: 1 }], draw: () => <rect x={440} y={300} width={110} height={104} /> },
-    { color: "ink", keys: [{ t: 0.55, a: 0 }, { t: 0.8, a: 1 }], draw: () => <g><circle cx={470} cy={352} r={22} /><circle cx={520} cy={352} r={22} /></g> },
-    { color: "pink", keys: [{ t: 0.85, y: -330 }, { t: 1.15, y: 0 }], draw: () => <rect x={436} y={262} width={118} height={34} /> },
-    { color: "ink", keys: [{ t: 0.85, y: -330 }, { t: 1.15, y: 0 }], draw: () => <g>{[452, 470, 488, 506].map((x) => <circle key={x} cx={x} cy={279} r={5} />)}</g> },
-    {
-      color: "pink",
-      keys: [{ t: 1.2, a: 0 }, { t: 1.45, a: 1 }],
-      draw: () => (
-        <g>
-          <rect x={606} y={250} width={8} height={154} />
-          <rect x={596} y={210} width={24} height={50} rx={12} transform="rotate(-14 608 235)" />
-          <ellipse cx={610} cy={404} rx={34} ry={7} />
-        </g>
-      ),
-    },
-    { color: "pink", keys: [{ t: 1.45, a: 0 }, { t: 1.7, a: 1 }], draw: () => <circle cx={730} cy={358} r={46} /> },
-    { color: "ink", keys: [{ t: 1.45, a: 0 }, { t: 1.7, a: 1 }], draw: () => <circle cx={743} cy={371} r={10} /> }, // the kick's port: small, low and to the right (Mía)
-    {
-      color: "pink",
-      keys: [{ t: 1.85, a: 0 }, { t: 2.1, a: 1 }],
-      draw: () => (
-        <g>
-          {/* a crash on its stand (Mía: no floating cymbals), and a snare on its own low stand
-              beside the kick (Mía: not sprouting from the middle; no tall stand) */}
-          <ellipse cx={670} cy={306} rx={30} ry={9} />
-          <rect x={668} y={306} width={5} height={98} />
-          <path d="M670,390 L652,404 L688,404 Z" />
-          <rect x={778} y={326} width={42} height={24} />
-          <ellipse cx={799} cy={326} rx={21} ry={6} />
-          <rect x={797} y={350} width={5} height={36} />
-          <path d="M799,382 L788,404 L793,404 L799,392 L805,404 L810,404 Z" />
-        </g>
-      ),
-    },
+    // the gear in its detailed print with the teal plate (review round 2026-12-16-12, "complex")
+    { color: "pink", crisp: true, keys: [{ t: 0.55, a: 0 }, { t: 1.0, a: 1 }], draw: () => <g transform="translate(318 -140) scale(0.5)"><StageGear /></g> },
     { color: "ink", keys: [{ t: 0.95, a: 0 }, { t: 1.2, a: 1 }], draw: () => label(30, 80, w.amp, 30) },
     { color: "ink", keys: [{ t: 1.3, a: 0 }, { t: 1.55, a: 1 }], draw: () => label(30, 124, w.mics, 30) },
     { color: "ink", keys: [{ t: 1.95, a: 0 }, { t: 2.2, a: 1 }], draw: () => label(30, 168, w.kit, 30) },
-    { color: "ink", keys: [{ t: 0.4, x: -320 }, { t: 2.2, x: 0 }], draw: (time) => <g transform="translate(230 520) scale(1.15)"><Person time={time} walking={time < 2.2} bag /></g> },
+    // she walks up in the dark, pink (it prints in negative)
+    {
+      color: "ink",
+      keys: [{ t: 0.4, x: -320 }, { t: 2.2, x: 0 }],
+      draw: (time) => (
+        <g transform="translate(230 520) scale(1.15)">
+          <Flat hair="long" dress stride={time < 2.2 ? (Math.floor(time * 4) % 2 ? 16 : -16) : 0} />
+          <rect x={6} y={-196} width={20} height={118} rx={9} transform="rotate(14 16 -137)" />
+        </g>
+      ),
+    },
   ],
   // 3. The booker chooses. Three artists on the band; the light falls on one, the other two
   //    vanish completely; the band opens to the sides and shows their band.
@@ -128,44 +108,42 @@ export const scenes = (w: SceneWords): Piece[][] => [
       color: "pink" as const,
       keys: [{ t: 0.55 + i * 0.3, a: 0 }, { t: 0.85 + i * 0.3, a: 1 }, { t: 1.6, a: 1 }, { t: 1.9, a: 0 }],
       // one empty-handed, one holding up a triangle and its beater
-      draw: () => <g transform={`translate(${x} 480) scale(1.2)`}><Person />{i === 1 && <TriangleHeld />}</g>,
+      draw: () => <g transform={`translate(${x} 480) scale(1.2)`}><Flat hair={i === 1 ? "cap" : "curly"} />{i === 1 && <TriangleArm />}</g>,
     })),
-    { color: "pink", keys: [{ t: 0.7, a: 0 }, { t: 1.0, a: 1 }, { t: 1.5, a: 1 }, { t: 1.55, a: 0 }], draw: () => <g transform="translate(480 480) scale(1.2)"><Person bag dress /></g> },
+    { color: "pink", keys: [{ t: 0.7, a: 0 }, { t: 1.0, a: 1 }, { t: 1.5, a: 1 }, { t: 1.55, a: 0 }], draw: () => <g transform="translate(480 480) scale(1.2)"><Flat hair="long" dress /><rect x={6} y={-196} width={20} height={118} rx={9} transform="rotate(14 16 -137)" /></g> },
     { color: "pink", keys: [{ t: 1.3, a: 0 }, { t: 1.5, a: 1 }, { t: 2.0, a: 1 }, { t: 2.3, a: 0 }], draw: () => <path d="M440,0 L520,0 L570,510 L390,510 Z" /> },
-    { color: "ink", keys: [{ t: 1.5, a: 0 }, { t: 1.6, a: 1 }], draw: () => <g transform="translate(480 480) scale(1.2)"><Person bag dress /></g> },
-    ...player("ink", [{ t: 2.35, x: -60, a: 0 }, { t: 2.75, x: 0, a: 1 }], "translate(240 480) scale(1.2)", true),
-    ...drummer("ink", [{ t: 2.5, x: 60, a: 0 }, { t: 2.9, x: 0, a: 1 }], "translate(730 480) scale(1.2)"),
+    { color: "ink", keys: [{ t: 1.5, a: 0 }, { t: 1.6, a: 1 }], draw: () => <g transform="translate(480 480) scale(1.2)"><Flat hair="long" dress /><rect x={6} y={-196} width={20} height={118} rx={9} transform="rotate(14 16 -137)" /></g> },
+    ...player("ink", [{ t: 2.35, x: -60, a: 0 }, { t: 2.75, x: 0, a: 1 }], "translate(240 480) scale(1.2)", 1.2, "curly", false, heldJaguar),
+    ...drummer("ink", [{ t: 2.5, x: 60, a: 0 }, { t: 2.9, x: 0, a: 1 }], "translate(730 480) scale(1.2)", 1.2),
   ],
-  // 4. It's showtime. The same band on the stage, big and clear; the crowd rises in front; 21:00.
+  // 4. It's showtime. The same band on the stage, dark against three bars of light, the crowd
+  //    rising in front; 21:00. (It prints in negative: "ink" pieces come out pink.)
   [
     { color: "ink", keys: [{ t: 0, y: 140 }, { t: 0.4, y: 0 }], draw: () => <rect x={80} y={404} width={800} height={34} /> },
-    ...drummer("ink", [{ t: 0.3, y: -40, a: 0 }, { t: 0.7, y: 0, a: 1 }], "translate(700 404) scale(1.35)"),
-    ...player("ink", [{ t: 0.4, x: -120, a: 0 }, { t: 0.85, x: 0, a: 1 }], "translate(250 404) scale(1.35)", true),
-    ...player("ink", [{ t: 0.5, x: 120, a: 0 }, { t: 0.95, x: 0, a: 1 }], "translate(480 404) scale(1.35)", false, true),
     {
       color: "ink",
-      keys: [{ t: 0.95, a: 0 }, { t: 1.15, a: 1 }],
+      keys: [{ t: 0.2, a: 0 }, { t: 0.45, a: 1 }],
       draw: () => (
         <g>
-          <rect x={426} y={250} width={8} height={154} />
-          <rect x={416} y={210} width={26} height={52} rx={13} transform="rotate(14 430 236)" />
-          <ellipse cx={430} cy={404} rx={36} ry={7} />
+          <rect x={60} y={110} width={300} height={294} />
+          <rect x={385} y={110} width={190} height={294} />
+          <rect x={600} y={110} width={300} height={294} />
         </g>
       ),
     },
+    ...drummer("pink", [{ t: 0.3, y: -40, a: 0 }, { t: 0.7, y: 0, a: 1 }], "translate(750 404) scale(1.3)", 1.3),
+    ...player("pink", [{ t: 0.4, x: -120, a: 0 }, { t: 0.85, x: 0, a: 1 }], "translate(210 404) scale(1.3)", 1.3, "curly", false, heldJaguar),
+    ...player("pink", [{ t: 0.5, x: 120, a: 0 }, { t: 0.95, x: 0, a: 1 }], "translate(480 404) scale(1.3)", 1.3, "long", true, heldArchtop),
+    // the crowd: a rim of light along their tops, then the people in the dark
+    ...(["ink", "pink"] as const).map((color): Piece => ({
+      color,
+      keys: [{ t: 0.5, y: 140 }, { t: 1.0, y: 0 }], // early, so it is seen before the tile scrolls past (Mía)
+      draw: () => <g transform={color === "ink" ? "translate(0 -24)" : "translate(0 -20)"}>{FILM_ROW.map((p, i) => <g key={i}>{crowdShape(p)}</g>)}</g>,
+    })),
     {
       color: "ink",
-      keys: [{ t: 0.5, y: 140 }, { t: 1.0, y: 0 }], // early, so it is seen before the tile scrolls past (Mía)
-      draw: () => (
-        <g>
-          {[70, 170, 270, 370, 470, 570, 670, 770, 870].map((x, i) => (
-            <g key={x} transform={`translate(${x} ${560 - (i % 2) * 10}) scale(1.25)`}>
-              <circle cx={0} cy={-58} r={16} />
-              <path d="M-30,0 L-30,-18 Q-30,-38 -12,-40 L12,-40 Q30,-38 30,-18 L30,0 Z" />
-            </g>
-          ))}
-        </g>
-      ),
+      keys: [{ t: 0.5, y: 140 }, { t: 1.0, y: 0 }],
+      draw: () => <g transform="translate(0 -20)">{FILM_ROW.filter((p) => p.kind === "arm").map((p, i) => <g key={i}>{phoneScreen(p)}</g>)}</g>,
     },
     { color: "ink", keys: [{ t: 1.0, a: 0 }, { t: 1.3, a: 1 }], draw: () => label(40, 80, "21:00", 64) },
   ],

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { INK } from "./cutout/engine";
 import { StageGear } from "./cutout/instruments";
+import { Crowd, STAGE_CROWD, STAGE_ROWS } from "./cutout/crowd";
 
 // "Too many stages are dark": the stage, drawn, dark, that lights up as you scroll to it
 // (review round 2026-12-15-7, 1.B). The beams, cans and yokes are the splash artwork
@@ -100,15 +102,27 @@ export function StageScene({ label }: { label: string }) {
         </filter>
       </defs>
       <image className="stage-light" href={splash("stage")} width={W} height={H} />
-      {/* The gear: ink bodies that cut the light, printed pink; faint in the dark, full once lit. */}
+      {/* The stage's floor and its front lip (review round 2026-12-16-10), lit with the beams. */}
+      <g className="stage-light">
+        <g filter={`url(#${fid})`} fill="#fff">
+          <path d="M190,1012 L1010,1012 L1092,1080 L108,1080 Z" opacity={0.92} />
+          <rect x={108} y={1086} width={984} height={64} opacity={0.62} />
+        </g>
+        <path d="M190,1012 L1010,1012" stroke={INK} strokeWidth={4} opacity={0.7} />
+      </g>
+      <rect x={104} y={1079} width={992} height={8} fill={INK} />
+      {/* The gear: the detailed print with its teal plate; faint in the dark, full once lit. */}
       <g className="stage-gear">
         <StageGear />
       </g>
-      {/* The front row: there all along, shown by the light, then stepping in. */}
+      {/* The audience (round 2026-12-16-12): pink in the dark, then in ink against the light with
+          a rim along their tops once it comes on; they step in as you scroll. */}
       <g className="stage-crowd">
-        {/* full pink cut-outs, like the crowd at showtime in the steps (Mía, 15 Dec) */}
-        <g filter={`url(#${fid})`} fill="#fff">
-          <FrontRow />
+        <g className="stage-dark">
+          <Crowd lit={false} people={STAGE_CROWD} rows={STAGE_ROWS} fid={fid} />
+        </g>
+        <g className="stage-light">
+          <Crowd lit people={STAGE_CROWD} fid={fid} />
         </g>
       </g>
       <image href={splash("yoke-left")} width={W} height={H} />

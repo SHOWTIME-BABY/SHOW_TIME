@@ -2,8 +2,10 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
-import { INK, Stage, cut, label, other, sample, type Key, type Piece } from "./cutout/engine";
-import { Person, TriangleHeld, drummer, player } from "./cutout/figures";
+import { INK, Stage, cut, label, other, sample, useSceneClock, type Key, type Piece } from "./cutout/engine";
+import { FILM_ROW, crowdShape, phoneScreen } from "./cutout/crowd";
+import { StageGear } from "./cutout/instruments";
+import { Flat, TriangleArm, drummer, heldArchtop, heldJaguar, player } from "./cutout/people";
 import { scenes, sceneWords } from "./cutout/step-scenes";
 import { SpotlightPieces } from "./spotlight";
 import type { ProofCopy } from "./proof-steps";
@@ -85,9 +87,16 @@ const rect = (x0: number, y0: number, x1: number, y1: number): Poly => [[x0, y0]
 const TOP = 90;
 const FLOOR = 452;
 const snap = (g: number, t: number) => ease(g, t, t + 0.14); // one beat: quick in, quick settle
+// ease in and out (a slow start and a slow finish), for the moves that must read as one gesture;
+// `gentle` is softer (no rush through the middle), for the long fall of the stage
+const smooth = (g: number, a: number, b: number) => {
+  const x = clamp01((g - a) / (b - a));
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+};
+const gentle = (g: number, a: number, b: number) => (1 - Math.cos(Math.PI * clamp01((g - a) / (b - a)))) / 2;
 function lightShapes(g: number): Poly[] {
   if (g < 11.75) return [];
-  if (g < 13.0) {
+  if (g < 12.85) {
     const drop = (1 - snap(g, 11.75)) * -560; // her bar falls from above
     // three lights of their own, each holding one musician and their whole instrument, with
     // dark between them (Mía: two touching kills the effect)
@@ -96,11 +105,27 @@ function lightShapes(g: number): Poly[] {
     if (g >= 12.45) shapes.push(rect(607 + 400 * (1 - snap(g, 12.45)), TOP, 901 + 400 * (1 - snap(g, 12.45)), FLOOR));
     return shapes;
   }
-  // the block steps down to the stage in three beats, then lifts
-  const steps = (snap(g, 13.0) + snap(g, 13.2) + snap(g, 13.4)) / 3;
-  const lift = 40 * ease(g, 13.8, 14.3);
-  const top = mix(TOP, 440, steps) - lift;
-  const bottom = mix(FLOOR, 480, steps) - lift;
+  // The gaps close (Mía, round 12: the merge read as a jump): the middle bar widens first and
+  // the outer two follow a beat later (overlap), each easing in and out, until they touch and
+  // read as one block. The seams sit where the gaps were.
+  if (g < 13.15) {
+    const u = smooth(g, 12.85, 13.08);
+    const o = smooth(g, 12.92, 13.15);
+    return [
+      rect(mix(22, 60, o), TOP, mix(335, 351, o), FLOOR),
+      rect(mix(365, 349, u), TOP, mix(577, 593, u), FLOOR),
+      rect(mix(607, 591, o), TOP, mix(901, 900, o), FLOOR),
+    ];
+  }
+  // Then it comes down in one move (it stepped down in three jerks): slow out of the top, fast
+  // through the middle, slowing into the floor; it lands with a small give (follow-through) and
+  // settles before it lifts the band.
+  const down = gentle(g, 13.3, 13.88); // a short hold once they have merged, then it comes down
+  const land = clamp01((g - 13.88) / 0.14);
+  const give = 7 * Math.sin(Math.PI * land) * (1 - land);
+  const lift = 40 * ease(g, 14, 14.5);
+  const top = mix(TOP, 440, down) + give - lift;
+  const bottom = mix(FLOOR, 480, down) + give - lift;
   return [rect(60, top, 900, bottom)];
 }
 const pts = (q: Poly) => q.map(([x, y]) => `${x},${y}`).join(" ");
@@ -137,11 +162,15 @@ const ZOOM: Key[] = [{ t: 10.6, s: 1 }, { t: 11.3, s: 1.08 }];
 // Her: drawn where she ends (480, feet 480) and moved there by her keys.
 const HER_MOVE: Key[] = [
   { t: 4.0, x: -570 }, { t: 5.8, x: -250 }, { t: 7.6, x: -250 }, { t: 9.6, x: 170 }, { t: 10.6, x: 170 }, { t: 11.3, x: 0 },
-  { t: 10.6, y: 0 }, { t: 11.3, y: -40 }, { t: 13.8, y: -40 }, { t: 14.3, y: -80 },
+  { t: 10.6, y: 0 }, { t: 11.3, y: -40 }, { t: 14, y: -40 }, { t: 14.5, y: -80 },
   ...ZOOM,
 ];
 const walking = (g: number) => (g > 4.0 && g < 5.8) || (g > 7.6 && g < 9.6);
-const her = (time: number) => <g transform="translate(480 480) scale(1.2)"><Person time={time} walking={walking(time)} bag dress /></g>;
+// Everyone is drawn flat (review round 2026-12-16-12, "complex"): pink in the dark, in ink
+// wherever a light is on them, their instruments the detailed print with its teal plate.
+const step = (time: number, on: boolean) => (on ? (Math.floor(time * 4) % 2 ? 16 : -16) : 0);
+const GIG_BAG = <rect x={6} y={-196} width={20} height={118} rx={9} transform="rotate(14 16 -137)" />;
+const her = (time: number) => <g transform="translate(480 480) scale(1.2)"><Flat hair="long" dress stride={step(time, walking(time))} />{GIG_BAG}</g>;
 
 // The two others, pink like her: they drop in, glide to the centre with her (a little apart),
 // and when the light drops on her they walk off into the dark, one each side.
@@ -156,20 +185,20 @@ const otherArtist = (at: number, from: number, t0: number, away: number, body: R
   ],
   draw: (time) => (
     <g transform={`translate(${at} 440) scale(1.2)`}>
-      <Person time={time} walking={time > 11.8 && time < 12.25} />
+      <Flat hair={at < 480 ? "curly" : "cap"} stride={step(time, time > 11.8 && time < 12.25)} />
       {body}
     </g>
   ),
 });
 
-const LIFT: Key[] = [{ t: 13.8, y: 0 }, { t: 14.3, y: -40 }];
+const LIFT: Key[] = [{ t: 14, y: 0 }, { t: 14.5, y: -40 }];
 const at440 = (x: number) => `translate(${x} 440) scale(1.3)`; // 1.2, zoomed in by 1.08
 // her band: dark wherever the wide light is (so it shows them as it opens), pink once it sinks
-const band = (color: "pink" | "ink", keys: Key[]) => [...player(color, keys, at440(160), true), ...drummer(color, keys, at440(768))];
+const band = (color: "pink" | "ink", keys: Key[]) => [...player(color, keys, at440(160), 1.3, "curly", false, heldJaguar), ...drummer(color, keys, at440(768), 1.3)];
 
-const TRIANGLE = otherArtist(660, 850, 9.2, 760, <TriangleHeld />);
+const TRIANGLE = otherArtist(660, 850, 9.2, 760, <TriangleArm />);
 const OTHER = otherArtist(300, 496, 10.0, -760, null);
-const HER: Piece = { color: "pink", at: [480, 480], keys: [{ t: 3.9, a: 0 }, { t: 4.0, a: 1 }, { t: 14.0, a: 1 }, { t: 14.05, a: 0 }, ...HER_MOVE], draw: her };
+const HER: Piece = { color: "pink", at: [480, 480], keys: [{ t: 3.9, a: 0 }, { t: 4.0, a: 1 }, { t: 14.2, a: 1 }, { t: 14.25, a: 0 }, ...HER_MOVE], draw: her };
 
 // Only the part of a drawing the light is on (the gear as the light leaves it).
 const inLight = (id: string, time: number, body: ReactNode) => {
@@ -234,7 +263,18 @@ function score(id: string, lang: Locale): Piece[] {
     },
     // 2. the gear and its labels. The dark gear goes when the light leaves it; its pink bits
     //    (cones, knobs, the kick's port) burn out into the dark; the labels fade.
-    ...s2.slice(1, -1).map((p, i) => {
+    // the gear itself in the detailed print with its teal plate (round 2026-12-16-12): it comes up
+    // with the light and goes as the light leaves it
+    {
+      color: "ink",
+      crisp: true,
+      keys: [{ t: S2 + 0.5, a: 0 }, { t: S2 + 0.9, a: 1 }, { t: 7.69, a: 1 }, { t: 7.7, a: 0 }],
+      draw: (time) => {
+        const gear = <g transform="translate(322 -130) scale(0.5)"><StageGear /></g>;
+        return time < 6.8 ? gear : inLight(`${id}-gear`, time, gear);
+      },
+    },
+    ...s2.slice(9, -1).map((p, i) => {
       // hidden until its scene starts: before that it waits above the frame, which shows on a tall window
       const shown0 = shift(plain(p), S2);
       const moves = shown0.keys.filter((k) => k.y !== undefined || k.x !== undefined).map((k) => k.t);
@@ -251,7 +291,8 @@ function score(id: string, lang: Locale): Piece[] {
     // 3. the two others
     TRIANGLE,
     OTHER,
-    // her band, pink once the light sinks (hidden under it until then)
+    // her band, pink once the light sinks into the stage and leaves them in the dark (round
+    // 2026-12-16-12: pink in the dark, dark in the light)
     ...band("pink", [{ t: 12.9, a: 0 }, { t: 12.91, a: 1 }, ...LIFT]),
     // her
     HER,
@@ -262,7 +303,7 @@ function score(id: string, lang: Locale): Piece[] {
       draw: (time) => {
         const shapes = lightShapes(time);
         if (!shapes.length) return null;
-        const legs = time >= 13.55 ? shapes[0][2][1] : null; // the stage's underside
+        const legs = time >= 13.75 && shapes.length === 1 ? shapes[0][2][1] : null; // the stage's underside
         return (
           <g>
             {shapes.map((q, i) => <polygon key={i} points={pts(q)} />)}
@@ -280,13 +321,13 @@ function score(id: string, lang: Locale): Piece[] {
     negative(TRIANGLE, `${id}-tri`),
     negative(OTHER, `${id}-other`),
     negative(HER, `${id}-her`),
-    ...band("pink", [{ t: 12.3, a: 0 }, { t: 12.31, a: 1 }, { t: 13.7, a: 1 }, { t: 13.71, a: 0 }]).map((p, i) => negative(p, `${id}-band${i}`)),
+    ...band("pink", [{ t: 12.3, a: 0 }, { t: 12.31, a: 1 }, { t: 13.9, a: 1 }, { t: 13.91, a: 0 }]).map((p, i) => negative(p, `${id}-band${i}`)),
     // on the way up she swaps the gig bag for her guitar
-    ...player("pink", [{ t: 14.0, a: 0 }, { t: 14.05, a: 1 }, ...LIFT], at440(480), false, true),
+    ...player("pink", [{ t: 14.2, a: 0 }, { t: 14.25, a: 1 }, ...LIFT], at440(480), 1.3, "long", true, heldArchtop),
     // a vintage mic comes down on its cable, in front of her
     {
       color: "pink",
-      keys: [{ t: 14.29, a: 0 }, { t: 14.3, a: 1 }, { t: 14.3, y: -420 }, { t: 14.9, y: 0 }],
+      keys: [{ t: 14.49, a: 0 }, { t: 14.5, a: 1 }, { t: 14.5, y: -420 }, { t: 15.1, y: 0 }],
       draw: () => (
         <g>
           <rect x={430} y={-120} width={3} height={330} />
@@ -297,28 +338,25 @@ function score(id: string, lang: Locale): Piece[] {
     },
     {
       color: "ink",
-      keys: [{ t: 14.29, a: 0 }, { t: 14.3, a: 1 }, { t: 14.3, y: -420 }, { t: 14.9, y: 0 }],
+      keys: [{ t: 14.49, a: 0 }, { t: 14.5, a: 1 }, { t: 14.5, y: -420 }, { t: 15.1, y: 0 }],
       draw: () => (
         <g>
           {[214, 222, 238, 246].map((y) => <rect key={y} x={420} y={y} width={23} height={3} rx={1.5} />)}
         </g>
       ),
     },
+    // the audience, in ink against the light, a rim of it along their tops (round 2026-12-16-12)
+    ...(["pink", "ink"] as const).map((color): Piece => ({
+      color,
+      keys: [{ t: 14.09, a: 0 }, { t: 14.1, a: 1 }, { t: 14.1, y: 260 }, { t: 14.6, y: 0 }], // early, as the stage lifts (Mía); hidden until then, or a tall window shows it waiting below
+      draw: () => <g transform={color === "pink" ? "translate(0 -48)" : "translate(0 -44)"}>{FILM_ROW.map((p, i) => <g key={i}>{crowdShape(p)}</g>)}</g>,
+    })),
     {
       color: "pink",
-      keys: [{ t: 13.89, a: 0 }, { t: 13.9, a: 1 }, { t: 13.9, y: 260 }, { t: 14.4, y: 0 }], // early, as the stage lifts (Mía); hidden until then, or a tall window shows it waiting below
-      draw: () => (
-        <g>
-          {[70, 170, 270, 370, 470, 570, 670, 770, 870].map((x, i) => (
-            <g key={x} transform={`translate(${x} ${560 - (i % 2) * 10}) scale(1.25)`}>
-              <circle cx={0} cy={-58} r={16} />
-              <path d="M-30,0 L-30,-18 Q-30,-38 -12,-40 L12,-40 Q30,-38 30,-18 L30,0 Z" />
-            </g>
-          ))}
-        </g>
-      ),
+      keys: [{ t: 14.09, a: 0 }, { t: 14.1, a: 1 }, { t: 14.1, y: 260 }, { t: 14.6, y: 0 }],
+      draw: () => <g transform="translate(0 -44)">{FILM_ROW.filter((p) => p.kind === "arm").map((p, i) => <g key={i}>{phoneScreen(p)}</g>)}</g>,
     },
-    { color: "pink", crisp: true, keys: [{ t: 14.4, a: 0 }, { t: 14.7, a: 1 }], draw: () => label(40, 80, "21:00", 64) },
+    { color: "pink", crisp: true, keys: [{ t: 14.6, a: 0 }, { t: 14.9, a: 1 }], draw: () => label(40, 80, "21:00", 64) },
   ];
 }
 
@@ -328,6 +366,20 @@ export function Scene({ g, lang, className = fill, bleed = 0 }: { g: number; lan
   const id = useId().replace(/:/g, "");
   const pieces = useMemo(() => score(id, lang), [id, lang]);
   return <Stage className={className} label="" decorative bg={INK} time={g} pieces={pieces} bleed={bleed} />;
+}
+
+// A stretch of the film, played once when it comes into view: the phone's "The booker chooses"
+// tile shows the same moment as the film on wide screens (Mía, 16 Dec): the three artists in
+// the centre, the light drops on her, the others walk off, the bars slam in over her band.
+const EXTRACT = [9.8, 12.95];
+export function FilmExtract({ lang }: { lang: Locale }) {
+  const box = useRef<HTMLDivElement>(null);
+  const { time } = useSceneClock(EXTRACT[1] - EXTRACT[0], box, 0.1);
+  return (
+    <div ref={box} className="relative aspect-[16/9]">
+      <Scene g={EXTRACT[0] + time} lang={lang} />
+    </div>
+  );
 }
 
 // Scroll → clock. From the moment the three lights are in place, the scroll runs the clock 1.5

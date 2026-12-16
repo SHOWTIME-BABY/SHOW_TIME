@@ -87,8 +87,8 @@ const AMP_INK = <rect x={60} y={96} width={280} height={324} rx={14} />;
 // the frame (400 × 440) and where things are in it, for whoever places the amp
 export const AMP_FRAME = { w: 400, h: 440, floor: 430, body: { x: 60, width: 280 }, speakers: SPK };
 type Place = { x: number; y: number; width: number; height: number };
-export function DetailedAmp({ place, lite = false, cone = 0 }: { place: Place; lite?: boolean; cone?: number }) {
-  return <Print w={400} h={440} ink={AMP_INK} print={<AmpPrint />} cut={<AmpCut lite={lite} cone={cone} />} place={place} />;
+export function DetailedAmp({ place, lite = false, cone = 0, ...printing }: { place: Place; lite?: boolean; cone?: number } & Pick<Parameters<typeof Print>[0], "plate" | "edge">) {
+  return <Print w={400} h={440} ink={AMP_INK} print={<AmpPrint />} cut={<AmpCut lite={lite} cone={cone} />} place={place} {...printing} />;
 }
 
 // ——— The kit: the crash tilts towards the drummer, behind the kick (we see its underside); the
@@ -131,7 +131,7 @@ function KitCut() {
     </g>
   );
 }
-const kit = { w: 520, h: 440, ink: <circle cx={262} cy={330} r={94} />, print: <KitPrint />, cut: <KitCut /> };
+export const kit = { w: 520, h: 440, ink: <circle cx={262} cy={330} r={94} />, print: <KitPrint />, cut: <KitCut /> };
 
 // ——— The archtop: an open-book head, its strings down to the bottom of the wood ———
 
@@ -176,7 +176,7 @@ function ArchtopCut() {
     </g>
   );
 }
-const archtop = { w: 400, h: 440, print: <ArchtopPrint />, cut: <ArchtopCut /> };
+export const archtop = { w: 400, h: 440, print: <ArchtopPrint />, cut: <ArchtopCut /> };
 
 // ——— The Jaguar (after Mía's references): its offset head, a pickguard a touch lighter than
 // the body, two switches on the left plate and three on the right, strings to the bottom bar ———
@@ -247,7 +247,7 @@ function JaguarCut() {
     </g>
   );
 }
-const jaguar = { w: 736, h: 1308, print: <JaguarPrint />, cut: <JaguarCut /> };
+export const jaguar = { w: 736, h: 1308, print: <JaguarPrint />, cut: <JaguarCut /> };
 
 // ——— The mic, round 3's oval head, ribs and spine, at its real size on a stand at mouth height ———
 
@@ -260,7 +260,6 @@ function MicSmallPrint() {
       <rect x={194} y={174} width={12} height={12} rx={3} className={chrome} />
       <rect x={197} y={184} width={6} height={224} className={chrome} />
       <ellipse cx={200} cy={412} rx={42} ry={9} className={chrome} />
-      <path d="M203,398 C230,420 300,424 360,420" fill="none" stroke="#fff" strokeWidth={3} />
     </g>
   );
 }
@@ -280,26 +279,30 @@ function MicSmallCut() {
     </g>
   );
 }
-const micSmall = { w: 400, h: 440, print: <MicSmallPrint />, cut: <MicSmallCut /> };
+export const micSmall = { w: 400, h: 440, print: <MicSmallPrint />, cut: <MicSmallCut /> };
 
 
 // ——— On the stage floor (y 1080) of the 1200 × 1226 stage frame ———
 
-export function StageGear({ guitar = "archtop" }: { guitar?: "archtop" | "jaguar" }) {
+// A second ink, the brand's teal, under the pink and a little off register (review round
+// 2026-12-16-9, 4: "teal off register", Mía): a real two-colour print is never quite in register.
+export const TEAL_PLATE = { color: "#2f7c78", dx: 5, dy: 4 };
+
+// The stage's line-up (review rounds 2026-12-16-10 and -12, "complex"): the amp and the mic at
+// the front, the guitar upright on its stand between them, the kit further back. Every piece in
+// the detailed print with the teal plate off register.
+export function StageGear() {
+  const pp = { plate: TEAL_PLATE };
   return (
     <>
-      <DetailedAmp lite place={{ x: 120, y: 752, width: 300, height: 330 }} />
-      {/* the guitar stand */}
-      <path d="M470,1080 L486,1010 L502,1080 M486,1010 L486,960" fill="none" stroke={INK} strokeWidth={7} />
-      {guitar === "jaguar" ? (
-        <g transform="rotate(-10 480 1080)">
-          <Print {...jaguar} place={{ x: 400, y: 780, width: 168, height: 298 }} />
-        </g>
-      ) : (
-        <Print {...archtop} place={{ x: 366, y: 812, width: 240, height: 264 }} />
-      )}
-      <Print {...micSmall} place={{ x: 470, y: 690, width: 360, height: 396 }} />
-      <Print {...kit} place={{ x: 640, y: 714, width: 442, height: 374 }} />
+      <Print {...kit} {...pp} place={{ x: 612, y: 700, width: 420, height: 355 }} />
+      <DetailedAmp lite place={{ x: 80, y: 748, width: 300, height: 330 }} {...pp} />
+      {/* the guitar's stand: a leg each side of the guitar, a cradle under its body, a post behind */}
+      <path d="M444,1070 L462,1049 L516,1049 L534,1070 M462,1049 L457,1034 M516,1049 L521,1034 M489,1049 L489,978" fill="none" stroke={INK} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />
+      <g transform="rotate(10 470 1068)">
+        <Print {...archtop} {...pp} place={{ x: 344, y: 802, width: 240, height: 264 }} />
+      </g>
+      <Print {...micSmall} {...pp} place={{ x: 440, y: 720, width: 340, height: 374 }} />
     </>
   );
 }
