@@ -1,107 +1,130 @@
 "use client";
 
-import { useRef } from "react";
-import { INK, Stage, useSceneClock, type Key, type Piece } from "./engine";
-import { Guitar, GuitarGap, Head, Person, StageAmp, StageMic, Torso, player } from "./figures";
+import { useId, useRef, type ReactNode } from "react";
+import { INK, cut, useSceneClock } from "./engine";
+import { DetailedAmp, micSmall } from "./instruments";
+import { Print } from "./print";
+import { Flat, Grain, Lit, Seated, heldArchtop, heldJaguar, teal, useFreq, type Hair } from "./people";
 
-// The end of the page (review rounds 2026-12-15-8 and -9): the room fills. Tables land on the
-// beat, people walk in and sit or stand, two musicians arrive with their gig bags and take the
-// little stage, and its light comes on. A strip between the buttons and the last line, so it
-// never covers the words. Plays once (about 5 s) when it comes into view.
+// The end of the page (review rounds 2026-12-15-8 and -9, then 2026-12-16-12 "complex"): the room
+// fills. Tables and their chairs land on the beat, people walk in and sit, two musicians walk in
+// with their gig bags and take the little stage, and its light comes on. In the dark everyone
+// prints pink; once the light is on, the room turns to ink with a pink edge on the stage's side,
+// and the band plays inside the cone in the detailed print with its teal plate. A strip between
+// the buttons and the last line, so it never covers the words. Plays once (about 5 s) when it
+// comes into view.
 
 const STRIP = 270;
 const FLOOR = 250;
 const TABLE_TOP = FLOOR - 52;
-const S = 0.62; // people's scale here
+const RS = 0.62; // people's scale here
+const TABLES = [150, 330, 530];
+const LIGHT_ON = 4.2;
+const CONE = `M770,40 L850,40 L950,${FLOOR} L690,${FLOOR} Z`;
 
-const tableShape = (x: number) => (
-  <g>
+const table = (x: number) => (
+  <g key={x}>
     <rect x={x - 50} y={TABLE_TOP} width={100} height={9} />
     <rect x={x - 4} y={TABLE_TOP + 9} width={8} height={43} />
     <rect x={x - 22} y={FLOOR - 4} width={44} height={4} />
   </g>
 );
 
-// Walks in from fromX to toX, then sits (head and shoulders just above the table) or stands.
-function guest(fromX: number, toX: number, at: number, walk: number, pose: "sit" | "stand"): Piece {
-  return {
-    color: "pink",
-    keys: [{ t: at, x: fromX - toX, a: 0 }, { t: at + 0.15, a: 1 }, { t: at + walk, x: 0 }],
-    draw: (time) => {
-      const walking = time < at + walk;
-      if (walking || pose === "stand") return <g transform={`translate(${toX} ${FLOOR}) scale(${S})`}><Person time={time} walking={walking} /></g>;
-      // seated: the torso's bottom just behind the table top
-      return (
-        <g transform={`translate(${toX} ${TABLE_TOP + 8 + 60 * S}) scale(${S})`}>
-          <Head />
-          <Torso />
-        </g>
-      );
-    },
-  };
-}
+// to the left of a table (knees under it) or to its right, all facing the stage; who walks in
+// from where, when, and how long it takes
+const GUESTS: { x: number; hair: Hair; from: number; at: number; walk: number }[] = [
+  { x: 84, hair: "bun", from: -80, at: 0.6, walk: 1.6 },
+  { x: 264, hair: "long", from: 1040, at: 0.9, walk: 2.2 },
+  { x: 400, hair: "cap", from: 1040, at: 1.4, walk: 2.1 },
+  { x: 464, hair: "beanie", from: -80, at: 1.8, walk: 2.0 },
+  { x: 600, hair: "long", from: 1040, at: 2.4, walk: 1.8 },
+];
+const BAND = [
+  { x: 790, at: 1.6, walk: 2.0, hair: "curly" as Hair, dress: false, held: heldJaguar },
+  { x: 856, at: 2.1, walk: 2.0, hair: "long" as Hair, dress: true, held: heldArchtop },
+];
 
-// A musician: walks in with the gig bag (pink on the dark room), then plays on the stage;
-// once the stage light comes on, they turn to ink silhouettes inside the light.
-const LIGHT_ON = 4.2;
-function musician(fromX: number, toX: number, at: number, walk: number, bass: boolean): Piece[] {
-  const before: Key[] = [{ t: at, x: fromX - toX, a: 0 }, { t: at + 0.15, a: 1 }, { t: at + walk, x: 0 }, { t: LIGHT_ON + 0.2, a: 1 }, { t: LIGHT_ON + 0.25, a: 0 }];
-  const after: Key[] = [{ t: LIGHT_ON + 0.2, a: 0 }, { t: LIGHT_ON + 0.25, a: 1 }];
-  const placed = `translate(${toX} ${FLOOR}) scale(${S})`;
-  const playing = (time: number) => time >= at + walk;
-  return [
-    { color: "pink", keys: before, draw: (time) => <g transform={placed}>{playing(time) ? <Person /> : <Person time={time} walking bag />}</g> },
-    { color: "ink", keys: before, draw: (time) => (playing(time) ? <g transform={placed}><GuitarGap bass={bass} /></g> : null) },
-    { color: "pink", keys: before, draw: (time) => (playing(time) ? <g transform={placed}><Guitar bass={bass} /></g> : null) },
-    ...player("ink", after, placed, bass),
-  ];
-}
+const AMP_K = 0.327;
+const AMP = { x: 722 - 200 * AMP_K, y: FLOOR - 430 * AMP_K, width: 400 * AMP_K, height: 440 * AMP_K };
+const MIC_K = 0.39;
+const MIC = { x: 900 - 200 * MIC_K, y: FLOOR - 421 * MIC_K, width: 400 * MIC_K, height: 440 * MIC_K };
 
+const along = (t: number, a: number, b: number) => cut(Math.min(1, Math.max(0, (t - a) / (b - a))));
 
 export function ClosingScene() {
   const box = useRef<HTMLDivElement>(null);
-  const { time } = useSceneClock(5, box);
-  const pieces: Piece[] = [
-    // the stage on the right: its floor, the amp and the mic as on the dark stage
-    {
-      color: "pink",
-      keys: [{ t: 0, a: 0.8 }],
-      draw: () => (
-        <g fill="none" stroke="#fff" strokeWidth={10} strokeLinejoin="round" strokeLinecap="round">
-          <path d={`M690,${FLOOR} L950,${FLOOR}`} strokeWidth={4} />
-          <StageAmp x={722} floor={FLOOR} k={0.42} />
-          <StageMic x={900} floor={FLOOR} k={0.42} />
-        </g>
-      ),
-    },
-    // its light, once the band is in place
-    { color: "pink", keys: [{ t: LIGHT_ON, a: 0 }, { t: LIGHT_ON + 0.3, a: 1 }], draw: () => <path d={`M770,40 L850,40 L950,${FLOOR} L690,${FLOOR} Z`} /> },
-    // people first, then the tables in front of them
-    guest(-80, 112, 0.6, 1.6, "sit"),
-    guest(-80, 188, 1.0, 1.7, "sit"),
-    guest(1040, 292, 0.9, 2.2, "sit"),
-    guest(1040, 368, 1.4, 2.1, "sit"),
-    guest(-80, 492, 1.8, 2.0, "sit"),
-    guest(-80, 600, 2.4, 1.8, "stand"),
-    ...[150, 330, 530].map((x, i) => ({ color: "pink" as const, keys: [{ t: 0.1 + i * 0.18, y: 40, a: 0 }, { t: 0.4 + i * 0.18, y: 0, a: 1 }], draw: () => tableShape(x) })),
-    // the gear, in ink, once it sits in the light
-    {
-      color: "ink",
-      keys: [{ t: LIGHT_ON + 0.2, a: 0 }, { t: LIGHT_ON + 0.3, a: 1 }],
-      draw: () => (
-        <g fill="none" stroke="#fff" strokeWidth={10} strokeLinejoin="round" strokeLinecap="round">
-          <StageAmp x={722} floor={FLOOR} k={0.42} />
-          <StageMic x={900} floor={FLOOR} k={0.42} />
-        </g>
-      ),
-    },
-    // the band
-    ...musician(1040, 790, 1.6, 2.0, true),
-    ...musician(1040, 856, 2.1, 2.0, false),
-  ];
+  const svg = useRef<SVGSVGElement>(null);
+  const freq = useFreq(svg, 960);
+  const fid = `room-${useId().replace(/:/g, "")}`;
+  const { time: t } = useSceneClock(5.2, box);
+  const lit = t >= LIGHT_ON;
+  const light = along(t, LIGHT_ON, LIGHT_ON + 0.3);
+  const playing = along(t, LIGHT_ON + 0.2, LIGHT_ON + 0.3);
+  const paint = (node: ReactNode, key: string | number, dx = 3) => <g key={key}><Lit lit={lit} fid={fid} dx={dx}>{node}</Lit></g>;
+  const walker = (x: number, hair: Hair, dress: boolean, key: string) => (
+    <g key={key} transform={`translate(${x} ${FLOOR}) scale(${RS})`}>
+      <Lit lit={false} fid={fid}><Flat hair={hair} dress={dress} stride={Math.floor(t * 4) % 2 ? 16 : -16} /></Lit>
+    </g>
+  );
   return (
     <div ref={box} className="w-full max-w-[960px]">
-      <Stage pieces={pieces} time={time} bg={INK} height={STRIP} label="" decorative />
+      <svg ref={svg} viewBox={`0 0 960 ${STRIP}`} className="block h-auto w-full bg-brand-ink" aria-hidden>
+        <defs>
+          <Grain id={fid} freq={freq} />
+          <clipPath id={`${fid}-cone`}><path d={CONE} /></clipPath>
+        </defs>
+        {/* the little stage's light */}
+        <g filter={`url(#${fid})`} fill="#fff" opacity={light}><path d={CONE} /></g>
+        {/* the band and its gear once they play: only what the light is on shows */}
+        {playing > 0 && (
+          <g clipPath={`url(#${fid}-cone)`} opacity={playing}>
+            <DetailedAmp lite place={AMP} plate={teal(1)} />
+            <Print {...micSmall} plate={teal(1)} place={MIC} />
+            {BAND.map((b) => (
+              <g key={b.x} transform={`translate(${b.x} ${FLOOR}) scale(${RS})`}>
+                <g fill={INK}><Flat hair={b.hair} dress={b.dress} /></g>
+                {b.held((k, turn) => teal(RS * k, turn))((p) => p)}
+              </g>
+            ))}
+          </g>
+        )}
+        {/* the musicians walking in with their gig bags, until they play */}
+        {BAND.map((b) => {
+          if (t < b.at || t >= LIGHT_ON + 0.25) return null;
+          const e = along(t, b.at, b.at + b.walk);
+          return (
+            <g key={b.x} transform={`translate(${1040 + (b.x - 1040) * e} ${FLOOR}) scale(${RS})`}>
+              <Lit lit={false} fid={fid}>
+                <Flat hair={b.hair} dress={b.dress} stride={e < 1 ? (Math.floor(t * 4) % 2 ? 16 : -16) : 0} />
+                <rect x={6} y={-196} width={20} height={118} rx={9} transform="rotate(14 16 -137)" />
+              </Lit>
+            </g>
+          );
+        })}
+        {/* the guests: walking in, then seated */}
+        {GUESTS.map((g) => {
+          if (t < g.at) return null;
+          const e = along(t, g.at, g.at + g.walk);
+          if (e < 1) return walker(g.from + (g.x - g.from) * e, g.hair, false, `w${g.x}`);
+          return paint(<g transform={`translate(${g.x} ${FLOOR}) scale(${RS})`}><Seated hair={g.hair} part="person" /></g>, `s${g.x}`);
+        })}
+        {/* tables and chairs land on the beat */}
+        {TABLES.map((x, i) => {
+          const e = along(t, 0.1 + i * 0.18, 0.4 + i * 0.18);
+          const chairs = GUESTS.filter((g) => Math.abs(g.x - x) < 80);
+          return (
+            <g key={x} transform={`translate(0 ${40 * (1 - e)})`} opacity={e}>
+              {paint(
+                <>
+                  {chairs.map((g) => <g key={g.x} transform={`translate(${g.x} ${FLOOR}) scale(${RS})`}><Seated hair={g.hair} part="chair" /></g>)}
+                  {table(x)}
+                </>,
+                `t${x}`,
+              )}
+            </g>
+          );
+        })}
+      </svg>
     </div>
   );
 }

@@ -20,6 +20,8 @@ export function Print({
   over,
   className,
   place,
+  plate,
+  edge = 1,
 }: {
   w: number;
   h: number;
@@ -29,6 +31,10 @@ export function Print({
   over?: ReactNode;
   className?: string;
   place?: { x: number; y: number; width: number; height: number };
+  /** A second ink printed under the pink, off register by dx, dy (in the units `place` is given in; review round 2026-12-16-9). */
+  plate?: { color: string; dx: number; dy: number };
+  /** How wide the black edge is, 1 as decided, 0 for none. */
+  edge?: number;
 }) {
   const id = useId().replace(/:/g, "");
   const ref = useRef<SVGSVGElement>(null);
@@ -44,6 +50,7 @@ export function Print({
     <svg ref={ref} viewBox={`0 0 ${w} ${h}`} {...(place ?? { className: className ?? "block h-auto w-full" })} overflow="visible" aria-hidden>
       <defs>
         <PaperFilter id={`${id}-p`} color="#e682b8" scale={scale} height={h} />
+        {plate && <PaperFilter id={`${id}-pp`} color={plate.color} scale={scale} height={h} />}
         {/* the object's ink body: its printed shapes, filled solid and a little wider, so it holds
             its shape where the light behind it is pink too (the cans are ink bodies too) */}
         <filter id={`${id}-body`} filterUnits="userSpaceOnUse" x={-40} y={-40} width={w + 80} height={h + 80}>
@@ -52,7 +59,7 @@ export function Print({
           </feComponentTransfer>
           {/* the same width on screen for every object, however much it's scaled on the stage
               (Mía, round 6: only the mic and the crash seemed to have a black edge) */}
-          <feMorphology in="solid" operator="dilate" radius={place ? 2.4 / (place.width / w) : 3} result="wide" />
+          <feMorphology in="solid" operator="dilate" radius={(place ? 2.4 / (place.width / w) : 3) * edge} result="wide" />
           <feFlood floodColor={INK} />
           <feComposite in2="wide" operator="in" />
         </filter>
@@ -91,6 +98,14 @@ export function Print({
       <g filter={`url(#${id}-body)`} fill="#fff" stroke="#fff" strokeLinejoin="round">
         <ShadeIds.Provider value={id}>{print}</ShadeIds.Provider>
       </g>
+      {plate && (
+        // the offset in the bigger drawing's units, so every piece is off by the same amount
+        <g transform={`translate(${plate.dx / (place ? place.width / w : 1)} ${plate.dy / (place ? place.width / w : 1)})`}>
+          <g filter={`url(#${id}-pp)`} fill="#fff" stroke="#fff" strokeLinejoin="round">
+            <ShadeIds.Provider value={id}>{print}</ShadeIds.Provider>
+          </g>
+        </g>
+      )}
       <g filter={`url(#${id}-p)`} fill="#fff" stroke="#fff" strokeLinejoin="round" data-shade={id}>
         <ShadeIds.Provider value={id}>{print}</ShadeIds.Provider>
       </g>
