@@ -2,7 +2,8 @@ import { connection } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 // Waitlist numbers for the team: http://localhost:3000/admin/waitlist (or showtime.baby/admin/waitlist).
-// Password-protected in src/proxy.ts (ADMIN_PASSWORD). Shows no email addresses.
+// Password-protected in src/proxy.ts (ADMIN_PASSWORD). Shows no email addresses. Signups whose
+// address has "+test" before the @ (name+test@…, name+test2@…) are our own tests: not counted.
 
 type Signup = {
   role: "artist" | "venue";
@@ -220,6 +221,8 @@ async function loadSignups(): Promise<{ rows: Signup[]; sample: boolean; error?:
   const { data, error } = await db
     .from("waitlist_signups")
     .select("role, detail, act_type, venue_role, venue_kind, city, country, locale, source, confirmed_at, created_at")
+    // our own test signups (name+test…@): left out of every number (Mía, 16 Dec)
+    .not("email", "ilike", "%+test%@%")
     .order("created_at", { ascending: false })
     .range(0, 9999);
   if (error) return { rows: [], sample: false, error: error.message };
