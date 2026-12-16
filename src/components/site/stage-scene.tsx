@@ -31,12 +31,16 @@ function Gear() {
       <path d="M404,1060 C470,1075 520,1090 560,1078" fill="none" />
       <path d="M600,1040 L600,770 M600,1040 L556,1080 M600,1040 L644,1080 M600,1040 L600,1080" fill="none" />
       <rect x={590} y={716} width={20} height={58} rx={10} transform="rotate(-18 600 745)" />
+      {/* the kit as in the animation's step 2 (Mía, 16 Dec): the kick with its port small, low
+          and to the right; a crash on its own stand; a snare on a low stand beside the kick */}
       <circle cx={860} cy={990} r={88} />
-      <circle cx={860} cy={990} r={30} />
-      <ellipse cx={740} cy={936} rx={54} ry={16} />
-      <path d="M740,952 L740,1080 M712,1080 L768,1080" fill="none" />
-      <ellipse cx={872} cy={880} rx={46} ry={14} />
-      <path d="M990,1080 L990,812 M930,822 L1050,800" fill="none" />
+      <circle cx={885} cy={1015} r={18} />
+      <ellipse cx={746} cy={892} rx={57} ry={17} />
+      <path d="M746,909 L746,1050" fill="none" />
+      <path d="M746,1050 L714,1080 L778,1080 Z" />
+      <rect x={952} y={930} width={80} height={46} />
+      <ellipse cx={992} cy={930} rx={40} ry={11} />
+      <path d="M992,976 L992,1050 M992,1050 L970,1080 M992,1050 L1014,1080" fill="none" />
       <path d="M106,1080 L1100,1080" fill="none" />
     </>
   );

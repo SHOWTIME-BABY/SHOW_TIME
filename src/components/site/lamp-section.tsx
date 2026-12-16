@@ -77,14 +77,14 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
 
   // The amp under the lamps answers the form (review round 2026-12-15-9): it plays on a signup,
   // false-starts on an empty or wrong email, and "Play it again" plays it on demand (hold to
-  // keep it going; held 1.5 s, the form shakes loose and falls).
+  // keep it going; held 1.25 s, the form shakes loose and falls).
   const amp = useRef<AmpHandle>(null);
   const form = useRef<HTMLFormElement>(null);
   const section = useRef<HTMLElement>(null);
-  const holding = useRef<{ beat: number; drop: number; shakes: Animation[] } | null>(null);
+  const holding = useRef<{ beat: number; drop: number; shakes: Animation[]; beats: number } | null>(null);
   const [fallen, setFallen] = useState(false);
   useEffect(() => {
-    if (done) amp.current?.play();
+    // the amp plays on the click itself (onSubmit below), not once the server answers (Mía, 16 Dec)
     if (state.status === "error-email") amp.current?.stall();
   }, [done, state]);
   const dropForm = () => {
@@ -114,13 +114,17 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
           const a = (k / 30) ** 2 * 4;
           return { transform: k === 30 ? "none" : `translate(${(((k + i) % 2) * 2 - 1) * a}px, ${((k % 3) - 1) * a * 0.5}px)` };
         }),
-        { duration: 1500 },
+        { duration: 1250 },
       ),
     );
     holding.current = {
-      beat: window.setInterval(() => amp.current?.play(), 460),
-      drop: window.setTimeout(() => !fallen && dropForm(), 1500),
+      beat: window.setInterval(() => {
+        amp.current?.play();
+        if (holding.current) holding.current.beats += 1;
+      }, 460),
+      drop: window.setTimeout(() => !fallen && dropForm(), 1250),
       shakes,
+      beats: 0,
     };
   };
   const release = () => {
@@ -128,13 +132,15 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
     window.clearInterval(holding.current.beat);
     window.clearTimeout(holding.current.drop);
     holding.current.shakes.forEach((a) => a.cancel());
+    // held past one beat: letting go stops the music; a plain click plays its whole burst
+    if (holding.current.beats > 0) amp.current?.stop();
     holding.current = null;
   };
 
   return (
-    <section ref={section} id="waitlist" aria-labelledby="waitlist-heading" className="on-ink scroll-mt-4 bg-brand-ink px-4 py-20 text-brand-paper md:px-6 md:py-[120px]">
+    <section ref={section} id="waitlist" aria-labelledby="waitlist-heading" className="on-ink relative scroll-mt-4 overflow-hidden bg-brand-ink px-4 py-20 text-brand-paper md:px-6 md:py-[120px]">
       <div className="mx-auto grid max-w-[1392px] gap-12 md:grid-cols-2 md:items-center md:gap-10">
-        <div data-reveal className="flex w-full max-w-[520px] flex-col gap-8 md:order-2 md:justify-self-center">
+        <div data-reveal className="relative z-10 flex w-full max-w-[520px] flex-col gap-8 md:order-2 md:justify-self-center">
           <h2 id="waitlist-heading" className="flex flex-col text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[64px]">
             {heading ? (
               <span>{heading}</span>
@@ -147,13 +153,8 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
           </h2>
           <p className="max-w-[46ch] text-[18px] leading-[1.5] md:text-[20px]">{paragraph}</p>
 
-          {done && (
-            <p role="status" className="max-w-[560px] bg-brand-paper p-5 text-[18px] leading-[1.45] font-semibold text-brand-ink">
-              {state.status === "already" ? f.already : f.success}
-            </p>
-          )}
           {
-            <form ref={form} action={action} onInvalidCapture={() => amp.current?.stall()} className="flex w-full max-w-[560px] flex-col gap-3" noValidate={false}>
+            <form ref={form} action={action} onSubmit={() => amp.current?.play()} onInvalidCapture={() => amp.current?.stall()} className="flex w-full max-w-[560px] flex-col gap-3" noValidate={false}>
               <fieldset disabled={done} className="contents">
               <fieldset data-fall className="flex flex-col gap-2">
                 <legend className="sr-only">{f.sideLabel}</legend>
@@ -301,11 +302,20 @@ export function LampSection({ dict, lang, defaultRole, paragraph, privacyHref, f
               <button
                 type="submit"
                 disabled={pending}
-                className="flex h-14 items-center justify-center gap-2 bg-brand-paper-soft text-[18px] font-bold text-brand-ink transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-70"
+                className="flex h-14 items-center justify-center gap-2 bg-brand-paper-soft text-[18px] font-bold text-brand-ink transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
               >
-                {pending ? f.submitting : role === "venue" ? f.submitVenue : f.submit}
+                {role === "venue" ? f.submitVenue : f.submit}
                 <span aria-hidden>→</span>
               </button>
+              )}
+              {/* sending shows below the button, which keeps its words while the amp plays */}
+              {pending && <p aria-live="polite" className="text-[15px]">{f.submitting}</p>}
+              {/* the confirmation comes below the button too: above it, it pushed the button down
+                  under the visitor's finger (Mía, 16 Dec) */}
+              {done && (
+                <p role="status" className="bg-brand-paper p-5 text-[18px] leading-[1.45] font-semibold text-brand-ink">
+                  {state.status === "already" ? f.already : f.success}
+                </p>
               )}
 
               {state.status === "error-email" || state.status === "error-server" ? (
