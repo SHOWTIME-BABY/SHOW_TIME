@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE, frenchRewrites } from "@/i18n/config";
+import { adminAccess } from "@/lib/admin-auth";
 
 // French pages live at the root, English under /en (see src/i18n/config.ts).
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Private admin pages (waitlist numbers): browser password prompt.
@@ -33,18 +34,15 @@ export function proxy(request: NextRequest) {
   }
 }
 
-// Any username, password = ADMIN_PASSWORD. Without it set: open locally, closed in production.
-function adminGate(request: NextRequest) {
-  const password = process.env.ADMIN_PASSWORD;
-  if (!password) {
-    if (process.env.NODE_ENV !== "production") return;
-    return new NextResponse("Not found", { status: 404 });
-  }
-  const header = request.headers.get("authorization") ?? "";
-  if (header.startsWith("Basic ")) {
-    const decoded = atob(header.slice(6));
-    if (decoded.slice(decoded.indexOf(":") + 1) === password) return;
-  }
+// Any username, password = ADMIN_PASSWORD (src/lib/admin-auth.ts). Without it set: open locally,
+// closed in production. The admin pages check again themselves.
+async function adminGate(request: NextRequest) {
+  const access = adminAccess(request.headers.get("authorization"));
+  if (access === "open" || access === "allowed") return;
+  if (access === "closed") return new NextResponse("Not found", { status: 404 });
+  // A wrong password waits before the answer, so guessing one is slow. (No shared store here for
+  // a real counter: the password itself must be long and random, see .env.example.)
+  if (request.headers.has("authorization")) await new Promise((r) => setTimeout(r, 2000));
   return new NextResponse("Password required", {
     status: 401,
     headers: { "WWW-Authenticate": 'Basic realm="Showtime admin", charset="UTF-8"' },
@@ -58,6 +56,7 @@ function prefersEnglish(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next internals, API routes and files with an extension (images, icons).
-  matcher: ["/((?!_next|api|.*\\..*).*)"],
+  // Skip Next internals, API routes and files with an extension (images, icons), except under
+  // /admin: every admin path goes through the password check, dots and all.
+  matcher: ["/((?!_next|api|.*\\..*).*)", "/admin/:path*"],
 };
