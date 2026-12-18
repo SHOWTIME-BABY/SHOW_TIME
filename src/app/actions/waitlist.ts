@@ -60,7 +60,7 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
 
   const { data: existing, error: readError } = await db
     .from("waitlist_signups")
-    .select("id, consented_at")
+    .select("id, consented_at, confirmed_at")
     .eq("email", email)
     .maybeSingle();
   if (readError) {
@@ -69,7 +69,11 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
   }
 
   // Same answer whether or not the address was already on the list: the form mustn't tell a
-  // stranger who signed up. An address that got an email a few minutes ago gets no other.
+  // stranger who signed up.
+  // A confirmed address gets nothing and keeps its token: sending a new link would replace the
+  // token and break the unsubscribe link in its owner's earlier email, so anyone could kill it.
+  if (existing?.confirmed_at) return { status: "success" };
+  // An unconfirmed address that got an email a few minutes ago gets no other.
   const now = Date.now();
   if (existing && now - new Date(existing.consented_at).getTime() < RESEND_AFTER_MINUTES * 60_000) return { status: "success" };
 
@@ -84,8 +88,9 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
   }
 
   // If the lead-details migration isn't applied yet, save the signup without them
-  // rather than losing it. An address already on the list keeps what its owner gave: someone
-  // else typing it in only sends its owner a fresh link (the old one stops working).
+  // rather than losing it. An unconfirmed address already on the list keeps what its owner gave:
+  // someone else typing it in only sends its owner a fresh link (the old one stops working, which
+  // is fine: it was never used to confirm).
   const save = async (withLead: boolean) => {
     const base = { role, detail: venueName, locale: lang, token_hash: tokenHash, ...(withLead ? lead : {}) };
     return existing
