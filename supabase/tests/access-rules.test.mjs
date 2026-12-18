@@ -678,5 +678,71 @@ console.log('\nConcert times and order (15 Dec)');
   await expectRows('back to the defaults', VENUE, `update availabilities set posters_venue_only = false, poster_per_act = false where id = $1 returning id`, [call], (r) => r.length === 1);
 }
 
+console.log('\nMessaging screens on real data (sprint 5)');
+{
+  // What the venue's Messages tab and the act's Inbox rely on, beyond the rules above.
+  const [{ id: msgCall }] = await as(VENUE, () => q(`insert into availabilities (venue_id, date, doors_time, pay_type, desired_artist_count) values ($1, current_date + 90, '20:00', 'other', 2) returning id`, [venueId]));
+  const [{ id: aApp }] = await as(A, () => q(`select apply_to_call($1) as id`, [msgCall]));
+  const [{ id: bApp }] = await as(B, () => q(`select apply_to_call($1) as id`, [msgCall]));
+  await expectError('a sender cannot mark their own message read as they send it', VENUE, `insert into messages (application_id, sender, sender_user_id, body, read_at) values ($1, 'venue', $2, 'hi', now())`, [aApp, VENUE], 'permission denied');
+  await expectRows('the venue writes first to an applicant', VENUE, ...msg(aApp, 'venue', VENUE), (r) => r.length === 1);
+  await expectError('nobody edits a message to mark it read (only mark_thread_read does)', A, `update messages set read_at = now() where application_id = $1`, [aApp], 'permission denied');
+  await expectRows('the act reads its thread: the venue\'s message is still unread', A, `select read_at from messages where application_id = $1`, [aApp], (r) => r.length === 1 && r[0].read_at === null);
+  await expectRows('opening it marks it read ("Seen" for the venue)', A, `select mark_thread_read($1)`, [aApp], () => true);
+  await expectRows('…the venue sees it read', VENUE, `select read_at is not null as seen from messages where application_id = $1`, [aApp], (r) => r[0].seen === true);
+  await expectError('another act cannot mark A\'s thread read', B, `select mark_thread_read($1)`, [aApp], 'not_your_application');
+
+  await as(VENUE, () => q(`select decline_application($1)`, [bApp]));
+  await expectRows('the venue can still write to an act it didn\'t select', VENUE, ...msg(bApp, 'venue', VENUE), (r) => r.length === 1);
+  await expectError('…but that act cannot write back (its conversation is closed)', B, ...msg(bApp, 'artist', B), 'row-level security');
+
+  // The group chat follows the bill: an act that drops out leaves it.
+  await as(VENUE, () => q(`select shortlist_application($1)`, [aApp]));
+  await as(A, () => q(`select confirm_application($1)`, [aApp]));
+  await as(VENUE, () => q(`select confirm_application($1)`, [aApp]));
+  await expectRows('the venue opens the night\'s group chat', VENUE, `insert into gig_chat_messages (availability_id, sender_user_id, body) values ($1, $2, 'Load-in at 18:00') returning id`, [msgCall, VENUE], (r) => r.length === 1);
+  await expectRows('A, on the bill, reads it', A, `select id from gig_chat_messages where availability_id = $1`, [msgCall], (r) => r.length === 1);
+  await expectRows('…and sees who else is on the bill (the chat\'s header)', A, `select ba.artist_id from bookings b join booking_artists ba on ba.booking_id = b.id where b.availability_id = $1`, [msgCall], (r) => r.length === 1);
+  await as(A, () => q(`select drop_out_of_gig($1, 'illness', 'Sorry, we have to cancel.')`, [aApp]));
+  await expectRows('after dropping out, A no longer sees the group chat', A, `select id from gig_chat_messages where availability_id = $1`, [msgCall], (r) => r.length === 0);
+  await expectError('…nor writes in it', A, `insert into gig_chat_messages (availability_id, sender_user_id, sender_artist_id, body) values ($1, $2, $3, 'hi')`, [msgCall, A, art[A]], 'row-level security');
+  await expectRows('…but keeps its private thread with the venue', A, ...msg(aApp, 'artist', A), (r) => r.length === 1);
+  await expectError('a group message only sets what it says (no id or time from the sender)', VENUE, `insert into gig_chat_messages (id, availability_id, sender_user_id, body) values (gen_random_uuid(), $1, $2, 'hi')`, [msgCall, VENUE], 'permission denied');
+}
+
+// --- Profile writes: only the app's columns, bounded, in the profile's own folder (18 Dec 2026) ---
+{
+  console.log('\nProfile column grants and limits');
+  const own = (id, n) => `array[${Array.from({ length: n }, (_, i) => `'${id}/p${i}.jpg'`).join(',')}]`;
+  const otherArt = art[B];
+  const VENUE3 = id(30);
+  await q(`insert into auth.users (id, raw_user_meta_data) values ($1, '{"role":"venue"}')`, [VENUE3]);
+
+  await expectRows('the venue saves photos in its own folder', VENUE, `update venue_profiles set photos = ${own(venueId, 2)} where id = $1 returning id`, [venueId], (r) => r.length === 1);
+  await expectError('…not in another venue\'s folder', VENUE, `update venue_profiles set photos = array[$2 || '/stage.jpg'] where id = $1`, [venueId, venue2Id], 'venue_photos_own_folder');
+  await expectError('…not with ".." in a path', VENUE, `update venue_profiles set photos = array[$1 || '/../x.jpg'] where id = $1`, [venueId], 'venue_photos_own_folder');
+  await expectError('…and at most 20 of them', VENUE, `update venue_profiles set photos = ${own(venueId, 21)} where id = $1`, [venueId], 'venue_photos_limit');
+  await expectError('the venue cannot backdate its profile', VENUE, `update venue_profiles set created_at = now() - interval '1 year' where id = $1`, [venueId], 'permission denied');
+  await expectError('…nor hand it to another account', VENUE, `update venue_profiles set user_id = $2 where id = $1`, [venueId, VENUE2], 'permission denied');
+  await expectError('a venue profile cannot be created with its own id', VENUE3, `insert into venue_profiles (id, user_id, name) values (gen_random_uuid(), $1, 'X')`, [VENUE3], 'permission denied');
+  await expectError('a venue cannot store 21 links', VENUE, `update venue_profiles set social_links = (select jsonb_agg(jsonb_build_object('platform','web','url','https://x.fr')) from generate_series(1,21)) where id = $1`, [venueId], 'venue_social_links_limit');
+
+  await expectRows('the act points at its own rider', A, `update artist_profiles set technical_rider_path = id::text || '/rider.pdf' where user_id = $1 returning id`, [A], (r) => r.length === 1);
+  await expectError('…not at another act\'s rider', A, `update artist_profiles set technical_rider_path = $2 || '/rider.pdf' where user_id = $1`, [A, otherArt], 'artist_rider_own_folder');
+  await expectError('the act cannot store photos in another act\'s folder', A, `update artist_profiles set photos = array[$2 || '/me.jpg'] where user_id = $1`, [A, otherArt], 'artist_photos_own_folder');
+  await expectError('the act cannot store 21 music links', A, `update artist_profiles set music_embeds = (select jsonb_agg(jsonb_build_object('provider','youtube','url','https://youtu.be/x')) from generate_series(1,21)) where user_id = $1`, [A], 'artist_music_limit');
+  await expectError('the act cannot backdate its profile', A, `update artist_profiles set created_at = now() - interval '1 year' where user_id = $1`, [A], 'permission denied');
+  // The editors save contacts and members with ids sent by the browser (upsert on id): another
+  // profile's id must not let a venue or an act take that row over.
+  const [{ id: sam }] = await as(VENUE, () => q(`insert into venue_contacts (venue_id, name) values ($1, 'Sam') returning id`, [venueId]));
+  await expectError('a venue cannot take over another venue\'s contact by its id', VENUE2, `insert into venue_contacts (id, venue_id, name) values ($1, $2, 'Hijack') on conflict (id) do update set name = excluded.name, venue_id = excluded.venue_id`, [sam, venue2Id], 'row-level security');
+  await expectRows('…the contact is unchanged', VENUE, `select name, venue_id from venue_contacts where id = $1`, [sam], (r) => r[0]?.name === 'Sam' && r[0]?.venue_id === venueId);
+  const [{ id: member }] = await q(`select id from artist_members where artist_id = $1 limit 1`, [art[A]]);
+  await expectError('an act cannot take over another act\'s member by its id', B, `insert into artist_members (id, artist_id, name, instruments, position) values ($1, $2, 'Hijack', array['bass'], 0) on conflict (id) do update set name = excluded.name, artist_id = excluded.artist_id`, [member, art[B]], 'row-level security');
+  await expectRows('…the member is unchanged', A, `select artist_id from artist_members where id = $1`, [member], (r) => r[0]?.artist_id === art[A]);
+
+  await expectRows('the act still edits its name, bio and links', A, `update artist_profiles set name = 'The Low End Trio', bio = 'Trio', social_links = '[]' where user_id = $1 returning id`, [A], (r) => r.length === 1);
+}
+
 console.log(`\n${passed} passed, ${failures.length} failed`);
 process.exit(failures.length ? 1 : 0);

@@ -33,6 +33,10 @@ type ArtistInboxProps = {
   /** Group chats of the nights the act plays (decision 29 Nov 2026), pinned on top. */
   groups?: ArtistGroupChat[];
   groupCopy?: GroupChatCopy;
+  /** Saving, on real pages: a message in a thread (Application id), in a group chat (its id), and Confirm availability. */
+  onSend?: (applicationId: string, body: string) => void;
+  onSendGroup?: (groupId: string, body: string) => void;
+  onConfirm?: (applicationId: string) => void;
 };
 
 const locales = { en: enGB, fr };
@@ -44,7 +48,7 @@ const locales = { en: enGB, fr };
 // Badoo, Bumble, Tinder; review 29 Nov 2026): no turns, since a group message isn't addressed to
 // anyone and "who wrote last" guesses wrong. What the application needs (a shortlist to confirm)
 // is a pill from its status. Past and closed conversations fold away at the end (Posh).
-export function ArtistInbox({ copy, lang, today, selectedId, hrefs, groupCopy: g, ...props }: ArtistInboxProps) {
+export function ArtistInbox({ copy, lang, today, selectedId, hrefs, groupCopy: g, onSend, onSendGroup, onConfirm, ...props }: ArtistInboxProps) {
   const t = copy.inbox;
   const [threads, setThreads] = useState(props.threads);
   const [chats, setChats] = useState(props.groups ?? []);
@@ -164,13 +168,14 @@ export function ArtistInbox({ copy, lang, today, selectedId, hrefs, groupCopy: g
                   </Button>
                 ) : null
               }
-              onSend={(body) =>
+              onSend={(body) => {
+                onSendGroup?.(selectedGroup.id, body);
                 setChats((list) =>
                   list.map((x) =>
                     x.id === selectedGroup.id ? { ...x, items: [...x.items, { type: "message", id: `new-${x.items.length}`, author: { name: g.you, kind: "act" }, mine: true, body, time: format(new Date(), "HH:mm") }] } : x,
                   ),
-                )
-              }
+                );
+              }}
             />
           </div>
         ) : selected ? (
@@ -181,15 +186,19 @@ export function ArtistInbox({ copy, lang, today, selectedId, hrefs, groupCopy: g
             today={today}
             thread={selected}
             hrefs={hrefs}
-            onSend={(body) => update(selected.application.id, (x) => ({ ...x, messages: [...x.messages, { id: `new-${x.messages.length}`, sender: "artist", body, at: format(new Date(), "yyyy-MM-dd'T'HH:mm:ss"), read: false }] }))}
-            onConfirm={() =>
+            onSend={(body) => {
+              onSend?.(selected.application.id, body);
+              update(selected.application.id, (x) => ({ ...x, messages: [...x.messages, { id: `new-${x.messages.length}`, sender: "artist", body, at: format(new Date(), "yyyy-MM-dd'T'HH:mm:ss"), read: false }] }));
+            }}
+            onConfirm={() => {
+              onConfirm?.(selected.application.id);
               update(selected.application.id, (x) => {
                 const a = x.application;
                 if (!a.venueConfirmed) return { ...x, application: { ...a, artistConfirmed: true } };
                 // Joining puts the act on the bill, so the count counts it (the server returns it in lineup).
                 return { ...x, application: { ...a, artistConfirmed: true, status: "accepted", decidedOn: today, call: { ...a.call, lineup: [...a.call.lineup, { name: "", meta: "" }] } } };
-              })
-            }
+              });
+            }}
           />
         ) : (
           <p className="m-auto text-body text-muted-foreground">{t.pick}</p>

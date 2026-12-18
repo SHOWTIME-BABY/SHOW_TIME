@@ -34,8 +34,8 @@ export async function CallShell({ supabase, venue, lang, callId, children }: { s
   );
 }
 
-/** The header of the Overview and Communication tabs: the Call, its tabs, Preview as an act and Edit Call. */
-export function OverviewHeader({ call, lang, pending, current = "overview" }: { call: VenueCallHeader; lang: Locale; pending: number; current?: "overview" | "communication" }) {
+/** The header of the Overview, Communication and Messages tabs: the Call, its tabs, Preview as an act and Edit Call. */
+export function OverviewHeader({ call, lang, pending, unread, current = "overview" }: { call: VenueCallHeader; lang: Locale; pending: number; unread?: number; current?: "overview" | "communication" | "messages" }) {
   const hrefs = appHrefs(lang);
   const a = applicantsCopy(lang);
   const preview = venueGigCopy(lang).preview;
@@ -49,8 +49,7 @@ export function OverviewHeader({ call, lang, pending, current = "overview" }: { 
         current={current}
         back={{ href: hrefs.calendar, label: venueAppCopy(lang).shell.nav.calendar }}
         copy={a.tabs}
-        // Messages aren't on real data yet: the tab opens the sample screen.
-        tabs={{ overview: { href: hrefs.callOverview(call.id) }, communication: { href: hrefs.communication(call.id) }, applicants: { href: hrefs.applicants(call.id), count: pending }, messages: { href: `/dev/call/${lang}/messages` } }}
+        tabs={{ overview: { href: hrefs.callOverview(call.id) }, communication: { href: hrefs.communication(call.id) }, applicants: { href: hrefs.applicants(call.id), count: pending }, messages: { href: hrefs.callMessages(call.id), count: unread || undefined } }}
         actions={
           <>
             <Button variant="ghost" asChild>

@@ -14,8 +14,17 @@ export async function GET(request: NextRequest) {
   const raw = searchParams.get("next") ?? "/dev/sign-up/fr";
   const next = raw.startsWith("/") && !raw.startsWith("//") ? raw : "/dev/sign-up/fr";
 
+  // Built with URL so an error is added correctly even when `next` has its own ?query. The path
+  // always goes after this site's origin, so the redirect can't leave the site.
+  const back = (error?: string) => {
+    const url = new URL(next, origin);
+    if (url.origin !== origin) return new URL("/dev/sign-up/fr", origin);
+    if (error) url.searchParams.set("error", error);
+    return url;
+  };
+
   const supabase = await supabaseServer();
-  if (!supabase) return NextResponse.redirect(`${origin}${next}?error=config`);
+  if (!supabase) return NextResponse.redirect(back("config"));
 
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
@@ -27,5 +36,5 @@ export async function GET(request: NextRequest) {
       : { error: new Error("missing code") };
 
   if (error) console.error("[auth/confirm]", error.message);
-  return NextResponse.redirect(`${origin}${next}${error ? "?error=link" : ""}`);
+  return NextResponse.redirect(back(error ? "link" : undefined));
 }

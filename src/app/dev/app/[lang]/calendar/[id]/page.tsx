@@ -4,6 +4,7 @@ import { hasLocale } from "@/i18n/config";
 import { venueGigCopy } from "@/i18n/app/venue-gig";
 import { UUID } from "../../../validate";
 import { readVenueCall, readVenueGig } from "../../../booking-data";
+import { unreadOnCall } from "../../../messages-data";
 import { appHrefs } from "../../../session";
 import { signedInVenue } from "../venue-frame";
 import { CallShell, OverviewHeader, PhoneActions } from "./call-frame";
@@ -27,14 +28,14 @@ export default async function CallOverviewPage({ params }: { params: Promise<{ l
     applicants: hrefs.applicants(id),
     edit: hrefs.editCall(id),
     profile: hrefs.profile,
-    // Private messages aren't on real data yet: the sample Messages tab.
-    message: () => `/dev/call/${lang}/messages`,
+    message: (applicationId) => hrefs.callMessages(id, applicationId),
   });
+  const unread = await unreadOnCall(supabase, id, venue.user_id);
 
   return (
     <CallShell supabase={supabase} venue={venue} lang={lang} callId={id}>
       <div className="flex min-h-dvh flex-col">
-        <OverviewHeader call={call} lang={lang} pending={gig.pending} />
+        <OverviewHeader call={call} lang={lang} pending={gig.pending} unread={unread} />
         <GigOverviewLive copy={venueGigCopy(lang)} lang={lang} gig={gig} callId={id} actApplications={actApplications} suggestionId={suggestionId} />
         <PhoneActions call={call} lang={lang} />
       </div>

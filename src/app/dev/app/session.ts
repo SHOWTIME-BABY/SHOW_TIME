@@ -35,10 +35,17 @@ export const appHrefs = (lang: Locale) => ({
   /** A Call's page for its venue: Overview (the night) and Applicants. */
   callOverview: (id: string) => `/dev/app/${lang}/calendar/${id}`,
   applicants: (id: string) => `/dev/app/${lang}/calendar/${id}/applicants`,
+  /** A Call's Messages tab; ?application=<id> opens (or starts) that act's conversation. */
+  callMessages: (id: string, applicationId?: string) => `/dev/app/${lang}/calendar/${id}/messages${applicationId ? `?application=${applicationId}` : ""}`,
+  /** The venue's Candidatures: the next night with applications waiting. */
+  allApplicants: `/dev/app/${lang}/applicants`,
   communication: (id: string) => `/dev/app/${lang}/calendar/${id}/communication`,
   /** The act's applications, and one confirmed gig (by application id). */
   applications: `/dev/app/${lang}/applications`,
   gig: (applicationId: string) => `/dev/app/${lang}/gigs/${applicationId}`,
+  /** The act's Messages, and one conversation: an application id, or "group-<application id>" for a night's group chat. */
+  inbox: `/dev/app/${lang}/inbox`,
+  thread: (id: string) => `/dev/app/${lang}/inbox/${id}`,
   calls: `/dev/app/${lang}/calls`,
   call: (id: string) => `/dev/app/${lang}/calls/${id}`,
   profile: `/dev/app/${lang}/profile`,
@@ -48,10 +55,10 @@ export const appHrefs = (lang: Locale) => ({
   signUp: `/dev/sign-up/${lang}`,
 });
 
-/** The venue app's frame on real pages: Calendar and Venue are real, the other tabs still open the sample screens. */
+/** The venue app's frame on real pages: Calendar, Candidatures and Venue are real; Messages (every Call) and Settings still open the sample screens. */
 export const venueShellHrefs = (lang: Locale) => ({
   calendar: appHrefs(lang).calendar,
-  applicants: `/dev/applicants/${lang}`,
+  applicants: appHrefs(lang).allApplicants,
   inbox: `/dev/messages/${lang}`,
   profile: appHrefs(lang).profile,
   settings: `/dev/settings/${lang}`,

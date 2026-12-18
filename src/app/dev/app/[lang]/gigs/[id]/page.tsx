@@ -7,6 +7,7 @@ import { UUID } from "../../../validate";
 import { readArtist } from "../../../artist-data";
 import { artistSummary } from "../../../call-data";
 import { readArtistGig, recommendableActs } from "../../../booking-data";
+import { gigChatLine } from "../../../messages-data";
 import { appHrefs, signedIn } from "../../../session";
 import { artistShellHrefs } from "../../profile/artist-profile-page";
 import { GigPageLive } from "./gig-page-live";
@@ -29,6 +30,9 @@ export default async function GigPage({ params }: { params: Promise<{ lang: stri
   // Not the act's, or not on the bill (any more): its applications say where it stands.
   if (!gig) redirect(hrefs.applications);
   const copy = artistAppCopy(lang);
+  const today = format(new Date(), "yyyy-MM-dd");
+  // The night's group chat, once the venue opened it.
+  gig.groupChat = await gigChatLine(supabase, gig.application.call.id, user.id, lang, today);
 
   return (
     <ArtistAppShell copy={copy.shell} active="applications" actName={artist.name} hrefs={artistShellHrefs(lang)} hideTabsOnPhone>
@@ -43,9 +47,8 @@ export default async function GigPage({ params }: { params: Promise<{ lang: stri
         posterOwn={gig.posterPerAct}
         callId={gig.application.call.id}
         backline={artistSummary(artist, lang).backline}
-        today={format(new Date(), "yyyy-MM-dd")}
-        // Private messages and the group chat aren't on real data yet: they open the sample Inbox.
-        hrefs={{ back: hrefs.applications, message: `/dev/artist/${lang}/inbox` }}
+        today={today}
+        hrefs={{ back: hrefs.applications, message: hrefs.thread(id), groupChat: hrefs.thread(`group-${id}`) }}
         acts={await recommendableActs(supabase, artist)}
       />
     </ArtistAppShell>
