@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
+import { Notice } from "@/components/showtime/notice";
 import Link from "next/link";
 import { ArrowDownUpIcon, ChevronLeftIcon, ChevronRightIcon, MessageCircleIcon, PencilIcon, SearchIcon, Undo2Icon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
@@ -31,14 +33,23 @@ type ReviewApplicantsProps = {
   applications: ReviewApplication[];
   /** ISO "now", from the server, so "2 h" reads the same on both sides. */
   now: string;
-  hrefs: { overview: string; messages: string; edit: string };
+  hrefs: { overview: string; messages: string; edit: string; /** The « Communication » tab, when the Call has one. */ communication?: string };
   /** Unread messages on this Call, for the Messages tab. */
   unreadMessages?: number;
   /** Called after each decision, with the application's new state (saving comes with sign-in). */
   onDecision?: (decision: Decision, application: ReviewApplication) => void;
   /** Called when the venue raises the acts wanted to confirm one more act than planned. */
   onRaiseActs?: (desiredArtistCount: number) => void;
+  /** Recommended acts (not applied) pinned at the top of « En attente » (round 2026-12-15-3, decided:
+   *  "pinned", the default), or in their own first stage. false: shown like any application. */
+  recommendations?: "pinned" | "stage" | false;
+  /** The icon on recommended acts' rows (ApplicantRow; round 2026-12-15-4). */
+  recommendedIcon?: React.ComponentProps<typeof ApplicantRow>["recommendedIcon"];
+  /** Offers the slot to a recommended act (true) or dismisses the recommendation. */
+  onRecommendation?: (application: ReviewApplication, offer: boolean) => void;
 };
+
+type Stage = ReviewStatus | "recommended";
 
 const stages: ReviewStatus[] = ["pending", "retained", "accepted", "declined"];
 
@@ -49,12 +60,12 @@ const stages: ReviewStatus[] = ["pending", "retained", "accepted", "declined"];
 /** How long a confirm that puts an act on the bill waits before it's sent (Undo works meanwhile). */
 export const CONFIRM_HOLD_MS = 5000;
 
-export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, onDecision, onRaiseActs, ...props }: ReviewApplicantsProps) {
+export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, onDecision, onRaiseActs, recommendations = "pinned", onRecommendation, recommendedIcon, ...props }: ReviewApplicantsProps) {
   const [desired, setDesired] = useState(props.call.desiredArtistCount);
   const call: ReviewCall = { ...props.call, desiredArtistCount: desired };
   const [confirming, setConfirming] = useState(false);
   const [applications, setApplications] = useState(props.applications);
-  const [stage, setStage] = useState<ReviewStatus>("pending");
+  const [stage, setStage] = useState<Stage>(() => (recommendations === "stage" && props.applications.some((a) => a.recommendationOnly) ? "recommended" : "pending"));
   const [query, setQuery] = useState("");
   const [newestFirst, setNewestFirst] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -79,10 +90,13 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
 
   const list = useMemo(() => {
     const words = query.trim().toLowerCase();
+    const inStage = (a: ReviewApplication) =>
+      recommendations === "stage" ? (stage === "recommended" ? !!a.recommendationOnly : a.status === stage && !a.recommendationOnly) : a.status === stage;
     return applications
-      .filter((a) => a.status === stage && (!words || a.artist.name.toLowerCase().includes(words)))
-      .sort((a, b) => (newestFirst ? -1 : 1) * a.appliedAt.localeCompare(b.appliedAt));
-  }, [applications, stage, query, newestFirst]);
+      .filter((a) => inStage(a) && (!words || a.artist.name.toLowerCase().includes(words)))
+      .sort((a, b) => (recommendations === "pinned" ? Number(!!b.recommendationOnly) - Number(!!a.recommendationOnly) : 0) || (newestFirst ? -1 : 1) * a.appliedAt.localeCompare(b.appliedAt));
+  }, [applications, stage, query, newestFirst, recommendations]);
+  const recommendedCount = applications.filter((a) => a.recommendationOnly).length;
   const current = list.find((a) => a.id === selectedId) ?? list[0];
   const index = current ? list.indexOf(current) : -1;
 
@@ -94,6 +108,12 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
 
   const listFormat = useMemo(() => new Intl.ListFormat(lang, { type: "conjunction" }), [lang]);
   const format = (items: string[]) => listFormat.format(items);
+
+  // A recommendation leaves the list either way: offered (the act gets a proposal) or ignored.
+  function recommend(application: ReviewApplication, offer: boolean) {
+    setApplications((all) => all.filter((a) => a.id !== application.id));
+    onRecommendation?.(application, offer);
+  }
 
   function select(id: string) {
     if (current) setSeen((s) => new Set(s).add(current.id));
@@ -173,7 +193,8 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
   );
 
   // Shortcuts (Wellfound): J / K move, S shortlist, C confirm, X not selected. Never while typing.
-  const actions = current ? available(current) : [];
+  // A recommended act hasn't applied: only « Proposer la place » or « Ignorer », no shortcuts.
+  const actions = current && !(current.recommendationOnly && recommendations) ? available(current) : [];
   const keyRef = useRef<(event: KeyboardEvent) => void>(() => {});
   const onKey = (event: KeyboardEvent) => {
     const target = event.target as HTMLElement | null;
@@ -212,7 +233,7 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
         subtitle={call.subtitle}
         current="applicants"
         copy={t.tabs}
-        tabs={{ overview: { href: hrefs.overview }, applicants: { href: "#", count: unseen }, messages: { href: hrefs.messages, count: unreadMessages } }}
+        tabs={{ overview: { href: hrefs.overview }, ...(hrefs.communication ? { communication: { href: hrefs.communication } } : {}), applicants: { href: "#", count: unseen }, messages: { href: hrefs.messages, count: unreadMessages } }}
         actions={
           <>
             <LineupSlots
@@ -232,16 +253,21 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
       />
 
       {/* Stage pills (Wonder: Stage Filter Row), Radix Tabs underneath: arrow keys move between them. */}
-      <TabsPrimitive.Root value={stage} onValueChange={(value) => setStage(value as ReviewStatus)} className="flex flex-1 flex-col">
+      <TabsPrimitive.Root value={stage} onValueChange={(value) => setStage(value as Stage)} className="flex flex-1 flex-col">
         <PillTabsList aria-label={t.stages.label} className="w-full border-b px-inset-lg py-3">
+          {recommendations === "stage" ? (
+            <PillTab value="recommended" count={recommendedCount}>
+              {t.list.recommendedStage}
+            </PillTab>
+          ) : null}
           {stages.map((s) => (
-            <PillTab key={s} value={s} count={s === "accepted" ? `${confirmed}/${call.desiredArtistCount}` : count(s)}>
+            <PillTab key={s} value={s} count={s === "accepted" ? `${confirmed}/${call.desiredArtistCount}` : recommendations === "stage" && s === "pending" ? count(s) - recommendedCount : count(s)}>
               {t.stages[s]}
             </PillTab>
           ))}
         </PillTabsList>
 
-        {stages.map((s) => (
+        {([...(recommendations === "stage" ? ["recommended" as const] : []), ...stages] as Stage[]).map((s) => (
           <TabsPrimitive.Content key={s} value={s} forceMount className="flex flex-1 flex-col data-[state=inactive]:hidden md:flex-row">
             {s === stage ? (
               <>
@@ -271,8 +297,11 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
                   </div>
                   {list.length ? (
                     <ul className="flex flex-col gap-1">
-                      {list.map((a) => (
+                      {list.map((a, i) => (
                         <li key={a.id}>
+                          {recommendations === "pinned" && s === "pending" && list.some((x) => x.recommendationOnly) && (i === 0 || (!a.recommendationOnly && list[i - 1].recommendationOnly)) ? (
+                            <p className={cn("px-2 pb-1 text-caption font-title text-muted-foreground", i > 0 && "pt-3")}>{a.recommendationOnly ? t.list.recommendedGroup : t.list.applicationsGroup}</p>
+                          ) : null}
                           <ApplicantRow
                             applicant={{
                               name: a.artist.name,
@@ -285,19 +314,25 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
                             selected={a.id === current?.id}
                             unseenLabel={t.list.unseen}
                             onSelect={() => select(a.id)}
+                            recommendedIcon={recommendedIcon}
                           />
                         </li>
                       ))}
                     </ul>
                   ) : (
                     <EmptyState size="inline" className="px-1">
-                      {query.trim() ? t.list.noMatch.replace("{query}", query.trim()) : t.list.empty[s]}
+                      {query.trim() ? t.list.noMatch.replace("{query}", query.trim()) : s === "recommended" ? t.list.emptyRecommended : t.list.empty[s]}
                     </EmptyState>
                   )}
                 </div>
 
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex-1 p-inset-lg">
+                    {current?.recommendationOnly && recommendations ? (
+                      <Notice tone="info" className="mb-lg">
+                        {t.list.recommendedBanner.replaceAll("{by}", current.recommendedBy ?? "").replaceAll("{name}", current.artist.name)}
+                      </Notice>
+                    ) : null}
                     {current ? (
                       <ApplicantDetail
                         application={current}
@@ -336,6 +371,16 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
                           </Button>
                         </div>
 
+                        {current.recommendationOnly && recommendations ? (
+                          <div className="flex flex-wrap items-center gap-sm">
+                            <Button variant="outline" size="lg" onClick={() => recommend(current, false)}>
+                              {t.list.dismiss}
+                            </Button>
+                            <Button size="lg" onClick={() => recommend(current, true)}>
+                              {t.list.offer}
+                            </Button>
+                          </div>
+                        ) : (
                         <div className="flex flex-wrap items-center gap-sm">
                           <Button variant="ghost" size="lg" asChild>
                             <Link href={`${hrefs.messages}?application=${current.id}`}>
@@ -365,6 +410,7 @@ export function ReviewApplicants({ copy: t, lang, now, hrefs, unreadMessages, on
                             <p className="max-w-64 text-caption text-muted-foreground">{t.detail.waitingForArtist.replace("{name}", current.artist.name)}</p>
                           ) : null}
                         </div>
+                        )}
                         <p className="sr-only">{t.actions.shortcuts}</p>
                       </div>
                     ) : null}

@@ -49,7 +49,11 @@ export type VenueProfileValues = {
   loadInNotes: string;
   contacts: VenueContact[];
   links: { platform: string; url: string }[];
+  /** The venue's usual timings, to suggest each concert's (review round 2026-12-15-2, proposal 6). Times "HH:MM", lengths in minutes. */
+  usualTimes?: UsualTimes;
 };
+
+export type UsualTimes = { loadIn: string; doors: string; setLength: string; headliner?: string; changeover: string; soundcheck: string; curfew: string };
 
 type Section = "basics" | "photos" | "equipment" | "place" | "night" | "links";
 const sections: Section[] = ["basics", "photos", "equipment", "place", "night", "links"];
@@ -59,7 +63,7 @@ const sectionFields: Record<Section, (keyof VenueProfileValues)[]> = {
   photos: ["photos"],
   equipment: ["ticked", "gear"],
   place: ["address", "city", "place", "capacityRange", "capacity"],
-  night: ["loadInNotes", "contacts"],
+  night: ["loadInNotes", "contacts", "usualTimes"],
   links: ["links"],
 };
 
@@ -89,6 +93,8 @@ type VenueProfileEditorProps = {
   /** The venue page artists see, when it exists: "See it as an artist" then links to it too. */
   publicHref?: string;
   initialSection?: Section;
+  /** « Vos horaires habituels » in « Le soir du concert » (decided 15 Dec 2026; false: the look before). */
+  showUsualTimes?: boolean;
 };
 
 export type SaveState = "idle" | "saving" | "saved" | "failed";
@@ -100,7 +106,7 @@ const PHONE = /^\+?[\d\s.()-]{6,}$/;
 // each ticked when complete, a completeness card that says what to add next, and "See it as an
 // artist". Fields reuse the onboarding pieces; "On the night" holds the load-in note and the
 // contacts a Call can attach (decision 25 Nov 2026).
-export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, demand, onChange, saveState, saveMode = "section", saveCopy: ownSaveCopy, onSave, publicHref, initialSection = "basics", ...props }: VenueProfileEditorProps) {
+export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, demand, onChange, saveState, saveMode = "section", saveCopy: ownSaveCopy, onSave, publicHref, initialSection = "basics", showUsualTimes = true, ...props }: VenueProfileEditorProps) {
   const manual = saveMode !== "auto";
   const saveCopy = ownSaveCopy ?? t.save;
   const save = useSectionSave<VenueProfileValues, Section>({ initial: props.profile, fields: sectionFields, onSave, guardLeaving: manual });
@@ -272,7 +278,7 @@ export function VenueProfileEditor({ copy: t, onboarding: o, groups, models, dem
             </TabsPrimitive.Content>
 
             <TabsPrimitive.Content value="night" className="outline-none">
-              <NightEditor copy={t} loadInNotes={profile.loadInNotes} contacts={profile.contacts} onChange={(patch) => update(patch)} />
+              <NightEditor copy={t} loadInNotes={profile.loadInNotes} contacts={profile.contacts} usualTimes={showUsualTimes ? (profile.usualTimes ?? emptyUsual) : undefined} onChange={(patch) => update(patch)} />
             </TabsPrimitive.Content>
 
             <TabsPrimitive.Content value="links" className="outline-none">
@@ -376,7 +382,9 @@ function EquipmentEditor({
   );
 }
 
-function NightEditor({ copy: t, loadInNotes, contacts, onChange }: { copy: VenueProfileCopy; loadInNotes: string; contacts: VenueContact[]; onChange: (patch: Partial<VenueProfileValues>) => void }) {
+const emptyUsual: UsualTimes = { loadIn: "", doors: "", setLength: "", changeover: "", soundcheck: "", curfew: "" };
+
+function NightEditor({ copy: t, loadInNotes, contacts, usualTimes, onChange }: { copy: VenueProfileCopy; loadInNotes: string; contacts: VenueContact[]; usualTimes?: UsualTimes; onChange: (patch: Partial<VenueProfileValues>) => void }) {
   const n = t.night;
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState({ name: "", role: "", phone: "" });
@@ -399,6 +407,39 @@ function NightEditor({ copy: t, loadInNotes, contacts, onChange }: { copy: Venue
       <Field label={n.loadInNotes} htmlFor="profile-load-in" hint={n.loadInNotesHint}>
         <Input id="profile-load-in" maxLength={300} placeholder={n.loadInNotesPlaceholder} value={loadInNotes} onChange={(e) => onChange({ loadInNotes: e.target.value })} aria-describedby={fieldIds("profile-load-in").message} />
       </Field>
+
+      {usualTimes ? (
+        <div className="flex flex-col gap-sm">
+          <SectionHeading as="h3">{n.usual}</SectionHeading>
+          <p className="text-label text-muted-foreground">{n.usualHint}</p>
+          <div className="grid grid-cols-2 gap-md sm:grid-cols-3">
+            {(
+              [
+                ["loadIn", n.usualLoadIn, "time"],
+                ["doors", n.usualDoors, "time"],
+                ["curfew", n.usualCurfew, "time"],
+                ["setLength", n.usualSetLength, "minutes"],
+                ["headliner", n.usualHeadliner, "minutes"],
+                ["changeover", n.usualChangeover, "minutes"],
+                ["soundcheck", n.usualSoundcheck, "minutes"],
+              ] as const
+            ).map(([key, label, kind]) => (
+              <Field key={key} label={label} htmlFor={`usual-${key}`}>
+                <Input
+                  id={`usual-${key}`}
+                  type={kind === "time" ? "time" : "text"}
+                  inputMode={kind === "time" ? undefined : "numeric"}
+                  maxLength={kind === "time" ? undefined : 3}
+                  className="px-3"
+                  value={usualTimes[key] ?? ""}
+                  onChange={(e) => onChange({ usualTimes: { ...usualTimes, [key]: kind === "time" ? e.target.value : e.target.value.replace(/\D/g, "") } })}
+                  aria-describedby={fieldIds(`usual-${key}`).message}
+                />
+              </Field>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <div className="flex flex-col gap-sm">
         <SectionHeading as="h3">{n.contacts}</SectionHeading>

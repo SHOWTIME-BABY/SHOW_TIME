@@ -52,6 +52,7 @@ function callColumns(call: NewCall, { allowPast = false } = {}) {
   if (payType === "fixed_rate" && !(Number.isFinite(amount) && amount >= 0 && amount < 100000)) return null;
   if (payType === "door_split" && !(Number.isInteger(split) && split >= 0 && split <= 100)) return null;
   const setLength = Number(call.set_length_minutes);
+  const headliner = Number(call.headliner_set_length_minutes);
   const acts = Number(call.desired_artist_count);
   if (!(Number.isInteger(acts) && acts >= 1 && acts <= 20)) return null;
 
@@ -69,6 +70,9 @@ function callColumns(call: NewCall, { allowPast = false } = {}) {
     load_in_time: TIME.test(loadIn) ? loadIn : null,
     doors_time: doors,
     set_length_minutes: Number.isInteger(setLength) && setLength >= 5 && setLength <= 600 ? setLength : null,
+    // Several acts: headliner and openers (with the headliner's length) or co-plateau (decision 15 Dec 2026).
+    set_format: acts > 1 ? oneOf(["roles", "coplateau"] as const, call.set_format) : null,
+    headliner_set_length_minutes: acts > 1 && call.set_format === "roles" && Number.isInteger(headliner) && headliner >= 5 && headliner <= 600 ? headliner : null,
     pay_type: payType,
     pay_amount: payType === "fixed_rate" ? Math.round(amount * 100) / 100 : null,
     door_split_artist_percent: payType === "door_split" ? split : null,

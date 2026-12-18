@@ -7,7 +7,7 @@ import { StatusBadge, type ApplicationStatus } from "./status-badge";
 export type ApplicationRowData = {
   venueName: string;
   coverSrc?: string;
-  /** "Tue 15 Sept · 20:00 · Indie night", already formatted. */
+  /** "Tue 15 Sept · 20:00 · Indie concert", already formatted. */
   when: string;
   status: ApplicationStatus;
   /** Secondary line: "Applied Mon 23 Nov · applications close Sat 28 Nov". */

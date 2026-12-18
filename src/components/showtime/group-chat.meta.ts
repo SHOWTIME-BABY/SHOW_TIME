@@ -15,7 +15,7 @@ export default {
 
   props: {
     copy: { type: "GroupChatCopy", required: true, description: "groupChatCopy(lang)." },
-    title: { type: "string", required: true, description: "groupChatName() from group-chat-name.ts: the date, then the night's title or the acts headliner first (\"Tue 15 Sept · Indie night\")." },
+    title: { type: "string", required: true, description: "groupChatName() from group-chat-name.ts: the date, then the night's title or the acts headliner first (\"Tue 15 Sept · Indie concert\")." },
     people: { type: "GroupChatPerson[]", required: true, description: "Everyone but the viewer (venue first). Names go in the header." },
     items: { type: "GroupChatItem[]", required: true, description: "Messages (author, mine, body, time, day?) and events, oldest first, already formatted." },
     canWrite: { type: "boolean", required: true, description: "False on a cancelled night, or for the venue with no act on the bill yet." },

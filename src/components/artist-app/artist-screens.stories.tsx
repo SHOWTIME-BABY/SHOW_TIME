@@ -248,8 +248,8 @@ export const InboxGroupChat: Story = {
   ),
   play: async ({ canvas, userEvent }) => {
     // Newest first: the group chat, named by its date then the night.
-    await expect(within(canvas.getByRole("list", { name: "Conversations" })).getAllByRole("listitem")[0]).toHaveTextContent(/· Garage night.*Night Tram: Hi!/);
-    await expect(canvas.getByRole("heading", { name: /· Garage night$/ })).toBeVisible();
+    await expect(within(canvas.getByRole("list", { name: "Conversations" })).getAllByRole("listitem")[0]).toHaveTextContent(/· Garage concert.*Night Tram: Hi!/);
+    await expect(canvas.getByRole("heading", { name: /· Garage concert$/ })).toBeVisible();
     const chat = canvas.getByRole("list", { name: "Group chat" });
     // Each writer is named, also for screen readers.
     await expect(within(chat).getAllByText("Velours")[0]).toBeVisible();
@@ -322,6 +322,8 @@ export const Gig: Story = {
   ),
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("link", { name: "Download the poster" })).toHaveAttribute("download", "garage-night-poster.jpg");
+    // The venue's poster for the night: acts can't replace it.
+    await expect(canvas.queryByLabelText("Replace")).toBeNull();
     await expect(canvas.getByRole("region", { name: "Group chat" })).toHaveTextContent("Le Grand Ampli opened a chat with everyone on the lineup.");
     await expect(canvas.getByRole("link", { name: "Open the group chat" })).toHaveAttribute("href", "#group");
     await expect(canvas.getByText("You're on the lineup")).toBeVisible();
@@ -340,13 +342,61 @@ export const Gig: Story = {
   },
 };
 
+// No poster yet, in French: the dashed area where any act on the bill adds it.
+export const GigNoPosterFrench: Story = {
+  render: () => (
+    <ArtistAppShell copy={artistAppCopy("fr").shell} active="applications" actName={artist.actName} hrefs={hrefs} hideTabsOnPhone>
+      <GigPage copy={artistAppCopy("fr")} lang="fr" gig={{ ...sampleGig("fr", today, "a-boule")!, poster: undefined }} backline={artist.backline} today={today} hrefs={gigHrefs} acts={sampleActs("fr")} />
+    </ArtistAppShell>
+  ),
+  play: async ({ canvas }) => {
+    canvas.getByRole("heading", { name: "Affiche" }).scrollIntoView({ block: "center" });
+  },
+};
+
+// No poster yet: any act on the bill adds it for everyone (Mía, 15 Dec 2026).
+export const GigAddPoster: Story = {
+  render: () => (
+    <ArtistAppShell copy={copy.shell} active="applications" actName={artist.actName} hrefs={hrefs} hideTabsOnPhone>
+      <GigPage copy={copy} lang="en" gig={{ ...gigBoule, poster: undefined }} backline={artist.backline} today={today} hrefs={gigHrefs} acts={sampleActs("en")} onPosterUpload={fn()} />
+    </ArtistAppShell>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByLabelText(/Made the poster\? Add it/) as HTMLInputElement;
+    input.scrollIntoView({ block: "center" });
+    await userEvent.upload(input, new File(["x"], "our-poster.png", { type: "image/png" }));
+    await expect(canvas.getByText("Added by you")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Download the poster" })).toHaveAttribute("download", "our-poster.png");
+  },
+};
+
+// One poster per act: the act's own, which it may replace (Mía, 15 Dec 2026). The venue's poster
+// for the night (the Gig story) has no Replace.
+export const GigOwnPoster: Story = {
+  render: () => (
+    <ArtistAppShell copy={copy.shell} active="applications" actName={artist.actName} hrefs={hrefs} hideTabsOnPhone>
+      <GigPage copy={copy} lang="en" gig={gigBoule} backline={artist.backline} today={today} hrefs={gigHrefs} acts={sampleActs("en")} posterOwn posterReplace onPosterUpload={fn()} onPosterRemove={fn()} />
+    </ArtistAppShell>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText("Your own poster for this night: share it.")).toBeVisible();
+    const input = canvas.getByLabelText("Replace") as HTMLInputElement;
+    await userEvent.upload(input, new File(["x"], "low-end-poster.png", { type: "image/png" }));
+    await expect(canvas.getByText("Added by you")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Download the poster" })).toHaveAttribute("download", "low-end-poster.png");
+    // Removed without replacing it: the dashed area to add one comes back.
+    await userEvent.click(canvas.getByRole("button", { name: "Remove" }));
+    await expect(canvas.getByLabelText(/Made your poster\? Add it/)).toBeInTheDocument();
+  },
+};
+
 export const GigDropOut: Story = {
   render: Gig.render,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Can't play anymore/ }));
     const sheet = await screen.findByRole("dialog");
     await waitFor(() => expect(sheet).toBeVisible());
-    await expect(sheet).toHaveTextContent("Velours and Night Tram see the slot as open again");
+    await expect(sheet).toHaveTextContent("Night Tram and Velours see the slot as open again");
     const drop = within(sheet).getByRole("button", { name: "Drop out of this gig" });
     await userEvent.click(drop);
     await expect(within(sheet).getByText("Pick a reason.")).toBeVisible();
@@ -355,7 +405,7 @@ export const GigDropOut: Story = {
     await userEvent.type(within(sheet).getByRole("textbox", { name: "Your message" }), "Our drummer broke his wrist.");
     await userEvent.click(drop);
     await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("You dropped out of this gig"));
-    await expect(canvas.getByRole("list", { name: "Running order" }).textContent).not.toContain("The Low End");
+    await expect(canvas.getByRole("list", { name: "Lineup" }).textContent).not.toContain("The Low End");
   },
 };
 

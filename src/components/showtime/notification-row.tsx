@@ -7,7 +7,7 @@ export type NotificationTone = "accent" | "warning" | "muted";
 export type NotificationRowData = {
   /** What changed: "Le Grand Ampli shortlisted you". */
   title: string;
-  /** Which Call: "Indie night · Tue 15 Sept". */
+  /** Which Call: "Indie concert · Tue 15 Sept". */
   detail?: string;
   /** "2h", "1d", "8 Sept". */
   time: string;

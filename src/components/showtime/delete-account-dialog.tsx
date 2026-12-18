@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 
 export type AffectedNight = {
   id: string;
-  /** "Indie night · Tue 15 Sept" (venue) or "La Dame de Canton · Tue 15 Sept" (act). */
+  /** "Indie concert · Tue 15 Sept" (venue) or "La Dame de Canton · Tue 15 Sept" (act). */
   name: string;
   /** Who is told: "2 confirmed acts are told it's cancelled". */
   impact: string;

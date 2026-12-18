@@ -6,9 +6,9 @@ import { GigOverview } from "@/components/venue-gig/gig-overview";
 import { Notice } from "@/components/showtime/notice";
 import { bookingCopy } from "@/i18n/app/booking";
 import { supabaseBrowser } from "@/lib/supabase/browser";
-import { askForKit, decide, setActsWanted, setPoster, setRunningOrder, setTimes, type BookingResult } from "../../../booking-actions";
+import { askForKit, decide, keepUsualTimes, setActsWanted, setPoster, setRunningOrder, setTimes, shareRunningOrder, type BookingResult } from "../../../booking-actions";
 
-type Props = Omit<React.ComponentProps<typeof GigOverview>, "onReorder" | "onSetTimes" | "onPosterChange" | "onRequestKit" | "onConfirmSuggestion" | "onGoWithFewer"> & {
+type Props = Omit<React.ComponentProps<typeof GigOverview>, "onReorder" | "onSetTimes" | "onPosterChange" | "onRequestKit" | "onConfirmSuggestion" | "onGoWithFewer" | "onShareOrder" | "onRememberTimes"> & {
   callId: string;
   /** BookingArtist id → its application, for the act's thread. */
   actApplications: Record<string, string>;
@@ -51,6 +51,8 @@ export function GigOverviewLive({ callId, actApplications, suggestionId, ...prop
         {...props}
         onReorder={(ids) => void run(() => setRunningOrder(callId, ids))}
         onSetTimes={(times) => run(() => setTimes(callId, times))}
+        onShareOrder={() => run(() => shareRunningOrder(callId))}
+        onRememberTimes={() => void run(() => keepUsualTimes(callId))}
         onPosterChange={(file) =>
           void run(async () => {
             const supabase = supabaseBrowser();

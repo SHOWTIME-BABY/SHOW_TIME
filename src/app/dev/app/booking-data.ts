@@ -1,4 +1,5 @@
 import "server-only";
+import { usualTimes } from "./usual-times";
 import { addMinutes, differenceInCalendarDays, format, formatDistanceStrict, parseISO } from "date-fns";
 import { enGB, fr } from "date-fns/locale";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -39,6 +40,8 @@ type CallRow = {
   doors_time: string;
   end_time: string | null;
   set_length_minutes: number | null;
+  headliner_set_length_minutes: number | null;
+  set_format: "roles" | "coplateau" | null;
   status: AvailabilityStatus;
   pay_type: "fixed_rate" | "door_split" | "other";
   pay_amount: number | null;
@@ -47,12 +50,15 @@ type CallRow = {
   desired_artist_count: number;
   min_audience: AudienceMinimum | null;
   poster_path: string | null;
+  poster_per_act: boolean;
+  posters_venue_only: boolean;
+  poster_added_by: string | null;
   night_contact_id: string | null;
   availability_genres: { genre_tags: Label | null }[];
 };
 
 const CALL_COLUMNS =
-  "id, venue_id, date, title, load_in_time, doors_time, end_time, set_length_minutes, status, pay_type, pay_amount, door_split_artist_percent, pay_timing, desired_artist_count, min_audience, poster_path, night_contact_id, availability_genres(genre_tags(slug, label_en, label_fr))";
+  "id, venue_id, date, title, load_in_time, doors_time, end_time, set_length_minutes, headliner_set_length_minutes, set_format, status, pay_type, pay_amount, door_split_artist_percent, pay_timing, desired_artist_count, min_audience, poster_path, poster_per_act, posters_venue_only, poster_added_by, night_contact_id, availability_genres(genre_tags(slug, label_en, label_fr))";
 
 export type VenueCallHeader = {
   id: string;
@@ -208,9 +214,45 @@ export async function readApplicants(supabase: SupabaseClient, callId: string, l
   const rows = (await readApplicationRows(supabase, callId)).filter(
     (a): a is ApplicationRow & { status: ReviewStatus } => ["pending", "retained", "accepted", "declined"].includes(a.status),
   );
-  const ids = [...new Set([...rows.map((a) => a.artist_id), ...rows.flatMap((a) => (a.referred_by_artist_id ? [a.referred_by_artist_id] : []))])];
+  // Acts recommended by an act on the bill who haven't applied: shown first in « En attente »
+  // (decision 15 Dec 2026), as "rec:<recommendation id>" so they're told apart from applications.
+  const { data: recData, error: recError } = await supabase.from("recommendations").select("id, recommended_artist_id, recommended_by_artist_id, created_at").eq("availability_id", callId).eq("status", "pending_review");
+  if (recError) console.error("[booking] read recommendations:", recError.message);
+  const applied = new Set(rows.map((a) => a.artist_id));
+  const recs = ((recData ?? []) as { id: string; recommended_artist_id: string; recommended_by_artist_id: string; created_at: string }[]).filter((r) => !applied.has(r.recommended_artist_id));
+  const ids = [...new Set([...rows.map((a) => a.artist_id), ...rows.flatMap((a) => (a.referred_by_artist_id ? [a.referred_by_artist_id] : [])), ...recs.flatMap((r) => [r.recommended_artist_id, r.recommended_by_artist_id])])];
   const artists = new Map((await Promise.all(ids.map((id) => readArtist(supabase, { id })))).flatMap((a) => (a ? [[a.id, a] as const] : [])));
-  return Promise.all(
+  const recommended = await Promise.all(
+    recs.map(async (r): Promise<ReviewApplication> => {
+      const artist = artists.get(r.recommended_artist_id) ?? null;
+      const view = artist ? await artistView(supabase, artist, lang) : null;
+      return {
+        id: `rec:${r.id}`,
+        status: "pending",
+        venueConfirmed: false,
+        artistConfirmed: false,
+        appliedAt: r.created_at,
+        performingAs: "full_band",
+        lineup: comingLineup({ application_members: [], lineup: null } as unknown as ApplicationRow, artist),
+        recommendedBy: artists.get(r.recommended_by_artist_id)?.name,
+        recommendationOnly: true,
+        unseen: true,
+        artist: {
+          name: artist?.name ?? "",
+          photos: view?.photos ?? [],
+          videos: view?.videos ?? [],
+          genres: view?.genres ?? [],
+          homeCity: artist?.home_city ?? undefined,
+          usualAudience: view?.usualAudience,
+          previousGigs: (view?.pastGigs ?? []).map((g) => g.venueName),
+          musicEmbeds: view?.music ?? [],
+          socialLinks: view?.socialLinks ?? [],
+          backline: view?.backline ?? [],
+        },
+      };
+    }),
+  );
+  const applications = await Promise.all(
     rows.map(async (a) => {
       const artist = artists.get(a.artist_id) ?? null;
       const view = artist ? await artistView(supabase, artist, lang) : null;
@@ -241,6 +283,7 @@ export async function readApplicants(supabase: SupabaseClient, callId: string, l
       } satisfies ReviewApplication;
     }),
   );
+  return [...recommended, ...applications];
 }
 
 // ——— The night, as its venue sees it (Overview) ———
@@ -248,13 +291,26 @@ export async function readApplicants(supabase: SupabaseClient, callId: string, l
 /** "21:30" + 45 min → "22:15". */
 const plus = (date: string, time: string, minutes: number | null) => (minutes ? format(addMinutes(parseISO(`${date}T${time}`), minutes), "HH:mm") : "");
 
-type LineupRow = { id: string; artist_id: string; application_id: string; set_time: string | null; soundcheck_time: string | null; set_order: number | null };
+type LineupRow = { id: string; artist_id: string; application_id: string; set_time: string | null; soundcheck_time: string | null; set_order: number | null; set_length_minutes: number | null; poster_path: string | null };
 
-async function readLineup(supabase: SupabaseClient, callId: string): Promise<LineupRow[]> {
-  const { data, error } = await supabase.from("bookings").select("booking_artists(id, artist_id, application_id, set_time, soundcheck_time, set_order)").eq("availability_id", callId).maybeSingle();
+/** The bill in running order, and when the venue shared that order with the acts (null: not yet). */
+async function readLineup(supabase: SupabaseClient, callId: string): Promise<LineupRow[] & { sharedAt?: string | null }> {
+  const { data, error } = await supabase.from("bookings").select("running_order_shared_at, booking_artists(id, artist_id, application_id, set_time, soundcheck_time, set_order, set_length_minutes, poster_path)").eq("availability_id", callId).maybeSingle();
   if (error) console.error("[booking] read the lineup:", error.message);
-  const rows = ((data as { booking_artists: LineupRow[] } | null)?.booking_artists ?? []).slice();
-  return rows.sort((a, b) => (a.set_order ?? 99) - (b.set_order ?? 99));
+  const booking = data as { running_order_shared_at: string | null; booking_artists: LineupRow[] } | null;
+  const rows: LineupRow[] & { sharedAt?: string | null } = (booking?.booking_artists ?? []).slice().sort((a, b) => (a.set_order ?? 99) - (b.set_order ?? 99));
+  rows.sharedAt = booking?.running_order_shared_at ?? null;
+  return rows;
+}
+
+/** Whether the venue kept usual times, and its usual changeover and soundcheck lengths (for the
+ *  suggested times; 15 Dec 2026). */
+async function usualGapsOf(supabase: SupabaseClient) {
+  const { data } = await supabase.rpc("my_usual_times");
+  if (!data) return { usualTimesKept: false };
+  const usual = usualTimes(data);
+  const minutes = (v: string) => (Number(v) > 0 && Number(v) < 120 ? Number(v) : undefined);
+  return { usualTimesKept: true, usualGaps: { changeover: minutes(usual.changeover), soundcheck: minutes(usual.soundcheck) } };
 }
 
 /** A signed link to the night's poster (an hour), for the venue and the acts on the bill. */
@@ -296,16 +352,21 @@ export async function readVenueGig(
         meta: [genre ? label(lang)(genre) : null, app ? plural(t.lineup.people, people(comingLineup(app, artist ?? null))) : null].filter(Boolean).join(" · "),
         photoSrc: view?.photos[0],
         soundcheck: hhmm(l.soundcheck_time),
+        setLength: l.set_length_minutes ?? undefined,
         messageHref: message(l.application_id),
         kit: view ? { bio: view.bio, photos: view.photos, links: view.socialLinks, videos: view.videos } : undefined,
+        poster: await posterOf(supabase, l.poster_path),
       };
     }),
   );
 
   // Each slot keeps its time: acts' set times in running order, then the open slots (no time yet).
+  // An act's own length, else the headliner's for the last act of a full bill with roles, else the Call's.
+  const full = acts.length > 1 && acts.length >= row.desired_artist_count;
+  const lengthOf = (i: number) => lineup[i]?.set_length_minutes ?? (row.set_format === "roles" && full && i === acts.length - 1 ? row.headliner_set_length_minutes : null) ?? row.set_length_minutes;
   const slots = Array.from({ length: Math.max(row.desired_artist_count, acts.length) }, (_, i) => {
     const start = hhmm(lineup[i]?.set_time) ?? "";
-    return { start, end: start ? plus(row.date, start, row.set_length_minutes) : "" };
+    return { start, end: start ? plus(row.date, start, lengthOf(i)) : "" };
   });
   const setTimes = lineup.flatMap((l) => (l.set_time ? [l.set_time] : [])).sort();
   const soundchecks = lineup.flatMap((l) => (l.soundcheck_time ? [l.soundcheck_time] : [])).sort();
@@ -345,6 +406,9 @@ export async function readVenueGig(
     daysUntil: Math.max(0, differenceInCalendarDays(parseISO(row.date), parseISO(today))),
     slots,
     setLengthMinutes: row.set_length_minutes ?? undefined,
+    headlinerLengthMinutes: row.set_format === "roles" ? (row.headliner_set_length_minutes ?? undefined) : undefined,
+    orderSharedAt: lineup.sharedAt ?? undefined,
+    ...(await usualGapsOf(supabase)),
     acts,
     shortlisted: shortlisted.length,
     pending,
@@ -357,6 +421,9 @@ export async function readVenueGig(
     },
     riders: { in: lineup.filter((l) => artists.get(l.artist_id)?.technical_rider_path).length, total: lineup.length },
     poster: await posterOf(supabase, row.poster_path),
+    posterPerAct: row.poster_per_act,
+    postersVenueOnly: row.posters_venue_only,
+    posterAddedBy: row.poster_added_by ? (artists.get(row.poster_added_by)?.name ?? undefined) : undefined,
     actsSee: {
       address: venue?.address ?? "",
       loadInNotes: venue?.load_in_notes ?? undefined,
@@ -416,11 +483,12 @@ export async function readArtistGig(supabase: SupabaseClient, artist: ArtistRow,
   const [call, lineup, extra, follows] = await Promise.all([
     readOneCall(supabase, app.availability_id, { lang, signedIn: true, artist }),
     readLineup(supabase, app.availability_id),
-    supabase.from("availabilities").select("poster_path, night_contact_id").eq("id", app.availability_id).maybeSingle(),
+    supabase.from("availabilities").select("poster_path, poster_per_act, posters_venue_only, poster_added_by, night_contact_id").eq("id", app.availability_id).maybeSingle(),
     supabase.from("artist_follows").select("artist_profiles!artist_follows_followee_artist_id_fkey(id, name, home_city)").eq("follower_artist_id", artist.id),
   ]);
   if (!call) return null;
-  const { poster_path, night_contact_id } = (extra.data ?? {}) as { poster_path: string | null; night_contact_id: string | null };
+  const { poster_path, poster_per_act, posters_venue_only, poster_added_by, night_contact_id } = (extra.data ?? {}) as { poster_path: string | null; poster_per_act?: boolean; posters_venue_only?: boolean; poster_added_by?: string | null; night_contact_id: string | null };
+  const shared = !!lineup.sharedAt;
   const [contact, bill] = await Promise.all([
     night_contact_id ? supabase.from("venue_contacts").select("name, role, phone").eq("id", night_contact_id).maybeSingle() : Promise.resolve({ data: null }),
     Promise.all(
@@ -432,15 +500,17 @@ export async function readArtistGig(supabase: SupabaseClient, artist: ArtistRow,
           name: other?.name ?? "",
           photoSrc: photo ?? undefined,
           meta: genre ? label(lang)(genre) : "",
-          setOrder: l.set_order ?? undefined,
-          setTime: hhmm(l.set_time),
+          // Until the venue shares the running order, the act's page gets neither order nor times.
+          setOrder: shared ? (l.set_order ?? undefined) : undefined,
+          setTime: shared ? hhmm(l.set_time) : undefined,
           you: l.artist_id === artist.id,
         };
       }),
     ),
   ]);
   const mine = lineup.find((l) => l.application_id === app.id);
-  const poster = await posterOf(supabase, poster_path);
+  // One poster per act (the venue's choice): the act gets its own, not the night's.
+  const poster = await posterOf(supabase, poster_per_act ? (mine?.poster_path ?? null) : poster_path);
   const contactRow = contact.data as { name: string; role: string | null; phone: string | null } | null;
   type Followed = { artist_profiles: { id: string; name: string; home_city: string | null } | null };
   return {
@@ -454,11 +524,16 @@ export async function readArtistGig(supabase: SupabaseClient, artist: ArtistRow,
       people: people(comingLineup(app, artist)),
       call,
     },
-    setTime: hhmm(mine?.set_time),
-    soundcheck: hhmm(mine?.soundcheck_time),
-    setOrder: mine?.set_order ?? undefined,
+    setTime: shared ? hhmm(mine?.set_time) : undefined,
+    soundcheck: shared ? hhmm(mine?.soundcheck_time) : undefined,
+    setOrder: shared ? (mine?.set_order ?? undefined) : undefined,
+    orderShared: shared,
     bill,
     poster: poster?.src ? { name: poster.name, src: poster.src } : undefined,
+    posterPerAct: !!poster_per_act,
+    postersVenueOnly: !!posters_venue_only,
+    // The night's poster came from the venue: acts can't replace it.
+    posterFromVenue: !poster_per_act && !!poster_path && !poster_added_by,
     nightContact: contactRow ? { name: contactRow.name, role: contactRow.role ?? undefined, phone: contactRow.phone ?? undefined } : undefined,
     gearDetails: {},
     following: ((follows.data ?? []) as unknown as Followed[]).flatMap((f) => (f.artist_profiles ? [{ id: f.artist_profiles.id, name: f.artist_profiles.name, meta: f.artist_profiles.home_city ?? "" }] : [])),

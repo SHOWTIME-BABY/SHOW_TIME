@@ -111,7 +111,7 @@ export const OnTheNight: Story = {
 // another day moves the night instead of adding one.
 const savedCall = {
   date: "2026-10-24",
-  title: "Indie night",
+  title: "Indie concert",
   loadIn: "18:00",
   doors: "20:00",
   setLength: "45",
@@ -136,7 +136,7 @@ export const Editing: Story = {
     await expect(canvas.queryByRole("button", { name: "Remove Sat 24 Oct" })).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "Save changes" }));
     await expect(args.onPublish).toHaveBeenCalledWith(
-      [expect.objectContaining({ date: "2026-10-25", title: "Indie night", pay_amount: 100, desired_artist_count: 2, genres: ["indie", "rock"] })],
+      [expect.objectContaining({ date: "2026-10-25", title: "Indie concert", pay_amount: 100, desired_artist_count: 2, genres: ["indie", "rock"] })],
       { load_in_notes: "Side door on rue Lacuée, ring the bell" },
     );
   },

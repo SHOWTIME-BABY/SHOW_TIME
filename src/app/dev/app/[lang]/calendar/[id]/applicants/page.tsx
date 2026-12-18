@@ -36,7 +36,7 @@ export default async function ApplicantsPage({ params }: { params: Promise<{ lan
         now={new Date().toISOString()}
         callId={id}
         // "Message" adds ?application=<id>: the Messages tab opens on that act's conversation.
-        hrefs={{ overview: hrefs.callOverview(id), messages: hrefs.callMessages(id), edit: hrefs.editCall(id) }}
+        hrefs={{ overview: hrefs.callOverview(id), communication: hrefs.communication(id), messages: hrefs.callMessages(id), edit: hrefs.editCall(id) }}
         unreadMessages={unread || undefined}
       />
     </CallShell>

@@ -36,6 +36,10 @@ export type NewCall = {
   load_in_time: string | null;
   doors_time: string;
   set_length_minutes: number | null;
+  /** With several acts (decision 15 Dec 2026): headliner and openers, or co-plateau. */
+  set_format: "roles" | "coplateau" | null;
+  /** With set_format "roles": the headliner's set; set_length_minutes is the openers'. */
+  headliner_set_length_minutes: number | null;
   pay_type: PayType;
   pay_amount: number | null;
   door_split_artist_percent: number | null;
@@ -59,6 +63,8 @@ export type CallFormValues = {
   loadIn: string;
   doors: string;
   setLength: string;
+  setFormat?: "roles" | "coplateau";
+  headlinerLength?: string;
   /** The last day applications are open ("YYYY-MM-DD"), or null for no deadline. */
   closesOn: string | null;
   acts: number;
@@ -103,6 +109,10 @@ type PostCallFormProps = {
    *  the −/+ alone at the far right was easy to miss). The others stay for that round's record: the
    *  old −/+ stepper, a highlighted row with the count line (Luma), two cards "One act / Several". */
   actsPicker?: "stepper" | "chips" | "row" | "cards";
+  /** With several acts, how they share the evening (round 2026-12-15-2, decided: "format", the
+   *  default): choose headliner and openers (two lengths) or co-plateau (one), all in the lineup
+   *  section. "lengths": the two lengths only. false: the look before, the length under « Quand ». */
+  setsFormat?: "lengths" | "format" | false;
   /** While the Calls are being saved: the button waits. */
   saving?: boolean;
   /** Why saving failed ("You already have a Call on…"), shown under the button. */
@@ -145,9 +155,14 @@ export function PostCallForm(props: PostCallFormProps) {
   const [loadIn, setLoadIn] = useState(initial?.loadIn ?? "18:00");
   const [doors, setDoors] = useState(initial?.doors ?? "20:00");
   const [setLength, setSetLength] = useState(initial?.setLength ?? "45");
+  const [headlinerLength, setHeadlinerLength] = useState(initial?.headlinerLength ?? "60");
+  const [format, setFormat] = useState<"roles" | "coplateau">(initial?.setFormat ?? "roles");
+  const setsFormat = props.setsFormat ?? "format";
   const [chosenDeadline, setDeadline] = useState<Deadline>(initial ? (initial.closesOn ? "date" : "none") : "twoWeeks");
   const [deadlineDate, setDeadlineDate] = useState(initial?.closesOn ?? "");
   const [acts, setActs] = useState(initial?.acts ?? 1);
+  // Proposal 8: with several acts, the set field may be the openers' one.
+  const withRoles = !!(props.setsFormat ?? "format") && acts > 1 && ((props.setsFormat ?? "format") === "lengths" || format === "roles");
   const [genres, setGenres] = useState<string[]>(initial?.genres ?? []);
   const [minAudience, setMinAudience] = useState<AudienceMinimum | "">(initial?.minAudience ?? "");
   const a = audienceCopy(lang);
@@ -280,6 +295,8 @@ export function PostCallForm(props: PostCallFormProps) {
           load_in_time: loadIn || null,
           doors_time: doors,
           set_length_minutes: setLength ? Number(setLength) : null,
+          set_format: setsFormat && acts > 1 ? (setsFormat === "lengths" ? "roles" : format) : null,
+          headliner_set_length_minutes: withRoles && headlinerLength ? Number(headlinerLength) : null,
           pay_type: payType,
           pay_amount: payType === "fixed_rate" ? Number(amount.replace(",", ".")) : null,
           door_split_artist_percent: payType === "door_split" ? Number(split) : null,
@@ -392,7 +409,7 @@ export function PostCallForm(props: PostCallFormProps) {
                   )}
                 </div>
 
-                <div className="grid grid-cols-3 gap-sm">
+                <div className={cn("grid gap-sm", setsFormat ? "grid-cols-2 sm:max-w-md" : "grid-cols-3")}>
                   <Field label={t.loadIn} htmlFor="call-load-in">
                     <Input id="call-load-in" type="time" className="px-3" value={loadIn} onChange={(event) => setLoadIn(event.target.value)} />
                   </Field>
@@ -408,6 +425,7 @@ export function PostCallForm(props: PostCallFormProps) {
                       onChange={(event) => setDoors(event.target.value)}
                     />
                   </Field>
+                  {setsFormat ? null : (
                   <Field label={t.setLength} htmlFor="call-set">
                     <div className="relative">
                       <Input
@@ -422,6 +440,7 @@ export function PostCallForm(props: PostCallFormProps) {
                       </span>
                     </div>
                   </Field>
+                  )}
                 </div>
                 {editing ? null : <p className="text-caption text-muted-foreground">{t.sameTimes}</p>}
 
@@ -461,6 +480,54 @@ export function PostCallForm(props: PostCallFormProps) {
               min={Math.max(1, props.minActs ?? 0)}
               looking={looking}
             />
+            {/* The set length lives here, by the number of acts, so it never moves (Mía, round 2026-12-15-2). */}
+            {setsFormat ? (
+              <div className="flex flex-col gap-sm">
+                {setsFormat === "format" && acts > 1 ? (
+                  <Field label={t.sets.format} group hint={format === "coplateau" ? t.sets.coplateauHint : undefined}>
+                    <ChoiceChips
+                      type="single"
+                      aria-label={t.sets.format}
+                      value={format}
+                      onValueChange={(value) => value && setFormat(value as "roles" | "coplateau")}
+                      options={[
+                        { value: "roles", label: t.sets.roles },
+                        { value: "coplateau", label: t.sets.coplateau },
+                      ]}
+                    />
+                  </Field>
+                ) : null}
+                {withRoles ? (
+                  <div className="grid max-w-md grid-cols-2 gap-sm">
+                    <Field label={t.sets.opener} htmlFor="call-set-opener" hint={t.sets.rolesHint}>
+                      <div className="relative">
+                        <Input id="call-set-opener" inputMode="numeric" className="pr-12" value={setLength} onChange={(event) => setSetLength(event.target.value.replace(/\D/g, "").slice(0, 3))} />
+                        <span aria-hidden className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-label text-muted-foreground">
+                          {t.minutes}
+                        </span>
+                      </div>
+                    </Field>
+                    <Field label={t.sets.headliner} htmlFor="call-set-headliner">
+                      <div className="relative">
+                        <Input id="call-set-headliner" inputMode="numeric" className="pr-12" value={headlinerLength} onChange={(event) => setHeadlinerLength(event.target.value.replace(/\D/g, "").slice(0, 3))} />
+                        <span aria-hidden className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-label text-muted-foreground">
+                          {t.minutes}
+                        </span>
+                      </div>
+                    </Field>
+                  </div>
+                ) : (
+                  <Field label={t.setLength} htmlFor="call-set" className="max-w-56">
+                    <div className="relative">
+                      <Input id="call-set" inputMode="numeric" value={setLength} onChange={(event) => setSetLength(event.target.value.replace(/\D/g, "").slice(0, 3))} className="pr-12" />
+                      <span aria-hidden className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-label text-muted-foreground">
+                        {t.minutes}
+                      </span>
+                    </div>
+                  </Field>
+                )}
+              </div>
+            ) : null}
             <Field label={t.lookingFor} htmlFor="call-genres" hint={t.anyGenre}>
               <GenreSelect
                 inputId="call-genres"

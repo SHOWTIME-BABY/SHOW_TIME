@@ -209,19 +209,157 @@ export async function setRunningOrder(callId: string, order: string[]): Promise<
 }
 
 /** Set and soundcheck times for each act on the bill ("" clears one). */
-export async function setTimes(callId: string, times: { id: string; setTime: string; soundcheck: string }[]): Promise<BookingResult> {
+export async function setTimes(callId: string, times: { id: string; setTime: string; soundcheck: string; setLength?: number }[]): Promise<BookingResult> {
   if (!UUID.test(String(callId)) || !Array.isArray(times) || times.length > 20) return { ok: false, error: "failed" };
   const clean = (t: unknown) => (typeof t === "string" && TIME.test(t) ? t : t === "" ? null : undefined);
-  const rows = times.map((t) => ({ id: String(t?.id), set_time: clean(t?.setTime), soundcheck_time: clean(t?.soundcheck) }));
-  if (rows.some((r) => !UUID.test(r.id) || r.set_time === undefined || r.soundcheck_time === undefined)) return { ok: false, error: "failed" };
+  // An act's own set length (decision 15 Dec 2026): 5–600 minutes, or none.
+  const length = (n: unknown) => (n === undefined || n === null ? null : Number.isInteger(n) && (n as number) >= 5 && (n as number) <= 600 ? (n as number) : undefined);
+  const rows = times.map((t) => ({ id: String(t?.id), set_time: clean(t?.setTime), soundcheck_time: clean(t?.soundcheck), set_length_minutes: length(t?.setLength), withLength: t?.setLength !== undefined }));
+  if (rows.some((r) => !UUID.test(r.id) || r.set_time === undefined || r.soundcheck_time === undefined || r.set_length_minutes === undefined)) return { ok: false, error: "failed" };
   const { supabase } = await client();
   const { data: booking } = await supabase.from("bookings").select("id").eq("availability_id", callId).maybeSingle();
   if (!booking) return { ok: false, error: "failed" };
   for (const r of rows) {
-    const { data, error } = await supabase.from("booking_artists").update({ set_time: r.set_time, soundcheck_time: r.soundcheck_time }).eq("id", r.id).eq("booking_id", booking.id).select("id");
+    const change = { set_time: r.set_time, soundcheck_time: r.soundcheck_time, ...(r.withLength ? { set_length_minutes: r.set_length_minutes } : {}) };
+    const { data, error } = await supabase.from("booking_artists").update(change).eq("id", r.id).eq("booking_id", booking.id).select("id");
     if (error) return refused("set the times", error);
     if (!data?.length) return { ok: false, error: "failed" };
   }
+  return { ok: true };
+}
+
+/** The venue offers the slot to a recommended act (it starts shortlisted, the venue's side
+ *  confirmed) or ignores the recommendation. `id` is "rec:<recommendation id>". */
+export async function reviewRecommendation(id: string, offer: boolean): Promise<BookingResult> {
+  const recId = String(id).replace(/^rec:/, "");
+  if (!UUID.test(recId)) return { ok: false, error: "failed" };
+  const { supabase } = await client();
+  const { error } = await supabase.rpc("review_recommendation", { p_recommendation: recId, p_approve: offer === true });
+  return error ? refused("review the recommendation", error) : { ok: true };
+}
+
+/** The poster an act on the bill would change on this Date: its own with one poster per act, else
+ *  the night's (the access rules decide whether it may). */
+async function myPosterPath(supabase: Awaited<ReturnType<typeof client>>["supabase"], callId: string): Promise<string | null> {
+  const { data } = await supabase.from("availabilities").select("poster_path, poster_per_act").eq("id", callId).maybeSingle();
+  const row = data as { poster_path: string | null; poster_per_act: boolean } | null;
+  if (!row?.poster_per_act) return row?.poster_path ?? null;
+  const { data: me } = await supabase.rpc("my_artist_id");
+  const { data: mine } = await supabase.from("booking_artists").select("poster_path, bookings!inner(availability_id)").eq("bookings.availability_id", callId).eq("artist_id", me as string).maybeSingle();
+  return (mine as { poster_path: string | null } | null)?.poster_path ?? null;
+}
+
+/** An act on the bill adds the concert's poster while there is none (decision 15 Dec 2026). The
+ *  file is already in posters/<Call id>/; add_call_poster() checks it and records it on the Date. */
+export async function addCallPoster(callId: string, path: string): Promise<BookingResult> {
+  const file = text(path, 300);
+  if (!UUID.test(String(callId)) || !/^[0-9a-f-]{36}\/[A-Za-z0-9._-]+$/.test(file) || !file.startsWith(`${callId}/`) || file.includes("..")) return { ok: false, error: "failed" };
+  const { supabase } = await client();
+  // Replacing: the old file goes first, while the Date still points to it (the rule that lets an
+  // act delete only a poster it may change checks that), so nothing stays in storage. 15 Dec 2026.
+  const previous = await myPosterPath(supabase, callId);
+  if (previous && previous !== file) await supabase.storage.from("posters").remove([previous]);
+  const { error } = await supabase.rpc("add_call_poster", { p_availability: callId, p_path: file });
+  return error ? refused("add the poster", error) : { ok: true };
+}
+
+/** Shares the running order with the acts on the bill (decision 15 Dec 2026). */
+export async function shareRunningOrder(callId: string): Promise<BookingResult> {
+  if (!UUID.test(String(callId))) return { ok: false, error: "failed" };
+  const { supabase } = await client();
+  const { error } = await supabase.rpc("share_running_order", { p_availability: callId });
+  return error ? refused("share the running order", error) : { ok: true };
+}
+
+/** Keeps a concert's times as the venue's usual ones (decision 15 Dec 2026), from the times window. */
+export async function keepUsualTimes(callId: string): Promise<BookingResult> {
+  if (!UUID.test(String(callId))) return { ok: false, error: "failed" };
+  const { supabase, user } = await client();
+  const { data: call } = await supabase.from("availabilities").select("load_in_time, doors_time, end_time, set_length_minutes, headliner_set_length_minutes, bookings(booking_artists(set_time, soundcheck_time, set_order))").eq("id", callId).maybeSingle();
+  if (!call) return { ok: false, error: "failed" };
+  const c = call as unknown as { load_in_time: string | null; doors_time: string | null; end_time: string | null; set_length_minutes: number | null; headliner_set_length_minutes: number | null; bookings: { booking_artists: { set_time: string | null; soundcheck_time: string | null; set_order: number | null }[] } | null };
+  const hm = (t: string | null) => (t ? t.slice(0, 5) : "");
+  const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const lineup = (c.bookings?.booking_artists ?? []).filter((l) => l.set_time).sort((a, b) => (a.set_order ?? 99) - (b.set_order ?? 99));
+  // Time between acts and soundcheck length, read off this concert where it says enough.
+  const gap = lineup.length > 1 && c.set_length_minutes ? minutes(hm(lineup[1].set_time)) - minutes(hm(lineup[0].set_time)) - c.set_length_minutes : null;
+  const checks = lineup.map((l) => l.soundcheck_time).filter(Boolean).map((t) => minutes(hm(t))).sort((a, b) => a - b);
+  const check = checks.length > 1 ? checks[1] - checks[0] : null;
+  const usual = {
+    loadIn: hm(c.load_in_time),
+    doors: hm(c.doors_time),
+    curfew: hm(c.end_time),
+    setLength: c.set_length_minutes ? String(c.set_length_minutes) : "",
+    headliner: c.headliner_set_length_minutes ? String(c.headliner_set_length_minutes) : "",
+    changeover: gap && gap > 0 && gap < 120 ? String(gap) : "",
+    soundcheck: check && check > 0 && check < 120 ? String(check) : "",
+  };
+  const { data, error } = await supabase.from("venue_profiles").update({ usual_times: usual }).eq("user_id", user.id).select("id");
+  if (error) return refused("keep the usual times", error);
+  return data?.length ? { ok: true } : { ok: false, error: "failed" };
+}
+
+/** One poster per act, or one for the night (the venue's switch on « Communication », 15 Dec 2026). */
+export async function setPosterPerAct(callId: string, on: boolean): Promise<BookingResult> {
+  if (!UUID.test(String(callId))) return { ok: false, error: "failed" };
+  const { supabase } = await client();
+  const { data, error } = await supabase.from("availabilities").update({ poster_per_act: on === true }).eq("id", callId).select("id");
+  if (error) return refused("switch the posters", error);
+  return data?.length ? { ok: true } : { ok: false, error: "failed" };
+}
+
+/** The venue removes the night's poster, or one act's (lineupId), without replacing it. */
+export async function removePoster(callId: string, lineupId?: string): Promise<BookingResult> {
+  if (!UUID.test(String(callId)) || (lineupId !== undefined && !UUID.test(String(lineupId)))) return { ok: false, error: "failed" };
+  const { supabase } = await client();
+  const table = lineupId ? "booking_artists" : "availabilities";
+  const id = lineupId ?? callId;
+  const { data: old } = await supabase.from(table).select("poster_path").eq("id", id).maybeSingle();
+  const clear = lineupId ? { poster_path: null } : { poster_path: null, poster_added_by: null };
+  const { data, error } = await supabase.from(table).update(clear).eq("id", id).select("id");
+  if (error) return refused("remove the poster", error);
+  if (!data?.length) return { ok: false, error: "failed" };
+  const previous = (old as { poster_path: string | null } | null)?.poster_path;
+  if (previous) await supabase.storage.from("posters").remove([previous]);
+  return { ok: true };
+}
+
+/** An act on the bill removes the poster it may change: the night's when an act added it, or its
+ *  own with one poster per act. The file goes first (the rule checks the Date still points to it). */
+export async function removeMyPoster(callId: string): Promise<BookingResult> {
+  if (!UUID.test(String(callId))) return { ok: false, error: "failed" };
+  const { supabase } = await client();
+  const { data: call } = await supabase.from("availabilities").select("id").eq("id", callId).maybeSingle();
+  if (!call) return { ok: false, error: "failed" };
+  const path = await myPosterPath(supabase, callId);
+  if (path) {
+    const { data: gone, error } = await supabase.storage.from("posters").remove([path]);
+    if (error || !gone?.length) return { ok: false, error: "failed" };
+  }
+  const { error } = await supabase.rpc("remove_call_poster", { p_availability: callId });
+  return error ? refused("remove the poster", error) : { ok: true };
+}
+
+/** Only the venue adds posters, or the acts on the bill can too (the default). */
+export async function setPostersVenueOnly(callId: string, on: boolean): Promise<BookingResult> {
+  if (!UUID.test(String(callId))) return { ok: false, error: "failed" };
+  const { supabase } = await client();
+  const { data, error } = await supabase.from("availabilities").update({ posters_venue_only: on === true }).eq("id", callId).select("id");
+  if (error) return refused("switch who adds posters", error);
+  return data?.length ? { ok: true } : { ok: false, error: "failed" };
+}
+
+/** The poster the venue just uploaded for one act on the bill (its booking_artists row). */
+export async function setActPoster(callId: string, lineupId: string, path: string): Promise<BookingResult> {
+  const file = text(path, 300);
+  if (!UUID.test(String(callId)) || !UUID.test(String(lineupId)) || !file.startsWith(`${callId}/`) || !/^[0-9a-f-]{36}\/[A-Za-z0-9._-]+$/.test(file) || file.includes("..")) return { ok: false, error: "failed" };
+  const { supabase } = await client();
+  const { data: old } = await supabase.from("booking_artists").select("poster_path").eq("id", lineupId).maybeSingle();
+  const { data, error } = await supabase.from("booking_artists").update({ poster_path: file }).eq("id", lineupId).select("id");
+  if (error) return refused("save the act's poster", error);
+  if (!data?.length) return { ok: false, error: "failed" };
+  const previous = (old as { poster_path: string | null } | null)?.poster_path;
+  if (previous && previous !== file) await supabase.storage.from("posters").remove([previous]);
   return { ok: true };
 }
 

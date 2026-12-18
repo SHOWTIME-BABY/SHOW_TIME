@@ -29,7 +29,7 @@ export type GroupChatItem =
 
 type GroupChatProps = {
   copy: GroupChatCopy;
-  /** The night: "Indie night · Sat 12 Sept". */
+  /** The night: "Indie concert · Sat 12 Sept". */
   title: string;
   /** Everyone in the chat but the viewer: the venue and the acts on the bill. */
   people: GroupChatPerson[];

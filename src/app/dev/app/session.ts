@@ -39,6 +39,7 @@ export const appHrefs = (lang: Locale) => ({
   callMessages: (id: string, applicationId?: string) => `/dev/app/${lang}/calendar/${id}/messages${applicationId ? `?application=${applicationId}` : ""}`,
   /** The venue's Candidatures: the next night with applications waiting. */
   allApplicants: `/dev/app/${lang}/applicants`,
+  communication: (id: string) => `/dev/app/${lang}/calendar/${id}/communication`,
   /** The act's applications, and one confirmed gig (by application id). */
   applications: `/dev/app/${lang}/applications`,
   gig: (applicationId: string) => `/dev/app/${lang}/gigs/${applicationId}`,

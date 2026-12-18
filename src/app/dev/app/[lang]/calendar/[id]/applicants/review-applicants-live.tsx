@@ -6,9 +6,9 @@ import { ReviewApplicants } from "@/components/applicants/review-applicants";
 import type { ReviewApplication } from "@/components/applicants/types";
 import { Notice } from "@/components/showtime/notice";
 import { bookingCopy } from "@/i18n/app/booking";
-import { decide, setActsWanted, type BookingResult } from "../../../../booking-actions";
+import { reviewRecommendation, decide, setActsWanted, type BookingResult } from "../../../../booking-actions";
 
-type Props = Omit<React.ComponentProps<typeof ReviewApplicants>, "onDecision" | "onRaiseActs"> & { callId: string };
+type Props = Omit<React.ComponentProps<typeof ReviewApplicants>, "onDecision" | "onRaiseActs" | "onRecommendation"> & { callId: string };
 
 // Applicants with every decision saved on the test project. Decisions run one after the other (Raise
 // to N before the Confirm it makes room for; an Undo after the decision it undoes). The screen
@@ -62,6 +62,7 @@ export function ReviewApplicantsLive({ callId, ...props }: Props) {
           before.current.set(application.id, { status: application.status, venueConfirmed: application.venueConfirmed });
         }}
         onRaiseActs={(count) => run(() => setActsWanted(callId, count))}
+        onRecommendation={(application, offer) => run(() => reviewRecommendation(application.id, offer))}
       />
     </>
   );

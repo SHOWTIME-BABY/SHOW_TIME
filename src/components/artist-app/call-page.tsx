@@ -45,6 +45,8 @@ type CallPageProps = {
   application?: { status: ApplicationStatus; appliedOn: string; venueConfirmed?: boolean; artistConfirmed?: boolean };
   /** Where the act confirms its side (Applications, with the confirm dialog open). Shown once the venue offered the slot. */
   confirmHref?: string;
+  /** Review round 2026-12-15-2, proposal 8: how the acts share the evening, when the venue said. */
+  sets?: { format: "roles"; opener: number; headliner: number } | { format: "coplateau" };
   backHref: string;
   onApply?: (application: NewApplication) => void;
   onWithdraw?: () => void;
@@ -65,7 +67,8 @@ type CallPageProps = {
 // Facts first (set, load-in, capacity, and how many of the act's backline needs the venue has),
 // then who's already on the bill, what the venue is looking for, pay, the venue and its gear.
 // The apply bar stays at the bottom; once applied, it shows the application's status instead.
-export function CallPage({ copy, lang, call, artist, today, backHref, onApply, onWithdraw, onFollow, venueHref, equipment, signUpHref, applyNote, error, confirmHref, ...props }: CallPageProps) {
+export function CallPage({ copy, lang, call, artist, today, backHref, onApply, onWithdraw, onFollow, venueHref, equipment, signUpHref, applyNote, error, confirmHref, sets: setsProp, ...props }: CallPageProps) {
+  const sets = setsProp ?? call.sets;
   const t = copy.call;
   const [application, setApplication] = useState(props.application);
   // Shortlisted and the venue offered the slot: the act's move, said on the bar with Confirm (Mía,
@@ -128,10 +131,15 @@ export function CallPage({ copy, lang, call, artist, today, backHref, onApply, o
 
         <section className="flex flex-col gap-md rounded-card bg-card p-inset-md">
           <dl className="grid grid-cols-3 gap-sm">
-            <Fact label={t.set} value={call.setLengthMinutes ? fill(t.minutes, { n: call.setLengthMinutes }) : "–"} />
+            <Fact label={t.set} value={sets?.format === "roles" ? fill(t.setRange, { opener: sets.opener, headliner: sets.headliner }) : call.setLengthMinutes ? fill(t.minutes, { n: call.setLengthMinutes }) : "–"} />
             <Fact label={t.loadIn} value={call.loadIn ?? "–"} />
             <Fact label={t.capacity} value={call.venue.capacity ? String(call.venue.capacity) : "–"} />
           </dl>
+          {sets ? (
+            <p className="text-label text-muted-foreground">
+              {sets.format === "roles" ? fill(t.setsRoles, { opener: sets.opener, headliner: sets.headliner }) : fill(t.setsCoplateau, { n: call.setLengthMinutes ?? 45 })}
+            </p>
+          ) : null}
           {signUpHref ? null : <p className="flex items-center gap-sm border-t pt-md text-body">
             {needs.length === 0 ? (
               <span className="text-muted-foreground">{t.backlineNone}</span>

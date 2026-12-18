@@ -119,7 +119,7 @@ function Checklist({ poster }: { poster: "optional" | "none" | "soon" }) {
 
 function Panel({ filters }: { filters?: boolean }) {
   const rows = [
-    { title: "Kiko & the Tides applied", detail: "Indie night · Tue 15 Sept", time: "2h", unread: true },
+    { title: "Kiko & the Tides applied", detail: "Indie concert · Tue 15 Sept", time: "2h", unread: true },
     { title: "Pantin Ferry withdrew", detail: "Halloween special · Sat 10 Oct", time: "6h", unread: true },
     { title: "Lineup complete", detail: "Folk evening · Sat 26 Sept · 2 of 2 acts", time: "1d" },
   ];

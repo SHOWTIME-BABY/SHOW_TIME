@@ -22,9 +22,9 @@ export type WaitingItem = {
   title: string;
   /** Short version for the sidebar card: "The Low End confirmed". */
   shortTitle: string;
-  /** "Indie night · Tue 15 Sept" */
+  /** "Indie concert · Tue 15 Sept" */
   call: string;
-  /** Short line for the sidebar card: "Indie night · your turn". */
+  /** Short line for the sidebar card: "Indie concert · your turn". */
   shortLine: string;
   /** What to do or why: "Confirm to add them to the bill." */
   detail: string;

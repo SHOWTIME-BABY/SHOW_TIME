@@ -22,6 +22,8 @@ export type ReviewApplication = {
   lineup: { instrument: string; count: number }[];
   /** Name of the act on the bill who recommended them (referred_by_artist_id). */
   recommendedBy?: string;
+  /** Recommended by an act on the bill but hasn't applied (a Recommendation pending review, round 2026-12-15-3). */
+  recommendationOnly?: boolean;
   /** Not opened by the venue yet. Needs a field (see the review round). */
   unseen?: boolean;
   artist: {
@@ -43,7 +45,7 @@ export type ReviewApplication = {
 
 export type ReviewCall = {
   title: string;
-  /** "Indie night · Tue 15 September · La Dame de Canton", for the confirm dialog. */
+  /** "Indie concert · Tue 15 September · La Dame de Canton", for the confirm dialog. */
   line: string;
   setLengthMinutes?: number;
   /** "18:00" */

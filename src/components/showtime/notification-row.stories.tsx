@@ -9,7 +9,7 @@ const meta = {
     unreadLabel: "unread",
     notification: {
       title: "Le Grand Ampli shortlisted you",
-      detail: "Indie night · Tue 15 Sept",
+      detail: "Indie concert · Tue 15 Sept",
       time: "2h",
       unread: true,
       label: { text: "Shortlisted", tone: "accent" },
@@ -35,7 +35,7 @@ export const ArtistClosingSoon: Story = {
   },
 };
 export const VenueRow: Story = {
-  args: { href: "#", notification: { title: "Kiko & the Tides applied", detail: "Indie night · Tue 15 Sept", time: "2h", unread: true } },
+  args: { href: "#", notification: { title: "Kiko & the Tides applied", detail: "Indie concert · Tue 15 Sept", time: "2h", unread: true } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: /Kiko & the Tides applied \(unread\)/ })).toBeVisible();
   },

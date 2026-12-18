@@ -40,6 +40,7 @@ export function VenueProfileLive({ venueId, ...props }: Props) {
       capacity: v.capacity,
       loadInNotes: v.loadInNotes,
       links: v.links,
+      usualTimes: v.usualTimes,
     });
     if (changed(fields(next), fields(last))) await saveVenueProfile(fields(next));
 

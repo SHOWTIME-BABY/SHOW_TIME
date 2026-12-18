@@ -15,7 +15,7 @@ import { ReviewRound, type Proposal } from "../review-round";
 const now = new Date("2026-09-01T12:00:00Z");
 
 function Overview({ times }: { times: boolean }) {
-  return <GigOverview copy={venueGigCopy("fr")} lang="fr" gig={sampleVenueGig("fr", "#")} onReorder={fn()} onSetTimes={times ? async () => true : undefined} />;
+  return <GigOverview copy={venueGigCopy("fr")} lang="fr" gig={sampleVenueGig("fr", "#")} onReorder={fn()} onSetTimes={times ? async () => true : undefined} proposed={{ suggestTimes: false, order: false, lineupOrder: false, perActLength: false, rememberTimes: false, communication: false }} />;
 }
 
 function Applicants() {
