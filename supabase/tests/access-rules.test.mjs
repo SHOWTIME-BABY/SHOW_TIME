@@ -710,5 +710,30 @@ console.log('\nMessaging screens on real data (sprint 5)');
   await expectError('a group message only sets what it says (no id or time from the sender)', VENUE, `insert into gig_chat_messages (id, availability_id, sender_user_id, body) values (gen_random_uuid(), $1, $2, 'hi')`, [msgCall, VENUE], 'permission denied');
 }
 
+// --- Profile writes: only the app's columns, bounded, in the profile's own folder (18 Dec 2026) ---
+{
+  console.log('\nProfile column grants and limits');
+  const own = (id, n) => `array[${Array.from({ length: n }, (_, i) => `'${id}/p${i}.jpg'`).join(',')}]`;
+  const otherArt = art[B];
+  const VENUE3 = id(30);
+  await q(`insert into auth.users (id, raw_user_meta_data) values ($1, '{"role":"venue"}')`, [VENUE3]);
+
+  await expectRows('the venue saves photos in its own folder', VENUE, `update venue_profiles set photos = ${own(venueId, 2)} where id = $1 returning id`, [venueId], (r) => r.length === 1);
+  await expectError('…not in another venue\'s folder', VENUE, `update venue_profiles set photos = array[$2 || '/stage.jpg'] where id = $1`, [venueId, venue2Id], 'venue_photos_own_folder');
+  await expectError('…not with ".." in a path', VENUE, `update venue_profiles set photos = array[$1 || '/../x.jpg'] where id = $1`, [venueId], 'venue_photos_own_folder');
+  await expectError('…and at most 20 of them', VENUE, `update venue_profiles set photos = ${own(venueId, 21)} where id = $1`, [venueId], 'venue_photos_limit');
+  await expectError('the venue cannot backdate its profile', VENUE, `update venue_profiles set created_at = now() - interval '1 year' where id = $1`, [venueId], 'permission denied');
+  await expectError('…nor hand it to another account', VENUE, `update venue_profiles set user_id = $2 where id = $1`, [venueId, VENUE2], 'permission denied');
+  await expectError('a venue profile cannot be created with its own id', VENUE3, `insert into venue_profiles (id, user_id, name) values (gen_random_uuid(), $1, 'X')`, [VENUE3], 'permission denied');
+  await expectError('a venue cannot store 21 links', VENUE, `update venue_profiles set social_links = (select jsonb_agg(jsonb_build_object('platform','web','url','https://x.fr')) from generate_series(1,21)) where id = $1`, [venueId], 'venue_social_links_limit');
+
+  await expectRows('the act points at its own rider', A, `update artist_profiles set technical_rider_path = id::text || '/rider.pdf' where user_id = $1 returning id`, [A], (r) => r.length === 1);
+  await expectError('…not at another act\'s rider', A, `update artist_profiles set technical_rider_path = $2 || '/rider.pdf' where user_id = $1`, [A, otherArt], 'artist_rider_own_folder');
+  await expectError('the act cannot store photos in another act\'s folder', A, `update artist_profiles set photos = array[$2 || '/me.jpg'] where user_id = $1`, [A, otherArt], 'artist_photos_own_folder');
+  await expectError('the act cannot store 21 music links', A, `update artist_profiles set music_embeds = (select jsonb_agg(jsonb_build_object('provider','youtube','url','https://youtu.be/x')) from generate_series(1,21)) where user_id = $1`, [A], 'artist_music_limit');
+  await expectError('the act cannot backdate its profile', A, `update artist_profiles set created_at = now() - interval '1 year' where user_id = $1`, [A], 'permission denied');
+  await expectRows('the act still edits its name, bio and links', A, `update artist_profiles set name = 'The Low End Trio', bio = 'Trio', social_links = '[]' where user_id = $1 returning id`, [A], (r) => r.length === 1);
+}
+
 console.log(`\n${passed} passed, ${failures.length} failed`);
 process.exit(failures.length ? 1 : 0);
