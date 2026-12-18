@@ -732,6 +732,15 @@ console.log('\nMessaging screens on real data (sprint 5)');
   await expectError('the act cannot store photos in another act\'s folder', A, `update artist_profiles set photos = array[$2 || '/me.jpg'] where user_id = $1`, [A, otherArt], 'artist_photos_own_folder');
   await expectError('the act cannot store 21 music links', A, `update artist_profiles set music_embeds = (select jsonb_agg(jsonb_build_object('provider','youtube','url','https://youtu.be/x')) from generate_series(1,21)) where user_id = $1`, [A], 'artist_music_limit');
   await expectError('the act cannot backdate its profile', A, `update artist_profiles set created_at = now() - interval '1 year' where user_id = $1`, [A], 'permission denied');
+  // The editors save contacts and members with ids sent by the browser (upsert on id): another
+  // profile's id must not let a venue or an act take that row over.
+  const [{ id: sam }] = await as(VENUE, () => q(`insert into venue_contacts (venue_id, name) values ($1, 'Sam') returning id`, [venueId]));
+  await expectError('a venue cannot take over another venue\'s contact by its id', VENUE2, `insert into venue_contacts (id, venue_id, name) values ($1, $2, 'Hijack') on conflict (id) do update set name = excluded.name, venue_id = excluded.venue_id`, [sam, venue2Id], 'row-level security');
+  await expectRows('…the contact is unchanged', VENUE, `select name, venue_id from venue_contacts where id = $1`, [sam], (r) => r[0]?.name === 'Sam' && r[0]?.venue_id === venueId);
+  const [{ id: member }] = await q(`select id from artist_members where artist_id = $1 limit 1`, [art[A]]);
+  await expectError('an act cannot take over another act\'s member by its id', B, `insert into artist_members (id, artist_id, name, instruments, position) values ($1, $2, 'Hijack', array['bass'], 0) on conflict (id) do update set name = excluded.name, artist_id = excluded.artist_id`, [member, art[B]], 'row-level security');
+  await expectRows('…the member is unchanged', A, `select artist_id from artist_members where id = $1`, [member], (r) => r[0]?.artist_id === art[A]);
+
   await expectRows('the act still edits its name, bio and links', A, `update artist_profiles set name = 'The Low End Trio', bio = 'Trio', social_links = '[]' where user_id = $1 returning id`, [A], (r) => r.length === 1);
 }
 
